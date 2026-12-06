@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Countdown from '../../components/Countdown.astro';
+import FestiveOrnament from '../../components/FestiveOrnament.astro';
 import { HOLIDAYS_2027_ROUTE, LOCALE_COPY, TRILINGUAL_ROUTES } from '../../lib/i18n';
 import {
   computeCountdown,
@@ -40,6 +41,7 @@ const featuredDaysAway = LOCALE_COPY.fr.daysAwayLabel(featuredSnap.calendarDays)
     <span data-live-next-date>{featuredDate}</span> (<span data-live-days-away>{featuredDaysAway}</span>).
   </p>
 
+  <FestiveOrnament variant="auto" />
   <Countdown mode="next" locale="fr" />
   <p class="countdown-context-note">
     Remarque : le compteur ci-dessus affiche toujours la prochaine grande fête à venir, tandis que
@@ -48,7 +50,7 @@ const featuredDaysAway = LOCALE_COPY.fr.daysAwayLabel(featuredSnap.calendarDays)
 
   <section aria-label="Comptes à rebours disponibles en français">
     <div class="card-grid">
-      <a class="nav-card" href={TRILINGUAL_ROUTES.christmas.fr}>
+      <a class="nav-card" data-card="christmas" href={TRILINGUAL_ROUTES.christmas.fr}>
         <span class="nav-card-title">Noël</span>
         <span class="nav-card-desc">
           Compte à rebours automatique jusqu'au 25 décembre qui passe seul à l'année suivante après les fêtes.
@@ -56,7 +58,7 @@ const featuredDaysAway = LOCALE_COPY.fr.daysAwayLabel(featuredSnap.calendarDays)
         <span class="nav-card-cta">Voir le compte à rebours de Noël →</span>
       </a>
 
-      <a class="nav-card" href={TRILINGUAL_ROUTES.valentines.fr}>
+      <a class="nav-card" data-card="valentines" href={TRILINGUAL_ROUTES.valentines.fr}>
         <span class="nav-card-title">La Saint-Valentin 2027</span>
         <span class="nav-card-desc">
           Décompte en direct jusqu'au dimanche 14 février 2027, avec le détail en semaines et les dates 2026–2028.

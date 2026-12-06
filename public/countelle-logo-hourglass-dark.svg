@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="Countelle logo">
+  <title>Countelle — dark hourglass logo</title>
+  <rect x="28" y="16" width="184" height="13" rx="3" fill="#F8FAFC"/>
+  <rect x="28" y="211" width="184" height="13" rx="3" fill="#F8FAFC"/>
+  <path d="M 40 29 C 40 86, 96 96, 108 120 C 96 144, 40 154, 40 211" fill="none" stroke="#F8FAFC" stroke-width="13" stroke-linecap="round"/>
+  <path d="M 200 29 C 200 86, 144 96, 132 120 C 144 144, 200 154, 200 211" fill="none" stroke="#F8FAFC" stroke-width="13" stroke-linecap="round"/>
+  <path d="M 74 80 L 166 80 L 127 117 L 113 117 Z" fill="#C81E3A"/>
+  <circle cx="120" cy="129" r="4.5" fill="#C81E3A"/>
+  <circle cx="120" cy="141" r="4" fill="#C81E3A"/>
+  <circle cx="120" cy="152" r="3.5" fill="#C81E3A"/>
+  <path d="M 54 211 Q 120 118 186 211 Z" fill="#C81E3A"/>
+</svg>

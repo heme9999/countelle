@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Countdown from '../components/Countdown.astro';
+import FestiveOrnament from '../components/FestiveOrnament.astro';
 import {
   ABOUT_ROUTE,
   HOLIDAYS_2027_ROUTE,
@@ -45,6 +46,7 @@ const featuredDaysAway = LOCALE_COPY.en.daysAwayLabel(featuredSnap.calendarDays)
     <span data-live-next-date>{featuredDate}</span> (<span data-live-days-away>{featuredDaysAway}</span>).
   </p>
 
+  <FestiveOrnament variant="auto" />
   <Countdown mode="next" locale="en" />
   <p class="countdown-context-note">
     Note: The live timer above always counts down to the next upcoming featured holiday, while full
@@ -53,7 +55,7 @@ const featuredDaysAway = LOCALE_COPY.en.daysAwayLabel(featuredSnap.calendarDays)
 
   <section aria-label="Holiday countdown directory">
     <div class="card-grid">
-      <a class="nav-card" href={TRILINGUAL_ROUTES.christmas.en}>
+      <a class="nav-card" data-card="christmas" href={TRILINGUAL_ROUTES.christmas.en}>
         <span class="nav-card-title">Christmas Day</span>
         <span class="nav-card-desc">
           Rolling live countdown to December 25 that automatically advances each year.
@@ -61,7 +63,7 @@ const featuredDaysAway = LOCALE_COPY.en.daysAwayLabel(featuredSnap.calendarDays)
         <span class="nav-card-cta">Open Christmas countdown →</span>
       </a>
 
-      <a class="nav-card" href={TRILINGUAL_ROUTES.valentines.en}>
+      <a class="nav-card" data-card="valentines" href={TRILINGUAL_ROUTES.valentines.en}>
         <span class="nav-card-title">Valentine's Day 2027</span>
         <span class="nav-card-desc">
           Live countdown to Sunday, February 14, 2027, plus weekday and week breakdowns.

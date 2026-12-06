@@ -101,7 +101,7 @@ const theme = featured
 
   <div class="countdown-grid" aria-live="off">
     <div class="countdown-tile">
-      <span class="countdown-value" data-unit="days">{String(initialSnap.days)}</span>
+      <span class="countdown-value" data-unit="days">{String(initialSnap.calendarDays)}</span>
       <span class="countdown-unit">{copy.units.days}</span>
     </div>
     <div class="countdown-tile">
@@ -202,7 +202,7 @@ const theme = featured
       const summaryEl = root.querySelector('[data-countdown-summary]');
       const badgeEl = root.querySelector('[data-countdown-badge]');
 
-      setText(daysEl, String(snap.days));
+      setText(daysEl, String(snap.calendarDays));
       setText(hoursEl, pad2(snap.hours));
       setText(minsEl, pad2(snap.minutes));
       setText(secsEl, pad2(snap.seconds));

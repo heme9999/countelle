@@ -1,5 +1,8 @@
 ---
 import '../styles/global.css';
+import '../styles/festive.css';
+import FestiveChrome from '../components/FestiveChrome.astro';
+import { getBuildReferenceDate, resolveFeaturedHoliday } from '../lib/countdown';
 import {
   ABOUT_ROUTE,
   CONTACT_ROUTE,
@@ -52,6 +55,19 @@ const currentPath = Astro.url.pathname;
 const isSingleLangPage = routeGroup in EN_ONLY_ROUTES;
 const showLangSwitcher = !(hideLangSwitcher ?? isSingleLangPage);
 
+const festiveTheme: 'christmas' | 'valentines' | 'none' =
+  routeGroup === 'christmas'
+    ? 'christmas'
+    : routeGroup === 'valentines'
+      ? 'valentines'
+      : routeGroup === 'home'
+        ? resolveFeaturedHoliday(getBuildReferenceDate()).key
+        : 'none';
+const festivePage: 'christmas' | 'valentines' | 'home' | 'none' =
+  routeGroup === 'christmas' || routeGroup === 'valentines' || routeGroup === 'home'
+    ? routeGroup
+    : 'none';
+
 const navLinks = [
   { href: TRILINGUAL_ROUTES.home[locale], label: copy.homeLabel },
   { href: TRILINGUAL_ROUTES.christmas[locale], label: copy.christmasLabel },
@@ -76,23 +92,33 @@ const switchTargets: { code: Locale; label: string; href: string }[] =
       ];
 ---
 <!doctype html>
-<html lang={copy.langAttr}>
+<html lang={copy.langAttr} data-festive={festiveTheme} data-festive-page={festivePage}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {routeGroup === 'home' && (
+      <script is:inline>
+        (function () {
+          var d = new Date();
+          var m = d.getMonth() + 1;
+          var day = d.getDate();
+          var theme = m === 12 && day <= 25 ? 'christmas' : m === 12 || m === 1 || (m === 2 && day <= 14) ? 'valentines' : 'christmas';
+          document.documentElement.dataset.festive = theme;
+        })();
+      </script>
+    )}
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#be123c" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1120" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b1120" />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     {!noindex && <link rel="canonical" href={canonical} />}
     {hreflangLinks.map((alt) => (
       <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
     ))}
-    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" href="/favicon-dark.ico" sizes="16x16 32x32 48x48 64x64" />
+    <link rel="icon" type="image/svg+xml" href="/countelle-favicon-dark.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-dark.png" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Countelle" />
     <meta property="og:title" content={title} />
@@ -111,6 +137,7 @@ const switchTargets: { code: Locale; label: string; href: string }[] =
     ))}
   </head>
   <body>
+    {festiveTheme !== 'none' && <FestiveChrome position="particles" />}
     <a class="skip-link" href="#main-content">{copy.skipToContent}</a>
     <header class="site-header">
       <div class="shell header-inner">
@@ -174,9 +201,11 @@ const switchTargets: { code: Locale; label: string; href: string }[] =
         </div>
       </div>
     </header>
+    {festiveTheme !== 'none' && <FestiveChrome position="lights" />}
     <main id="main-content" class="shell">
       <slot />
     </main>
+    {festiveTheme !== 'none' && <FestiveChrome position="scenery" />}
     <footer class="site-footer">
       <div class="shell footer-inner">
         <div>

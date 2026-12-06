@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Countdown from '../../../components/Countdown.astro';
+import FestiveOrnament from '../../../components/FestiveOrnament.astro';
 import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
 import { HOLIDAYS_2027_ROUTE, LOCALE_COPY, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
 import {
@@ -100,6 +101,7 @@ const faqSchema = {
     aquí abajo.
   </p>
 
+  <FestiveOrnament variant="valentines" />
   <Countdown
     mode="valentines"
     locale="es"

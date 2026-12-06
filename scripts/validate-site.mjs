@@ -88,11 +88,14 @@ function stripTags(html) {
 
 // 0. Required static public assets in dist/
 for (const asset of [
+  'favicon-dark.ico',
+  'countelle-favicon-dark.svg',
+  'apple-touch-icon-dark.png',
+  'countelle-logo-hourglass-dark.svg',
   'favicon.ico',
   'favicon.svg',
   'apple-touch-icon.png',
   'logo.png',
-  'countelle-logo-hourglass.svg',
   'og/og-default.png',
   'og/og-valentines.png',
   'og/og-christmas.png',
@@ -210,9 +213,12 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
     h1s.set(h1Text, route);
   }
 
-  // No AdSense or GA4
+  // No AdSense or GA4; no navy-outline hourglass logo on dark site
   if (/googlesyndication|adsbygoogle|gtag\(|googletagmanager/i.test(html)) {
     failures.push(`${route}: forbidden AdSense or GA4 snippet detected`);
+  }
+  if (/countelle-logo-hourglass\.svg/i.test(html)) {
+    failures.push(`${route}: forbidden navy-outline countelle-logo-hourglass.svg referenced on dark site`);
   }
 
   // Internal link validation
@@ -463,6 +469,12 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
     );
     if (!summaryText) {
       failures.push(`${route}: empty [data-countdown-summary] in static HTML`);
+    } else {
+      const daysTile = html.match(/data-unit="days"[^>]*>(\d+)</i)?.[1];
+      const summaryDays = summaryText.match(/^(\d+)\s+/i)?.[1];
+      if (daysTile && summaryDays && daysTile !== summaryDays) {
+        failures.push(`${route}: Days tile (${daysTile}) does not match summary calendar days (${summaryDays})`);
+      }
     }
   }
 

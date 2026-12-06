@@ -1,0 +1,45 @@
+---
+interface Props {
+  variant: 'christmas' | 'valentines' | 'auto';
+}
+
+const { variant } = Astro.props;
+---
+{(variant === 'christmas' || variant === 'auto') && (
+  <div class="ornament-strip ornament-strip--christmas" aria-hidden="true">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2l2.6 6.2L21 9l-4.9 4.2 1.5 6.4L12 16.2 6.4 19.6l1.5-6.4L3 9l6.4-.8L12 2z" fill="#C9A227" />
+    </svg>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <rect x="9.5" y="2.5" width="5" height="3" rx="1" fill="#C9A227" />
+      <circle cx="12" cy="13.5" r="7.5" fill="#C81E3A" />
+      <path d="M7.5 11.5c1.5-2.2 4.5-2.8 7-1.4" stroke="#F7F3E8" stroke-width="1.4" stroke-linecap="round" opacity="0.65" />
+    </svg>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F7F3E8" stroke-width="1.7" stroke-linecap="round">
+      <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1" />
+      <path d="M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5M4.5 9.5L7 12l-2.5 2.5M19.5 9.5L17 12l2.5 2.5" />
+    </svg>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <rect x="9.5" y="2.5" width="5" height="3" rx="1" fill="#C9A227" />
+      <circle cx="12" cy="13.5" r="7.5" fill="#14532D" stroke="#C9A227" stroke-width="1.2" />
+      <path d="M6.5 14h11" stroke="#C9A227" stroke-width="1.4" stroke-linecap="round" />
+    </svg>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2l2.6 6.2L21 9l-4.9 4.2 1.5 6.4L12 16.2 6.4 19.6l1.5-6.4L3 9l6.4-.8L12 2z" fill="#C9A227" />
+    </svg>
+  </div>
+)}
+
+{(variant === 'valentines' || variant === 'auto') && (
+  <div class="ornament-strip ornament-strip--valentines" aria-hidden="true">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="#E8A0B0">
+      <path d="M12 21s-7-4.5-9.3-8.6C.8 9 2.4 5 6.2 5c2.2 0 3.7 1.2 4.8 2.6C12.1 6.2 13.6 5 15.8 5c3.8 0 5.4 4 3.5 7.4C19 16.5 12 21 12 21z" />
+    </svg>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="#C81E3A">
+      <path d="M12 21s-7-4.5-9.3-8.6C.8 9 2.4 5 6.2 5c2.2 0 3.7 1.2 4.8 2.6C12.1 6.2 13.6 5 15.8 5c3.8 0 5.4 4 3.5 7.4C19 16.5 12 21 12 21z" />
+    </svg>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="#F6C6D3">
+      <path d="M12 21s-7-4.5-9.3-8.6C.8 9 2.4 5 6.2 5c2.2 0 3.7 1.2 4.8 2.6C12.1 6.2 13.6 5 15.8 5c3.8 0 5.4 4 3.5 7.4C19 16.5 12 21 12 21z" />
+    </svg>
+  </div>
+)}

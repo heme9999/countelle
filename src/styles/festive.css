@@ -1,0 +1,273 @@
+/* Festive Layer on Dark Theme (§1–§8) */
+
+/* Stacking order: particles fixed behind all text */
+.site-header,
+main,
+.site-footer,
+.winter-scenery,
+.string-lights {
+  position: relative;
+  z-index: 2;
+}
+
+.festive-particles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.festive-particle {
+  position: absolute;
+  will-change: transform;
+}
+
+.festive-particle--christmas {
+  top: -12px;
+  border-radius: 50%;
+  background: #ffffff;
+  animation: snow-fall linear infinite;
+}
+
+.festive-particle--valentines {
+  bottom: -20px;
+  line-height: 1;
+  animation: heart-float linear infinite;
+}
+
+.particles-paused .festive-particle {
+  animation-play-state: paused;
+}
+
+@keyframes snow-fall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+  }
+  50% {
+    transform: translate3d(14px, 50vh, 0);
+  }
+  100% {
+    transform: translate3d(-10px, 105vh, 0);
+  }
+}
+
+@keyframes heart-float {
+  0% {
+    transform: translate3d(0, 10px, 0) scale(0.92);
+  }
+  50% {
+    transform: translate3d(-12px, -50vh, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(10px, -105vh, 0) scale(0.95);
+  }
+}
+
+/* Ornament strip visibility by active festive theme */
+.ornament-strip {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  margin-block: 0.75rem 0.25rem;
+}
+
+html[data-festive="christmas"] .ornament-strip--christmas {
+  display: flex;
+}
+
+html[data-festive="valentines"] .ornament-strip--valentines {
+  display: flex;
+}
+
+/* String lights & winter scenery only in Christmas mode */
+.string-lights,
+.winter-scenery {
+  display: none;
+  width: 100%;
+  line-height: 0;
+  pointer-events: none;
+}
+
+html[data-festive="christmas"] .string-lights,
+html[data-festive="christmas"] .winter-scenery {
+  display: block;
+}
+
+.string-lights-svg {
+  width: 100%;
+  height: 44px;
+  display: block;
+}
+
+.winter-scenery-svg {
+  width: 100%;
+  height: 64px;
+  display: block;
+}
+
+.bulb-glow {
+  filter: drop-shadow(0 0 6px var(--bulb-color));
+  animation: bulb-breathe 3.8s ease-in-out infinite;
+  animation-delay: var(--bulb-delay, 0s);
+}
+
+@keyframes bulb-breathe {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ===========================
+   Christmas Mode (§2 & §3)
+   =========================== */
+html[data-festive="christmas"] body {
+  background-color: #0b1120;
+  background-image:
+    radial-gradient(1.5px 1.5px at 8% 12%, rgba(255, 255, 255, 0.55) 50%, transparent 100%),
+    radial-gradient(1px 1px at 22% 28%, rgba(255, 255, 255, 0.4) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 36% 9%, rgba(247, 243, 232, 0.5) 50%, transparent 100%),
+    radial-gradient(1px 1px at 51% 22%, rgba(255, 255, 255, 0.35) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 67% 14%, rgba(255, 255, 255, 0.5) 50%, transparent 100%),
+    radial-gradient(1px 1px at 79% 31%, rgba(247, 243, 232, 0.45) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 91% 16%, rgba(255, 255, 255, 0.55) 50%, transparent 100%),
+    radial-gradient(1px 1px at 14% 62%, rgba(255, 255, 255, 0.35) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 84% 58%, rgba(255, 255, 255, 0.4) 50%, transparent 100%),
+    radial-gradient(1px 1px at 44% 74%, rgba(247, 243, 232, 0.35) 50%, transparent 100%);
+  background-attachment: fixed;
+}
+
+html[data-festive="christmas"] h1 {
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", ui-serif, serif;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+}
+
+html[data-festive="christmas"] .countdown-card {
+  background: #6b1f2a;
+  border: 2px solid #c9a227;
+  box-shadow:
+    0 18px 40px -14px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(201, 162, 39, 0.25) inset;
+}
+
+html[data-festive="christmas"] .countdown-badge {
+  background: #14532d;
+  color: #f3d36b;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+}
+
+html[data-festive="christmas"] .countdown-target-date {
+  color: #f7f3e8;
+}
+
+html[data-festive="christmas"] .countdown-tile {
+  background: rgba(11, 17, 32, 0.68);
+  border: 1px solid rgba(201, 162, 39, 0.45);
+}
+
+html[data-festive="christmas"] .countdown-value {
+  color: #ffffff;
+}
+
+html[data-festive="christmas"] .countdown-unit {
+  color: #e5c158;
+}
+
+html[data-festive="christmas"] .countdown-summary {
+  color: #f7f3e8;
+}
+
+/* Homepage cards in Christmas mode (§2) */
+html[data-festive="christmas"] .nav-card[data-card="christmas"] {
+  background: rgba(107, 31, 42, 0.38);
+  border: 2px solid #14532d;
+}
+
+html[data-festive="christmas"] .nav-card[data-card="christmas"] .nav-card-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  margin-block-start: 0.75rem;
+  padding: 0.52rem 1rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #c81e3a 0%, #e11d48 58%, #ec4899 100%);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 6px 16px -4px rgba(200, 30, 58, 0.5);
+}
+
+html[data-festive="christmas"] .nav-card[data-card="valentines"] {
+  border: 1px solid #c2708a;
+}
+
+/* /christmas/ dedicated page treatments (§3) */
+html[data-festive="christmas"][data-festive-page="christmas"] main h2 {
+  border-block-start: 1px solid rgba(201, 162, 39, 0.35);
+  padding-block-start: 1.4rem;
+}
+
+html[data-festive="christmas"][data-festive-page="christmas"] thead,
+html[data-festive="christmas"][data-festive-page="christmas"] thead th {
+  background: #14532d;
+  color: #ffffff;
+}
+
+/* ===========================
+   Valentine's Mode (§4)
+   =========================== */
+html[data-festive="valentines"] .countdown-card {
+  background: linear-gradient(180deg, rgba(46, 17, 36, 0.92), rgba(24, 15, 31, 0.95));
+  border: 1.5px solid rgba(232, 160, 176, 0.5);
+}
+
+html[data-festive="valentines"] .countdown-badge {
+  background: #c81e3a;
+  color: #ffffff;
+}
+
+html[data-festive="valentines"] .countdown-target-date {
+  color: #f6c6d3;
+}
+
+html[data-festive="valentines"] .countdown-tile {
+  background: rgba(11, 17, 32, 0.65);
+  border: 1px solid rgba(232, 160, 176, 0.32);
+}
+
+html[data-festive="valentines"] .countdown-value {
+  color: #ffffff;
+}
+
+html[data-festive="valentines"] .countdown-unit {
+  color: #e8a0b0;
+}
+
+html[data-festive="valentines"] .countdown-summary {
+  color: #f6c6d3;
+}
+
+html[data-festive="valentines"] .nav-card[data-card="valentines"] {
+  background: rgba(200, 30, 58, 0.16);
+  border: 2px solid #c81e3a;
+}
+
+/* Reduced motion: particles off, bulb glow static (§2, §5, §8) */
+@media (prefers-reduced-motion: reduce) {
+  .festive-particles {
+    display: none;
+  }
+  .bulb-glow {
+    animation: none;
+    opacity: 0.95;
+  }
+}

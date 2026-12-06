@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Countdown from '../../../components/Countdown.astro';
+import FestiveOrnament from '../../../components/FestiveOrnament.astro';
 import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
 import { HOLIDAYS_2027_ROUTE, LOCALE_COPY, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
 import {
@@ -99,6 +100,7 @@ const faqSchema = {
     <strong data-live-days-remaining>{daysRemainingText}</strong>. Suivez le décompte seconde par seconde ci-dessous.
   </p>
 
+  <FestiveOrnament variant="christmas" />
   <Countdown
     mode="christmas"
     locale="fr"
