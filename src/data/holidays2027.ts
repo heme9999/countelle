@@ -1,6 +1,14 @@
 import {
   EASTER_ROUTE,
+  HALLOWEEN_ROUTE,
+  INDEPENDENCE_DAY_ROUTE,
+  JUNETEENTH_ROUTE,
+  LABOR_DAY_ROUTE,
+  MEMORIAL_DAY_ROUTE,
+  MLK_DAY_ROUTE,
   MOTHERS_DAY_ROUTE,
+  PRESIDENTS_DAY_ROUTE,
+  ST_PATRICKS_DAY_ROUTE,
   THANKSGIVING_ROUTE,
   TRILINGUAL_ROUTES,
 } from '../lib/i18n';
@@ -33,6 +41,7 @@ export const HOLIDAYS_2027: readonly Holiday2027[] = [
     formattedDate: 'January 18, 2027',
     category: 'Federal',
     rule: 'Third Monday in January',
+    href: MLK_DAY_ROUTE,
   },
   {
     isoDate: '2027-02-14',
@@ -50,6 +59,7 @@ export const HOLIDAYS_2027: readonly Holiday2027[] = [
     formattedDate: 'February 15, 2027',
     category: 'Federal',
     rule: 'Third Monday in February',
+    href: PRESIDENTS_DAY_ROUTE,
   },
   {
     isoDate: '2027-03-17',
@@ -58,6 +68,7 @@ export const HOLIDAYS_2027: readonly Holiday2027[] = [
     formattedDate: 'March 17, 2027',
     category: 'Observance',
     rule: 'Fixed: March 17',
+    href: ST_PATRICKS_DAY_ROUTE,
   },
   {
     isoDate: '2027-03-28',
@@ -84,6 +95,7 @@ export const HOLIDAYS_2027: readonly Holiday2027[] = [
     formattedDate: 'May 31, 2027',
     category: 'Federal',
     rule: 'Last Monday in May',
+    href: MEMORIAL_DAY_ROUTE,
   },
   {
     isoDate: '2027-06-19',
@@ -93,6 +105,7 @@ export const HOLIDAYS_2027: readonly Holiday2027[] = [
     category: 'Federal',
     rule: 'Fixed: June 19',
     observedNote: 'Federal observed: Friday, June 18',
+    href: JUNETEENTH_ROUTE,
   },
   {
     isoDate: '2027-06-20',
@@ -110,6 +123,7 @@ export const HOLIDAYS_2027: readonly Holiday2027[] = [
     category: 'Federal',
     rule: 'Fixed: July 4',
     observedNote: 'Federal observed: Monday, July 5',
+    href: INDEPENDENCE_DAY_ROUTE,
   },
   {
     isoDate: '2027-09-06',
@@ -118,6 +132,7 @@ export const HOLIDAYS_2027: readonly Holiday2027[] = [
     formattedDate: 'September 6, 2027',
     category: 'Federal',
     rule: 'First Monday in September',
+    href: LABOR_DAY_ROUTE,
   },
   {
     isoDate: '2027-10-11',
@@ -134,6 +149,7 @@ export const HOLIDAYS_2027: readonly Holiday2027[] = [
     formattedDate: 'October 31, 2027',
     category: 'Observance',
     rule: 'Fixed: October 31',
+    href: HALLOWEEN_ROUTE,
   },
   {
     isoDate: '2027-11-11',

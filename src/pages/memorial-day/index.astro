@@ -1,0 +1,189 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Countdown from '../../components/Countdown.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import UpcomingDatesTable from '../../components/UpcomingDatesTable.astro';
+import { buildRuleHolidayPage } from '../../lib/holidayPage';
+import {
+  FEDERAL_OBSERVED_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  JUNETEENTH_ROUTE,
+  MEMORIAL_DAY_ROUTE,
+  MOTHERS_DAY_ROUTE,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
+
+const faqs: FaqItem[] = [
+  {
+    question: 'When is Memorial Day 2027?',
+    answer:
+      'Memorial Day 2027 falls on Monday, May 31, 2027, the last Monday in May. In 2028 it falls on Monday, May 29.',
+  },
+  {
+    question: 'What is the difference between Memorial Day and Veterans Day?',
+    answer:
+      'Memorial Day honors the men and women who died while serving in the US armed forces. Veterans Day, on November 11, honors everyone who has served, living or deceased.',
+  },
+  {
+    question: 'What is the National Moment of Remembrance?',
+    answer:
+      'Under the National Moment of Remembrance Act of 2000, Americans are asked to pause for one minute at 3:00 p.m. local time on Memorial Day to honor those who died in military service.',
+  },
+  {
+    question: 'Why is the flag flown at half-staff only until noon?',
+    answer:
+      'On Memorial Day the US flag is raised briskly to the top of the staff, lowered to half-staff until noon to honor the fallen, and then raised to full staff for the rest of the day to honor living veterans and the nation they defended.',
+  },
+  {
+    question: 'Is Memorial Day a federal holiday?',
+    answer:
+      'Yes. Memorial Day, defined as the last Monday in May, is one of the eleven federal holidays in 5 U.S.C. § 6103(a). Federal offices, the Federal Reserve Banks, the stock market, and the US Postal Service are closed.',
+  },
+  {
+    question: 'What was Memorial Day originally called?',
+    answer:
+      'It was originally called Decoration Day, because people decorated the graves of Civil War dead with flowers. "Memorial Day" gradually became the common name and was made the official federal name in 1967.',
+  },
+];
+
+const page = buildRuleHolidayPage({
+  key: 'memorial-day',
+  route: MEMORIAL_DAY_ROUTE,
+  appName: 'Countelle Memorial Day Countdown',
+  breadcrumbName: 'Memorial Day',
+  faqs,
+});
+
+const title = 'How Many Days Until Memorial Day?';
+const description = `Live countdown to Memorial Day, the last Monday in May (next: ${page.nextDateShort}). Days left, ${page.firstTableYear}–${page.lastTableYear} dates, the 3 p.m. moment, and history.`;
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="memorialDay"
+  hideLangSwitcher={true}
+  jsonLd={page.jsonLd}
+>
+  <h1>How Many Days Until Memorial Day?</h1>
+  <p class="lead">
+    Memorial Day falls on the <strong>last Monday in May</strong>, arriving next on{' '}
+    <strong><span data-live-next-date>{page.nextDateText}</span></strong>. In your local time zone,{' '}
+    <strong data-live-days-remaining>{page.daysRemainingText}</strong>.
+  </p>
+
+  <Countdown mode="memorial-day" locale="en" badgeLabel="Memorial Day Countdown" initialTargetText={page.nextDateText} />
+
+  <h2>Memorial Day Countdown</h2>
+  <p>
+    The countdown above runs to 12:00:00 AM on the last Monday in May in your own time zone and moves
+    to the following year once the holiday is over. It counts to the start of the day, so the timer
+    reaches zero just as the long weekend's final day begins.
+  </p>
+  <p>
+    In 2027, May 31 falls on a Monday, which makes <strong>Monday, May 31, 2027</strong> both the
+    last Monday of the month and the latest date Memorial Day can ever occur. The holiday weekend runs
+    from Saturday, May 29 through Monday, May 31, and June begins the very next day.
+  </p>
+
+  <h2>How the Last-Monday Rule Works</h2>
+  <p>
+    Unlike most Monday holidays, which are defined as the first, second, or third Monday of a month,
+    Memorial Day is tied to the <strong>last</strong> Monday of May. May has 31 days, so its last
+    Monday always falls between <strong>May 25 and May 31</strong>. In years when May has five
+    Mondays—as in 2027, with Mondays on May 3, 10, 17, 24, and 31—Memorial Day is the fifth Monday,
+    not the fourth.
+  </p>
+  <p>
+    The rule comes from the <strong>Uniform Monday Holiday Act</strong> of 1968, which took effect
+    in 1971 and moved Memorial Day from its traditional fixed date of May 30 to a Monday. It is now
+    listed in <a href={FEDERAL_OBSERVED_ROUTE}>5 U.S.C. § 6103(a)</a> as "Memorial Day, the last
+    Monday in May," and because it is always a Monday, there is never a separate observed date.
+  </p>
+
+  <h2>Upcoming Memorial Day Dates</h2>
+  <p>
+    The next Memorial Day falls on a <strong><span data-live-next-weekday>{page.nextWeekday}</span></strong>{' '}
+    (<span data-live-next-date>{page.nextDateText}</span>). Over the next five years the date steps
+    back from the end of the month toward its earliest possible day:
+  </p>
+  <UpcomingDatesTable
+    captionId="memorial-years-caption"
+    caption="Upcoming Memorial Day Dates"
+    rows={page.upcomingYears}
+    renderedFrom={page.firstTableYear}
+  />
+
+  <h2>From Decoration Day to Memorial Day</h2>
+  <p>
+    The holiday grew out of the Civil War, which claimed more lives than any other conflict in US
+    history. In the years after the war, communities in both the North and the South began setting
+    aside a spring day to decorate soldiers' graves with flowers. On May 5, 1868, General John A.
+    Logan, leader of a Union veterans' organization, called for a nationwide <strong>Decoration
+    Day</strong>, and the first large observance took place on May 30, 1868 at Arlington National
+    Cemetery.
+  </p>
+  <p>
+    Many towns claim to have held the first observance. In 1966, a federal proclamation recognized
+    Waterloo, New York, which held a community-wide ceremony in 1866, as the official birthplace of
+    Memorial Day. After World War I, the day expanded to honor Americans who died in every war, and
+    "Memorial Day" became the official federal name in 1967.
+  </p>
+
+  <h2>How Memorial Day Is Observed</h2>
+  <ul>
+    <li>
+      <strong>National Moment of Remembrance:</strong> at <strong>3:00 p.m. local time</strong>,
+      Americans are asked to pause for one minute of silence, under a law passed in 2000.
+    </li>
+    <li>
+      <strong>Half-staff until noon:</strong> the flag flies at half-staff from sunrise until noon,
+      then is raised to full staff for the rest of the day.
+    </li>
+    <li>
+      <strong>Arlington National Cemetery:</strong> before the holiday, service members place a
+      small American flag at each of the hundreds of thousands of graves in the cemetery, and the
+      President or another senior official traditionally lays a wreath at the Tomb of the Unknown
+      Soldier.
+    </li>
+    <li>
+      <strong>Poppies:</strong> red poppies, inspired by the World War I poem "In Flanders Fields,"
+      are worn and distributed in honor of the fallen.
+    </li>
+  </ul>
+
+  <h2>What Is Closed on Memorial Day?</h2>
+  <p>
+    As a federal holiday, Memorial Day closes non-essential federal offices, the Federal Reserve
+    Banks, and most bank branches. The New York Stock Exchange and Nasdaq do not trade, and the US
+    Postal Service does not deliver regular mail. Most schools that are still in session close, and
+    many public pools, parks, and beaches open for the season over the holiday weekend, which is
+    widely treated as the unofficial start of summer.
+  </p>
+
+  <h2>Memorial Day vs. Veterans Day</h2>
+  <p>
+    The two holidays are often confused. <strong>Memorial Day</strong> is a day of mourning for
+    those who died in military service. <strong>Veterans Day</strong>, held on November 11, thanks
+    all veterans who served, including the living. A simple way to remember it: Memorial Day is for
+    remembering the fallen; Veterans Day is for thanking those who served.
+  </p>
+
+  <h2>How Many Weeks Until Memorial Day?</h2>
+  <p>
+    From today's local date, there are <strong><span data-live-weeks>{page.weeksText}</span></strong>{' '}
+    left until the next Memorial Day. It comes two to three weeks after{' '}
+    <a href={MOTHERS_DAY_ROUTE}>Mother's Day</a>, and the next federal holiday after it is{' '}
+    <a href={JUNETEENTH_ROUTE}>Juneteenth</a> on June 19.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Frequently Asked Questions" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+    <a href={MOTHERS_DAY_ROUTE}>Mother's Day Countdown</a>
+    <a href={JUNETEENTH_ROUTE}>Juneteenth Countdown</a>
+    <a href={FEDERAL_OBSERVED_ROUTE}>Federal Observed Rules</a>
+  </div>
+</BaseLayout>

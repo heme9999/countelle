@@ -11,7 +11,15 @@
     "mothersDay": "/mothers-day/",
     "thanksgiving": "/thanksgiving/",
     "federalObserved": "/federal-holidays-observed-rules/",
-    "howCountdownsWork": "/how-holiday-countdowns-work/"
+    "howCountdownsWork": "/how-holiday-countdowns-work/",
+    "mlkDay": "/martin-luther-king-jr-day/",
+    "presidentsDay": "/presidents-day/",
+    "stPatricksDay": "/st-patricks-day/",
+    "memorialDay": "/memorial-day/",
+    "juneteenth": "/juneteenth/",
+    "independenceDay": "/independence-day/",
+    "laborDay": "/labor-day/",
+    "halloween": "/halloween/"
   },
   "trilingualRoutes": {
     "home": {
@@ -49,6 +57,14 @@
     "/easter/",
     "/mothers-day/",
     "/thanksgiving/",
+    "/martin-luther-king-jr-day/",
+    "/presidents-day/",
+    "/st-patricks-day/",
+    "/memorial-day/",
+    "/juneteenth/",
+    "/independence-day/",
+    "/labor-day/",
+    "/halloween/",
     "/federal-holidays-observed-rules/",
     "/how-holiday-countdowns-work/",
     "/fr/",

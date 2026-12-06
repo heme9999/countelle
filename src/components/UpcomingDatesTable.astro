@@ -1,0 +1,43 @@
+---
+import type { HolidayYearRow } from '../lib/countdown';
+
+interface Props {
+  captionId: string;
+  caption: string;
+  rows: readonly HolidayYearRow[];
+  renderedFrom: number;
+  noteHeading?: string;
+}
+
+const { captionId, caption, rows, renderedFrom, noteHeading = 'Federal status' } = Astro.props;
+---
+<div class="table-wrapper" tabindex="0" role="region" aria-labelledby={captionId}>
+  <table>
+    <caption id={captionId}>{caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col">Year</th>
+        <th scope="col">Date</th>
+        <th scope="col">Day of Week</th>
+        <th scope="col">{noteHeading}</th>
+      </tr>
+    </thead>
+    <tbody
+      data-upcoming-holiday-table
+      data-rendered-from={String(renderedFrom)}
+      data-col-year="Year"
+      data-col-date="Date"
+      data-col-day="Day of Week"
+      data-col-note={noteHeading}
+    >
+      {rows.map((row) => (
+        <tr>
+          <th scope="row" data-label="Year">{row.year}</th>
+          <td data-label="Date">{row.formattedDate}</td>
+          <td data-label="Day of Week">{row.weekday}</td>
+          <td data-label={noteHeading}>{row.note}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

@@ -482,3 +482,114 @@ export function getUpcomingMovableHolidayYears(
 
   return rows;
 }
+
+/**
+ * Computes the last occurrence of a weekday (0=Sun..6=Sat) in a month,
+ * e.g. Memorial Day = last Monday in May.
+ */
+export function computeLastWeekdayOfMonth(
+  year: number,
+  month: number,
+  utcWeekday: number,
+): PlainDateParts {
+  const daysInMonth = new Date(Date.UTC(year, month, 0, 12, 0, 0)).getUTCDate();
+  const lastWeekday = new Date(Date.UTC(year, month - 1, daysInMonth, 12, 0, 0)).getUTCDay();
+  const offset = (lastWeekday - utcWeekday + 7) % 7;
+  return { year, month, day: daysInMonth - offset };
+}
+
+export type HolidayRule =
+  | { kind: 'fixed'; month: number; day: number }
+  | { kind: 'nth'; month: number; weekday: number; nth: number }
+  | { kind: 'last'; month: number; weekday: number };
+
+export interface RuleHoliday {
+  rule: HolidayRule;
+  /** True for statutory US federal holidays under 5 U.S.C. § 6103. */
+  federal: boolean;
+}
+
+export type RuleHolidayKey =
+  | 'mlk-day'
+  | 'presidents-day'
+  | 'st-patricks-day'
+  | 'memorial-day'
+  | 'juneteenth'
+  | 'independence-day'
+  | 'labor-day'
+  | 'halloween';
+
+export const RULE_HOLIDAYS: Record<RuleHolidayKey, RuleHoliday> = {
+  'mlk-day': { rule: { kind: 'nth', month: 1, weekday: 1, nth: 3 }, federal: true },
+  'presidents-day': { rule: { kind: 'nth', month: 2, weekday: 1, nth: 3 }, federal: true },
+  'st-patricks-day': { rule: { kind: 'fixed', month: 3, day: 17 }, federal: false },
+  'memorial-day': { rule: { kind: 'last', month: 5, weekday: 1 }, federal: true },
+  juneteenth: { rule: { kind: 'fixed', month: 6, day: 19 }, federal: true },
+  'independence-day': { rule: { kind: 'fixed', month: 7, day: 4 }, federal: true },
+  'labor-day': { rule: { kind: 'nth', month: 9, weekday: 1, nth: 1 }, federal: true },
+  halloween: { rule: { kind: 'fixed', month: 10, day: 31 }, federal: false },
+};
+
+export function isRuleHolidayKey(value: string): value is RuleHolidayKey {
+  return Object.prototype.hasOwnProperty.call(RULE_HOLIDAYS, value);
+}
+
+export function computeHolidayRuleDate(rule: HolidayRule, year: number): PlainDateParts {
+  if (rule.kind === 'fixed') return { year, month: rule.month, day: rule.day };
+  if (rule.kind === 'nth') return computeNthWeekdayOfMonth(year, rule.month, rule.weekday, rule.nth);
+  return computeLastWeekdayOfMonth(year, rule.month, rule.weekday);
+}
+
+export function resolveHolidayRuleTarget(rule: HolidayRule, now: Date = new Date()): PlainDateParts {
+  const today = getLocalPlainDate(now);
+  const candidate = computeHolidayRuleDate(rule, today.year);
+  if (comparePlainDates(today, candidate) <= 0) {
+    return candidate;
+  }
+  return computeHolidayRuleDate(rule, today.year + 1);
+}
+
+/**
+ * Federal in-lieu-of rule (5 U.S.C. § 6103(b) and Executive Order 11582):
+ * a Saturday holiday is observed the preceding Friday, a Sunday holiday the following Monday.
+ */
+export function computeFederalObservedDate(parts: PlainDateParts): PlainDateParts {
+  const utc = new Date(Date.UTC(parts.year, parts.month - 1, parts.day, 12, 0, 0));
+  const weekday = utc.getUTCDay();
+  const shift = weekday === 6 ? -1 : weekday === 0 ? 1 : 0;
+  if (shift === 0) return parts;
+  const shifted = new Date(utc.getTime() + shift * 86_400_000);
+  return { year: shifted.getUTCFullYear(), month: shifted.getUTCMonth() + 1, day: shifted.getUTCDate() };
+}
+
+function describeRuleHolidayYear(holiday: RuleHoliday, parts: PlainDateParts): string {
+  const weekday = new Date(Date.UTC(parts.year, parts.month - 1, parts.day, 12, 0, 0)).getUTCDay();
+  if (!holiday.federal) {
+    return weekday === 0 || weekday === 6 ? 'Weekend · not a federal holiday' : 'Weekday · not a federal holiday';
+  }
+  const observed = computeFederalObservedDate(parts);
+  if (observed === parts) return 'Federal holiday · no weekend shift';
+  const label = new Intl.DateTimeFormat('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(observed.year, observed.month - 1, observed.day, 12, 0, 0)));
+  return `Weekend · federal observed ${label}`;
+}
+
+export function getUpcomingRuleHolidayYears(
+  key: RuleHolidayKey,
+  firstTargetYear: number,
+  count: number,
+  locale: Locale,
+): HolidayYearRow[] {
+  const holiday = RULE_HOLIDAYS[key];
+  return getUpcomingMovableHolidayYears(
+    (y) => computeHolidayRuleDate(holiday.rule, y),
+    firstTargetYear,
+    count,
+    locale,
+    (_year, parts) => describeRuleHolidayYear(holiday, parts),
+  );
+}

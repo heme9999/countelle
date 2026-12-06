@@ -1,0 +1,178 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Countdown from '../../components/Countdown.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import UpcomingDatesTable from '../../components/UpcomingDatesTable.astro';
+import { buildRuleHolidayPage } from '../../lib/holidayPage';
+import {
+  FEDERAL_OBSERVED_ROUTE,
+  HALLOWEEN_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  INDEPENDENCE_DAY_ROUTE,
+  LABOR_DAY_ROUTE,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
+
+const faqs: FaqItem[] = [
+  {
+    question: 'When is Labor Day 2027?',
+    answer:
+      'Labor Day 2027 falls on Monday, September 6, 2027, the first Monday in September. In 2028 it falls on Monday, September 4.',
+  },
+  {
+    question: 'What is the earliest and latest date for Labor Day?',
+    answer:
+      'Because it is the first Monday in September, Labor Day always falls between September 1 and September 7. The earliest date occurs when September 1 is a Monday, as in 2031.',
+  },
+  {
+    question: 'When did Labor Day become a federal holiday?',
+    answer:
+      'President Grover Cleveland signed the law making Labor Day a national holiday on June 28, 1894. Oregon had already become the first state to recognize it in 1887.',
+  },
+  {
+    question: 'Why does the US celebrate Labor Day in September instead of May 1?',
+    answer:
+      'Many countries mark International Workers\' Day on May 1, but the US holiday grew out of a September 1882 parade in New York and was fixed on the first Monday in September. Canada\'s Labour Day falls on the same day as the US holiday.',
+  },
+  {
+    question: 'Is Labor Day a federal holiday?',
+    answer:
+      'Yes. Labor Day is listed in 5 U.S.C. § 6103(a) as "Labor Day, the first Monday in September." Federal offices, the Federal Reserve Banks, the stock market, and the US Postal Service are closed.',
+  },
+  {
+    question: 'Who founded Labor Day?',
+    answer:
+      'Credit is disputed. Some historians name Peter J. McGuire of the carpenters\' union, while others point to Matthew Maguire, a machinist who served as secretary of New York\'s Central Labor Union, which organized the first Labor Day parade.',
+  },
+];
+
+const page = buildRuleHolidayPage({
+  key: 'labor-day',
+  route: LABOR_DAY_ROUTE,
+  appName: 'Countelle Labor Day Countdown',
+  breadcrumbName: 'Labor Day',
+  faqs,
+});
+
+const title = 'How Many Days Until Labor Day?';
+const description = `Live countdown to Labor Day, the first Monday in September (next: ${page.nextDateShort}). Days left, ${page.firstTableYear}–${page.lastTableYear} dates, closures, and how the holiday began.`;
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="laborDay"
+  hideLangSwitcher={true}
+  jsonLd={page.jsonLd}
+>
+  <h1>How Many Days Until Labor Day?</h1>
+  <p class="lead">
+    Labor Day falls on the <strong>first Monday in September</strong>, arriving next on{' '}
+    <strong><span data-live-next-date>{page.nextDateText}</span></strong>. In your local time zone,{' '}
+    <strong data-live-days-remaining>{page.daysRemainingText}</strong>.
+  </p>
+
+  <Countdown mode="labor-day" locale="en" badgeLabel="Labor Day Countdown" initialTargetText={page.nextDateText} />
+
+  <h2>Labor Day Countdown</h2>
+  <p>
+    The timer counts the days, hours, minutes, and seconds until 12:00:00 AM on the first Monday of
+    September in your own time zone. The day after Labor Day, it rolls ahead to the next September
+    so it can be used all year round.
+  </p>
+  <p>
+    In 2027, September 1 falls on a Wednesday, so the first Monday of the month is{' '}
+    <strong>Monday, September 6, 2027</strong>. The holiday weekend runs from Saturday, September 4
+    through Monday, September 6.
+  </p>
+
+  <h2>How the First-Monday Rule Works</h2>
+  <p>
+    Federal law lists the holiday in <a href={FEDERAL_OBSERVED_ROUTE}>5 U.S.C. § 6103(a)</a> as
+    "Labor Day, the first Monday in September." The first Monday of any month falls between the 1st
+    and the 7th, so Labor Day ranges from <strong>September 1 to September 7</strong>. Because it is
+    always a Monday, there is never a separate observed date.
+  </p>
+  <p>
+    Unlike several other Monday holidays, Labor Day was never moved by the Uniform Monday Holiday Act
+    of 1968—it had been defined as a Monday since it became a federal holiday in 1894.
+  </p>
+
+  <h2>Upcoming Labor Day Dates</h2>
+  <p>
+    The next Labor Day falls on a <strong><span data-live-next-weekday>{page.nextWeekday}</span></strong>{' '}
+    (<span data-live-next-date>{page.nextDateText}</span>). The date moves one or two days earlier
+    each year until it resets to the end of the range:
+  </p>
+  <UpcomingDatesTable
+    captionId="labor-years-caption"
+    caption="Upcoming Labor Day Dates"
+    rows={page.upcomingYears}
+    renderedFrom={page.firstTableYear}
+  />
+  <p>
+    In 2031, September 1 is a Monday, so Labor Day lands on its earliest possible date. The very next
+    year, 2032, it jumps to Monday, September 6.
+  </p>
+
+  <h2>How Labor Day Began</h2>
+  <p>
+    Labor Day grew out of the labor movement of the late nineteenth century, when many Americans
+    worked twelve-hour days, seven days a week, often in unsafe conditions. On{' '}
+    <strong>Tuesday, September 5, 1882</strong>, the Central Labor Union of New York organized a
+    parade in which about 10,000 workers took unpaid time off to march from City Hall to Union
+    Square. The union repeated the event the following year and soon proposed a permanent "workingmen's
+    holiday" on the first Monday in September.
+  </p>
+  <p>
+    Cities and states adopted the idea one by one, beginning with Oregon in 1887. In 1894, after the
+    Pullman Strike—a nationwide railroad strike that ended with federal troops and deadly
+    clashes—Congress passed a bill making Labor Day a national holiday, and President Grover Cleveland
+    signed it on <strong>June 28, 1894</strong>.
+  </p>
+
+  <h3>September vs. May Day</h3>
+  <p>
+    In much of the world, workers are honored on May 1, International Workers' Day, which itself
+    commemorates the 1886 Haymarket affair in Chicago. The United States kept its September date,
+    which was already established by the time May Day spread internationally. Canada's Labour Day
+    also falls on the first Monday in September, so the two countries share the holiday weekend.
+  </p>
+
+  <h2>What Is Closed on Labor Day?</h2>
+  <p>
+    As a federal holiday, Labor Day closes non-essential federal offices, the Federal Reserve Banks,
+    and most bank branches. The New York Stock Exchange and Nasdaq do not trade, the bond market is
+    closed, and the US Postal Service does not deliver regular mail. Many schools that start in late
+    August close for the day, while districts in some states start their school year right after the
+    holiday. Private employers set their own schedules.
+  </p>
+
+  <h2>The Unofficial End of Summer</h2>
+  <p>
+    Labor Day weekend is widely treated as the end of the summer season. Many public pools and beach
+    lifeguard services finish their seasons, college football's opening weekend usually overlaps with
+    the holiday, and it is one of the busiest travel weekends of the year. The old fashion rule
+    against wearing white after Labor Day is a lingering reminder of how strongly the holiday has
+    marked the change of seasons.
+  </p>
+
+  <h2>How Many Weeks Until Labor Day?</h2>
+  <p>
+    From today's local date, there are <strong><span data-live-weeks>{page.weeksText}</span></strong>{' '}
+    left until the next Labor Day. It is the first federal holiday after{' '}
+    <a href={INDEPENDENCE_DAY_ROUTE}>Independence Day</a>, about two months later, and it is
+    followed by Columbus Day / Indigenous Peoples' Day in October and{' '}
+    <a href={HALLOWEEN_ROUTE}>Halloween</a> on October 31.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Frequently Asked Questions" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+    <a href={INDEPENDENCE_DAY_ROUTE}>Independence Day Countdown</a>
+    <a href={HALLOWEEN_ROUTE}>Halloween Countdown</a>
+    <a href={FEDERAL_OBSERVED_ROUTE}>Federal Observed Rules</a>
+  </div>
+</BaseLayout>

@@ -1,0 +1,196 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Countdown from '../../components/Countdown.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import UpcomingDatesTable from '../../components/UpcomingDatesTable.astro';
+import { buildRuleHolidayPage } from '../../lib/holidayPage';
+import {
+  FEDERAL_OBSERVED_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  MLK_DAY_ROUTE,
+  PRESIDENTS_DAY_ROUTE,
+  ST_PATRICKS_DAY_ROUTE,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
+
+const faqs: FaqItem[] = [
+  {
+    question: "When is Presidents' Day 2027?",
+    answer:
+      "Presidents' Day 2027 falls on Monday, February 15, 2027, the third Monday of February. In 2028 it falls on Monday, February 21.",
+  },
+  {
+    question: "What is the official name of Presidents' Day?",
+    answer:
+      'The federal holiday is legally named "Washington\'s Birthday" in 5 U.S.C. § 6103(a). "Presidents\' Day" is the popular name used by many states, schools, and calendars, but Congress has never formally renamed the federal holiday.',
+  },
+  {
+    question: "Does Presidents' Day ever fall on Washington's actual birthday?",
+    answer:
+      "No. George Washington was born on February 22, 1732, but the third Monday in February can only fall between February 15 and February 21, so the federal holiday never lands on his birthday.",
+  },
+  {
+    question: "Is Presidents' Day a federal holiday?",
+    answer:
+      "Yes. Washington's Birthday is one of the eleven permanent US federal holidays. Federal offices, the Federal Reserve Banks, and the New York Stock Exchange close, and the US Postal Service does not deliver regular mail.",
+  },
+  {
+    question: "Does Presidents' Day honor Abraham Lincoln?",
+    answer:
+      'Federally, the holiday honors George Washington only. Some states use names such as "Washington-Lincoln Day" or combine Washington with other figures, which is why the holiday is widely understood as a day honoring all US presidents.',
+  },
+  {
+    question: "Why is the Presidents' Day weekend special in 2027?",
+    answer:
+      "Valentine's Day 2027 falls on Sunday, February 14, the day before Presidents' Day, so the three-day weekend from Saturday, February 13 through Monday, February 15 includes both occasions.",
+  },
+];
+
+const page = buildRuleHolidayPage({
+  key: 'presidents-day',
+  route: PRESIDENTS_DAY_ROUTE,
+  appName: "Countelle Presidents' Day Countdown",
+  breadcrumbName: "Presidents' Day",
+  faqs,
+});
+
+const title = "How Many Days Until Presidents' Day?";
+const description = `Live countdown to Presidents' Day (Washington's Birthday), the third Monday in February—next on ${page.nextDateShort}. Days left, ${page.firstTableYear}–${page.lastTableYear} dates, and history.`;
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="presidentsDay"
+  hideLangSwitcher={true}
+  jsonLd={page.jsonLd}
+>
+  <h1>How Many Days Until Presidents' Day?</h1>
+  <p class="lead">
+    Presidents' Day—officially <strong>Washington's Birthday</strong>—falls on the third Monday in
+    February, arriving next on <strong><span data-live-next-date>{page.nextDateText}</span></strong>.
+    In your local time zone, <strong data-live-days-remaining>{page.daysRemainingText}</strong>.
+  </p>
+
+  <Countdown
+    mode="presidents-day"
+    locale="en"
+    badgeLabel="Presidents' Day Countdown"
+    initialTargetText={page.nextDateText}
+  />
+
+  <h2>Presidents' Day Countdown</h2>
+  <p>
+    The timer above counts the days, hours, minutes, and seconds until 12:00:00 AM on the next
+    third Monday in February in your own time zone. Once the holiday ends, it moves on to the
+    following February automatically.
+  </p>
+  <p>
+    February 1, 2027 is a Monday, so the Mondays of February 2027 fall on the 1st, 8th, and 15th.
+    That makes <strong>Monday, February 15, 2027</strong> the federal holiday—the earliest date the
+    holiday can occur. The year after swings to the other extreme: in 2028, February 1 falls on a
+    Tuesday, pushing Presidents' Day to <strong>February 21</strong>, the latest possible date.
+  </p>
+
+  <h2>Washington's Birthday vs. Presidents' Day</h2>
+  <p>
+    The name on the federal statute has never changed. Title 5, section 6103(a) of the US Code
+    lists the holiday as <strong>"Washington's Birthday, the third Monday in February."</strong>{' '}
+    The name "Presidents' Day" spread during the 1970s and 1980s through state calendars, school
+    schedules, and advertising, after the holiday moved to a Monday and began falling between
+    Lincoln's birthday (February 12) and Washington's (February 22).
+  </p>
+  <p>
+    State governments are free to name their own holidays, and many do it differently. Some
+    states use "Presidents' Day," others "Washington-Lincoln Day," and a few combine Washington
+    with other figures—Arkansas, for example, pairs the day with civil rights leader Daisy Gatson
+    Bates. For federal employees and federal holiday schedules, however, it remains Washington's
+    Birthday.
+  </p>
+
+  <h2>Why It Never Falls on February 22</h2>
+  <p>
+    George Washington was born on <strong>February 22, 1732</strong> (February 11, 1731 under the
+    Julian calendar then used in the British colonies). Congress first made his birthday a holiday
+    for federal offices in Washington, D.C. in 1879 and extended it to all federal offices in 1885,
+    and for nearly a century it was celebrated on February 22 itself.
+  </p>
+  <p>
+    The <strong>Uniform Monday Holiday Act</strong> of 1968, effective in 1971, moved the holiday
+    to the third Monday in February to create a predictable three-day weekend. The third Monday of
+    February can only fall from <strong>February 15 to February 21</strong>, so since 1971 the
+    federal holiday has never landed on Washington's actual birthday—and it never will under the
+    current rule.
+  </p>
+
+  <h2>Upcoming Presidents' Day Dates</h2>
+  <p>
+    The next Presidents' Day falls on a <strong><span data-live-next-weekday>{page.nextWeekday}</span></strong>{' '}
+    (<span data-live-next-date>{page.nextDateText}</span>). Because the holiday is always a Monday,
+    there is never a separate observed date:
+  </p>
+  <UpcomingDatesTable
+    captionId="presidents-years-caption"
+    caption="Upcoming Presidents' Day (Washington's Birthday) Dates"
+    rows={page.upcomingYears}
+    renderedFrom={page.firstTableYear}
+  />
+
+  <h2>Valentine's Day and Presidents' Day in 2027</h2>
+  <p>
+    In 2027 the two February occasions sit side by side. <a href={TRILINGUAL_ROUTES.valentines.en}>Valentine's
+    Day</a> falls on Sunday, February 14, and Presidents' Day follows on Monday, February 15, so the
+    long weekend from Saturday, February 13 through Monday, February 15 covers both. The pairing
+    only happens when February 14 is a Sunday; in 2028 the two dates are a week apart.
+  </p>
+
+  <h2>What Is Closed on Presidents' Day?</h2>
+  <ul>
+    <li>
+      <strong>Federal government:</strong> non-essential federal offices close and federal
+      employees have a paid holiday.
+    </li>
+    <li>
+      <strong>US Postal Service:</strong> post offices close and regular mail is not delivered.
+    </li>
+    <li>
+      <strong>Banks and markets:</strong> the Federal Reserve Banks close, so most banks do too, and
+      the New York Stock Exchange and Nasdaq do not trade.
+    </li>
+    <li>
+      <strong>Schools:</strong> many districts close for the day, and some schedule a full
+      "mid-winter recess" week around it.
+    </li>
+  </ul>
+  <p>
+    Private businesses set their own schedules, and many stay open as usual. Check directly with an
+    employer, bank branch, or service provider when the exact schedule matters.
+  </p>
+
+  <h2>Traditions on Washington's Birthday</h2>
+  <p>
+    Since 1896, the US Senate has marked the holiday by having one senator read aloud George
+    Washington's 1796 Farewell Address, alternating between the two parties each year. Mount Vernon,
+    Washington's Virginia estate, traditionally hosts a birthday celebration, and the city of
+    Alexandria, Virginia holds what is often described as the largest parade honoring Washington's
+    birthday.
+  </p>
+
+  <h2>How Many Weeks Until Presidents' Day?</h2>
+  <p>
+    From today's local date, there are <strong><span data-live-weeks>{page.weeksText}</span></strong>{' '}
+    left until the next Presidents' Day. It comes four or five weeks after{' '}
+    <a href={MLK_DAY_ROUTE}>Martin Luther King Jr. Day</a>, and the next widely observed date after
+    it is <a href={ST_PATRICKS_DAY_ROUTE}>St. Patrick's Day</a> on March 17.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Frequently Asked Questions" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+    <a href={MLK_DAY_ROUTE}>MLK Day Countdown</a>
+    <a href={TRILINGUAL_ROUTES.valentines.en}>Valentine's Day Countdown</a>
+    <a href={FEDERAL_OBSERVED_ROUTE}>Federal Observed Rules</a>
+  </div>
+</BaseLayout>

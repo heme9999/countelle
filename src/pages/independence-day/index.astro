@@ -1,0 +1,203 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Countdown from '../../components/Countdown.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import UpcomingDatesTable from '../../components/UpcomingDatesTable.astro';
+import { buildRuleHolidayPage } from '../../lib/holidayPage';
+import {
+  FEDERAL_OBSERVED_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  INDEPENDENCE_DAY_ROUTE,
+  JUNETEENTH_ROUTE,
+  LABOR_DAY_ROUTE,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
+
+const faqs: FaqItem[] = [
+  {
+    question: 'When is the Fourth of July 2027?',
+    answer:
+      'Independence Day is always July 4. In 2027, July 4 falls on a Sunday, so the federal holiday is observed on Monday, July 5, 2027.',
+  },
+  {
+    question: 'Is Monday, July 5, 2027 a day off?',
+    answer:
+      'For federal employees, yes: when a federal holiday falls on a Sunday, it is observed on the following Monday. The Federal Reserve Banks and the New York Stock Exchange also close on Monday, July 5, 2027, and the US Postal Service does not deliver regular mail.',
+  },
+  {
+    question: 'Why is Independence Day on July 4 and not July 2?',
+    answer:
+      'The Continental Congress voted for independence on July 2, 1776, but formally adopted the final text of the Declaration of Independence on July 4. The date printed on the Declaration, July 4, became the day Americans celebrate.',
+  },
+  {
+    question: 'Was the Declaration of Independence signed on July 4, 1776?',
+    answer:
+      'Most delegates signed the engrossed parchment copy on August 2, 1776, and a few signed even later. July 4 is the date the text was approved and first printed.',
+  },
+  {
+    question: 'Which presidents died on the Fourth of July?',
+    answer:
+      'John Adams and Thomas Jefferson both died on July 4, 1826—the 50th anniversary of the Declaration—and James Monroe died on July 4, 1831. Calvin Coolidge is the only president born on July 4, in 1872.',
+  },
+  {
+    question: 'When did July 4 become a federal holiday?',
+    answer:
+      'Congress made Independence Day a holiday for federal employees in 1870. Today it is one of the eleven permanent federal holidays listed in 5 U.S.C. § 6103(a).',
+  },
+];
+
+const page = buildRuleHolidayPage({
+  key: 'independence-day',
+  route: INDEPENDENCE_DAY_ROUTE,
+  appName: 'Countelle Fourth of July Countdown',
+  breadcrumbName: 'Independence Day',
+  faqs,
+});
+
+const title = 'How Many Days Until the Fourth of July?';
+const description = `Live countdown to Independence Day, July 4 (next: ${page.nextDateShort}). Days left, the federal observed day off, ${page.firstTableYear}–${page.lastTableYear} dates, and history.`;
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="independenceDay"
+  hideLangSwitcher={true}
+  jsonLd={page.jsonLd}
+>
+  <h1>How Many Days Until the Fourth of July?</h1>
+  <p class="lead">
+    Independence Day falls on <strong>July 4</strong> every year, arriving next on{' '}
+    <strong><span data-live-next-date>{page.nextDateText}</span></strong>. In your local time zone,{' '}
+    <strong data-live-days-remaining>{page.daysRemainingText}</strong>.
+  </p>
+
+  <Countdown
+    mode="independence-day"
+    locale="en"
+    badgeLabel="Fourth of July Countdown"
+    initialTargetText={page.nextDateText}
+  />
+
+  {page.observedText && (
+    <div class="fact-box">
+      <p>
+        <strong>Observed date:</strong> the next July 4 falls on a weekend, so the federal holiday is
+        observed on <strong>{page.observedText}</strong>.
+      </p>
+    </div>
+  )}
+
+  <h2>Fourth of July Countdown</h2>
+  <p>
+    This timer counts down to 12:00:00 AM on July 4 in your own time zone and rolls over to the
+    next year on July 5. It tracks the calendar date of Independence Day itself—the day of parades
+    and fireworks—even in years when the federal day off moves to a Friday or Monday.
+  </p>
+  <p>
+    In 2027, July 4 is a <strong>Sunday</strong>. Celebrations stay on Sunday, July 4, while the
+    paid federal holiday moves to <strong>Monday, July 5, 2027</strong>. That creates a three-day
+    weekend from Saturday, July 3 through Monday, July 5 for federal workers and for most employers
+    that follow the federal calendar.
+  </p>
+
+  <h2>Why the 2027 Holiday Is Observed on Monday, July 5</h2>
+  <p>
+    Fixed-date federal holidays follow the weekend rule in{' '}
+    <a href={FEDERAL_OBSERVED_ROUTE}>5 U.S.C. § 6103(b) and Executive Order 11582</a>: a holiday
+    that falls on a Saturday is observed on the Friday before, and a holiday that falls on a Sunday
+    is observed on the Monday after. Because July 4, 2027 is a Sunday, Monday, July 5 becomes the
+    observed holiday.
+  </p>
+  <p>
+    Sunday holidays move more consistently than Saturday ones. When the holiday falls on a Sunday,
+    the Federal Reserve Banks and the New York Stock Exchange both close on the following Monday,
+    and the US Postal Service treats Monday as the holiday. That means Monday, July 5, 2027 works
+    like a standard federal holiday for banking, trading, and mail.
+  </p>
+
+  <h3>The 2026 Contrast</h3>
+  <p>
+    The year before showed the opposite case. July 4, 2026—the 250th anniversary of the
+    Declaration—fell on a Saturday, so federal employees observed the holiday on Friday, July 3,
+    2026. Seeing both years side by side is a good illustration of how the same rule produces a
+    Friday holiday one year and a Monday holiday the next.
+  </p>
+
+  <h2>Upcoming Fourth of July Dates</h2>
+  <p>
+    The next Independence Day falls on a <strong><span data-live-next-weekday>{page.nextWeekday}</span></strong>.
+    After 2027, July 4 lands on a weekday for several years in a row, so no observed shift is needed:
+  </p>
+  <UpcomingDatesTable
+    captionId="independence-years-caption"
+    caption="Upcoming Independence Day Dates and Federal Observed Days"
+    rows={page.upcomingYears}
+    renderedFrom={page.firstTableYear}
+  />
+  <p>
+    The leap day in 2028 pushes July 4 from Sunday in 2027 to Tuesday in 2028. Midweek holidays like
+    that often lead people to take an extra day off on the Monday or Friday to build a longer break.
+  </p>
+
+  <h2>What Happened on July 4, 1776</h2>
+  <p>
+    The Second Continental Congress voted to declare independence from Great Britain on{' '}
+    <strong>July 2, 1776</strong>, approving a resolution first proposed by Richard Henry Lee of
+    Virginia. John Adams expected July 2 to become the great national celebration. Two days later,
+    on <strong>July 4</strong>, Congress approved the final wording of the Declaration of
+    Independence, drafted mainly by Thomas Jefferson, and the document was printed with that date.
+  </p>
+  <p>
+    The famous handwritten copy now displayed at the National Archives was signed by most delegates
+    on August 2, 1776. Still, July 4 was the date printed on the Declaration, and it quickly became
+    the anniversary Americans celebrated, with Philadelphia marking the first anniversary in 1777.
+  </p>
+
+  <h2>Fourth of July Traditions</h2>
+  <ul>
+    <li>
+      <strong>Fireworks:</strong> most cities hold their main display after dark on July 4. When
+      the 4th falls on a Sunday, as in 2027, some communities schedule shows on Saturday, July 3
+      instead, so check your local listing.
+    </li>
+    <li>
+      <strong>Parades and concerts:</strong> towns across the country hold morning parades, and
+      Washington, D.C. hosts a national parade and a concert on the National Mall.
+    </li>
+    <li>
+      <strong>Readings of the Declaration:</strong> public readings of the full text are a
+      long-standing tradition in Boston, Philadelphia, and many smaller communities.
+    </li>
+    <li>
+      <strong>Cookouts and family gatherings:</strong> barbecues, picnics, and fireworks viewing
+      parties make it one of the busiest travel holidays of the summer.
+    </li>
+  </ul>
+
+  <h2>Presidents and the Fourth of July</h2>
+  <p>
+    The date has a remarkable place in presidential history. John Adams and Thomas Jefferson—once
+    rivals and later friends—both died on July 4, 1826, exactly fifty years after the Declaration
+    they helped create. James Monroe died on July 4, 1831. Calvin Coolidge, the 30th president, is
+    the only president born on Independence Day, on July 4, 1872.
+  </p>
+
+  <h2>How Many Weeks Until the Fourth of July?</h2>
+  <p>
+    From today's local date, there are <strong><span data-live-weeks>{page.weeksText}</span></strong>{' '}
+    left until the next July 4. Independence Day follows <a href={JUNETEENTH_ROUTE}>Juneteenth</a>{' '}
+    by about two weeks, and the next federal holiday after it is{' '}
+    <a href={LABOR_DAY_ROUTE}>Labor Day</a> in early September.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Frequently Asked Questions" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+    <a href={JUNETEENTH_ROUTE}>Juneteenth Countdown</a>
+    <a href={LABOR_DAY_ROUTE}>Labor Day Countdown</a>
+    <a href={FEDERAL_OBSERVED_ROUTE}>Federal Observed Rules</a>
+  </div>
+</BaseLayout>

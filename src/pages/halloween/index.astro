@@ -1,0 +1,192 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Countdown from '../../components/Countdown.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import UpcomingDatesTable from '../../components/UpcomingDatesTable.astro';
+import { buildRuleHolidayPage } from '../../lib/holidayPage';
+import {
+  HALLOWEEN_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  HOW_COUNTDOWNS_WORK_ROUTE,
+  LABOR_DAY_ROUTE,
+  THANKSGIVING_ROUTE,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
+
+const faqs: FaqItem[] = [
+  {
+    question: 'What day is Halloween 2027?',
+    answer:
+      'Halloween is always October 31. In 2027 it falls on a Sunday; in 2028 it falls on a Tuesday.',
+  },
+  {
+    question: 'Is Halloween a federal holiday?',
+    answer:
+      'No. Halloween is not a federal or state public holiday in the United States, so schools, offices, banks, and the postal service keep their normal schedules unless a local district decides otherwise.',
+  },
+  {
+    question: 'Is trick-or-treating moved when Halloween falls on a Sunday?',
+    answer:
+      'Most communities keep trick-or-treating on October 31, but some cities and towns set different hours or move it to Saturday when Halloween falls on a Sunday. Trick-or-treat times are set locally, so check your city or neighborhood announcements for 2027.',
+  },
+  {
+    question: 'Is Halloween always during daylight saving time?',
+    answer:
+      'Yes. Since 2007, daylight saving time in the United States ends on the first Sunday in November, which is always November 1 or later. October 31 therefore always falls within daylight saving time, giving trick-or-treaters an extra hour of evening light.',
+  },
+  {
+    question: 'Where does the name Halloween come from?',
+    answer:
+      'Halloween is a shortened form of "All Hallows\' Eve," the evening before All Saints\' Day (All Hallows\' Day) on November 1.',
+  },
+  {
+    question: 'What is the difference between Halloween and Día de los Muertos?',
+    answer:
+      'They are separate traditions. Halloween on October 31 grew from Celtic and Christian customs, while Día de los Muertos, celebrated mainly on November 1 and 2, is a Mexican tradition of honoring deceased family members with altars, marigolds, and offerings.',
+  },
+];
+
+const page = buildRuleHolidayPage({
+  key: 'halloween',
+  route: HALLOWEEN_ROUTE,
+  appName: 'Countelle Halloween Countdown',
+  breadcrumbName: 'Halloween',
+  faqs,
+});
+
+const title = 'How Many Days Until Halloween?';
+const description = `Live countdown to Halloween on October 31 (next: ${page.nextDateText}). Days left, ${page.firstTableYear}–${page.lastTableYear} weekdays, trick-or-treat timing, and history.`;
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="halloween"
+  hideLangSwitcher={true}
+  jsonLd={page.jsonLd}
+>
+  <h1>How Many Days Until Halloween?</h1>
+  <p class="lead">
+    Halloween is celebrated every year on <strong>October 31</strong>, arriving next on{' '}
+    <strong><span data-live-next-date>{page.nextDateText}</span></strong>. In your local time zone,{' '}
+    <strong data-live-days-remaining>{page.daysRemainingText}</strong>.
+  </p>
+
+  <Countdown mode="halloween" locale="en" badgeLabel="Halloween Countdown" initialTargetText={page.nextDateText} />
+
+  <h2>Halloween Countdown</h2>
+  <p>
+    This countdown runs to 12:00:00 AM on October 31 in your own time zone and switches to the next
+    year on November 1. Most Halloween activity happens in the evening, so when the timer hits zero
+    you still have the whole day to prepare costumes and decorations before trick-or-treating
+    begins around sunset.
+  </p>
+  <p>
+    In 2027, October 31 falls on a <strong>Sunday</strong>. Because the next day is a Monday, a Sunday
+    Halloween is a school night for most families, so many costume parties and community events move
+    to Friday, October 29 and Saturday, October 30.
+  </p>
+
+  <h2>Is Halloween a Holiday?</h2>
+  <p>
+    Halloween is one of the most widely celebrated days in the United States, but it is not a public
+    holiday. It does not appear in the federal holiday list in 5 U.S.C. § 6103, and no state closes
+    government offices for it. Banks, the stock market, the postal service, and nearly all schools
+    and employers follow their normal schedules. Some school districts schedule a teacher workday
+    or a costume parade, but those are local decisions.
+  </p>
+
+  <h2>Upcoming Halloween Dates</h2>
+  <p>
+    The next Halloween falls on a <strong><span data-live-next-weekday>{page.nextWeekday}</span></strong>.
+    Because the date is fixed, the weekday moves forward one day each year, or two after a leap day:
+  </p>
+  <UpcomingDatesTable
+    captionId="halloween-years-caption"
+    caption="Upcoming Halloween Dates"
+    rows={page.upcomingYears}
+    renderedFrom={page.firstTableYear}
+    noteHeading="Status"
+  />
+  <p>
+    The most recent Saturday Halloween was October 31, 2026. Because of how leap years shift the
+    calendar, the next one does not arrive until <strong>October 31, 2037</strong>, and the
+    nearest weekend Halloweens in between are Friday, October 31, 2031 and Sunday, October 31, 2032.
+  </p>
+
+  <h2>Trick-or-Treat Timing</h2>
+  <p>
+    Trick-or-treating hours are not set by any national rule. In most neighborhoods, children go
+    door to door from around sunset until 8:00 or 9:00 p.m., and many towns publish official hours.
+    When Halloween falls on a weekend, as in 2027, some communities move or extend those hours, so
+    the safest plan is to check your local government or neighborhood association a week or two
+    ahead.
+  </p>
+  <p>
+    The evening light helps. US daylight saving time ends on the first Sunday in November—in 2027,
+    on <strong>November 7</strong>—so October 31 always falls within daylight saving time. Sunset
+    is about an hour later than it would be on standard time, which gives early trick-or-treaters
+    more daylight. Learn how clock changes are handled in{' '}
+    <a href={HOW_COUNTDOWNS_WORK_ROUTE}>our guide to time zones and DST</a>.
+  </p>
+
+  <h2>Where Halloween Comes From</h2>
+  <p>
+    Halloween's roots reach back more than two thousand years to <strong>Samhain</strong>, a Celtic
+    festival marking the end of the harvest and the start of winter. The Celts believed that on that
+    night the boundary between the living and the dead grew thin, and they lit bonfires and wore
+    disguises.
+  </p>
+  <p>
+    Christianity later placed All Saints' Day, also called All Hallows' Day, on November 1, making
+    the evening before "All Hallows' Eve"—shortened over time to <strong>Halloween</strong>. Customs
+    such as "souling," in which people went door to door offering prayers in exchange for food,
+    eventually blended with older traditions and arrived in North America with Irish and Scottish
+    immigrants in the nineteenth century.
+  </p>
+
+  <h2>Halloween Traditions</h2>
+  <ul>
+    <li>
+      <strong>Jack-o'-lanterns:</strong> Irish and Scottish families once carved turnips; in North
+      America, the larger and easier-to-carve pumpkin took over.
+    </li>
+    <li>
+      <strong>Costumes:</strong> dressing up echoes the old practice of disguising oneself on the
+      night spirits were believed to roam.
+    </li>
+    <li>
+      <strong>Trick-or-treating:</strong> the modern door-to-door tradition became widespread across
+      the United States in the decades after World War II.
+    </li>
+    <li>
+      <strong>Haunted houses and pumpkin patches:</strong> autumn attractions typically run through
+      the weekends of October.
+    </li>
+  </ul>
+
+  <h2>Halloween and the Days That Follow</h2>
+  <p>
+    October 31 opens a short run of related observances. All Saints' Day falls on November 1, All
+    Souls' Day on November 2, and Día de los Muertos, Mexico's celebration honoring deceased family
+    members, is observed mainly on November 1 and 2. About four weeks later comes{' '}
+    <a href={THANKSGIVING_ROUTE}>Thanksgiving</a> on the fourth Thursday in November.
+  </p>
+
+  <h2>How Many Weeks Until Halloween?</h2>
+  <p>
+    From today's local date, there are <strong><span data-live-weeks>{page.weeksText}</span></strong>{' '}
+    left until the next Halloween. It arrives about eight weeks after{' '}
+    <a href={LABOR_DAY_ROUTE}>Labor Day</a>, at the height of the autumn season.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Frequently Asked Questions" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+    <a href={LABOR_DAY_ROUTE}>Labor Day Countdown</a>
+    <a href={THANKSGIVING_ROUTE}>Thanksgiving Countdown</a>
+    <a href={HOW_COUNTDOWNS_WORK_ROUTE}>How Time Zones &amp; DST Work</a>
+  </div>
+</BaseLayout>

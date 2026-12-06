@@ -5,12 +5,16 @@ import {
   computeCountdown,
   formatPlainDate,
   getBuildReferenceDate,
+  isRuleHolidayKey,
   resolveEasterTarget,
+  resolveHolidayRuleTarget,
   resolveFeaturedHoliday,
   resolveNextHoliday2027,
   resolveNthWeekdayTarget,
   resolveRollingDate,
   resolveValentinesTarget,
+  RULE_HOLIDAYS,
+  type RuleHolidayKey,
 } from '../lib/countdown';
 
 interface Props {
@@ -23,7 +27,8 @@ interface Props {
     | 'new-year'
     | 'easter'
     | 'mothers-day'
-    | 'thanksgiving';
+    | 'thanksgiving'
+    | RuleHolidayKey;
   locale?: Locale;
   /** Ignored for mode 'next', which builds its own localized badge. */
   badgeLabel?: string;
@@ -47,6 +52,8 @@ const next2027 = mode === 'holidays2027' ? resolveNextHoliday2027(HOLIDAYS_2027,
 
 const initialTarget = featured
   ? featured.target
+  : isRuleHolidayKey(mode)
+    ? resolveHolidayRuleTarget(RULE_HOLIDAYS[mode].rule, buildNow)
   : mode === 'christmas'
     ? resolveRollingDate(12, 25, buildNow)
     : mode === 'new-year'
@@ -129,13 +136,18 @@ const theme = featured
     formatPlainDate,
     getUpcomingFixedHolidayYears,
     getUpcomingMovableHolidayYears,
+    getUpcomingRuleHolidayYears,
+    isRuleHolidayKey,
     resolveEasterTarget,
+    resolveHolidayRuleTarget,
     resolveFeaturedHoliday,
     resolveNextHoliday2027,
     resolveNthWeekdayTarget,
     resolveRollingDate,
     resolveValentinesTarget,
+    RULE_HOLIDAYS,
     type FeaturedHolidayKey,
+    type RuleHolidayKey,
   } from '../lib/countdown';
   import { LOCALE_COPY, TRILINGUAL_ROUTES, type Locale } from '../lib/i18n';
   import { HOLIDAYS_2027 } from '../data/holidays2027';
@@ -162,7 +174,8 @@ const theme = featured
         | 'new-year'
         | 'easter'
         | 'mothers-day'
-        | 'thanksgiving';
+        | 'thanksgiving'
+        | RuleHolidayKey;
       const locale = (root.dataset.locale ?? 'en') as Locale;
       const copy = LOCALE_COPY[locale] ?? LOCALE_COPY.en;
 
@@ -170,7 +183,9 @@ const theme = featured
       let holidayLabel: string | null = null;
       let featuredKey: FeaturedHolidayKey | null = null;
 
-      if (mode === 'next') {
+      if (isRuleHolidayKey(mode)) {
+        target = resolveHolidayRuleTarget(RULE_HOLIDAYS[mode].rule, now);
+      } else if (mode === 'next') {
         const next = resolveFeaturedHoliday(now);
         target = next.target;
         featuredKey = next.key;
@@ -277,8 +292,9 @@ const theme = featured
         const holidayTableBody = document.querySelector<HTMLElement>('[data-upcoming-holiday-table]');
         if (holidayTableBody && holidayTableBody.dataset.renderedFrom !== String(target.year)) {
           holidayTableBody.dataset.renderedFrom = String(target.year);
-          const rows =
-            mode === 'new-year'
+          const rows = isRuleHolidayKey(mode)
+            ? getUpcomingRuleHolidayYears(mode, target.year, 5, locale)
+            : mode === 'new-year'
               ? getUpcomingFixedHolidayYears(1, 1, 5, locale, now)
               : mode === 'easter'
                 ? getUpcomingMovableHolidayYears(computeGregorianEaster, target.year, 5, locale)

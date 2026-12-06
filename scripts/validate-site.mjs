@@ -26,6 +26,14 @@ const COUNTDOWN_PAGES = [
   routesConfig.enOnlyRoutes.easter,
   routesConfig.enOnlyRoutes.mothersDay,
   routesConfig.enOnlyRoutes.thanksgiving,
+  routesConfig.enOnlyRoutes.mlkDay,
+  routesConfig.enOnlyRoutes.presidentsDay,
+  routesConfig.enOnlyRoutes.stPatricksDay,
+  routesConfig.enOnlyRoutes.memorialDay,
+  routesConfig.enOnlyRoutes.juneteenth,
+  routesConfig.enOnlyRoutes.independenceDay,
+  routesConfig.enOnlyRoutes.laborDay,
+  routesConfig.enOnlyRoutes.halloween,
 ];
 const APP_PAGES = [...COUNTDOWN_PAGES, HOLIDAYS_2027_ROUTE];
 const CHRISTMAS_PAGES = Object.values(routesConfig.trilingualRoutes.christmas);
@@ -106,7 +114,7 @@ for (const asset of [
   }
 }
 
-// 1. Sitemap check (exact 23 URLs)
+// 1. Sitemap check (exact URL set from routes.json)
 const sitemapPath = join(distRoot, 'sitemap.xml');
 if (!existsSync(sitemapPath)) {
   failures.push('Missing dist/sitemap.xml');

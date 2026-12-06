@@ -18,6 +18,14 @@ export const MOTHERS_DAY_ROUTE = routesConfig.enOnlyRoutes.mothersDay;
 export const THANKSGIVING_ROUTE = routesConfig.enOnlyRoutes.thanksgiving;
 export const FEDERAL_OBSERVED_ROUTE = routesConfig.enOnlyRoutes.federalObserved;
 export const HOW_COUNTDOWNS_WORK_ROUTE = routesConfig.enOnlyRoutes.howCountdownsWork;
+export const MLK_DAY_ROUTE = routesConfig.enOnlyRoutes.mlkDay;
+export const PRESIDENTS_DAY_ROUTE = routesConfig.enOnlyRoutes.presidentsDay;
+export const ST_PATRICKS_DAY_ROUTE = routesConfig.enOnlyRoutes.stPatricksDay;
+export const MEMORIAL_DAY_ROUTE = routesConfig.enOnlyRoutes.memorialDay;
+export const JUNETEENTH_ROUTE = routesConfig.enOnlyRoutes.juneteenth;
+export const INDEPENDENCE_DAY_ROUTE = routesConfig.enOnlyRoutes.independenceDay;
+export const LABOR_DAY_ROUTE = routesConfig.enOnlyRoutes.laborDay;
+export const HALLOWEEN_ROUTE = routesConfig.enOnlyRoutes.halloween;
 
 export const TRILINGUAL_ROUTES: Record<TrilingualRouteKey, Record<Locale, string>> =
   routesConfig.trilingualRoutes;

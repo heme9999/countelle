@@ -1,0 +1,194 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Countdown from '../../components/Countdown.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import UpcomingDatesTable from '../../components/UpcomingDatesTable.astro';
+import { buildRuleHolidayPage } from '../../lib/holidayPage';
+import {
+  EASTER_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  HOW_COUNTDOWNS_WORK_ROUTE,
+  PRESIDENTS_DAY_ROUTE,
+  ST_PATRICKS_DAY_ROUTE,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
+
+const faqs: FaqItem[] = [
+  {
+    question: "When is St. Patrick's Day 2027?",
+    answer:
+      "St. Patrick's Day is always March 17. In 2027 it falls on a Wednesday; in 2028 it falls on a Friday.",
+  },
+  {
+    question: "Is St. Patrick's Day a federal holiday?",
+    answer:
+      "No. St. Patrick's Day is not a US federal holiday, so federal offices, banks, the stock market, and the postal service follow their normal schedules. Suffolk County, Massachusetts, which includes Boston, separately observes Evacuation Day on March 17 for county and state government offices.",
+  },
+  {
+    question: "Why is St. Patrick's Day on March 17?",
+    answer:
+      "March 17 is the traditional date of St. Patrick's death in the fifth century. Feast days of saints are usually kept on the anniversary of their death rather than their birth.",
+  },
+  {
+    question: "What happens when St. Patrick's Day falls during Lent?",
+    answer:
+      "March 17 almost always falls during Lent. When it lands on a Friday, many US Catholic bishops grant a dispensation from the Lenten rule of abstaining from meat, which is expected to come up again in 2028. When it falls during Holy Week, as in 2008, the church moves the liturgical feast to another day, while civic celebrations stay on March 17.",
+  },
+  {
+    question: "Where is St. Patrick's Day a public holiday?",
+    answer:
+      "It is a public holiday in the Republic of Ireland and Northern Ireland, in the Canadian province of Newfoundland and Labrador, and on the Caribbean island of Montserrat.",
+  },
+  {
+    question: "Why do people wear green on St. Patrick's Day?",
+    answer:
+      "Green is linked to the shamrock, which tradition says St. Patrick used to explain the Holy Trinity, and to Ireland's nickname, the Emerald Isle. Earlier depictions of the saint often used a shade called St. Patrick's blue.",
+  },
+];
+
+const page = buildRuleHolidayPage({
+  key: 'st-patricks-day',
+  route: ST_PATRICKS_DAY_ROUTE,
+  appName: "Countelle St. Patrick's Day Countdown",
+  breadcrumbName: "St. Patrick's Day",
+  faqs,
+});
+
+const title = "How Many Days Until St. Patrick's Day?";
+const description = `Live countdown to St. Patrick's Day on March 17 (next: ${page.nextDateText}). Days left, ${page.firstTableYear}–${page.lastTableYear} weekdays, parades, and Lent rules.`;
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="stPatricksDay"
+  hideLangSwitcher={true}
+  jsonLd={page.jsonLd}
+>
+  <h1>How Many Days Until St. Patrick's Day?</h1>
+  <p class="lead">
+    St. Patrick's Day is celebrated every year on <strong>March 17</strong>, arriving next on{' '}
+    <strong><span data-live-next-date>{page.nextDateText}</span></strong>. In your local time zone,{' '}
+    <strong data-live-days-remaining>{page.daysRemainingText}</strong>.
+  </p>
+
+  <Countdown
+    mode="st-patricks-day"
+    locale="en"
+    badgeLabel="St. Patrick's Day Countdown"
+    initialTargetText={page.nextDateText}
+  />
+
+  <h2>St. Patrick's Day Countdown</h2>
+  <p>
+    This countdown runs to 12:00:00 AM on March 17 in your own time zone and rolls over to the next
+    year on March 18. Because the date is fixed, the only thing that changes from year to year is the
+    day of the week—which decides whether parades, school events, and evening celebrations land on
+    a weekday or a weekend.
+  </p>
+  <p>
+    In 2027, March 17 is a <strong>Wednesday</strong>. It also falls after daylight saving time has
+    started in the United States (on Sunday, March 14, 2027), so the evening of St. Patrick's Day has
+    an extra hour of daylight compared with early March. If you want to know why that clock change
+    does not shift the countdown, see{' '}
+    <a href={HOW_COUNTDOWNS_WORK_ROUTE}>how time zones and DST affect countdowns</a>.
+  </p>
+
+  <h2>Is St. Patrick's Day a Holiday in the US?</h2>
+  <p>
+    St. Patrick's Day is a cultural and religious observance, not a federal holiday. It does not
+    appear in 5 U.S.C. § 6103, so federal offices, the Federal Reserve, the stock market, and the
+    US Postal Service operate normally. Most schools and employers keep regular hours as well.
+  </p>
+  <p>
+    The main exception is <strong>Suffolk County, Massachusetts</strong>. March 17 is Evacuation
+    Day there, marking the day in 1776 when British forces left Boston during the Revolutionary War.
+    County and state government offices in Suffolk County close, and the coincidence with St.
+    Patrick's Day has made the date a major celebration in Boston.
+  </p>
+
+  <h2>Upcoming St. Patrick's Day Dates</h2>
+  <p>
+    The next St. Patrick's Day falls on a <strong><span data-live-next-weekday>{page.nextWeekday}</span></strong>.
+    The table shows how the fixed date moves through the week:
+  </p>
+  <UpcomingDatesTable
+    captionId="st-patricks-years-caption"
+    caption="Upcoming St. Patrick's Day Dates"
+    rows={page.upcomingYears}
+    renderedFrom={page.firstTableYear}
+    noteHeading="Status"
+  />
+  <p>
+    Because 2028 is a leap year, the weekday jumps two places between 2027 and 2028 (Wednesday to
+    Friday) instead of the usual one.
+  </p>
+
+  <h2>Parades and Weekend Scheduling</h2>
+  <p>
+    Many US cities hold their St. Patrick's Day parade on the closest Saturday rather than on March
+    17 itself, so the parade date and the holiday often differ. New York City, whose parade dates
+    back to 1762 and is among the oldest in the world, traditionally marches on March 17 itself,
+    but moves the parade to the day before when the 17th falls on a Sunday. Chicago has dyed the
+    Chicago River green for its celebration since 1962, usually on the Saturday nearest the
+    holiday, and Savannah, Georgia hosts one of the largest parades in the South.
+  </p>
+  <p>
+    When March 17 falls on a weekend, as it does in 2029 (Saturday) and 2030 (Sunday), the parade
+    and the holiday line up much more closely, which tends to make those years especially busy for
+    travel to host cities.
+  </p>
+
+  <h2>St. Patrick's Day, Lent, and Easter</h2>
+  <p>
+    St. Patrick's Day falls during Lent almost every year, since Lent runs for the six weeks before{' '}
+    <a href={EASTER_ROUTE}>Easter Sunday</a>. In 2027, Lent begins on Ash Wednesday, February 10,
+    and Easter falls on March 28, so St. Patrick's Day lands eleven days before Easter.
+  </p>
+  <ul>
+    <li>
+      <strong>Friday dispensations:</strong> when March 17 is a Friday, many Catholic dioceses
+      lift the Lenten rule of abstaining from meat for the day. The next Friday St. Patrick's Day
+      is <strong>March 17, 2028</strong>.
+    </li>
+    <li>
+      <strong>Holy Week conflicts:</strong> if March 17 falls during Holy Week, the week before
+      Easter, the liturgical feast is moved. This happened in 2008, when Easter was March 23 and the
+      church observed the feast on March 15. Civic parades and celebrations kept the traditional
+      date.
+    </li>
+  </ul>
+
+  <h2>Who Was St. Patrick?</h2>
+  <p>
+    Patrick was born in Roman Britain in the late fourth or early fifth century. According to his
+    own writings, he was captured by raiders as a teenager and enslaved in Ireland for six years
+    before escaping. He later returned as a missionary bishop, and by the time of his traditional
+    death date, March 17, he had become closely associated with the spread of Christianity across
+    the island. Many familiar details—such as driving the snakes out of Ireland—are later legends
+    rather than history.
+  </p>
+  <p>
+    The modern celebration owes much to the Irish diaspora. Parades in colonial America predate
+    those in Ireland, and Ireland only began promoting March 17 as a large national festival in the
+    1990s.
+  </p>
+
+  <h2>How Many Weeks Until St. Patrick's Day?</h2>
+  <p>
+    There are <strong><span data-live-weeks>{page.weeksText}</span></strong> left until the next
+    St. Patrick's Day, measured from today's local date. In most years it arrives about four weeks
+    after <a href={PRESIDENTS_DAY_ROUTE}>Presidents' Day</a>, and it always comes before Easter, which
+    can fall no earlier than March 22.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Frequently Asked Questions" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+    <a href={PRESIDENTS_DAY_ROUTE}>Presidents' Day Countdown</a>
+    <a href={EASTER_ROUTE}>Easter Countdown</a>
+    <a href={HOW_COUNTDOWNS_WORK_ROUTE}>How Time Zones &amp; DST Work</a>
+  </div>
+</BaseLayout>

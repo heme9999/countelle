@@ -1,0 +1,217 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Countdown from '../../components/Countdown.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import UpcomingDatesTable from '../../components/UpcomingDatesTable.astro';
+import { buildRuleHolidayPage } from '../../lib/holidayPage';
+import {
+  FEDERAL_OBSERVED_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  HOW_COUNTDOWNS_WORK_ROUTE,
+  MLK_DAY_ROUTE,
+  PRESIDENTS_DAY_ROUTE,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
+
+const faqs: FaqItem[] = [
+  {
+    question: 'When is Martin Luther King Jr. Day 2027?',
+    answer:
+      'Martin Luther King Jr. Day 2027 falls on Monday, January 18, 2027—the third Monday of January. In 2028 it falls on Monday, January 17.',
+  },
+  {
+    question: 'Why is MLK Day not always on January 15?',
+    answer:
+      'Dr. King was born on January 15, 1929, but federal law sets the holiday on the third Monday in January so it always creates a three-day weekend. The holiday therefore moves between January 15 and January 21, and only lands on his actual birthday when January 15 is a Monday, as it will on January 15, 2029.',
+  },
+  {
+    question: 'Is MLK Day a federal holiday?',
+    answer:
+      'Yes. "Birthday of Martin Luther King, Jr., the third Monday in January" is one of the eleven permanent federal holidays listed in 5 U.S.C. § 6103(a). Because it is defined as a Monday, it never needs a weekend observance shift.',
+  },
+  {
+    question: 'Is there mail delivery on Martin Luther King Jr. Day?',
+    answer:
+      'The US Postal Service does not deliver regular mail on MLK Day and post offices are closed, although Priority Mail Express continues to be delivered. Private carriers set their own holiday schedules.',
+  },
+  {
+    question: 'Are banks and the stock market open on MLK Day?',
+    answer:
+      'The Federal Reserve Banks are closed on Martin Luther King Jr. Day, so most banks that follow the Federal Reserve calendar close their branches as well. The New York Stock Exchange and Nasdaq are also closed for the day.',
+  },
+  {
+    question: 'When was MLK Day first observed?',
+    answer:
+      'President Ronald Reagan signed the holiday into law on November 2, 1983, and it was first observed nationwide on Monday, January 20, 1986. By 2000, every US state also recognized the day as a state holiday.',
+  },
+];
+
+const page = buildRuleHolidayPage({
+  key: 'mlk-day',
+  route: MLK_DAY_ROUTE,
+  appName: 'Countelle Martin Luther King Jr. Day Countdown',
+  breadcrumbName: 'Martin Luther King Jr. Day',
+  faqs,
+});
+
+const title = 'How Many Days Until Martin Luther King Jr. Day?';
+const description = `Live countdown to Martin Luther King Jr. Day, the third Monday in January (next: ${page.nextDateShort}). Days left, ${page.firstTableYear}–${page.lastTableYear} dates, closures, and history.`;
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="mlkDay"
+  hideLangSwitcher={true}
+  jsonLd={page.jsonLd}
+>
+  <h1>How Many Days Until Martin Luther King Jr. Day?</h1>
+  <p class="lead">
+    Martin Luther King Jr. Day falls on the <strong>third Monday in January</strong>, arriving next
+    on <strong><span data-live-next-date>{page.nextDateText}</span></strong>. In your local time
+    zone, <strong data-live-days-remaining>{page.daysRemainingText}</strong>. Follow the live
+    countdown below.
+  </p>
+
+  <Countdown mode="mlk-day" locale="en" badgeLabel="MLK Day Countdown" initialTargetText={page.nextDateText} />
+
+  <h2>MLK Day Countdown</h2>
+  <p>
+    This countdown measures the exact days, hours, minutes, and seconds left until 12:00:00 AM on
+    the next third Monday in January, using your own device clock and time zone. The day after the
+    holiday, the timer rolls forward to the following January automatically, so the page stays
+    accurate every year without a manual update.
+  </p>
+  <p>
+    In 2027, January 1 falls on a Friday, which places the first three Mondays of the month on
+    January 4, 11, and 18. That makes <strong>Monday, January 18, 2027</strong> the federal holiday
+    and gives most federal employees and students a three-day weekend from Saturday, January 16
+    through Monday, January 18.
+  </p>
+
+  <h2>Why MLK Day Is the Third Monday in January</h2>
+  <p>
+    Dr. Martin Luther King Jr. was born in Atlanta on <strong>January 15, 1929</strong>. When
+    Congress created the holiday, it chose a Monday rule instead of his fixed birth date, following
+    the same approach the Uniform Monday Holiday Act of 1968 had applied to Washington's Birthday,
+    Memorial Day, and other federal holidays. Today the holiday appears in{' '}
+    <a href={FEDERAL_OBSERVED_ROUTE}>5 U.S.C. § 6103(a)</a> as "Birthday of Martin Luther King,
+    Jr., the third Monday in January."
+  </p>
+  <p>
+    The third Monday of any January can only fall between <strong>January 15 and January 21</strong>.
+    The earliest possible date is his actual birthday, which happens whenever January 15 is a
+    Monday—most recently in 2024 and next in <strong>2029</strong>. The latest possible date,
+    January 21, occurs when January 1 falls on a Tuesday, as it will in 2030.
+  </p>
+
+  <h3>No Weekend Shift Needed</h3>
+  <p>
+    Fixed-date federal holidays such as Juneteenth or Independence Day are moved to a Friday or
+    Monday when they land on a weekend. MLK Day never needs that adjustment: because the law
+    defines it as a Monday, federal offices, schools, and payroll calendars can plan around it with
+    no observed-date exceptions.
+  </p>
+
+  <h3>When MLK Day Meets Inauguration Day</h3>
+  <p>
+    A presidential term begins on January 20, so in an inauguration year the two dates can
+    coincide. That happened on Monday, January 20, 2025, when the inauguration and Martin Luther
+    King Jr. Day took place on the same day. The next inauguration, on Saturday, January 20, 2029,
+    falls five days after MLK Day on January 15, 2029.
+  </p>
+
+  <h2>Upcoming Martin Luther King Jr. Day Dates</h2>
+  <p>
+    The next MLK Day falls on a <strong><span data-live-next-weekday>{page.nextWeekday}</span></strong>{' '}
+    (<span data-live-next-date>{page.nextDateText}</span>). Every row in this table is a Monday, so
+    the federal holiday and the date people take off are always the same day:
+  </p>
+  <UpcomingDatesTable
+    captionId="mlk-years-caption"
+    caption="Upcoming Martin Luther King Jr. Day Dates"
+    rows={page.upcomingYears}
+    renderedFrom={page.firstTableYear}
+  />
+
+  <h2>How the Holiday Became Law</h2>
+  <p>
+    The campaign for a national holiday began only days after Dr. King's assassination in April
+    1968, when Representative John Conyers of Michigan introduced the first bill. It stalled in
+    committee for years, and a 1979 version fell five votes short in the House of Representatives.
+  </p>
+  <p>
+    Public pressure kept building. In 1980, Stevie Wonder released the song "Happy Birthday" to
+    rally support, and organizers delivered petitions carrying roughly six million signatures to
+    Congress. In 1983, the House passed the bill 338 to 90 and the Senate 78 to 22, and President
+    Ronald Reagan signed it on <strong>November 2, 1983</strong>. The first national observance
+    took place on <strong>Monday, January 20, 1986</strong>.
+  </p>
+  <p>
+    State adoption took longer. Arizona voters approved the holiday in 1992 after an earlier
+    referendum failed, and South Carolina became the last state to make it a paid holiday for state
+    employees in 2000. A few states still list the day under a combined name, so state calendars
+    can differ slightly from the federal one.
+  </p>
+
+  <h2>What Is Closed on MLK Day?</h2>
+  <p>Because MLK Day is a federal holiday, the following schedules change every year:</p>
+  <ul>
+    <li>
+      <strong>Federal government:</strong> non-essential federal offices close and federal employees
+      receive a paid day off.
+    </li>
+    <li>
+      <strong>US Postal Service:</strong> post offices close and regular mail is not delivered;
+      Priority Mail Express is the exception.
+    </li>
+    <li>
+      <strong>Banks:</strong> the Federal Reserve Banks close, and most banks that follow the
+      Federal Reserve holiday calendar close their branches too. Online banking keeps working, but
+      transfers usually settle on the next business day.
+    </li>
+    <li>
+      <strong>Financial markets:</strong> the New York Stock Exchange and Nasdaq do not trade, and
+      the US bond market is closed.
+    </li>
+    <li>
+      <strong>Schools:</strong> most public school districts and many universities close, though
+      academic calendars are set locally.
+    </li>
+  </ul>
+  <p>
+    Private employers are not required to give the day off, so many businesses keep their normal
+    hours. If you are planning travel, deliveries, or appointments around the long weekend, check
+    the specific organization's holiday schedule.
+  </p>
+
+  <h2>A Day of Service, Not a Day Off</h2>
+  <p>
+    In 1994, Congress passed the King Holiday and Service Act, which designated Martin Luther King
+    Jr. Day as a national day of service. The federal volunteer agency AmeriCorps coordinates the
+    effort, encouraging people to spend the holiday on community projects such as food drives,
+    neighborhood cleanups, mentoring, and literacy programs—an approach often summarized as "a day
+    on, not a day off."
+  </p>
+
+  <h2>How Many Weeks Until MLK Day?</h2>
+  <p>
+    Measured from today's local date, there are <strong><span data-live-weeks>{page.weeksText}</span></strong>{' '}
+    left until the next Martin Luther King Jr. Day. Because it is the first federal holiday after
+    New Year's Day, it is a common target for winter travel plans and school schedules. The next
+    federal holiday after it is{' '}
+    <a href={PRESIDENTS_DAY_ROUTE}>Presidents' Day</a> on the third Monday in February, four or
+    five weeks later depending on the year.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Frequently Asked Questions" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+    <a href={TRILINGUAL_ROUTES.newYear.en}>New Year's Day Countdown</a>
+    <a href={PRESIDENTS_DAY_ROUTE}>Presidents' Day Countdown</a>
+    <a href={FEDERAL_OBSERVED_ROUTE}>Federal Observed Rules</a>
+    <a href={HOW_COUNTDOWNS_WORK_ROUTE}>How Time Zones &amp; DST Work</a>
+  </div>
+</BaseLayout>

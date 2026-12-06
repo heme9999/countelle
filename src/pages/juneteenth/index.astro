@@ -1,0 +1,190 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Countdown from '../../components/Countdown.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import UpcomingDatesTable from '../../components/UpcomingDatesTable.astro';
+import { buildRuleHolidayPage } from '../../lib/holidayPage';
+import {
+  FEDERAL_OBSERVED_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  INDEPENDENCE_DAY_ROUTE,
+  JUNETEENTH_ROUTE,
+  MEMORIAL_DAY_ROUTE,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
+
+const faqs: FaqItem[] = [
+  {
+    question: 'When is Juneteenth 2027?',
+    answer:
+      'Juneteenth is June 19. In 2027, June 19 falls on a Saturday, so the federal holiday is observed on Friday, June 18, 2027.',
+  },
+  {
+    question: 'Why is Juneteenth observed on June 18 in 2027?',
+    answer:
+      'Under 5 U.S.C. § 6103(b) and Executive Order 11582, when a federal holiday falls on a Saturday, federal employees observe it on the preceding Friday. June 19, 2027 is a Saturday, so the observed federal holiday is Friday, June 18.',
+  },
+  {
+    question: 'Are banks open on Friday, June 18, 2027?',
+    answer:
+      'Generally yes. The Federal Reserve Banks stay open on the Friday before a holiday that falls on a Saturday, and the New York Stock Exchange normally does too. Federal government offices, however, are closed for the observed holiday.',
+  },
+  {
+    question: 'When did Juneteenth become a federal holiday?',
+    answer:
+      'President Joe Biden signed the Juneteenth National Independence Day Act on June 17, 2021. It was the first new federal holiday since Martin Luther King Jr. Day was created in 1983.',
+  },
+  {
+    question: 'What does the word Juneteenth mean?',
+    answer:
+      'Juneteenth is a blend of "June" and "nineteenth," referring to June 19, 1865, the day Union troops in Galveston, Texas announced that all enslaved people in the state were free.',
+  },
+  {
+    question: 'Is Juneteenth the same as Emancipation Day?',
+    answer:
+      'They are related but distinct. The Emancipation Proclamation took effect on January 1, 1863, and several states and Washington, D.C. observe their own Emancipation Day dates. Juneteenth commemorates the news of freedom reaching Texas, one of the last places it was enforced.',
+  },
+];
+
+const page = buildRuleHolidayPage({
+  key: 'juneteenth',
+  route: JUNETEENTH_ROUTE,
+  appName: 'Countelle Juneteenth Countdown',
+  breadcrumbName: 'Juneteenth',
+  faqs,
+});
+
+const title = 'How Many Days Until Juneteenth?';
+const description = `Live countdown to Juneteenth on June 19 (next: ${page.nextDateShort}). See days left, when the federal holiday is observed, ${page.firstTableYear}–${page.lastTableYear} dates, and history.`;
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="juneteenth"
+  hideLangSwitcher={true}
+  jsonLd={page.jsonLd}
+>
+  <h1>How Many Days Until Juneteenth?</h1>
+  <p class="lead">
+    Juneteenth National Independence Day is celebrated on <strong>June 19</strong>, arriving next on{' '}
+    <strong><span data-live-next-date>{page.nextDateText}</span></strong>. In your local time zone,{' '}
+    <strong data-live-days-remaining>{page.daysRemainingText}</strong>.
+  </p>
+
+  <Countdown mode="juneteenth" locale="en" badgeLabel="Juneteenth Countdown" initialTargetText={page.nextDateText} />
+
+  {page.observedText && (
+    <div class="fact-box">
+      <p>
+        <strong>Observed date:</strong> the next June 19 falls on a weekend, so the federal holiday
+        is observed on <strong>{page.observedText}</strong>.
+      </p>
+    </div>
+  )}
+
+  <h2>Juneteenth Countdown</h2>
+  <p>
+    This countdown runs to 12:00:00 AM on June 19 in your own time zone—the date of the
+    commemoration itself. When June 19 lands on a weekend, the federal day off moves to the nearest
+    weekday, so the paid holiday can arrive a day earlier or later than the countdown's target.
+  </p>
+  <p>
+    That is exactly what happens in 2027. June 19, 2027 is a <strong>Saturday</strong>, so federal
+    employees observe the holiday on <strong>Friday, June 18, 2027</strong>. The celebrations,
+    festivals, and community events tied to the date itself generally stay on Saturday, June 19,
+    giving many families a full weekend of observances.
+  </p>
+
+  <h2>How the 2027 Observed Date Works</h2>
+  <p>
+    Juneteenth is a fixed-date holiday, so it can fall on any day of the week. Federal law handles
+    weekends with a simple in-lieu-of rule found in{' '}
+    <a href={FEDERAL_OBSERVED_ROUTE}>5 U.S.C. § 6103(b) and Executive Order 11582</a>:
+  </p>
+  <ul>
+    <li>A holiday that falls on a <strong>Saturday</strong> is observed on the preceding <strong>Friday</strong>.</li>
+    <li>A holiday that falls on a <strong>Sunday</strong> is observed on the following <strong>Monday</strong>.</li>
+  </ul>
+  <p>
+    Not every organization follows the federal shift. The Federal Reserve Banks do not close on the
+    Friday before a Saturday holiday, and the New York Stock Exchange's rules keep the market open in
+    that situation as well, so banking and trading on Friday, June 18, 2027 should run on a normal
+    schedule. State governments and private employers set their own policies, so check with yours.
+  </p>
+
+  <h2>Upcoming Juneteenth Dates</h2>
+  <p>
+    The next Juneteenth falls on a <strong><span data-live-next-weekday>{page.nextWeekday}</span></strong>.
+    After the 2027 Saturday, the date moves onto weekdays for the following four years, so no observed
+    shift is needed again until 2032, when June 19 falls on a Saturday once more:
+  </p>
+  <UpcomingDatesTable
+    captionId="juneteenth-years-caption"
+    caption="Upcoming Juneteenth Dates and Federal Observed Days"
+    rows={page.upcomingYears}
+    renderedFrom={page.firstTableYear}
+  />
+  <p>
+    Because 2028 is a leap year, June 19 jumps from Saturday in 2027 to Monday in 2028, creating a
+    natural three-day weekend that year without any observed-date adjustment.
+  </p>
+
+  <h2>The History Behind June 19</h2>
+  <p>
+    President Abraham Lincoln's Emancipation Proclamation took effect on January 1, 1863, declaring
+    enslaved people in Confederate states to be free. But enforcement depended on the advance of
+    Union troops, and Texas—far to the west and with few Union forces—remained largely untouched.
+  </p>
+  <p>
+    On <strong>June 19, 1865</strong>, about two months after the main Confederate army surrendered,
+    Union General Gordon Granger arrived in Galveston, Texas and issued General Order No. 3,
+    announcing that "all slaves are free." Roughly 250,000 enslaved people in Texas learned of their
+    freedom over the following weeks and months. The next year, freed people in Texas began
+    celebrating the anniversary, which became known as "Jubilee Day" and later "Juneteenth."
+  </p>
+  <p>
+    Legal abolition nationwide came later in 1865. The Thirteenth Amendment, which ended slavery
+    throughout the United States, was ratified on <strong>December 6, 1865</strong>.
+  </p>
+
+  <h2>From Texas Tradition to Federal Holiday</h2>
+  <p>
+    Juneteenth celebrations spread as Black Texans moved to other parts of the country during the
+    twentieth century. Texas made June 19 an official state holiday in 1980, the first state to do
+    so, and other states followed over the next four decades.
+  </p>
+  <p>
+    Congress passed the Juneteenth National Independence Day Act in June 2021, and President Joe
+    Biden signed it on <strong>June 17, 2021</strong>. Because June 19, 2021 fell on a Saturday, the
+    very first federal observance took place on Friday, June 18, 2021—the same pattern that returns
+    in 2027. Juneteenth was the first new federal holiday since Martin Luther King Jr. Day.
+  </p>
+
+  <h2>How Juneteenth Is Celebrated</h2>
+  <p>
+    Traditions include community festivals, parades, readings of General Order No. 3 and the
+    Emancipation Proclamation, family gatherings, and educational events about Black history. Red
+    foods and drinks, such as red velvet cake and strawberry soda, are a long-standing part of the
+    celebration in Texas. The Juneteenth flag—red, white, and blue with a bursting star—symbolizes
+    Texas and the new freedom that spread across the nation.
+  </p>
+
+  <h2>How Many Weeks Until Juneteenth?</h2>
+  <p>
+    There are <strong><span data-live-weeks>{page.weeksText}</span></strong> left until the next
+    June 19, measured from today's local date. Juneteenth arrives about three weeks after{' '}
+    <a href={MEMORIAL_DAY_ROUTE}>Memorial Day</a> and about two weeks before{' '}
+    <a href={INDEPENDENCE_DAY_ROUTE}>Independence Day</a> on July 4.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Frequently Asked Questions" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+    <a href={MEMORIAL_DAY_ROUTE}>Memorial Day Countdown</a>
+    <a href={INDEPENDENCE_DAY_ROUTE}>Independence Day Countdown</a>
+    <a href={FEDERAL_OBSERVED_ROUTE}>Federal Observed Rules</a>
+  </div>
+</BaseLayout>
