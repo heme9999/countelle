@@ -9,6 +9,8 @@ const EXPECTED_SITEMAP_PATHS = routesConfig.sitemapPaths;
 const TRILINGUAL_GROUPS = Object.values(routesConfig.trilingualRoutes);
 const HOME_PAGES = Object.values(routesConfig.trilingualRoutes.home);
 const EN_ONLY_ROUTES = Object.values(routesConfig.enOnlyRoutes);
+const SINGLE_LOCALE_ROUTES = Object.values(routesConfig.singleLocaleRoutes);
+const SINGLE_LOCALE_PATHS = SINGLE_LOCALE_ROUTES.map((r) => r.path);
 const HOLIDAYS_2027_ROUTE = routesConfig.enOnlyRoutes.holidays2027;
 const ABOUT_ROUTE = routesConfig.enOnlyRoutes.about;
 const CONTACT_ROUTE = routesConfig.enOnlyRoutes.contact;
@@ -18,7 +20,14 @@ const DISCLAIMER_ROUTE = routesConfig.enOnlyRoutes.disclaimer;
 const FEDERAL_OBSERVED_ROUTE = routesConfig.enOnlyRoutes.federalObserved;
 const HOW_COUNTDOWNS_WORK_ROUTE = routesConfig.enOnlyRoutes.howCountdownsWork;
 const INFO_PAGES = [ABOUT_ROUTE, CONTACT_ROUTE, PRIVACY_ROUTE, TERMS_ROUTE, DISCLAIMER_ROUTE];
-const GUIDE_PAGES = [FEDERAL_OBSERVED_ROUTE, HOW_COUNTDOWNS_WORK_ROUTE];
+const GUIDE_PAGES = [
+  FEDERAL_OBSERVED_ROUTE,
+  HOW_COUNTDOWNS_WORK_ROUTE,
+  routesConfig.enOnlyRoutes.holidays2028,
+  routesConfig.enOnlyRoutes.banksOpen,
+  routesConfig.enOnlyRoutes.mailDelivery,
+  ...SINGLE_LOCALE_PATHS,
+];
 const COUNTDOWN_PAGES = [
   ...Object.values(routesConfig.trilingualRoutes.valentines),
   ...Object.values(routesConfig.trilingualRoutes.christmas),
@@ -34,6 +43,10 @@ const COUNTDOWN_PAGES = [
   routesConfig.enOnlyRoutes.independenceDay,
   routesConfig.enOnlyRoutes.laborDay,
   routesConfig.enOnlyRoutes.halloween,
+  routesConfig.enOnlyRoutes.fathersDay,
+  routesConfig.enOnlyRoutes.columbusDay,
+  routesConfig.enOnlyRoutes.veteransDay,
+  routesConfig.enOnlyRoutes.newYearsEve,
 ];
 const APP_PAGES = [...COUNTDOWN_PAGES, HOLIDAYS_2027_ROUTE];
 const CHRISTMAS_PAGES = Object.values(routesConfig.trilingualRoutes.christmas);
@@ -248,7 +261,21 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
   const altLinks = [...headHtml.matchAll(/<link\s+rel="alternate"\s+hreflang="([^"]+)"\s+href="([^"]+)"/gi)].map(
     (m) => ({ hreflang: m[1], href: m[2] }),
   );
-  if (EN_ONLY_ROUTES.includes(route)) {
+  const singleLocale = SINGLE_LOCALE_ROUTES.find((r) => r.path === route);
+  if (singleLocale) {
+    const expectedSelf = `${SITE_ORIGIN}${route}`;
+    if (altLinks.length !== 1 || altLinks[0].hreflang !== singleLocale.locale || altLinks[0].href !== expectedSelf) {
+      failures.push(
+        `${route}: single-locale page must emit exactly one self hreflang="${singleLocale.locale}", got ${JSON.stringify(altLinks)}`,
+      );
+    }
+    if (/class="lang-switcher"/i.test(html)) {
+      failures.push(`${route}: single-locale page must hide the language switcher`);
+    }
+    if (!new RegExp(`<html lang="${singleLocale.locale}`).test(html)) {
+      failures.push(`${route}: expected <html lang="${singleLocale.locale}...">`);
+    }
+  } else if (EN_ONLY_ROUTES.includes(route)) {
     const expectedSelf = `${SITE_ORIGIN}${route}`;
     const hasEn = altLinks.some((a) => a.hreflang === 'en' && a.href === expectedSelf);
     const hasXDefault = altLinks.some((a) => a.hreflang === 'x-default' && a.href === expectedSelf);

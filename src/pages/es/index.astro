@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Countdown from '../../components/Countdown.astro';
 import FestiveOrnament from '../../components/FestiveOrnament.astro';
-import { HOLIDAYS_2027_ROUTE, LOCALE_COPY, TRILINGUAL_ROUTES } from '../../lib/i18n';
+import { ES_HOLIDAYS_2027_ROUTE, HOLIDAYS_2027_ROUTE, LOCALE_COPY, TRILINGUAL_ROUTES } from '../../lib/i18n';
 import {
   computeCountdown,
   formatPlainDate,
@@ -85,5 +85,10 @@ const featuredDaysAway = LOCALE_COPY.es.daysAwayLabel(featuredSnap.calendarDays)
     verificadas en inglés. Cada fecha publicada en Countelle se verifica según el calendario
     gregoriano y las reglas federales estadounidenses, incluyendo los traslados por fin de semana y
     los años bisiestos.
+  </p>
+  <p>
+    Para planificar tus vacaciones, consulta también los{' '}
+    <a href={ES_HOLIDAYS_2027_ROUTE}>días festivos 2027 en México y España</a>, con los puentes de
+    cada país.
   </p>
 </BaseLayout>

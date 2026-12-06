@@ -1,0 +1,256 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
+import { FR_HOLIDAYS_2027_ROUTE, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
+
+const title = 'Jours fériés 2027 en France : dates, ponts et calendrier';
+const description =
+  'Les 11 jours fériés de 2027 en France avec leur jour de la semaine, les ponts possibles, les dates propres à l’Alsace-Moselle et aux Outre-mer, et les règles.';
+
+interface FerieRow {
+  name: string;
+  date: string;
+  weekday: string;
+  note: string;
+}
+
+const rows: FerieRow[] = [
+  { name: 'Jour de l’An', date: '1er janvier', weekday: 'Vendredi', note: 'Week-end de trois jours' },
+  { name: 'Lundi de Pâques', date: '29 mars', weekday: 'Lundi', note: 'Pâques tombe le 28 mars' },
+  { name: 'Fête du Travail', date: '1er mai', weekday: 'Samedi', note: 'Tombe un samedi' },
+  { name: 'Victoire 1945', date: '8 mai', weekday: 'Samedi', note: 'Tombe un samedi' },
+  { name: 'Ascension', date: '6 mai', weekday: 'Jeudi', note: 'Pont possible le vendredi 7 mai' },
+  { name: 'Lundi de Pentecôte', date: '17 mai', weekday: 'Lundi', note: 'Souvent journée de solidarité' },
+  { name: 'Fête nationale', date: '14 juillet', weekday: 'Mercredi', note: 'Milieu de semaine' },
+  { name: 'Assomption', date: '15 août', weekday: 'Dimanche', note: 'Tombe un dimanche' },
+  { name: 'Toussaint', date: '1er novembre', weekday: 'Lundi', note: 'Week-end de trois jours' },
+  { name: 'Armistice 1918', date: '11 novembre', weekday: 'Jeudi', note: 'Pont possible le vendredi 12 novembre' },
+  { name: 'Noël', date: '25 décembre', weekday: 'Samedi', note: 'Tombe un samedi' },
+];
+
+const faqs: FaqItem[] = [
+  {
+    question: 'Combien y a-t-il de jours fériés en France en 2027 ?',
+    answer:
+      'Le Code du travail fixe 11 jours fériés en métropole. En 2027, quatre d’entre eux tombent un week-end (1er mai, 8 mai, 15 août et 25 décembre), ce qui laisse sept jours fériés en semaine.',
+  },
+  {
+    question: 'Un jour férié qui tombe un samedi ou un dimanche est-il récupéré ?',
+    answer:
+      'Non. En France, aucune règle générale ne prévoit de reporter un jour férié tombé un week-end sur un autre jour. Seules certaines conventions collectives ou décisions d’entreprise peuvent accorder une compensation.',
+  },
+  {
+    question: 'Quels sont les ponts en 2027 ?',
+    answer:
+      'Les deux ponts classiques de 2027 sont le vendredi 7 mai, après l’Ascension du jeudi 6 mai, et le vendredi 12 novembre, après l’Armistice du jeudi 11 novembre. Le pont n’est pas un droit : il dépend de l’employeur.',
+  },
+  {
+    question: 'Le 1er mai est-il obligatoirement chômé ?',
+    answer:
+      'Oui. Le 1er mai est le seul jour férié obligatoirement chômé pour tous les salariés, sauf dans les établissements qui ne peuvent pas interrompre leur activité. Les autres jours fériés sont chômés selon la convention collective ou l’usage.',
+  },
+  {
+    question: 'Quels jours fériés supplémentaires en Alsace et en Moselle ?',
+    answer:
+      'Le Bas-Rhin, le Haut-Rhin et la Moselle ont deux jours fériés de plus : le Vendredi saint (vendredi 26 mars 2027) et la Saint-Étienne (26 décembre, un dimanche en 2027).',
+  },
+  {
+    question: 'Quelle est la date de Pâques 2027 ?',
+    answer:
+      'Pâques 2027 tombe le dimanche 28 mars. Le lundi de Pâques est donc le 29 mars, l’Ascension le jeudi 6 mai et le lundi de Pentecôte le 17 mai.',
+  },
+];
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  inLanguage: 'fr-FR',
+  mainEntityOfPage: `${SITE_ORIGIN}${FR_HOLIDAYS_2027_ROUTE}`,
+  datePublished: '2026-12-06',
+  dateModified: '2026-12-06',
+  author: PUBLISHER_ORGANIZATION,
+  publisher: PUBLISHER_ORGANIZATION,
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: 'fr-FR',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema('fr', 'Jours fériés 2027', FR_HOLIDAYS_2027_ROUTE);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="fr"
+  routeGroup="frHolidays2027"
+  hideLangSwitcher={true}
+  jsonLd={[articleSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>Jours fériés 2027 en France</h1>
+  <p class="lead">
+    Le calendrier complet des <strong>11 jours fériés de 2027</strong> en France métropolitaine,
+    avec le jour de la semaine de chacun, les ponts envisageables et les dates supplémentaires de
+    l’Alsace-Moselle et des Outre-mer. Toutes les dates mobiles sont calculées à partir de Pâques,
+    qui tombe le <strong>dimanche 28 mars 2027</strong>.
+  </p>
+
+  <h2>Le calendrier des jours fériés 2027</h2>
+  <p>
+    La liste des jours fériés est fixée par l’article L3133-1 du Code du travail. Six d’entre eux ont
+    une date fixe ; les trois fêtes liées à Pâques (lundi de Pâques, Ascension et lundi de Pentecôte)
+    changent chaque année.
+  </p>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="feries-2027-caption">
+    <table>
+      <caption id="feries-2027-caption">Jours fériés 2027 en France métropolitaine</caption>
+      <thead>
+        <tr>
+          <th scope="col">Jour férié</th>
+          <th scope="col">Date</th>
+          <th scope="col">Jour</th>
+          <th scope="col">À noter</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr>
+            <th scope="row">{row.name}</th>
+            <td data-label="Date">{row.date} 2027</td>
+            <td data-label="Jour">{row.weekday}</td>
+            <td data-label="À noter">{row.note}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>2027, une année peu favorable aux salariés</h2>
+  <p>
+    En 2027, <strong>quatre jours fériés tombent un week-end</strong> : le 1er mai et le 8 mai sont
+    des samedis, le 15 août est un dimanche et Noël tombe un samedi. Il ne reste donc que{' '}
+    <strong>sept jours fériés en semaine</strong>, contre huit ou neuf certaines années.
+  </p>
+  <p>
+    Contrairement aux États-Unis, au Royaume-Uni ou à la Belgique, la France ne prévoit pas de jour de
+    remplacement lorsqu’un jour férié tombe un samedi ou un dimanche. Le jour est simplement « perdu »
+    pour les salariés qui ne travaillent pas le week-end, sauf si une convention collective ou un
+    accord d’entreprise prévoit une compensation. Pour les salariés qui travaillent habituellement le
+    samedi, le 1er mai et le 8 mai tombent en revanche sur un jour ouvrable.
+  </p>
+
+  <h2>Les ponts de 2027</h2>
+  <p>
+    Un « pont » consiste à chômer le jour ouvrable situé entre un jour férié et le week-end. Ce n’est
+    jamais un droit : l’employeur décide, et les heures non travaillées peuvent être récupérées. Les
+    occasions de 2027 sont les suivantes :
+  </p>
+  <ul>
+    <li>
+      <strong>Ascension, jeudi 6 mai :</strong> en posant le vendredi 7 mai, on obtient quatre jours de
+      repos du jeudi au dimanche 9 mai.
+    </li>
+    <li>
+      <strong>Armistice, jeudi 11 novembre :</strong> le vendredi 12 novembre permet le même
+      enchaînement de quatre jours.
+    </li>
+    <li>
+      <strong>Fête nationale, mercredi 14 juillet :</strong> le jour tombe en plein milieu de semaine ;
+      il faut poser deux jours (lundi et mardi, ou jeudi et vendredi) pour faire un « viaduc » de cinq
+      jours.
+    </li>
+  </ul>
+  <p>
+    Quatre week-ends prolongés s’ajoutent sans rien poser : le Jour de l’An (vendredi 1er janvier),
+    Pâques (du samedi 27 au lundi 29 mars), la Pentecôte (du samedi 15 au lundi 17 mai) et la
+    Toussaint (du samedi 30 octobre au lundi 1er novembre).
+  </p>
+
+  <h2>Le lundi de Pentecôte et la journée de solidarité</h2>
+  <p>
+    Depuis 2004, chaque salarié effectue une journée de solidarité destinée à financer l’autonomie des
+    personnes âgées et handicapées. Elle a d’abord été fixée au lundi de Pentecôte ; depuis la loi du
+    16 avril 2008, l’entreprise peut choisir un autre jour. En pratique, beaucoup d’employeurs
+    conservent le <strong>lundi 17 mai 2027</strong>, qui devient alors une journée travaillée non
+    rémunérée en plus, tandis que d’autres l’offrent ou la répartissent autrement.
+  </p>
+
+  <h2>Chômé, payé : ce que dit le droit du travail</h2>
+  <ul>
+    <li>
+      <strong>Le 1er mai</strong> est le seul jour férié obligatoirement chômé et payé. Un salarié qui
+      travaille ce jour-là dans un établissement qui ne peut pas s’arrêter a droit au double de son
+      salaire.
+    </li>
+    <li>
+      <strong>Les dix autres jours fériés</strong> sont chômés si la convention collective ou l’usage le
+      prévoit. Lorsqu’ils sont chômés, ils sont payés pour les salariés ayant au moins trois mois
+      d’ancienneté.
+    </li>
+    <li>
+      <strong>Les jeunes de moins de 18 ans</strong> ne peuvent en principe pas travailler les jours
+      fériés, sauf dérogations prévues pour certains secteurs.
+    </li>
+  </ul>
+  <p>
+    Ces règles générales peuvent être complétées par votre convention collective : vérifiez-la en cas
+    de doute, ou interrogez votre service des ressources humaines.
+  </p>
+
+  <h2>Alsace-Moselle : deux jours fériés de plus</h2>
+  <p>
+    En raison du droit local hérité de la période 1871-1918, les départements du Bas-Rhin, du
+    Haut-Rhin et de la Moselle comptent <strong>13 jours fériés</strong>. Aux onze jours nationaux
+    s’ajoutent le <strong>Vendredi saint</strong>, le vendredi 26 mars 2027, qui offre un week-end de
+    quatre jours avec le lundi de Pâques, et la <strong>Saint-Étienne</strong>, le 26 décembre, qui
+    tombe malheureusement un dimanche en 2027.
+  </p>
+
+  <h2>Outre-mer : la commémoration de l’abolition de l’esclavage</h2>
+  <p>
+    Chaque département et région d’Outre-mer dispose d’un jour férié supplémentaire commémorant
+    l’abolition de l’esclavage, à une date qui lui est propre. En 2027 :
+  </p>
+  <ul>
+    <li><strong>Mayotte :</strong> mardi 27 avril</li>
+    <li><strong>Martinique :</strong> samedi 22 mai</li>
+    <li><strong>Guadeloupe :</strong> jeudi 27 mai</li>
+    <li><strong>Guyane :</strong> jeudi 10 juin</li>
+    <li><strong>La Réunion :</strong> lundi 20 décembre</li>
+  </ul>
+
+  <h2>Et en Belgique ?</h2>
+  <p>
+    La Belgique compte dix jours fériés légaux, dont la Fête nationale du <strong>21 juillet</strong>
+    (un mercredi en 2027). Contrairement à la France, lorsqu’un jour férié tombe un dimanche ou un jour
+    habituel d’inactivité, la loi belge impose un <strong>jour de remplacement</strong>. En 2027, le
+    1er mai, le 15 août et Noël tombent un week-end : les salariés belges récupèrent donc ces jours à
+    une autre date fixée dans l’entreprise.
+  </p>
+
+  <h2>Compter les jours jusqu’aux prochaines fêtes</h2>
+  <p>
+    Pour suivre l’approche des grandes dates de l’année, Countelle propose des comptes à rebours en
+    temps réel, calculés à minuit selon votre fuseau horaire : <a href={TRILINGUAL_ROUTES.newYear.fr}>combien
+    de jours avant le Jour de l’An</a>, <a href={TRILINGUAL_ROUTES.valentines.fr}>la Saint-Valentin</a>{' '}
+    et <a href={TRILINGUAL_ROUTES.christmas.fr}>Noël</a>.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Questions fréquentes" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.fr}>Accueil Countelle</a>
+    <a href={TRILINGUAL_ROUTES.christmas.fr}>Compte à rebours Noël</a>
+    <a href={TRILINGUAL_ROUTES.valentines.fr}>Compte à rebours Saint-Valentin</a>
+    <a href={TRILINGUAL_ROUTES.newYear.fr}>Compte à rebours Jour de l’An</a>
+  </div>
+</BaseLayout>

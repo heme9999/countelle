@@ -1,0 +1,254 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import { HOLIDAYS_2028, getWeekendObservedShifts } from '../../data/holidays2028';
+import {
+  BANKS_OPEN_ROUTE,
+  FEDERAL_OBSERVED_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  HOLIDAYS_2028_ROUTE,
+  MAIL_DELIVERY_ROUTE,
+  NEW_YEARS_EVE_ROUTE,
+  SITE_ORIGIN,
+  TRILINGUAL_ROUTES,
+  VETERANS_DAY_ROUTE,
+} from '../../lib/i18n';
+import {
+  PUBLISHER_ORGANIZATION,
+  buildBreadcrumbSchema,
+  buildHolidayItemListSchema,
+} from '../../lib/schema';
+
+const title = '2028 US Holidays Calendar: Federal Holidays & Observed Dates';
+const description =
+  'Every 2028 US federal holiday and major observance with weekdays, observed days off, long weekends, the leap day, and Election Day 2028.';
+
+const shifts = getWeekendObservedShifts(2026, 2032);
+
+const faqs: FaqItem[] = [
+  {
+    question: 'How many federal holidays are there in 2028?',
+    answer:
+      "There are 11 federal holidays in law, but only 10 federal days off fall inside calendar year 2028. New Year's Day 2028 is a Saturday, so its observed day off is Friday, December 31, 2027.",
+  },
+  {
+    question: 'Which 2028 federal holidays fall on a weekend?',
+    answer:
+      "Two: New Year's Day (Saturday, January 1, observed Friday, December 31, 2027) and Veterans Day (Saturday, November 11, observed Friday, November 10, 2028). Every other 2028 federal holiday falls on a weekday.",
+  },
+  {
+    question: 'When is Easter 2028?',
+    answer: 'Easter Sunday 2028 is April 16, 2028, so Good Friday is April 14, 2028.',
+  },
+  {
+    question: 'When is Election Day 2028?',
+    answer:
+      'The 2028 US presidential election is on Tuesday, November 7, 2028—the Tuesday after the first Monday in November. Election Day is not a federal holiday, although some states give state employees the day off.',
+  },
+  {
+    question: 'Is 2028 a leap year?',
+    answer:
+      'Yes. 2028 is a leap year, with February 29 falling on a Tuesday. That extra day pushes every date from March onward two weekdays later than in 2027 instead of the usual one.',
+  },
+  {
+    question: 'When is Thanksgiving 2028?',
+    answer: 'Thanksgiving 2028 falls on Thursday, November 23, 2028, the fourth Thursday in November.',
+  },
+];
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  mainEntityOfPage: `${SITE_ORIGIN}${HOLIDAYS_2028_ROUTE}`,
+  datePublished: '2026-12-06',
+  dateModified: '2026-12-06',
+  author: PUBLISHER_ORGANIZATION,
+  publisher: PUBLISHER_ORGANIZATION,
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema('en', '2028 US Holidays', HOLIDAYS_2028_ROUTE);
+const itemListSchema = buildHolidayItemListSchema(
+  HOLIDAYS_2028,
+  '2028 US Federal Holidays and Observances',
+  HOLIDAYS_2028_ROUTE,
+);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="holidays2028"
+  hideLangSwitcher={true}
+  jsonLd={[articleSchema, faqSchema, breadcrumbSchema, itemListSchema]}
+>
+  <h1>2028 US Holidays Calendar</h1>
+  <p class="lead">
+    All eleven US federal holidays and the most widely observed cultural dates of 2028, with the
+    weekday each one falls on and the federal observed day off when it lands on a weekend. Every date
+    is calculated from the rules in federal law rather than copied from other calendars.
+  </p>
+
+  <h2>2028 Federal Holidays and Observances</h2>
+  <p>
+    Federal holidays follow the rules in <a href={FEDERAL_OBSERVED_ROUTE}>5 U.S.C. § 6103</a>:
+    some fall on fixed dates, others on a set Monday or Thursday. Observances such as Easter and
+    Mother's Day are not federal holidays, so offices and banks keep their regular schedules unless
+    the day is already a Sunday.
+  </p>
+
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="holidays-2028-caption">
+    <table>
+      <caption id="holidays-2028-caption">2028 US Holiday Dates</caption>
+      <thead>
+        <tr>
+          <th scope="col">Holiday</th>
+          <th scope="col">Date (2028)</th>
+          <th scope="col">Day of Week</th>
+          <th scope="col">Type</th>
+        </tr>
+      </thead>
+      <tbody>
+        {HOLIDAYS_2028.map((item) => (
+          <tr>
+            <th scope="row">{item.href ? <a href={item.href}>{item.name}</a> : item.name}</th>
+            <td data-label="Date (2028)">
+              {item.formattedDate}
+              {item.observedNote && (
+                <>
+                  <br />
+                  <small>{item.observedNote}</small>
+                </>
+              )}
+            </td>
+            <td data-label="Day of Week">{item.weekday}</td>
+            <td data-label="Type">{item.category}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Why 2028 Has Only Ten Federal Days Off</h2>
+  <p>
+    Federal law names eleven holidays, and most years have eleven federal days off. 2028 is an
+    exception. New Year's Day 2028 falls on a <strong>Saturday</strong>, so under the weekend rule its
+    observed holiday moves back to <strong>Friday, December 31, 2027</strong>—into the previous year.
+    And because January 1, 2029 falls on a Monday, no observed date slides into 2028 from the other
+    end. The result is <strong>ten</strong> federal days off inside calendar year 2028, while 2027 has
+    twelve.
+  </p>
+  <p>
+    For payroll, leave planning, and federal contracts that count holidays per calendar year, that
+    difference matters. The 2027 side is explained on the{' '}
+    <a href={HOLIDAYS_2027_ROUTE}>2027 holidays calendar</a> and the{' '}
+    <a href={NEW_YEARS_EVE_ROUTE}>New Year's Eve page</a>.
+  </p>
+
+  <h2>2028 Is a Leap Year</h2>
+  <p>
+    February 2028 has 29 days, with the leap day falling on <strong>Tuesday, February 29</strong>.
+    Dates in January and February move one weekday later than in 2027, as in a normal year, but every
+    date from March 1 onward moves <strong>two</strong> weekdays later. That is why Independence Day
+    jumps from Sunday in 2027 to Tuesday in 2028, and Christmas from Saturday to Monday.
+  </p>
+
+  <h2>Long Weekends in 2028</h2>
+  <p>Monday holidays and one Friday observance create these three-day weekends for federal workers:</p>
+  <ul>
+    <li><strong>January 15–17:</strong> Martin Luther King Jr. Day (Monday, January 17).</li>
+    <li><strong>February 19–21:</strong> Presidents' Day (Monday, February 21).</li>
+    <li><strong>May 27–29:</strong> Memorial Day (Monday, May 29).</li>
+    <li>
+      <strong>June 17–19:</strong> Juneteenth (Monday, June 19), with Father's Day on Sunday, June 18
+      in the middle of the weekend.
+    </li>
+    <li><strong>September 2–4:</strong> Labor Day (Monday, September 4).</li>
+    <li><strong>October 7–9:</strong> Columbus Day / Indigenous Peoples' Day (Monday, October 9).</li>
+    <li>
+      <strong>November 10–12:</strong> Veterans Day, observed Friday, November 10 because November 11
+      is a Saturday.
+    </li>
+    <li><strong>December 23–25:</strong> Christmas Day (Monday, December 25).</li>
+  </ul>
+  <p>
+    Independence Day falls on a Tuesday, so many people take Monday, July 3 off to make a four-day
+    break, and Thanksgiving on Thursday, November 23 creates the usual four-day weekend for anyone
+    off on Friday.
+  </p>
+
+  <h2>Election Day and Other 2028 Dates to Know</h2>
+  <p>
+    The 2028 presidential election takes place on <strong>Tuesday, November 7, 2028</strong>. Federal
+    law sets Election Day as the Tuesday after the first Monday in November, so it always falls
+    between November 2 and November 8. It is not a federal holiday, though several states close
+    state offices or give employees time to vote. The new presidential term begins on January 20,
+    2029.
+  </p>
+  <p>
+    Financial markets also have dates of their own. Good Friday, April 14, 2028, is not a federal
+    holiday, so the Federal Reserve Banks and post offices are open, but the stock market is closed.
+    Veterans Day works the other way: on Friday, November 10, 2028, federal offices are closed for
+    the observed holiday, but the Federal Reserve Banks stay open, as they do on every Friday before a
+    Saturday holiday, so most banks keep normal hours. See{' '}
+    <a href={BANKS_OPEN_ROUTE}>bank holiday schedules</a> and{' '}
+    <a href={MAIL_DELIVERY_ROUTE}>mail delivery on holidays</a> for the details.
+  </p>
+
+  <h2>Weekend Holidays and Observed Dates, 2026–2032</h2>
+  <p>
+    Only the five fixed-date federal holidays—New Year's Day, Juneteenth, Independence Day, Veterans
+    Day, and Christmas Day—can fall on a weekend. This table lists every case from 2026 through 2032
+    and the weekday federal employees get off instead:
+  </p>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="shifts-caption">
+    <table>
+      <caption id="shifts-caption">Federal Holidays Falling on Weekends, 2026–2032</caption>
+      <thead>
+        <tr>
+          <th scope="col">Year</th>
+          <th scope="col">Holiday</th>
+          <th scope="col">Actual date</th>
+          <th scope="col">Federal observed day off</th>
+        </tr>
+      </thead>
+      <tbody>
+        {shifts.map((row) => (
+          <tr>
+            <th scope="row" data-label="Year">{row.year}</th>
+            <td data-label="Holiday">{row.holiday}</td>
+            <td data-label="Actual date">{row.actual}</td>
+            <td data-label="Federal observed day off">{row.observed}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    2029 and 2030 are quiet years—only Veterans Day 2029 (Sunday, November 11, observed Monday,
+    November 12) shifts—while 2032 brings three weekend holidays at once. For the legal background,
+    see the <a href={FEDERAL_OBSERVED_ROUTE}>federal observed rules guide</a>, and for the 2028
+    Veterans Day details, the <a href={VETERANS_DAY_ROUTE}>Veterans Day countdown</a>.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Frequently Asked Questions" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={TRILINGUAL_ROUTES.christmas.en}>Christmas Countdown</a>
+    <a href={TRILINGUAL_ROUTES.valentines.en}>Valentine's Day Countdown</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+    <a href={FEDERAL_OBSERVED_ROUTE}>Federal Observed Rules</a>
+  </div>
+</BaseLayout>

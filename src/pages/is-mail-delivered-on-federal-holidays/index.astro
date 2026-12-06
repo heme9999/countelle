@@ -1,0 +1,228 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import {
+  BANKS_OPEN_ROUTE,
+  FEDERAL_OBSERVED_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  INDEPENDENCE_DAY_ROUTE,
+  MAIL_DELIVERY_ROUTE,
+  SITE_ORIGIN,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+
+const title = 'Is Mail Delivered on Federal Holidays? 2027 Postal Holidays';
+const description =
+  'The 2027 USPS holiday schedule: when post offices close and mail stops, how Saturday and Sunday holidays are handled, and what still gets delivered.';
+
+interface MailRow {
+  holiday: string;
+  date: string;
+  note: string;
+}
+
+const rows: MailRow[] = [
+  { holiday: "New Year's Day", date: 'Friday, January 1', note: 'No regular delivery; post offices closed' },
+  { holiday: 'Martin Luther King Jr. Day', date: 'Monday, January 18', note: 'No regular delivery; post offices closed' },
+  { holiday: "Presidents' Day (Washington's Birthday)", date: 'Monday, February 15', note: 'No regular delivery; post offices closed' },
+  { holiday: 'Memorial Day', date: 'Monday, May 31', note: 'No regular delivery; post offices closed' },
+  { holiday: 'Juneteenth', date: 'Saturday, June 19', note: 'Holiday falls on Saturday; see the Saturday section below' },
+  { holiday: 'Independence Day (observed)', date: 'Monday, July 5', note: 'No regular delivery; post offices closed' },
+  { holiday: 'Labor Day', date: 'Monday, September 6', note: 'No regular delivery; post offices closed' },
+  { holiday: "Columbus Day / Indigenous Peoples' Day", date: 'Monday, October 11', note: 'No regular delivery; post offices closed' },
+  { holiday: 'Veterans Day', date: 'Thursday, November 11', note: 'No regular delivery; post offices closed' },
+  { holiday: 'Thanksgiving Day', date: 'Thursday, November 25', note: 'No regular delivery; post offices closed' },
+  { holiday: 'Christmas Day', date: 'Saturday, December 25', note: 'Holiday falls on Saturday; see the Saturday section below' },
+];
+
+const faqs: FaqItem[] = [
+  {
+    question: 'Is mail delivered on federal holidays?',
+    answer:
+      'No. The US Postal Service observes all eleven federal holidays: post offices close and regular mail is not delivered or collected. Priority Mail Express, which USPS delivers every day of the year, is the main exception.',
+  },
+  {
+    question: 'Is mail delivered on Monday, July 5, 2027?',
+    answer:
+      'No. Independence Day falls on Sunday, July 4, 2027, and the holiday is observed on Monday, July 5, so post offices are closed and regular mail is not delivered that Monday.',
+  },
+  {
+    question: 'What happens when a holiday falls on a Saturday?',
+    answer:
+      'There is no regular delivery on the Saturday holiday itself. Federal employees in general get the Friday before off, but USPS has typically kept post offices open with normal delivery on that Friday. Because local schedules can differ, check USPS announcements for June 18 and December 24, 2027.',
+  },
+  {
+    question: 'Is mail delivered on Good Friday, Christmas Eve, or Black Friday?',
+    answer:
+      'Yes, normally. None of these is a federal holiday, so the Postal Service runs its regular schedule, although some post offices may close early on Christmas Eve.',
+  },
+  {
+    question: 'Do UPS and FedEx deliver on federal holidays?',
+    answer:
+      'Private carriers set their own schedules. They usually close on a small set of major holidays, such as New Year\'s Day, Memorial Day, Independence Day, Labor Day, Thanksgiving, and Christmas, and run full or modified service on several other federal holidays. Check each carrier\'s published holiday schedule.',
+  },
+  {
+    question: 'Will my mail be delayed after a holiday?',
+    answer:
+      'Usually by about a day. Mail that would have moved on the holiday is processed the next business day, so letters and packages in transit often arrive one day later than they otherwise would.',
+  },
+];
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  mainEntityOfPage: `${SITE_ORIGIN}${MAIL_DELIVERY_ROUTE}`,
+  datePublished: '2026-12-06',
+  dateModified: '2026-12-06',
+  author: PUBLISHER_ORGANIZATION,
+  publisher: PUBLISHER_ORGANIZATION,
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema('en', 'Mail Delivery on Holidays', MAIL_DELIVERY_ROUTE);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="mailDelivery"
+  hideLangSwitcher={true}
+  jsonLd={[articleSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>Is Mail Delivered on Federal Holidays?</h1>
+  <p class="lead">
+    No—on the eleven federal holidays, the US Postal Service closes post offices and does not deliver
+    or collect regular mail. The details get trickier when a holiday lands on a weekend, and private
+    carriers keep their own calendars. This guide covers the full 2027 schedule.
+  </p>
+
+  <h2>2027 Postal Holidays</h2>
+  <p>
+    These are the 2027 dates when regular USPS service stops. Mail that is already in transit simply
+    waits until the next delivery day.
+  </p>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="mail-2027-caption">
+    <table>
+      <caption id="mail-2027-caption">2027 USPS Holiday Schedule</caption>
+      <thead>
+        <tr>
+          <th scope="col">Holiday</th>
+          <th scope="col">Date (2027)</th>
+          <th scope="col">USPS service</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr>
+            <th scope="row">{row.holiday}</th>
+            <td data-label="Date (2027)">{row.date}</td>
+            <td data-label="USPS service">{row.note}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    USPS publishes its official holiday list on its{' '}
+    <a href="https://about.usps.com/newsroom/events/" rel="noopener noreferrer" target="_blank">
+      holidays and events page</a
+    >, which is the final word if any schedule changes.
+  </p>
+
+  <h2>Sunday Holidays Move to Monday</h2>
+  <p>
+    When a federal holiday falls on a Sunday, the Postal Service observes it on the following Monday,
+    just like the rest of the federal government. In 2027 this applies to{' '}
+    <a href={INDEPENDENCE_DAY_ROUTE}>Independence Day</a>: July 4 is a Sunday, so there is no regular
+    delivery on <strong>Monday, July 5, 2027</strong>, and post offices are closed. Sunday itself is
+    already a non-delivery day for regular mail.
+  </p>
+
+  <h2>Saturday Holidays: What Happens on Friday?</h2>
+  <p>
+    Saturday holidays are handled differently. Under the federal rule in{' '}
+    <a href={FEDERAL_OBSERVED_ROUTE}>5 U.S.C. § 6103(b)</a>, most federal employees get the preceding
+    Friday off. The Postal Service, however, has typically kept post offices open and delivered mail
+    as usual on that Friday, while suspending regular delivery on the Saturday holiday itself.
+  </p>
+  <p>In 2027 there are two Saturday holidays:</p>
+  <ul>
+    <li>
+      <strong>Juneteenth, Saturday, June 19:</strong> no regular delivery on Saturday. Friday, June 18
+      is expected to be a normal postal day.
+    </li>
+    <li>
+      <strong>Christmas Day, Saturday, December 25:</strong> no regular delivery on Saturday. Friday,
+      December 24 is expected to be a normal delivery day, though some post offices may close early.
+    </li>
+  </ul>
+  <p>
+    New Year's Day 2028 is also a Saturday. Federal offices close on Friday, December 31, 2027, but
+    regular postal service is expected that Friday and suspended on Saturday, January 1, 2028.
+    Because USPS confirms these details closer to each date, check its announcements or your local
+    post office before sending something time-sensitive.
+  </p>
+
+  <h2>What Still Moves on a Postal Holiday</h2>
+  <ul>
+    <li>
+      <strong>Priority Mail Express:</strong> USPS delivers it every day of the year, including
+      holidays, in most locations.
+    </li>
+    <li>
+      <strong>Collection boxes:</strong> mail dropped in a blue box on a holiday is not picked up
+      until the next delivery day.
+    </li>
+    <li>
+      <strong>Online services:</strong> you can still print labels, schedule pickups, and track
+      packages online, but pickups happen on the next service day.
+    </li>
+  </ul>
+
+  <h2>Days When Mail Runs Normally</h2>
+  <p>
+    Many popular days off are not federal holidays, so the Postal Service operates normally on them:
+    Good Friday, Easter Monday, Valentine's Day, Mother's Day weekend, Halloween, Election Day, the day
+    after Thanksgiving, and Christmas Eve when it falls on a weekday. State holidays—such as Patriots'
+    Day in Massachusetts or Cesar Chavez Day in California—do not affect USPS either.
+  </p>
+
+  <h2>UPS, FedEx, and Other Carriers</h2>
+  <p>
+    Private carriers are not bound by the federal holiday list. They typically close on a short list
+    of major holidays—New Year's Day, Memorial Day, Independence Day, Labor Day, Thanksgiving, and
+    Christmas—and operate with full or modified service on others such as Martin Luther King Jr. Day,
+    Presidents' Day, Juneteenth, Columbus Day, and Veterans Day. Their schedules change from year to
+    year, so check each carrier's published holiday calendar before you ship.
+  </p>
+
+  <h2>Planning Around Postal Holidays</h2>
+  <p>
+    A holiday usually adds about one day to delivery times, and the busiest weeks of December can add
+    more. For bills, legal documents, and applications with deadlines, mail a few days early or use a
+    tracked service. If a deadline falls on a postal holiday, rules vary by agency; some move the
+    deadline to the next business day, and some do not, so check the specific requirement. For bank
+    deposits and transfers, see <a href={BANKS_OPEN_ROUTE}>are banks open on federal holidays?</a>
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Frequently Asked Questions" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+    <a href={BANKS_OPEN_ROUTE}>Bank Holidays</a>
+    <a href={FEDERAL_OBSERVED_ROUTE}>Federal Observed Rules</a>
+  </div>
+</BaseLayout>

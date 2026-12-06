@@ -3,7 +3,8 @@ import routesConfig from '../data/routes.json';
 export type Locale = 'en' | 'fr' | 'es';
 export type EnOnlyRouteKey = keyof typeof routesConfig.enOnlyRoutes;
 export type TrilingualRouteKey = keyof typeof routesConfig.trilingualRoutes;
-export type RouteGroup = TrilingualRouteKey | EnOnlyRouteKey | 'none';
+export type SingleLocaleRouteKey = keyof typeof routesConfig.singleLocaleRoutes;
+export type RouteGroup = TrilingualRouteKey | EnOnlyRouteKey | SingleLocaleRouteKey | 'none';
 
 export const SITE_ORIGIN = routesConfig.siteOrigin;
 export const EN_ONLY_ROUTES = routesConfig.enOnlyRoutes;
@@ -26,6 +27,17 @@ export const JUNETEENTH_ROUTE = routesConfig.enOnlyRoutes.juneteenth;
 export const INDEPENDENCE_DAY_ROUTE = routesConfig.enOnlyRoutes.independenceDay;
 export const LABOR_DAY_ROUTE = routesConfig.enOnlyRoutes.laborDay;
 export const HALLOWEEN_ROUTE = routesConfig.enOnlyRoutes.halloween;
+export const FATHERS_DAY_ROUTE = routesConfig.enOnlyRoutes.fathersDay;
+export const COLUMBUS_DAY_ROUTE = routesConfig.enOnlyRoutes.columbusDay;
+export const VETERANS_DAY_ROUTE = routesConfig.enOnlyRoutes.veteransDay;
+export const NEW_YEARS_EVE_ROUTE = routesConfig.enOnlyRoutes.newYearsEve;
+export const HOLIDAYS_2028_ROUTE = routesConfig.enOnlyRoutes.holidays2028;
+export const BANKS_OPEN_ROUTE = routesConfig.enOnlyRoutes.banksOpen;
+export const MAIL_DELIVERY_ROUTE = routesConfig.enOnlyRoutes.mailDelivery;
+export const SINGLE_LOCALE_ROUTES: Record<SingleLocaleRouteKey, { locale: Locale; path: string }> =
+  routesConfig.singleLocaleRoutes as Record<SingleLocaleRouteKey, { locale: Locale; path: string }>;
+export const FR_HOLIDAYS_2027_ROUTE = routesConfig.singleLocaleRoutes.frHolidays2027.path;
+export const ES_HOLIDAYS_2027_ROUTE = routesConfig.singleLocaleRoutes.esHolidays2027.path;
 
 export const TRILINGUAL_ROUTES: Record<TrilingualRouteKey, Record<Locale, string>> =
   routesConfig.trilingualRoutes;
@@ -41,9 +53,17 @@ function isEnOnlyRouteKey(group: RouteGroup): group is EnOnlyRouteKey {
   return group in EN_ONLY_ROUTES;
 }
 
+function isSingleLocaleRouteKey(group: RouteGroup): group is SingleLocaleRouteKey {
+  return group in routesConfig.singleLocaleRoutes;
+}
+
 export function getHreflangLinks(group: RouteGroup): HreflangLink[] {
   if (group === 'none') {
     return [];
+  }
+  if (isSingleLocaleRouteKey(group)) {
+    const { locale, path } = SINGLE_LOCALE_ROUTES[group];
+    return [{ hreflang: locale, href: `${SITE_ORIGIN}${path}` }];
   }
   if (isEnOnlyRouteKey(group)) {
     const path = EN_ONLY_ROUTES[group];

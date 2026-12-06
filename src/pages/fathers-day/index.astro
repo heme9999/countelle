@@ -1,0 +1,193 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Countdown from '../../components/Countdown.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import UpcomingDatesTable from '../../components/UpcomingDatesTable.astro';
+import { buildRuleHolidayPage } from '../../lib/holidayPage';
+import {
+  FATHERS_DAY_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  INDEPENDENCE_DAY_ROUTE,
+  JUNETEENTH_ROUTE,
+  MOTHERS_DAY_ROUTE,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
+
+const faqs: FaqItem[] = [
+  {
+    question: "When is Father's Day 2027?",
+    answer:
+      "Father's Day 2027 in the United States falls on Sunday, June 20, 2027, the third Sunday in June. In 2028 it falls on Sunday, June 18.",
+  },
+  {
+    question: "Is Father's Day a federal holiday?",
+    answer:
+      "No. Father's Day is a national observance recognized in federal law, but it is not one of the eleven federal holidays in 5 U.S.C. § 6103. Because it always falls on a Sunday, most offices, banks, and schools are already closed.",
+  },
+  {
+    question: "Why is Father's Day the third Sunday in June?",
+    answer:
+      "The first Father's Day was held in Spokane, Washington on June 19, 1910, the third Sunday of June that year. Later presidential proclamations and the 1972 law that made the day permanent kept the third-Sunday pattern.",
+  },
+  {
+    question: "Who started Father's Day?",
+    answer:
+      "Sonora Smart Dodd of Spokane, Washington is credited with organizing the first statewide Father's Day in 1910 to honor her father, a Civil War veteran who raised six children on his own.",
+  },
+  {
+    question: "Is Father's Day on the same date in every country?",
+    answer:
+      "No. Many countries, including the United States, Canada, the United Kingdom, and Mexico, use the third Sunday in June, but Spain and Italy celebrate on March 19, Australia and New Zealand on the first Sunday in September, and Germany on Ascension Day.",
+  },
+  {
+    question: "How are Juneteenth and Father's Day connected in 2027 and 2028?",
+    answer:
+      "They fall on back-to-back days. In 2027, Juneteenth is Saturday, June 19 and Father's Day is Sunday, June 20. In 2028, Father's Day is Sunday, June 18 and Juneteenth is Monday, June 19, creating a three-day weekend.",
+  },
+];
+
+const page = buildRuleHolidayPage({
+  key: 'fathers-day',
+  route: FATHERS_DAY_ROUTE,
+  appName: "Countelle Father's Day Countdown",
+  breadcrumbName: "Father's Day",
+  faqs,
+});
+
+const title = "How Many Days Until Father's Day?";
+const description = `Live countdown to Father's Day, the third Sunday in June (next: ${page.nextDateShort}). Days left, ${page.firstTableYear}–${page.lastTableYear} dates, history, and dates around the world.`;
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="fathersDay"
+  hideLangSwitcher={true}
+  jsonLd={page.jsonLd}
+>
+  <h1>How Many Days Until Father's Day?</h1>
+  <p class="lead">
+    Father's Day in the United States falls on the <strong>third Sunday in June</strong>, arriving
+    next on <strong><span data-live-next-date>{page.nextDateText}</span></strong>. In your local time
+    zone, <strong data-live-days-remaining>{page.daysRemainingText}</strong>.
+  </p>
+
+  <Countdown mode="fathers-day" locale="en" badgeLabel="Father's Day Countdown" initialTargetText={page.nextDateText} />
+
+  <h2>Father's Day Countdown</h2>
+  <p>
+    This countdown runs to 12:00:00 AM on the third Sunday of June in your own time zone, then
+    moves to the following June once the day is over. Because the date changes every year, the
+    timer is a simple way to plan cards, meals, and visits without checking a calendar.
+  </p>
+  <p>
+    June 1, 2027 is a Tuesday, so the Sundays of June 2027 fall on the 6th, 13th, and 20th. That
+    makes <strong>Sunday, June 20, 2027</strong> Father's Day—the day after Juneteenth, which falls
+    on Saturday, June 19, 2027.
+  </p>
+
+  <h2>How the Third-Sunday Rule Works</h2>
+  <p>
+    The third Sunday of June always lands between <strong>June 15 and June 21</strong>. The
+    earliest date occurs when June 1 is a Sunday, as in 2031, and the latest when June 1 is a
+    Monday. Father's Day is recognized in federal law (36 U.S.C. § 109), which asks the President
+    to proclaim the day each year, but it is a national observance rather than a federal holiday,
+    so it has no observed-date rules.
+  </p>
+  <p>
+    The date often lands close to the June solstice, around June 20 or 21, so Father's Day is
+    usually among the longest days of daylight in the year across the Northern Hemisphere.
+  </p>
+
+  <h2>Upcoming Father's Day Dates</h2>
+  <p>
+    The next Father's Day falls on a <strong><span data-live-next-weekday>{page.nextWeekday}</span></strong>{' '}
+    (<span data-live-next-date>{page.nextDateText}</span>). Over the next few years the date steps
+    back by one day each year, with an extra step after the 2028 leap day:
+  </p>
+  <UpcomingDatesTable
+    captionId="fathers-years-caption"
+    caption="Upcoming US Father's Day Dates"
+    rows={page.upcomingYears}
+    renderedFrom={page.firstTableYear}
+    noteHeading="Status"
+  />
+
+  <h2>Father's Day and Juneteenth</h2>
+  <p>
+    Since <a href={JUNETEENTH_ROUTE}>Juneteenth</a> became a federal holiday in 2021, the two June
+    dates have often landed side by side. In 2027 they form a single weekend: Juneteenth on Saturday,
+    June 19 (observed by federal employees on Friday, June 18) and Father's Day on Sunday, June 20.
+    In 2028 the order flips—Father's Day on Sunday, June 18 and Juneteenth on Monday, June 19—so the
+    Monday holiday extends Father's Day weekend to three days for many workers and students.
+  </p>
+
+  <h2>How Father's Day Began</h2>
+  <p>
+    The idea is usually credited to <strong>Sonora Smart Dodd</strong> of Spokane, Washington. After
+    hearing a Mother's Day sermon in 1909, she wanted a similar day for fathers like her own, William
+    Jackson Smart, a Civil War veteran who raised six children after his wife's death. With support
+    from local churches and the YMCA, Spokane held the first statewide Father's Day on{' '}
+    <strong>June 19, 1910</strong>.
+  </p>
+  <p>
+    National recognition came slowly. President Calvin Coolidge encouraged states to observe the day
+    in 1924, and in 1966 President Lyndon B. Johnson issued the first presidential proclamation
+    honoring fathers on the third Sunday of June. In <strong>1972</strong>, President Richard Nixon
+    signed the law that made Father's Day a permanent national observance—58 years after{' '}
+    <a href={MOTHERS_DAY_ROUTE}>Mother's Day</a> received the same recognition in 1914.
+  </p>
+
+  <h2>Father's Day Around the World</h2>
+  <p>Not every country celebrates on the same Sunday. Common dates include:</p>
+  <ul>
+    <li>
+      <strong>Third Sunday in June:</strong> the United States, Canada, the United Kingdom, Ireland,
+      Mexico, India, Japan, and many other countries.
+    </li>
+    <li>
+      <strong>March 19 (St. Joseph's Day):</strong> Spain, Italy, and Portugal, following the Catholic
+      feast of Joseph.
+    </li>
+    <li>
+      <strong>First Sunday in September:</strong> Australia and New Zealand.
+    </li>
+    <li>
+      <strong>Ascension Day:</strong> Germany, where Vatertag falls forty days after Easter—on May 6
+      in 2027.
+    </li>
+    <li>
+      <strong>Second Sunday in August:</strong> Brazil.
+    </li>
+  </ul>
+  <p>
+    If you are sending wishes to family abroad, check the local date first; in some years the
+    celebrations are months apart.
+  </p>
+
+  <h2>Planning Around Father's Day Weekend</h2>
+  <p>
+    Because Father's Day falls on a Sunday, government offices, banks, and the postal service are
+    already closed, and no business hours change because of the day itself. Restaurants tend to be
+    busiest at brunch, so reservations made a week or two ahead are helpful. Graduation season and
+    the start of summer vacation often overlap with the date, which can make it a natural weekend
+    for family gatherings.
+  </p>
+
+  <h2>How Many Weeks Until Father's Day?</h2>
+  <p>
+    From today's local date, there are <strong><span data-live-weeks>{page.weeksText}</span></strong>{' '}
+    left until the next Father's Day. It comes five or six weeks after Mother's Day and about two
+    weeks before <a href={INDEPENDENCE_DAY_ROUTE}>Independence Day</a> on July 4.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Frequently Asked Questions" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+    <a href={MOTHERS_DAY_ROUTE}>Mother's Day Countdown</a>
+    <a href={JUNETEENTH_ROUTE}>Juneteenth Countdown</a>
+    <a href={INDEPENDENCE_DAY_ROUTE}>Independence Day Countdown</a>
+  </div>
+</BaseLayout>

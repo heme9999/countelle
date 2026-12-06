@@ -1,0 +1,258 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
+import { ES_HOLIDAYS_2027_ROUTE, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
+
+const title = 'Días festivos 2027 en México y España: calendario y puentes';
+const description =
+  'Calendario de días festivos 2027: días de descanso obligatorio en México, fiestas nacionales en España, puentes y qué hacer si un festivo cae en domingo.';
+
+interface FestivoRow {
+  name: string;
+  date: string;
+  note: string;
+}
+
+const mexicoRows: FestivoRow[] = [
+  { name: 'Año Nuevo', date: 'Viernes 1 de enero', note: 'Fecha fija' },
+  { name: 'Día de la Constitución', date: 'Lunes 1 de febrero', note: 'Primer lunes de febrero' },
+  { name: 'Natalicio de Benito Juárez', date: 'Lunes 15 de marzo', note: 'Tercer lunes de marzo' },
+  { name: 'Día del Trabajo', date: 'Sábado 1 de mayo', note: 'Fecha fija' },
+  { name: 'Día de la Independencia', date: 'Jueves 16 de septiembre', note: 'Fecha fija' },
+  { name: 'Día de la Revolución', date: 'Lunes 15 de noviembre', note: 'Tercer lunes de noviembre' },
+  { name: 'Navidad', date: 'Sábado 25 de diciembre', note: 'Fecha fija' },
+];
+
+const spainRows: FestivoRow[] = [
+  { name: 'Año Nuevo', date: 'Viernes 1 de enero', note: 'Nacional' },
+  { name: 'Epifanía del Señor (Reyes)', date: 'Miércoles 6 de enero', note: 'En todas o casi todas las comunidades' },
+  { name: 'Jueves Santo', date: 'Jueves 25 de marzo', note: 'En casi todas las comunidades' },
+  { name: 'Viernes Santo', date: 'Viernes 26 de marzo', note: 'Nacional' },
+  { name: 'Fiesta del Trabajo', date: 'Sábado 1 de mayo', note: 'Nacional' },
+  { name: 'Asunción de la Virgen', date: 'Domingo 15 de agosto', note: 'La mayoría la traslada al lunes 16' },
+  { name: 'Fiesta Nacional de España', date: 'Martes 12 de octubre', note: 'Nacional' },
+  { name: 'Todos los Santos', date: 'Lunes 1 de noviembre', note: 'Nacional' },
+  { name: 'Día de la Constitución', date: 'Lunes 6 de diciembre', note: 'Nacional' },
+  { name: 'Inmaculada Concepción', date: 'Miércoles 8 de diciembre', note: 'Nacional' },
+  { name: 'Navidad', date: 'Sábado 25 de diciembre', note: 'Nacional' },
+];
+
+const faqs: FaqItem[] = [
+  {
+    question: '¿Cuáles son los días de descanso obligatorio en México en 2027?',
+    answer:
+      'Según el artículo 74 de la Ley Federal del Trabajo, en 2027 son: 1 de enero, lunes 1 de febrero, lunes 15 de marzo, 1 de mayo, 16 de septiembre, lunes 15 de noviembre y 25 de diciembre, además de los días de elecciones ordinarias que determinen las leyes electorales.',
+  },
+  {
+    question: '¿Cuánto se paga si trabajo un día de descanso obligatorio en México?',
+    answer:
+      'Además del salario del día, el patrón debe pagar un salario doble por el servicio prestado (artículo 75 de la Ley Federal del Trabajo), es decir, en total el triple del salario diario.',
+  },
+  {
+    question: '¿Qué pasa en España si un festivo nacional cae en domingo?',
+    answer:
+      'Las comunidades autónomas pueden trasladarlo al lunes siguiente o sustituirlo por otra fiesta propia. En 2027 el 15 de agosto cae en domingo y la mayoría de comunidades lo pasa al lunes 16 de agosto; conviene consultar el calendario oficial de cada comunidad.',
+  },
+  {
+    question: '¿Cuántos festivos hay en España en 2027?',
+    answer:
+      'Cada trabajador tiene como máximo 14 fiestas laborales al año: hasta 12 de ámbito nacional o autonómico y 2 locales fijadas por cada ayuntamiento. La lista exacta depende de la comunidad autónoma y del municipio.',
+  },
+  {
+    question: '¿Cuándo es Semana Santa en 2027?',
+    answer:
+      'El Domingo de Resurrección es el 28 de marzo de 2027, de modo que el Jueves Santo es el 25 de marzo y el Viernes Santo el 26 de marzo. En varias comunidades, como Cataluña o la Comunitat Valenciana, el Lunes de Pascua (29 de marzo) también es festivo.',
+  },
+  {
+    question: '¿El 12 de diciembre es día de descanso obligatorio en México?',
+    answer:
+      'No. El Día de la Virgen de Guadalupe es una celebración muy importante, pero no figura en el artículo 74 de la Ley Federal del Trabajo. En 2027, además, cae en domingo.',
+  },
+];
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  inLanguage: 'es',
+  mainEntityOfPage: `${SITE_ORIGIN}${ES_HOLIDAYS_2027_ROUTE}`,
+  datePublished: '2026-12-06',
+  dateModified: '2026-12-06',
+  author: PUBLISHER_ORGANIZATION,
+  publisher: PUBLISHER_ORGANIZATION,
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: 'es',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema('es', 'Días festivos 2027', ES_HOLIDAYS_2027_ROUTE);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="es"
+  routeGroup="esHolidays2027"
+  hideLangSwitcher={true}
+  jsonLd={[articleSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>Días festivos 2027 en México y España</h1>
+  <p class="lead">
+    Las fechas oficiales de descanso de 2027 en los dos países hispanohablantes más consultados: los{' '}
+    <strong>días de descanso obligatorio en México</strong> y las <strong>fiestas laborales en
+    España</strong>, con el día de la semana de cada una, los puentes y las reglas que se aplican
+    cuando un festivo cae en fin de semana.
+  </p>
+
+  <h2>México: días de descanso obligatorio 2027</h2>
+  <p>
+    En México, los días de descanso obligatorio están fijados en el <strong>artículo 74 de la Ley
+    Federal del Trabajo</strong>. Varias fechas se celebran en lunes para formar fines de semana
+    largos, aunque conmemoren un día concreto: la Constitución se promulgó el 5 de febrero, Benito
+    Juárez nació el 21 de marzo y la Revolución comenzó el 20 de noviembre.
+  </p>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="mexico-2027-caption">
+    <table>
+      <caption id="mexico-2027-caption">Días de descanso obligatorio en México, 2027</caption>
+      <thead>
+        <tr>
+          <th scope="col">Festivo</th>
+          <th scope="col">Fecha</th>
+          <th scope="col">Regla</th>
+        </tr>
+      </thead>
+      <tbody>
+        {mexicoRows.map((row) => (
+          <tr>
+            <th scope="row">{row.name}</th>
+            <td data-label="Fecha">{row.date}</td>
+            <td data-label="Regla">{row.note}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    La ley añade otros dos supuestos. El <strong>1 de octubre de cada seis años</strong>, cuando
+    toma posesión una nueva persona titular del Poder Ejecutivo Federal, también es descanso
+    obligatorio; el próximo será el 1 de octubre de 2030. Y los <strong>días de elecciones
+    ordinarias</strong> federales y locales son de descanso obligatorio en los lugares donde se vota.
+    En 2027 están previstas elecciones federales intermedias, cuya jornada se celebra
+    tradicionalmente el primer domingo de junio (el 6 de junio de 2027).
+  </p>
+
+  <h3>Puentes en México en 2027</h3>
+  <ul>
+    <li><strong>Del sábado 30 de enero al lunes 1 de febrero:</strong> Día de la Constitución.</li>
+    <li><strong>Del sábado 13 al lunes 15 de marzo:</strong> Natalicio de Benito Juárez.</li>
+    <li><strong>Del sábado 13 al lunes 15 de noviembre:</strong> Día de la Revolución.</li>
+    <li>
+      <strong>Año Nuevo:</strong> el viernes 1 de enero forma un fin de semana de tres días.
+    </li>
+  </ul>
+  <p>
+    En cambio, el 1 de mayo y el 25 de diciembre caen en sábado, y la ley no prevé trasladarlos a
+    otro día. Si trabajas un día de descanso obligatorio, el artículo 75 obliga a pagarte un salario
+    doble además del salario ordinario.
+  </p>
+
+  <h3>Fechas importantes que no son descanso obligatorio</h3>
+  <p>
+    Algunas de las celebraciones más queridas no figuran en la Ley Federal del Trabajo, por lo que
+    el descanso depende del contrato o del patrón: el <strong>Jueves y Viernes Santo</strong> (25 y 26
+    de marzo), el <strong>Día de las Madres</strong> (lunes 10 de mayo), el <strong>Día de
+    Muertos</strong> (1 y 2 de noviembre) y el <strong>Día de la Virgen de Guadalupe</strong>
+    (domingo 12 de diciembre). Las escuelas siguen además su propio calendario oficial.
+  </p>
+
+  <h2>España: fiestas laborales 2027</h2>
+  <p>
+    En España, el <strong>artículo 37.2 del Estatuto de los Trabajadores</strong> establece un máximo
+    de 14 fiestas laborales retribuidas al año, de las cuales dos son locales. La Dirección General de
+    Trabajo publicó la relación de fiestas de 2027 en el Boletín Oficial del Estado del 13 de octubre
+    de 2026. Estas son las fechas comunes:
+  </p>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="spain-2027-caption">
+    <table>
+      <caption id="spain-2027-caption">Fiestas nacionales y comunes en España, 2027</caption>
+      <thead>
+        <tr>
+          <th scope="col">Festivo</th>
+          <th scope="col">Fecha</th>
+          <th scope="col">Ámbito</th>
+        </tr>
+      </thead>
+      <tbody>
+        {spainRows.map((row) => (
+          <tr>
+            <th scope="row">{row.name}</th>
+            <td data-label="Fecha">{row.date}</td>
+            <td data-label="Ámbito">{row.note}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Cuando el festivo cae en domingo</h3>
+  <p>
+    Las comunidades autónomas pueden trasladar al lunes una fiesta nacional que coincide con domingo,
+    o sustituirla por una fiesta propia. En 2027 el caso más claro es la <strong>Asunción</strong>: el
+    15 de agosto cae en domingo y la mayoría de comunidades la celebra el <strong>lunes 16 de
+    agosto</strong>, aunque alguna ha optado por otra fecha. Además, cada comunidad añade sus fiestas
+    propias—como el Lunes de Pascua en Cataluña, la Comunitat Valenciana o el País Vasco—y cada
+    ayuntamiento fija dos fiestas locales. Antes de planificar, consulta el boletín oficial de tu
+    comunidad o el{' '}
+    <a
+      href="https://administracion.gob.es/content/dam/punto-acceso-general/pag/atencion-ciudadano/calendarios/calendario-laboral-2027/Calendario_Laboral2027.pdf"
+      rel="noopener noreferrer"
+      target="_blank">calendario laboral oficial de 2027</a
+    >.
+  </p>
+
+  <h3>Puentes en España en 2027</h3>
+  <ul>
+    <li>
+      <strong>Semana Santa:</strong> del jueves 25 al domingo 28 de marzo, y hasta el lunes 29 donde
+      el Lunes de Pascua es festivo.
+    </li>
+    <li>
+      <strong>Fiesta Nacional, martes 12 de octubre:</strong> muchos aprovechan el lunes 11 para un
+      puente de cuatro días.
+    </li>
+    <li>
+      <strong>Puente de diciembre:</strong> el lunes 6 y el miércoles 8 son festivos; tomando el
+      martes 7 se consigue el llamado «acueducto», del sábado 4 al miércoles 8.
+    </li>
+    <li>
+      <strong>Todos los Santos:</strong> el lunes 1 de noviembre forma un fin de semana de tres días.
+    </li>
+  </ul>
+
+  <h2>Cuenta regresiva para las próximas fiestas</h2>
+  <p>
+    Si quieres saber cuánto falta exactamente para las fechas más esperadas, Countelle calcula los días,
+    horas y minutos según la medianoche de tu zona horaria:{' '}
+    <a href={TRILINGUAL_ROUTES.newYear.es}>cuántos días faltan para Año Nuevo</a>,{' '}
+    <a href={TRILINGUAL_ROUTES.valentines.es}>para el Día de San Valentín</a> y{' '}
+    <a href={TRILINGUAL_ROUTES.christmas.es}>para Navidad</a>.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Preguntas frecuentes" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.es}>Inicio Countelle</a>
+    <a href={TRILINGUAL_ROUTES.christmas.es}>Cuenta regresiva Navidad</a>
+    <a href={TRILINGUAL_ROUTES.valentines.es}>Cuenta regresiva San Valentín</a>
+    <a href={TRILINGUAL_ROUTES.newYear.es}>Cuenta regresiva Año Nuevo</a>
+  </div>
+</BaseLayout>

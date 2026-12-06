@@ -11,6 +11,7 @@ import {
   HOLIDAYS_2027_ROUTE,
   LOCALE_COPY,
   PRIVACY_ROUTE,
+  SINGLE_LOCALE_ROUTES,
   SITE_ORIGIN,
   TERMS_ROUTE,
   TRILINGUAL_ROUTES,
@@ -52,7 +53,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE_ORIGIN).href;
 const hreflangLinks = getHreflangLinks(routeGroup);
 const ogImageUrl = new URL(ogImage, Astro.site ?? SITE_ORIGIN).href;
 const currentPath = Astro.url.pathname;
-const isSingleLangPage = routeGroup in EN_ONLY_ROUTES;
+const isSingleLangPage = routeGroup in EN_ONLY_ROUTES || routeGroup in SINGLE_LOCALE_ROUTES;
 const showLangSwitcher = !(hideLangSwitcher ?? isSingleLangPage);
 
 const festiveTheme: 'christmas' | 'valentines' | 'none' =

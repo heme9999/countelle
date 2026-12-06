@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Countdown from '../../components/Countdown.astro';
 import FestiveOrnament from '../../components/FestiveOrnament.astro';
-import { HOLIDAYS_2027_ROUTE, LOCALE_COPY, TRILINGUAL_ROUTES } from '../../lib/i18n';
+import { FR_HOLIDAYS_2027_ROUTE, HOLIDAYS_2027_ROUTE, LOCALE_COPY, TRILINGUAL_ROUTES } from '../../lib/i18n';
 import {
   computeCountdown,
   formatPlainDate,
@@ -86,5 +86,10 @@ const featuredDaysAway = LOCALE_COPY.fr.daysAwayLabel(featuredSnap.calendarDays)
     fédérales américaines de 2027. Chaque date publiée sur Countelle est vérifiée selon le calendrier
     grégorien et les règles fédérales américaines, y compris les décalages de week-end et les années
     bissextiles.
+  </p>
+  <p>
+    Pour organiser vos congés, consultez aussi les{' '}
+    <a href={FR_HOLIDAYS_2027_ROUTE}>jours fériés 2027 en France</a>, avec les ponts et les dates
+    propres à l'Alsace-Moselle.
   </p>
 </BaseLayout>

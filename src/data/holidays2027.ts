@@ -1,5 +1,9 @@
 import {
+  COLUMBUS_DAY_ROUTE,
   EASTER_ROUTE,
+  FATHERS_DAY_ROUTE,
+  NEW_YEARS_EVE_ROUTE,
+  VETERANS_DAY_ROUTE,
   HALLOWEEN_ROUTE,
   INDEPENDENCE_DAY_ROUTE,
   JUNETEENTH_ROUTE,
@@ -114,6 +118,7 @@ export const HOLIDAYS_2027: readonly Holiday2027[] = [
     formattedDate: 'June 20, 2027',
     category: 'Observance',
     rule: 'Third Sunday in June',
+    href: FATHERS_DAY_ROUTE,
   },
   {
     isoDate: '2027-07-04',
@@ -141,6 +146,7 @@ export const HOLIDAYS_2027: readonly Holiday2027[] = [
     formattedDate: 'October 11, 2027',
     category: 'Federal',
     rule: 'Second Monday in October',
+    href: COLUMBUS_DAY_ROUTE,
   },
   {
     isoDate: '2027-10-31',
@@ -158,6 +164,7 @@ export const HOLIDAYS_2027: readonly Holiday2027[] = [
     formattedDate: 'November 11, 2027',
     category: 'Federal',
     rule: 'Fixed: November 11',
+    href: VETERANS_DAY_ROUTE,
   },
   {
     isoDate: '2027-11-25',
@@ -186,5 +193,6 @@ export const HOLIDAYS_2027: readonly Holiday2027[] = [
     category: 'Federal',
     rule: 'Observed: January 1, 2028 falls on a Saturday',
     observedNote: 'Federal observed holiday for Saturday, January 1, 2028',
+    href: NEW_YEARS_EVE_ROUTE,
   },
 ];

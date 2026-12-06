@@ -1,0 +1,197 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Countdown from '../../components/Countdown.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import UpcomingDatesTable from '../../components/UpcomingDatesTable.astro';
+import { buildRuleHolidayPage } from '../../lib/holidayPage';
+import {
+  BANKS_OPEN_ROUTE,
+  COLUMBUS_DAY_ROUTE,
+  FEDERAL_OBSERVED_ROUTE,
+  HALLOWEEN_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  LABOR_DAY_ROUTE,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
+
+const faqs: FaqItem[] = [
+  {
+    question: "When is Columbus Day / Indigenous Peoples' Day 2027?",
+    answer:
+      "The federal holiday falls on Monday, October 11, 2027, the second Monday in October. In 2028 it falls on Monday, October 9.",
+  },
+  {
+    question: 'Is Columbus Day still a federal holiday?',
+    answer:
+      'Yes. 5 U.S.C. § 6103(a) lists "Columbus Day, the second Monday in October" as one of the eleven federal holidays. Many states, cities, and schools observe the same Monday as Indigenous Peoples\' Day instead of, or alongside, Columbus Day.',
+  },
+  {
+    question: 'Is the stock market open on Columbus Day?',
+    answer:
+      'Yes. The New York Stock Exchange and Nasdaq stay open on Columbus Day / Indigenous Peoples\' Day, while the Federal Reserve Banks close and the bond market is generally closed. That split makes it one of only two federal holidays, with Veterans Day, when stocks trade but most banks do not.',
+  },
+  {
+    question: 'Is there mail delivery on Columbus Day?',
+    answer:
+      'No. Post offices close and the US Postal Service does not deliver regular mail on the federal holiday. Private carriers usually operate on their normal schedules.',
+  },
+  {
+    question: "When did Indigenous Peoples' Day start?",
+    answer:
+      "Berkeley, California first replaced Columbus Day with Indigenous Peoples' Day in 1992, and South Dakota has observed Native American Day on the same Monday since 1990. In 2021, the President issued the first presidential proclamation recognizing Indigenous Peoples' Day.",
+  },
+  {
+    question: 'Why is Canadian Thanksgiving on the same day?',
+    answer:
+      "Canada celebrates Thanksgiving on the second Monday in October, the same rule as the US federal holiday, so the two always fall on the same Monday. In 2027 both are on October 11.",
+  },
+];
+
+const page = buildRuleHolidayPage({
+  key: 'columbus-day',
+  route: COLUMBUS_DAY_ROUTE,
+  appName: "Countelle Columbus Day and Indigenous Peoples' Day Countdown",
+  breadcrumbName: "Columbus Day / Indigenous Peoples' Day",
+  faqs,
+});
+
+const title = "How Many Days Until Columbus Day & Indigenous Peoples' Day?";
+const description = `Countdown to the second Monday in October (next: ${page.nextDateShort}), observed as Columbus Day and Indigenous Peoples' Day. Dates through ${page.lastTableYear} and closures.`;
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="columbusDay"
+  hideLangSwitcher={true}
+  jsonLd={page.jsonLd}
+>
+  <h1>How Many Days Until Columbus Day and Indigenous Peoples' Day?</h1>
+  <p class="lead">
+    The federal holiday on the <strong>second Monday in October</strong> is known as Columbus Day in
+    federal law and as Indigenous Peoples' Day in many states and cities. It arrives next on{' '}
+    <strong><span data-live-next-date>{page.nextDateText}</span></strong>; in your local time zone,{' '}
+    <strong data-live-days-remaining>{page.daysRemainingText}</strong>.
+  </p>
+
+  <Countdown
+    mode="columbus-day"
+    locale="en"
+    badgeLabel="Second Monday in October"
+    initialTargetText={page.nextDateText}
+  />
+
+  <h2>Second Monday in October Countdown</h2>
+  <p>
+    The timer counts down to 12:00:00 AM on the second Monday in October in your own time zone and
+    rolls forward to the next October after the holiday. Whatever name your state, city, or school
+    uses for the day, the date is the same.
+  </p>
+  <p>
+    October 1, 2027 is a Friday, so the first two Mondays of the month are October 4 and{' '}
+    <strong>October 11, 2027</strong>. The long weekend runs from Saturday, October 9 through Monday,
+    October 11.
+  </p>
+
+  <h2>One Monday, Two Names</h2>
+  <p>
+    The federal statute, <a href={FEDERAL_OBSERVED_ROUTE}>5 U.S.C. § 6103(a)</a>, still lists the
+    holiday as "Columbus Day, the second Monday in October." Federal offices, federal payroll
+    calendars, and the Federal Reserve use that name. State and local governments, however, set
+    their own holiday names, and a growing number of states, cities, school districts, and
+    universities now call the day <strong>Indigenous Peoples' Day</strong>, or observe both names
+    together.
+  </p>
+  <p>
+    The two observances honor different histories. Columbus Day became an important celebration of
+    Italian American heritage in the late nineteenth and twentieth centuries. Indigenous Peoples' Day
+    recognizes the Native peoples who lived in the Americas long before 1492 and their history,
+    cultures, and contributions today. Because the debate over the day's name is ongoing, Countelle
+    lists both and focuses on the date and schedule details, which are the same either way.
+  </p>
+
+  <h2>Upcoming Dates for the October Holiday</h2>
+  <p>
+    The next holiday falls on a <strong><span data-live-next-weekday>{page.nextWeekday}</span></strong>{' '}
+    (<span data-live-next-date>{page.nextDateText}</span>). The second Monday in October can only
+    fall between <strong>October 8 and October 14</strong>:
+  </p>
+  <UpcomingDatesTable
+    captionId="columbus-years-caption"
+    caption="Upcoming Columbus Day / Indigenous Peoples' Day Dates"
+    rows={page.upcomingYears}
+    renderedFrom={page.firstTableYear}
+  />
+  <p>
+    Before 1971, Columbus Day was fixed on October 12, the anniversary of Columbus's 1492 landfall
+    in the Caribbean. The Uniform Monday Holiday Act moved it to the second Monday, so October 12
+    itself is now the holiday only in years such as 2026 and 2037, when the second Monday lands on
+    that date.
+  </p>
+
+  <h2>How the Holiday Developed</h2>
+  <p>
+    Celebrations of Columbus's voyage date back to 1792, the 300th anniversary, and grew in 1892 when
+    President Benjamin Harrison called for a national observance of the 400th anniversary. Italian
+    American communities and the Knights of Columbus campaigned for a permanent holiday, and Columbus
+    Day became a federal holiday in 1937. From 1971 onward it has been observed on the second Monday
+    in October.
+  </p>
+  <p>
+    The movement for Indigenous Peoples' Day gained momentum in the 1990s. South Dakota began
+    observing Native American Day on the same Monday in 1990, and Berkeley, California adopted
+    Indigenous Peoples' Day in 1992, the 500th anniversary of 1492. Many states and cities have
+    followed since, and in 2021 the President issued the first presidential proclamation recognizing
+    Indigenous Peoples' Day. Presidential proclamations for the day have varied by administration.
+  </p>
+
+  <h2>What Is Open and Closed?</h2>
+  <p>
+    This Monday has one of the most mixed schedules of any federal holiday, because many state
+    governments and schools stay open:
+  </p>
+  <ul>
+    <li><strong>Federal offices:</strong> closed, with a paid holiday for federal employees.</li>
+    <li>
+      <strong>US Postal Service:</strong> post offices are closed and regular mail is not delivered.
+    </li>
+    <li>
+      <strong>Banks:</strong> the Federal Reserve Banks close, so most banks close too and transfers
+      settle the next business day. Some banks keep branches open—see{' '}
+      <a href={BANKS_OPEN_ROUTE}>which holidays banks are open</a>.
+    </li>
+    <li>
+      <strong>Stock market:</strong> the New York Stock Exchange and Nasdaq are{' '}
+      <strong>open</strong>; the bond market is generally closed.
+    </li>
+    <li>
+      <strong>Schools and state offices:</strong> vary widely. Some states and districts close for
+      the holiday, while many others hold classes and keep offices open.
+    </li>
+  </ul>
+
+  <h2>The Same Monday in Canada</h2>
+  <p>
+    Canada's Thanksgiving uses the same rule—the second Monday in October—so it always falls on the
+    same day as the US holiday. For families and businesses that work across the border, that means
+    a long weekend on both sides, even though the two holidays mark very different occasions.
+  </p>
+
+  <h2>How Many Weeks Until the Second Monday in October?</h2>
+  <p>
+    There are <strong><span data-live-weeks>{page.weeksText}</span></strong> left from today's local
+    date. The holiday comes five or six weeks after <a href={LABOR_DAY_ROUTE}>Labor Day</a> and about three
+    weeks before <a href={HALLOWEEN_ROUTE}>Halloween</a>.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Frequently Asked Questions" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+    <a href={LABOR_DAY_ROUTE}>Labor Day Countdown</a>
+    <a href={HALLOWEEN_ROUTE}>Halloween Countdown</a>
+    <a href={BANKS_OPEN_ROUTE}>Are Banks Open on Holidays?</a>
+    <a href={FEDERAL_OBSERVED_ROUTE}>Federal Observed Rules</a>
+  </div>
+</BaseLayout>

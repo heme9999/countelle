@@ -1,0 +1,202 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Countdown from '../../components/Countdown.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import UpcomingDatesTable from '../../components/UpcomingDatesTable.astro';
+import { buildRuleHolidayPage } from '../../lib/holidayPage';
+import {
+  BANKS_OPEN_ROUTE,
+  FEDERAL_OBSERVED_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  MEMORIAL_DAY_ROUTE,
+  THANKSGIVING_ROUTE,
+  TRILINGUAL_ROUTES,
+  VETERANS_DAY_ROUTE,
+} from '../../lib/i18n';
+
+const faqs: FaqItem[] = [
+  {
+    question: 'When is Veterans Day 2027?',
+    answer:
+      'Veterans Day is always November 11. In 2027 it falls on a Thursday, so there is no observed-date change. In 2028, November 11 is a Saturday and the federal holiday is observed on Friday, November 10.',
+  },
+  {
+    question: 'Why is Veterans Day on November 11?',
+    answer:
+      'The fighting in World War I ended with the armistice that took effect at 11 a.m. on November 11, 1918—the eleventh hour of the eleventh day of the eleventh month. The day was first observed in the United States as Armistice Day.',
+  },
+  {
+    question: 'Is the stock market open on Veterans Day?',
+    answer:
+      'Yes. The New York Stock Exchange and Nasdaq trade normally on Veterans Day, while the Federal Reserve Banks close and the bond market is generally closed. Post offices are also closed.',
+  },
+  {
+    question: 'What is the difference between Veterans Day and Memorial Day?',
+    answer:
+      'Veterans Day honors everyone who has served in the US armed forces, living or deceased. Memorial Day, on the last Monday in May, specifically honors those who died in military service.',
+  },
+  {
+    question: 'Is it Veterans Day or Veterans’ Day?',
+    answer:
+      'The official spelling is Veterans Day, without an apostrophe. The US Department of Veterans Affairs explains that the day is not a day that belongs to veterans but a day for honoring all veterans.',
+  },
+  {
+    question: 'Was Veterans Day ever moved to a Monday?',
+    answer:
+      'Yes. The Uniform Monday Holiday Act moved it to the fourth Monday in October starting in 1971. Because of the date\'s historical significance, Congress returned the holiday to November 11 in a 1975 law that took effect in 1978.',
+  },
+];
+
+const page = buildRuleHolidayPage({
+  key: 'veterans-day',
+  route: VETERANS_DAY_ROUTE,
+  appName: 'Countelle Veterans Day Countdown',
+  breadcrumbName: 'Veterans Day',
+  faqs,
+});
+
+const title = 'How Many Days Until Veterans Day?';
+const description = `Live countdown to Veterans Day on November 11 (next: ${page.nextDateShort}). Days left, weekend observed dates through ${page.lastTableYear}, closures, and Armistice Day history.`;
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="veteransDay"
+  hideLangSwitcher={true}
+  jsonLd={page.jsonLd}
+>
+  <h1>How Many Days Until Veterans Day?</h1>
+  <p class="lead">
+    Veterans Day is observed every year on <strong>November 11</strong>, arriving next on{' '}
+    <strong><span data-live-next-date>{page.nextDateText}</span></strong>. In your local time zone,{' '}
+    <strong data-live-days-remaining>{page.daysRemainingText}</strong>.
+  </p>
+
+  <Countdown mode="veterans-day" locale="en" badgeLabel="Veterans Day Countdown" initialTargetText={page.nextDateText} />
+
+  {page.observedText && (
+    <div class="fact-box">
+      <p>
+        <strong>Observed date:</strong> the next November 11 falls on a weekend, so the federal
+        holiday is observed on <strong>{page.observedText}</strong>.
+      </p>
+    </div>
+  )}
+
+  <h2>Veterans Day Countdown</h2>
+  <p>
+    This countdown runs to 12:00:00 AM on November 11 in your own time zone and rolls to the next
+    year on November 12. Veterans Day stays on its fixed date for ceremonies and remembrance even
+    when the federal day off moves, so the timer always targets November 11 itself.
+  </p>
+  <p>
+    In 2027, November 11 falls on a <strong>Thursday</strong>. Federal employees have the day off,
+    but because it is midweek there is no long weekend unless an employer or school adds the Friday.
+  </p>
+
+  <h2>Weekend Years: 2028 and 2029</h2>
+  <p>
+    As a fixed-date federal holiday, Veterans Day follows the weekend rule in{' '}
+    <a href={FEDERAL_OBSERVED_ROUTE}>5 U.S.C. § 6103(b) and Executive Order 11582</a>, and the next
+    two years show both sides of it:
+  </p>
+  <ul>
+    <li>
+      <strong>2028:</strong> November 11 is a <strong>Saturday</strong>, so federal employees observe
+      the holiday on <strong>Friday, November 10, 2028</strong>. The Federal Reserve Banks stay open
+      that Friday, as they do for every Saturday holiday.
+    </li>
+    <li>
+      <strong>2029:</strong> November 11 is a <strong>Sunday</strong>, so the federal holiday moves to{' '}
+      <strong>Monday, November 12, 2029</strong>, and the Federal Reserve Banks close that Monday.
+    </li>
+  </ul>
+  <p>
+    Ceremonies, parades, and the national observance at Arlington National Cemetery are still held on
+    November 11 in those years.
+  </p>
+
+  <h2>Upcoming Veterans Day Dates</h2>
+  <p>
+    The next Veterans Day falls on a <strong><span data-live-next-weekday>{page.nextWeekday}</span></strong>.
+    The table shows the date and any federal observed day off for the next five years:
+  </p>
+  <UpcomingDatesTable
+    captionId="veterans-years-caption"
+    caption="Upcoming Veterans Day Dates and Federal Observed Days"
+    rows={page.upcomingYears}
+    renderedFrom={page.firstTableYear}
+  />
+
+  <h2>From Armistice Day to Veterans Day</h2>
+  <p>
+    World War I fighting stopped when the armistice between the Allies and Germany took effect at{' '}
+    <strong>11 a.m. on November 11, 1918</strong>. A year later, President Woodrow Wilson proclaimed
+    the first Armistice Day, and in 1938 Congress made November 11 a legal federal holiday dedicated
+    to world peace and to honoring World War I veterans.
+  </p>
+  <p>
+    After World War II and the Korean War, veterans' organizations asked Congress to broaden the
+    day. In 1954, Congress replaced "Armistice" with "Veterans," and President Dwight D. Eisenhower
+    signed the change, making November 11 a day to honor American veterans of all wars.
+  </p>
+  <p>
+    The Uniform Monday Holiday Act briefly moved Veterans Day to the fourth Monday in October,
+    beginning in 1971. Many states objected and kept November 11, and in 1975 President Gerald Ford
+    signed a law returning the federal holiday to its original date, effective in 1978. It has been
+    held on November 11 ever since.
+  </p>
+
+  <h2>What Is Open and Closed on Veterans Day?</h2>
+  <ul>
+    <li><strong>Federal offices:</strong> closed, with a paid holiday for federal employees.</li>
+    <li><strong>US Postal Service:</strong> post offices are closed and regular mail is not delivered.</li>
+    <li>
+      <strong>Banks:</strong> the Federal Reserve Banks are closed, so most banks close as well; see{' '}
+      <a href={BANKS_OPEN_ROUTE}>bank holiday schedules</a> for details.
+    </li>
+    <li>
+      <strong>Stock market:</strong> the New York Stock Exchange and Nasdaq are <strong>open</strong>,
+      while the bond market is generally closed.
+    </li>
+    <li>
+      <strong>Schools and private employers:</strong> schedules vary. Some school districts close,
+      while many others hold classes, often with assemblies honoring veterans.
+    </li>
+  </ul>
+
+  <h2>How Veterans Day Is Observed</h2>
+  <p>
+    The national ceremony takes place at <strong>Arlington National Cemetery</strong>, where a wreath
+    is laid at the Tomb of the Unknown Soldier at 11 a.m. Communities hold parades and ceremonies, and
+    many restaurants and businesses offer thanks to veterans. Other countries mark the same date as{' '}
+    <strong>Remembrance Day</strong> or Armistice Day, often with two minutes of silence at 11 a.m. and
+    red poppies worn in memory of those who died in war.
+  </p>
+
+  <h2>Veterans Day vs. Memorial Day</h2>
+  <p>
+    Veterans Day thanks everyone who has served in the military. <a href={MEMORIAL_DAY_ROUTE}>Memorial
+    Day</a>, in late May, is a day of mourning for service members who died in the line of duty. Both
+    are federal holidays, and both are good opportunities to learn the stories of the people they
+    honor.
+  </p>
+
+  <h2>How Many Weeks Until Veterans Day?</h2>
+  <p>
+    From today's local date, there are <strong><span data-live-weeks>{page.weeksText}</span></strong>{' '}
+    left until the next Veterans Day. It falls eleven to seventeen days before{' '}
+    <a href={THANKSGIVING_ROUTE}>Thanksgiving</a>, the next federal holiday on the calendar.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Frequently Asked Questions" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+    <a href={MEMORIAL_DAY_ROUTE}>Memorial Day Countdown</a>
+    <a href={THANKSGIVING_ROUTE}>Thanksgiving Countdown</a>
+    <a href={FEDERAL_OBSERVED_ROUTE}>Federal Observed Rules</a>
+  </div>
+</BaseLayout>

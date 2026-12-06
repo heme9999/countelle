@@ -1,0 +1,251 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import {
+  BANKS_OPEN_ROUTE,
+  COLUMBUS_DAY_ROUTE,
+  FEDERAL_OBSERVED_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  HOLIDAYS_2028_ROUTE,
+  JUNETEENTH_ROUTE,
+  MAIL_DELIVERY_ROUTE,
+  SITE_ORIGIN,
+  TRILINGUAL_ROUTES,
+  VETERANS_DAY_ROUTE,
+} from '../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+
+const title = 'Are Banks Open on Federal Holidays? 2027 Bank Holiday Schedule';
+const description =
+  'Which holidays banks close for in 2027, why Saturday holidays leave banks open on Friday, and how the Federal Reserve and stock market schedules differ.';
+
+interface BankRow {
+  holiday: string;
+  date: string;
+  fed: string;
+  stocks: string;
+}
+
+// Sources: Federal Reserve "Holidays Observed - K.8" and the NYSE 2027 holiday calendar.
+const rows: BankRow[] = [
+  { holiday: "New Year's Day", date: 'Friday, January 1', fed: 'Closed', stocks: 'Closed' },
+  { holiday: 'Martin Luther King Jr. Day', date: 'Monday, January 18', fed: 'Closed', stocks: 'Closed' },
+  { holiday: "Presidents' Day (Washington's Birthday)", date: 'Monday, February 15', fed: 'Closed', stocks: 'Closed' },
+  { holiday: 'Good Friday (not a federal holiday)', date: 'Friday, March 26', fed: 'Open', stocks: 'Closed' },
+  { holiday: 'Memorial Day', date: 'Monday, May 31', fed: 'Closed', stocks: 'Closed' },
+  { holiday: 'Juneteenth (Saturday) — federal observed day', date: 'Friday, June 18', fed: 'Open', stocks: 'Closed' },
+  { holiday: 'Independence Day (Sunday) — observed', date: 'Monday, July 5', fed: 'Closed', stocks: 'Closed' },
+  { holiday: 'Labor Day', date: 'Monday, September 6', fed: 'Closed', stocks: 'Closed' },
+  { holiday: "Columbus Day / Indigenous Peoples' Day", date: 'Monday, October 11', fed: 'Closed', stocks: 'Open' },
+  { holiday: 'Veterans Day', date: 'Thursday, November 11', fed: 'Closed', stocks: 'Open' },
+  { holiday: 'Thanksgiving Day', date: 'Thursday, November 25', fed: 'Closed', stocks: 'Closed' },
+  { holiday: 'Christmas Day (Saturday) — federal observed day', date: 'Friday, December 24', fed: 'Open', stocks: 'Closed' },
+  { holiday: "New Year's Day 2028 (Saturday) — federal observed day", date: 'Friday, December 31', fed: 'Open', stocks: 'Open' },
+];
+
+const faqs: FaqItem[] = [
+  {
+    question: 'Are banks open on federal holidays?',
+    answer:
+      'Most are not. The Federal Reserve Banks close on the eleven federal holidays, and because payments cannot settle through the Federal Reserve on those days, most banks close their branches as well. A few banks open branches on some holidays, but transfers still post on the next business day.',
+  },
+  {
+    question: 'Are banks open on Friday, June 18, 2027?',
+    answer:
+      'Yes, generally. Juneteenth falls on Saturday, June 19, 2027. Federal offices observe it on Friday, June 18, but the Federal Reserve Banks stay open on the Friday before a Saturday holiday, so banks can operate normally. The stock market, however, is closed that Friday.',
+  },
+  {
+    question: 'Are banks open on Columbus Day and Veterans Day?',
+    answer:
+      'The Federal Reserve Banks are closed on both, so most banks close too, but some banks keep branches open. The stock market is open on both days, making them the only two federal holidays when stocks trade.',
+  },
+  {
+    question: 'Will my direct deposit arrive on a bank holiday?',
+    answer:
+      'Direct deposits do not settle on days the Federal Reserve is closed. When a payday falls on a bank holiday, many employers and payroll providers send the deposit so it arrives on the previous business day; others pay on the next business day. Check with your employer.',
+  },
+  {
+    question: 'Can I use ATMs and online banking on bank holidays?',
+    answer:
+      'Yes. ATMs, card payments, and online and mobile banking work on holidays. Balance updates, checks, and standard ACH transfers usually post on the next business day, while real-time payment services may still move money instantly.',
+  },
+  {
+    question: 'Is the Federal Reserve open on Good Friday?',
+    answer:
+      'Yes. Good Friday is not a federal holiday, so the Federal Reserve Banks and most banks are open. The New York Stock Exchange closes for Good Friday, which in 2027 is March 26.',
+  },
+];
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  mainEntityOfPage: `${SITE_ORIGIN}${BANKS_OPEN_ROUTE}`,
+  datePublished: '2026-12-06',
+  dateModified: '2026-12-06',
+  author: PUBLISHER_ORGANIZATION,
+  publisher: PUBLISHER_ORGANIZATION,
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema('en', 'Bank Holidays', BANKS_OPEN_ROUTE);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="banksOpen"
+  hideLangSwitcher={true}
+  jsonLd={[articleSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>Are Banks Open on Federal Holidays?</h1>
+  <p class="lead">
+    Usually not. Most US banks follow the <strong>Federal Reserve holiday schedule</strong>, which
+    closes on the eleven federal holidays. But there are important exceptions—especially when a
+    holiday falls on a Saturday—and the stock market keeps a schedule of its own. Here is how it
+    works, with the full 2027 calendar.
+  </p>
+
+  <h2>2027 Bank and Market Holiday Schedule</h2>
+  <p>
+    The table shows every weekday in 2027 when federal offices, the Federal Reserve Banks, or the
+    New York Stock Exchange change their schedules. "Federal Reserve" is the best guide to whether
+    your bank will be open and whether payments will settle.
+  </p>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="bank-2027-caption">
+    <table>
+      <caption id="bank-2027-caption">2027 Federal Reserve and Stock Market Holidays</caption>
+      <thead>
+        <tr>
+          <th scope="col">Holiday</th>
+          <th scope="col">Date (2027)</th>
+          <th scope="col">Federal Reserve Banks</th>
+          <th scope="col">NYSE</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr>
+            <th scope="row">{row.holiday}</th>
+            <td data-label="Date (2027)">{row.date}</td>
+            <td data-label="Federal Reserve Banks">{row.fed}</td>
+            <td data-label="NYSE">{row.stocks}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Sources: the Federal Reserve Board's{' '}
+    <a href="https://www.federalreserve.gov/aboutthefed/k8.htm" rel="noopener noreferrer" target="_blank">
+      Holidays Observed (K.8)
+    </a>{' '}
+    schedule and the{' '}
+    <a href="https://www.nyse.com/trade/hours-calendars" rel="noopener noreferrer" target="_blank">
+      NYSE holidays and trading hours calendar</a
+    >. The NYSE also closes early, at 1:00 p.m. Eastern, on Friday, November 26, 2027, the day after
+    Thanksgiving.
+  </p>
+
+  <h2>Why Banks Follow the Federal Reserve</h2>
+  <p>
+    Banks are private businesses and can choose their own hours, but almost all of them move money
+    through Federal Reserve services such as Fedwire and the ACH network. When the Federal Reserve
+    Banks are closed, those payments cannot settle, so there is little reason for most banks to open.
+    That is why bank holidays line up so closely with the eleven federal holidays in{' '}
+    <a href={FEDERAL_OBSERVED_ROUTE}>5 U.S.C. § 6103</a>.
+  </p>
+
+  <h2>Saturday Holidays: Banks Open on Friday</h2>
+  <p>
+    The most common surprise involves Saturday holidays. Federal employees observe a Saturday holiday
+    on the preceding Friday, but the <strong>Federal Reserve Banks stay open</strong> that Friday.
+    In 2027 that applies three times:
+  </p>
+  <ul>
+    <li>
+      <strong>Friday, June 18:</strong> federal offices close for <a href={JUNETEENTH_ROUTE}>Juneteenth</a>,
+      but banks are generally open. The stock market is closed.
+    </li>
+    <li>
+      <strong>Friday, December 24:</strong> federal offices close for Christmas, but banks are
+      generally open. The stock market is closed.
+    </li>
+    <li>
+      <strong>Friday, December 31:</strong> federal offices close for New Year's Day 2028, while both
+      banks and the stock market are open.
+    </li>
+  </ul>
+  <p>
+    The same pattern appears on Friday, November 10, 2028, when Veterans Day falls on a Saturday;
+    see the <a href={HOLIDAYS_2028_ROUTE}>2028 holiday calendar</a>.
+  </p>
+
+  <h2>Sunday Holidays: Banks Closed on Monday</h2>
+  <p>
+    When a holiday falls on a Sunday, the Federal Reserve observes it on the following Monday, and
+    banks close along with federal offices. In 2027, that means Independence Day, Sunday, July 4, is
+    observed on <strong>Monday, July 5</strong>: the Federal Reserve, most banks, and the stock market
+    are all closed.
+  </p>
+
+  <h2>Columbus Day and Veterans Day</h2>
+  <p>
+    These two holidays have the most mixed schedules. The Federal Reserve Banks close, so payments do
+    not settle, but the stock market is open and some banks keep their branches open for in-person
+    service. If you need a branch on <a href={COLUMBUS_DAY_ROUTE}>Columbus Day / Indigenous
+    Peoples' Day</a> or <a href={VETERANS_DAY_ROUTE}>Veterans Day</a>, check your own bank's holiday
+    page.
+  </p>
+
+  <h2>What Still Works on a Bank Holiday</h2>
+  <ul>
+    <li><strong>ATMs and debit or credit cards</strong> work normally.</li>
+    <li>
+      <strong>Online and mobile banking</strong> stay available, but deposits, checks, and standard
+      transfers typically post on the next business day.
+    </li>
+    <li>
+      <strong>Real-time payments:</strong> instant payment networks such as the Federal Reserve's
+      FedNow Service run around the clock, so money can move between participating banks even on
+      holidays.
+    </li>
+    <li>
+      <strong>Paychecks and benefits:</strong> when a scheduled deposit date is a bank holiday, many
+      payers send funds so they arrive the business day before. Policies vary, so confirm with your
+      employer or benefits agency.
+    </li>
+  </ul>
+
+  <h2>State Holidays and Local Exceptions</h2>
+  <p>
+    Some states have holidays of their own—such as Patriots' Day in Massachusetts and Maine, or
+    Cesar Chavez Day in California—when state offices close. Most banks stay open on those days
+    because the Federal Reserve is open. On the other hand, a few banks in a given region may close
+    for a local holiday. Your bank's own holiday calendar is the final word.
+  </p>
+  <p>
+    For the post office and package deliveries, see{' '}
+    <a href={MAIL_DELIVERY_ROUTE}>is mail delivered on federal holidays?</a>
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Frequently Asked Questions" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+    <a href={HOLIDAYS_2028_ROUTE}>2028 US Holidays</a>
+    <a href={MAIL_DELIVERY_ROUTE}>Mail Delivery on Holidays</a>
+    <a href={FEDERAL_OBSERVED_ROUTE}>Federal Observed Rules</a>
+  </div>
+</BaseLayout>

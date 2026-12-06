@@ -507,6 +507,8 @@ export interface RuleHoliday {
   rule: HolidayRule;
   /** True for statutory US federal holidays under 5 U.S.C. § 6103. */
   federal: boolean;
+  /** Optional custom status note for the upcoming-years table. */
+  describe?: (parts: PlainDateParts) => string;
 }
 
 export type RuleHolidayKey =
@@ -517,7 +519,11 @@ export type RuleHolidayKey =
   | 'juneteenth'
   | 'independence-day'
   | 'labor-day'
-  | 'halloween';
+  | 'halloween'
+  | 'fathers-day'
+  | 'columbus-day'
+  | 'veterans-day'
+  | 'new-years-eve';
 
 export const RULE_HOLIDAYS: Record<RuleHolidayKey, RuleHoliday> = {
   'mlk-day': { rule: { kind: 'nth', month: 1, weekday: 1, nth: 3 }, federal: true },
@@ -528,6 +534,20 @@ export const RULE_HOLIDAYS: Record<RuleHolidayKey, RuleHoliday> = {
   'independence-day': { rule: { kind: 'fixed', month: 7, day: 4 }, federal: true },
   'labor-day': { rule: { kind: 'nth', month: 9, weekday: 1, nth: 1 }, federal: true },
   halloween: { rule: { kind: 'fixed', month: 10, day: 31 }, federal: false },
+  'fathers-day': { rule: { kind: 'nth', month: 6, weekday: 0, nth: 3 }, federal: false },
+  'columbus-day': { rule: { kind: 'nth', month: 10, weekday: 1, nth: 2 }, federal: true },
+  'veterans-day': { rule: { kind: 'fixed', month: 11, day: 11 }, federal: true },
+  'new-years-eve': {
+    rule: { kind: 'fixed', month: 12, day: 31 },
+    federal: false,
+    // Dec 31 becomes the federal observed New Year's Day when the next Jan 1 is a Saturday.
+    describe: (parts) => {
+      const nextJan1 = new Date(Date.UTC(parts.year + 1, 0, 1, 12, 0, 0)).getUTCDay();
+      if (nextJan1 === 6) return `Federal observed New Year's Day ${parts.year + 1}`;
+      const weekday = new Date(Date.UTC(parts.year, 11, 31, 12, 0, 0)).getUTCDay();
+      return weekday === 0 || weekday === 6 ? 'Weekend · not a federal holiday' : 'Weekday · not a federal holiday';
+    },
+  },
 };
 
 export function isRuleHolidayKey(value: string): value is RuleHolidayKey {
@@ -563,6 +583,7 @@ export function computeFederalObservedDate(parts: PlainDateParts): PlainDatePart
 }
 
 function describeRuleHolidayYear(holiday: RuleHoliday, parts: PlainDateParts): string {
+  if (holiday.describe) return holiday.describe(parts);
   const weekday = new Date(Date.UTC(parts.year, parts.month - 1, parts.day, 12, 0, 0)).getUTCDay();
   if (!holiday.federal) {
     return weekday === 0 || weekday === 6 ? 'Weekend · not a federal holiday' : 'Weekday · not a federal holiday';

@@ -21,6 +21,7 @@ import {
   resolveValentinesTarget,
 } from '../src/lib/countdown';
 import { HOLIDAYS_2027 } from '../src/data/holidays2027';
+import { HOLIDAYS_2028, getWeekendObservedShifts } from '../src/data/holidays2028';
 import {
   ABOUT_ROUTE,
   CONTACT_ROUTE,
@@ -30,6 +31,16 @@ import {
   HOLIDAYS_2027_ROUTE,
   HOW_COUNTDOWNS_WORK_ROUTE,
   LOCALE_COPY,
+  FATHERS_DAY_ROUTE,
+  COLUMBUS_DAY_ROUTE,
+  VETERANS_DAY_ROUTE,
+  NEW_YEARS_EVE_ROUTE,
+  HOLIDAYS_2028_ROUTE,
+  BANKS_OPEN_ROUTE,
+  MAIL_DELIVERY_ROUTE,
+  FR_HOLIDAYS_2027_ROUTE,
+  ES_HOLIDAYS_2027_ROUTE,
+
   MLK_DAY_ROUTE,
   PRESIDENTS_DAY_ROUTE,
   ST_PATRICKS_DAY_ROUTE,
@@ -252,7 +263,7 @@ describe('countdown date logic', () => {
 
   it('keeps sitemap paths and trilingual route definitions consistent', () => {
     const uniquePaths = new Set(SITEMAP_PATHS);
-    expect(uniquePaths.size).toBe(31);
+    expect(uniquePaths.size).toBe(40);
     for (const route of [
       HOLIDAYS_2027_ROUTE,
       ABOUT_ROUTE,
@@ -273,6 +284,15 @@ describe('countdown date logic', () => {
       INDEPENDENCE_DAY_ROUTE,
       LABOR_DAY_ROUTE,
       HALLOWEEN_ROUTE,
+      FATHERS_DAY_ROUTE,
+      COLUMBUS_DAY_ROUTE,
+      VETERANS_DAY_ROUTE,
+      NEW_YEARS_EVE_ROUTE,
+      HOLIDAYS_2028_ROUTE,
+      BANKS_OPEN_ROUTE,
+      MAIL_DELIVERY_ROUTE,
+      FR_HOLIDAYS_2027_ROUTE,
+      ES_HOLIDAYS_2027_ROUTE,
     ]) {
       expect(SITEMAP_PATHS).toContain(route);
     }
@@ -418,6 +438,10 @@ describe('countdown date logic', () => {
       'independence-day': '2027-07-04',
       'labor-day': '2027-09-06',
       halloween: '2027-10-31',
+      'fathers-day': '2027-06-20',
+      'columbus-day': '2027-10-11',
+      'veterans-day': '2027-11-11',
+      'new-years-eve': '2027-12-31',
     };
     for (const [key, iso] of Object.entries(expected2027)) {
       const parts = computeHolidayRuleDate(RULE_HOLIDAYS[key as keyof typeof RULE_HOLIDAYS].rule, 2027);
@@ -447,5 +471,27 @@ describe('countdown date logic', () => {
     const juneteenthRows = getUpcomingRuleHolidayYears('juneteenth', 2027, 2, 'en');
     expect(juneteenthRows[0]?.note).toBe('Weekend · federal observed Fri, Jun 18');
     expect(juneteenthRows[1]?.note).toBe('Federal holiday · no weekend shift');
+  });
+
+  it('builds the 2028 calendar and weekend observed shifts from the rules', () => {
+    const byName = new Map(HOLIDAYS_2028.map((h) => [h.name, h]));
+    expect(byName.get("New Year's Day")?.observedNote).toBe('Federal observed: Friday, December 31, 2027');
+    expect(byName.get('Martin Luther King Jr. Day')?.isoDate).toBe('2028-01-17');
+    expect(byName.get('Easter Sunday')?.isoDate).toBe('2028-04-16');
+    expect(byName.get('Juneteenth National Independence Day')?.weekday).toBe('Monday');
+    expect(byName.get('Election Day')?.isoDate).toBe('2028-11-07');
+    expect(byName.get('Veterans Day')?.observedNote).toBe('Federal observed: Friday, November 10, 2028');
+    expect(byName.get('Thanksgiving Day')?.isoDate).toBe('2028-11-23');
+    const federalDaysOffIn2028 = HOLIDAYS_2028.filter(
+      (h) => h.category === 'Federal' && !(h.observedNote ?? '').includes('2027'),
+    );
+    expect(federalDaysOffIn2028).toHaveLength(10);
+    expect(getWeekendObservedShifts(2029, 2030).map((r) => `${r.year} ${r.holiday}`)).toEqual(['2029 Veterans Day']);
+    expect(getUpcomingRuleHolidayYears('new-years-eve', 2027, 1, 'en')[0]?.note).toBe("Federal observed New Year's Day 2028");
+  });
+
+  it('emits a single self hreflang for single-locale pages', () => {
+    expect(getHreflangLinks('frHolidays2027')).toEqual([{ hreflang: 'fr', href: `${SITE_ORIGIN}/fr/jours-feries-2027/` }]);
+    expect(getHreflangLinks('esHolidays2027')).toEqual([{ hreflang: 'es', href: `${SITE_ORIGIN}/es/dias-festivos-2027/` }]);
   });
 });

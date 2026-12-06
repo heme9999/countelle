@@ -1,0 +1,197 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Countdown from '../../components/Countdown.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import UpcomingDatesTable from '../../components/UpcomingDatesTable.astro';
+import { buildRuleHolidayPage } from '../../lib/holidayPage';
+import {
+  FEDERAL_OBSERVED_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  HOLIDAYS_2028_ROUTE,
+  HOW_COUNTDOWNS_WORK_ROUTE,
+  NEW_YEARS_EVE_ROUTE,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
+
+const faqs: FaqItem[] = [
+  {
+    question: "When is New Year's Eve 2027?",
+    answer:
+      "New Year's Eve is always December 31. In 2027 it falls on a Friday, and it is also the federal observed holiday for New Year's Day 2028, because January 1, 2028 is a Saturday.",
+  },
+  {
+    question: "Is New Year's Eve a federal holiday?",
+    answer:
+      "Not normally. December 31 is not one of the eleven federal holidays, but it becomes the federal observed New Year's Day whenever January 1 of the next year falls on a Saturday—as on Friday, December 31, 2027.",
+  },
+  {
+    question: "Are banks and the stock market open on December 31, 2027?",
+    answer:
+      "Yes. The Federal Reserve Banks stay open on the Friday before a Saturday holiday, and the New York Stock Exchange's 2027 calendar does not list December 31 as a market holiday. Federal government offices, however, are closed for the observed New Year's Day.",
+  },
+  {
+    question: "Which places celebrate the New Year first and last?",
+    answer:
+      "Kiribati's Line Islands, at UTC+14, are the first inhabited places to reach midnight. American Samoa, at UTC−11, is among the last inhabited places—about 25 hours later. The uninhabited US territories of Baker and Howland Islands, at UTC−12, are the very last.",
+  },
+  {
+    question: "When did the Times Square ball drop start?",
+    answer:
+      "The first New Year's Eve ball descended from the flagpole atop One Times Square on December 31, 1907, welcoming 1908. The ball has dropped every year since, except in 1942 and 1943 during wartime blackouts.",
+  },
+  {
+    question: "What is the difference between this page and the New Year's Day countdown?",
+    answer:
+      "This page counts down to the start of December 31. The New Year's Day countdown runs to midnight at the end of New Year's Eve—the moment the new year begins.",
+  },
+];
+
+const page = buildRuleHolidayPage({
+  key: 'new-years-eve',
+  route: NEW_YEARS_EVE_ROUTE,
+  appName: "Countelle New Year's Eve Countdown",
+  breadcrumbName: "New Year's Eve",
+  faqs,
+});
+
+const title = "How Many Days Until New Year's Eve?";
+const description = `Countdown to New Year's Eve on December 31 (next: ${page.nextDateShort}). Days left, when Dec 31 is a federal day off, and who celebrates first.`;
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="newYearsEve"
+  hideLangSwitcher={true}
+  jsonLd={page.jsonLd}
+>
+  <h1>How Many Days Until New Year's Eve?</h1>
+  <p class="lead">
+    New Year's Eve falls on <strong>December 31</strong>, arriving next on{' '}
+    <strong><span data-live-next-date>{page.nextDateText}</span></strong>. In your local time zone,{' '}
+    <strong data-live-days-remaining>{page.daysRemainingText}</strong>.
+  </p>
+
+  <Countdown
+    mode="new-years-eve"
+    locale="en"
+    badgeLabel="New Year's Eve Countdown"
+    initialTargetText={page.nextDateText}
+  />
+
+  <h2>New Year's Eve Countdown</h2>
+  <p>
+    This timer counts down to 12:00:00 AM at the <strong>start</strong> of December 31 in your own
+    time zone—the moment New Year's Eve day begins. To count down to the stroke of midnight that ends
+    the year, use the <a href={TRILINGUAL_ROUTES.newYear.en}>New Year's Day countdown</a>, which
+    targets January 1. The two pages are always exactly one day apart.
+  </p>
+  <p>
+    In 2027, December 31 falls on a <strong>Friday</strong>, so New Year's Eve parties land at the
+    start of a weekend and 2028 begins on Saturday, January 1. Because 2028 is a leap year, it will
+    have 366 days, and New Year's Eve 2028 will be day number 366.
+  </p>
+
+  <h2>When December 31 Becomes a Federal Holiday</h2>
+  <p>
+    New Year's Eve is not a federal holiday on its own. But under the weekend rule in{' '}
+    <a href={FEDERAL_OBSERVED_ROUTE}>5 U.S.C. § 6103(b) and Executive Order 11582</a>, when New
+    Year's Day falls on a Saturday, it is observed on the preceding Friday—December 31 of the old
+    year. That is exactly what happens next:
+  </p>
+  <div class="fact-box">
+    <ul class="fact-list">
+      <li>
+        <strong>Friday, December 31, 2027</strong> is the federal observed holiday for New Year's Day
+        2028 (Saturday, January 1, 2028).
+      </li>
+      <li>
+        It gives the 2027 federal calendar twelve observed days off, while{' '}
+        <a href={HOLIDAYS_2028_ROUTE}>2028</a> has only ten.
+      </li>
+    </ul>
+  </div>
+  <p>
+    Not everyone closes. The Federal Reserve Banks stay open on Fridays before Saturday holidays, so
+    banking runs normally on December 31, 2027, and the New York Stock Exchange's published 2027
+    calendar does not list a market holiday that day. Many private employers give the day off
+    anyway, but that is their decision rather than a legal requirement.
+  </p>
+
+  <h2>Upcoming New Year's Eve Dates</h2>
+  <p>
+    The next New Year's Eve falls on a <strong><span data-live-next-weekday>{page.nextWeekday}</span></strong>.
+    Here is how the next five fall:
+  </p>
+  <UpcomingDatesTable
+    captionId="nye-years-caption"
+    caption="Upcoming New Year's Eve Dates"
+    rows={page.upcomingYears}
+    renderedFrom={page.firstTableYear}
+    noteHeading="Status"
+  />
+  <p>
+    The pattern returns in 2032, when January 1, 2033 is a Saturday and Friday, December 31, 2032
+    again becomes the observed federal holiday.
+  </p>
+
+  <h2>Who Rings in the New Year First and Last?</h2>
+  <p>
+    Because time zones span more than 24 hours, the New Year arrives over about a full day. Kiribati's
+    Line Islands, including Kiritimati (Christmas Island), sit at UTC+14 and reach midnight first. New
+    Zealand and parts of eastern Australia follow within a few hours. In the United States, midnight
+    moves west from Eastern time to Hawaii, five hours behind New York in winter, and American Samoa,
+    at UTC−11, is among the last inhabited places to celebrate. Learn how Countelle handles every
+    zone in <a href={HOW_COUNTDOWNS_WORK_ROUTE}>how time zones affect countdowns</a>.
+  </p>
+
+  <h2>New Year's Eve Traditions</h2>
+  <ul>
+    <li>
+      <strong>The Times Square ball drop:</strong> since December 31, 1907, a lighted ball has
+      descended over Times Square in New York City during the final 60 seconds of the year.
+    </li>
+    <li>
+      <strong>"Auld Lang Syne":</strong> the Scottish song, written down by Robert Burns in 1788, is
+      sung at midnight across the English-speaking world.
+    </li>
+    <li>
+      <strong>Twelve grapes:</strong> in Spain and much of Latin America, people eat one grape for
+      each stroke of midnight for luck in the twelve months ahead.
+    </li>
+    <li>
+      <strong>Hogmanay:</strong> Scotland's multi-day celebration includes "first-footing," the custom
+      of being the first guest to cross a home's threshold after midnight.
+    </li>
+    <li>
+      <strong>Temple bells in Japan:</strong> Buddhist temples ring their bells 108 times on Ōmisoka,
+      the last night of the year.
+    </li>
+  </ul>
+
+  <h2>Planning for December 31</h2>
+  <p>
+    New Year's Eve is one of the busiest nights of the year for travel and public transit. Many
+    cities extend train and bus service after midnight, and popular fireworks viewing areas fill
+    hours in advance. If you are traveling across time zones, remember that your phone's clock and
+    the countdown will both switch to local time when you arrive.
+  </p>
+
+  <h2>How Many Weeks Until New Year's Eve?</h2>
+  <p>
+    From today's local date, there are <strong><span data-live-weeks>{page.weeksText}</span></strong>{' '}
+    left until the next New Year's Eve—exactly one week after Christmas Eve and one day before the
+    new year begins.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Frequently Asked Questions" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={TRILINGUAL_ROUTES.newYear.en}>New Year's Day Countdown</a>
+    <a href={TRILINGUAL_ROUTES.christmas.en}>Christmas Countdown</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+    <a href={HOLIDAYS_2028_ROUTE}>2028 US Holidays</a>
+    <a href={FEDERAL_OBSERVED_ROUTE}>Federal Observed Rules</a>
+  </div>
+</BaseLayout>

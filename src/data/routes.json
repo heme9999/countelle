@@ -19,7 +19,14 @@
     "juneteenth": "/juneteenth/",
     "independenceDay": "/independence-day/",
     "laborDay": "/labor-day/",
-    "halloween": "/halloween/"
+    "halloween": "/halloween/",
+    "fathersDay": "/fathers-day/",
+    "columbusDay": "/columbus-day/",
+    "veteransDay": "/veterans-day/",
+    "newYearsEve": "/new-years-eve/",
+    "holidays2028": "/holidays-2028/",
+    "banksOpen": "/are-banks-open-on-federal-holidays/",
+    "mailDelivery": "/is-mail-delivered-on-federal-holidays/"
   },
   "trilingualRoutes": {
     "home": {
@@ -46,6 +53,7 @@
   "sitemapPaths": [
     "/",
     "/holidays-2027/",
+    "/holidays-2028/",
     "/about/",
     "/contact/",
     "/privacy/",
@@ -65,15 +73,33 @@
     "/independence-day/",
     "/labor-day/",
     "/halloween/",
+    "/fathers-day/",
+    "/columbus-day/",
+    "/veterans-day/",
+    "/new-years-eve/",
     "/federal-holidays-observed-rules/",
     "/how-holiday-countdowns-work/",
+    "/are-banks-open-on-federal-holidays/",
+    "/is-mail-delivered-on-federal-holidays/",
     "/fr/",
     "/fr/saint-valentin/",
     "/fr/noel/",
     "/fr/jour-de-lan/",
+    "/fr/jours-feries-2027/",
     "/es/",
     "/es/dia-de-san-valentin/",
     "/es/navidad/",
-    "/es/ano-nuevo/"
-  ]
+    "/es/ano-nuevo/",
+    "/es/dias-festivos-2027/"
+  ],
+  "singleLocaleRoutes": {
+    "frHolidays2027": {
+      "locale": "fr",
+      "path": "/fr/jours-feries-2027/"
+    },
+    "esHolidays2027": {
+      "locale": "es",
+      "path": "/es/dias-festivos-2027/"
+    }
+  }
 }
