@@ -1,0 +1,78 @@
+---
+import { CONTENT_REVIEWED_ISO, CONTENT_REVIEWED_TEXT } from '../lib/editorial';
+
+export type SourceKey =
+  | 'opm'
+  | 'usc6103'
+  | 'eo11582'
+  | 'fedK8'
+  | 'nyse'
+  | 'usc36-117'
+  | 'usc36-109'
+  | 'usnoEaster';
+
+interface Props {
+  sources: SourceKey[];
+}
+
+const SOURCES: Record<SourceKey, { href: string; label: string; use: string }> = {
+  opm: {
+    href: 'https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/',
+    label: 'U.S. Office of Personnel Management — Federal Holidays',
+    use: 'official federal holiday dates and observed days off',
+  },
+  usc6103: {
+    href: 'https://www.law.cornell.edu/uscode/text/5/6103',
+    label: '5 U.S.C. § 6103 — Holidays',
+    use: 'the law that names the eleven federal holidays and sets their dates',
+  },
+  eo11582: {
+    href: 'https://www.archives.gov/federal-register/codification/executive-order/11582.html',
+    label: 'Executive Order 11582 (National Archives)',
+    use: 'the Saturday-to-Friday and Sunday-to-Monday observed rule',
+  },
+  fedK8: {
+    href: 'https://www.federalreserve.gov/aboutthefed/k8.htm',
+    label: 'Federal Reserve Board — Holidays Observed (K.8)',
+    use: 'Federal Reserve Bank closures',
+  },
+  nyse: {
+    href: 'https://www.nyse.com/trade/hours-calendars',
+    label: 'New York Stock Exchange — Holidays and Trading Hours',
+    use: 'stock market closures',
+  },
+  'usc36-117': {
+    href: 'https://www.law.cornell.edu/uscode/text/36/117',
+    label: "36 U.S.C. § 117 — Mother's Day",
+    use: 'the second Sunday in May',
+  },
+  'usc36-109': {
+    href: 'https://www.law.cornell.edu/uscode/text/36/109',
+    label: "36 U.S.C. § 109 — Father's Day",
+    use: 'the third Sunday in June',
+  },
+  usnoEaster: {
+    href: 'https://aa.usno.navy.mil/faq/easter',
+    label: 'U.S. Naval Observatory — The Date of Easter',
+    use: 'the Gregorian Easter calculation',
+  },
+};
+
+const { sources } = Astro.props;
+---
+<section class="sources-note" aria-labelledby="sources-heading">
+  <h2 id="sources-heading">Sources</h2>
+  <p>
+    Dates on this page are calculated from the rules below and were last reviewed on{' '}
+    <time datetime={CONTENT_REVIEWED_ISO}>{CONTENT_REVIEWED_TEXT}</time>. Countelle is independent
+    and not a government source, so check the official schedule when the exact day matters.
+  </p>
+  <ul>
+    {sources.map((key) => (
+      <li>
+        <a href={SOURCES[key].href} rel="noopener noreferrer" target="_blank">{SOURCES[key].label}</a>
+        {' '}— {SOURCES[key].use}.
+      </li>
+    ))}
+  </ul>
+</section>

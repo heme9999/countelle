@@ -3,6 +3,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Countdown from '../../components/Countdown.astro';
 import FestiveOrnament from '../../components/FestiveOrnament.astro';
 import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import SourcesNote from '../../components/SourcesNote.astro';
+import { CONTENT_REVIEWED_ISO } from '../../lib/editorial';
 import { HOLIDAYS_2027_ROUTE, LOCALE_COPY, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../lib/i18n';
 import {
   computeCountdown,
@@ -67,6 +69,7 @@ const webAppSchema = {
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'All',
   publisher: PUBLISHER_ORGANIZATION,
+  dateModified: CONTENT_REVIEWED_ISO,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 };
 
@@ -204,6 +207,8 @@ const faqSchema = {
     headingText="Frequently Asked Questions"
     items={faqs}
   />
+
+  <SourcesNote sources={['opm', 'usc6103', 'eo11582', 'fedK8', 'nyse']} />
 
   <div class="inline-links">
     <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>

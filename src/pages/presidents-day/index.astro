@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Countdown from '../../components/Countdown.astro';
 import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import SourcesNote from '../../components/SourcesNote.astro';
 import UpcomingDatesTable from '../../components/UpcomingDatesTable.astro';
 import { buildRuleHolidayPage } from '../../lib/holidayPage';
 import {
@@ -185,6 +186,8 @@ const description = `Live countdown to Presidents' Day (Washington's Birthday), 
   </p>
 
   <FaqAccordion headingId="faq-heading" headingText="Frequently Asked Questions" items={faqs} />
+
+  <SourcesNote sources={['opm', 'usc6103', 'eo11582', 'fedK8', 'nyse']} />
 
   <div class="inline-links">
     <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>

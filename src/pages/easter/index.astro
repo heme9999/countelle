@@ -2,6 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Countdown from '../../components/Countdown.astro';
 import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import SourcesNote from '../../components/SourcesNote.astro';
+import { CONTENT_REVIEWED_ISO } from '../../lib/editorial';
 import {
   computeCountdown,
   computeGregorianEaster,
@@ -85,6 +87,7 @@ const webAppSchema = {
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'All',
   publisher: PUBLISHER_ORGANIZATION,
+  dateModified: CONTENT_REVIEWED_ISO,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 };
 
@@ -234,6 +237,8 @@ const faqSchema = {
     headingText="Frequently Asked Questions"
     items={faqs}
   />
+
+  <SourcesNote sources={['usnoEaster', 'nyse']} />
 
   <div class="inline-links">
     <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>

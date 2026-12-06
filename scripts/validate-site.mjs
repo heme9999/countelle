@@ -559,6 +559,7 @@ const expectedValH2s = [
   "How Many Weeks Until Valentine's Day?",
   "Valentine's Day 2026 and 2028",
   'Frequently Asked Questions',
+  'Sources',
 ];
 if (JSON.stringify(valH2s) !== JSON.stringify(expectedValH2s)) {
   failures.push(`${routesConfig.trilingualRoutes.valentines.en} H2 order mismatch: ${JSON.stringify(valH2s)}`);
@@ -572,6 +573,7 @@ const expectedXmasH2s = [
   'What Day of the Week Is Christmas?',
   'How Many Weeks Until Christmas?',
   'Frequently Asked Questions',
+  'Sources',
 ];
 if (JSON.stringify(xmasH2s) !== JSON.stringify(expectedXmasH2s)) {
   failures.push(`${routesConfig.trilingualRoutes.christmas.en} H2 order mismatch: ${JSON.stringify(xmasH2s)}`);

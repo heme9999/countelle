@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { LLMS_SECTIONS } from '../src/data/llmsDirectory';
 import {
   computeCountdown,
   computeFederalObservedDate,
@@ -259,6 +260,12 @@ describe('countdown date logic', () => {
     expect(LOCALE_COPY.en.ogImageAlt).toBe('Countelle holiday countdown');
     expect(LOCALE_COPY.fr.ogImageAlt).toBe('Countelle — compte à rebours des fêtes');
     expect(LOCALE_COPY.es.ogImageAlt).toBe('Countelle — cuenta regresiva de fiestas');
+  });
+
+  it('lists every sitemap page exactly once in the llms.txt directory', () => {
+    const llmsPaths = LLMS_SECTIONS.flatMap((section) => section.entries.map((e) => e.path));
+    expect(new Set(llmsPaths).size).toBe(llmsPaths.length);
+    expect([...llmsPaths].sort()).toEqual([...SITEMAP_PATHS].sort());
   });
 
   it('keeps sitemap paths and trilingual route definitions consistent', () => {

@@ -1,3 +1,4 @@
+import { CONTENT_REVIEWED_ISO } from './editorial';
 import {
   RULE_HOLIDAYS,
   computeCountdown,
@@ -63,6 +64,7 @@ export function buildRuleHolidayPage(options: {
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'All',
     publisher: PUBLISHER_ORGANIZATION,
+    dateModified: CONTENT_REVIEWED_ISO,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   };
 
