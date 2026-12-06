@@ -1,21 +1,29 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Countdown from '../../components/Countdown.astro';
-import { LOCALE_COPY, TRILINGUAL_ROUTES } from '../../lib/i18n';
-import { formatPlainDate, resolveFeaturedHoliday } from '../../lib/countdown';
+import { HOLIDAYS_2027_ROUTE, LOCALE_COPY, TRILINGUAL_ROUTES } from '../../lib/i18n';
+import {
+  computeCountdown,
+  formatPlainDate,
+  getBuildReferenceDate,
+  resolveFeaturedHoliday,
+} from '../../lib/countdown';
 import { buildOrganizationSchema, buildWebsiteSchema } from '../../lib/schema';
 
-const title = 'Countelle — Combien de jours avant la prochaine fête ?';
+const title = 'Compte à rebours des fêtes 2027 — Noël, Saint-Valentin & jours fériés';
 const description =
   'Comptes à rebours en direct pour la Saint-Valentin 2027 et Noël. Consultez les dates vérifiées et le temps restant à la seconde près.';
 
 const websiteSchema = buildWebsiteSchema('fr', 'fr');
 const organizationSchema = buildOrganizationSchema();
 
-const featured = resolveFeaturedHoliday();
+const buildNow = getBuildReferenceDate();
+const featured = resolveFeaturedHoliday(buildNow);
+const featuredSnap = computeCountdown(featured.target, buildNow);
 const featuredName = LOCALE_COPY.fr.featured[featured.key].inline;
 const featuredHref = TRILINGUAL_ROUTES[featured.key].fr;
 const featuredDate = formatPlainDate(featured.target, 'fr');
+const featuredDaysAway = LOCALE_COPY.fr.daysAwayLabel(featuredSnap.calendarDays);
 ---
 <BaseLayout
   title={title}
@@ -24,26 +32,18 @@ const featuredDate = formatPlainDate(featured.target, 'fr');
   routeGroup="home"
   jsonLd={[websiteSchema, organizationSchema]}
 >
-  <h1>Combien de jours avant la prochaine fête ?</h1>
+  <h1>Compte à rebours des fêtes 2027 — Noël et Saint-Valentin</h1>
   <p class="lead">
     Countelle suit les grandes dates du calendrier avec des comptes à rebours en temps réel.
     Prochaine grande échéance :{' '}
     <a href={featuredHref} data-next-link><strong data-next-name>{featuredName}</strong></a>, le{' '}
-    <span data-live-next-date>{featuredDate}</span> (<span data-live-days-away>dans — jours</span>).
+    <span data-live-next-date>{featuredDate}</span> (<span data-live-days-away>{featuredDaysAway}</span>).
   </p>
 
   <Countdown mode="next" locale="fr" />
 
   <section aria-label="Comptes à rebours disponibles en français">
     <div class="card-grid">
-      <a class="nav-card" href={TRILINGUAL_ROUTES.valentines.fr}>
-        <span class="nav-card-title">La Saint-Valentin 2027</span>
-        <span class="nav-card-desc">
-          Décompte en direct jusqu'au dimanche 14 février 2027, avec le détail en semaines et les dates 2026–2028.
-        </span>
-        <span class="nav-card-cta">Voir le compte à rebours →</span>
-      </a>
-
       <a class="nav-card" href={TRILINGUAL_ROUTES.christmas.fr}>
         <span class="nav-card-title">Noël</span>
         <span class="nav-card-desc">
@@ -51,6 +51,34 @@ const featuredDate = formatPlainDate(featured.target, 'fr');
         </span>
         <span class="nav-card-cta">Voir le compte à rebours de Noël →</span>
       </a>
+
+      <a class="nav-card" href={TRILINGUAL_ROUTES.valentines.fr}>
+        <span class="nav-card-title">La Saint-Valentin 2027</span>
+        <span class="nav-card-desc">
+          Décompte en direct jusqu'au dimanche 14 février 2027, avec le détail en semaines et les dates 2026–2028.
+        </span>
+        <span class="nav-card-cta">Voir le compte à rebours →</span>
+      </a>
     </div>
   </section>
+
+  <h2>Bascule automatique et calcul à minuit local</h2>
+  <p>
+    Le compteur principal ci-dessus sélectionne automatiquement la prochaine grande fête du
+    calendrier et passe de Noël au 14 février dès le 26 décembre à minuit. Chaque décompte calcule
+    les jours, heures, minutes et secondes jusqu'à 00 h 00 dans le fuseau horaire de votre appareil,
+    en tenant compte des changements d'heure saisonniers.
+  </p>
+
+  <h2>Pages dédiées pour Noël, la Saint-Valentin et 2027</h2>
+  <p>
+    Consultez la page <a href={TRILINGUAL_ROUTES.christmas.fr}>Noël</a> pour obtenir le tableau
+    glissant des cinq prochaines années, ouvrez la page{' '}
+    <a href={TRILINGUAL_ROUTES.valentines.fr}>Saint-Valentin 2027</a> pour suivre le décompte en
+    semaines, ou parcourez le calendrier complet des{' '}
+    <a href={HOLIDAYS_2027_ROUTE}>{LOCALE_COPY.fr.holidays2027Label}</a> pour vérifier les dates
+    fédérales américaines de 2027. Chaque date publiée sur Countelle est vérifiée selon le calendrier
+    grégorien et les règles fédérales américaines, y compris les décalages de week-end et les années
+    bissextiles.
+  </p>
 </BaseLayout>

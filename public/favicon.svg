@@ -1,6 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#0F172A"/>
-  <circle cx="32" cy="34" r="18" stroke="#F8FAFC" stroke-width="3.5"/>
-  <path d="M32 22v12l8 5" stroke="#E11D48" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M24 12h16" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="Countelle favicon">
+  <title>Countelle — hourglass favicon</title>
+  <style>
+    .frame { fill: #1B2A4A; }
+    .stroke { fill: none; stroke: #1B2A4A; stroke-width: 17; stroke-linecap: round; }
+    .sand { fill: #C81E3A; }
+    @media (prefers-color-scheme: dark) {
+      .frame { fill: #F8FAFC; }
+      .stroke { stroke: #F8FAFC; }
+      .sand { fill: #F43F5E; }
+    }
+  </style>
+  <rect class="frame" x="26" y="14" width="188" height="17" rx="4"/>
+  <rect class="frame" x="26" y="209" width="188" height="17" rx="4"/>
+  <path class="stroke" d="M 40 31 C 40 86, 96 96, 108 120 C 96 144, 40 154, 40 209"/>
+  <path class="stroke" d="M 200 31 C 200 86, 144 96, 132 120 C 144 144, 200 154, 200 209"/>
+  <path class="sand" d="M 74 80 L 166 80 L 127 117 L 113 117 Z"/>
+  <circle class="sand" cx="120" cy="132" r="6.5"/>
+  <circle class="sand" cx="120" cy="150" r="6"/>
+  <path class="sand" d="M 54 209 Q 120 118 186 209 Z"/>
 </svg>

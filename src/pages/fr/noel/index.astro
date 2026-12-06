@@ -3,7 +3,28 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Countdown from '../../../components/Countdown.astro';
 import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
 import { HOLIDAYS_2027_ROUTE, LOCALE_COPY, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
+import {
+  computeCountdown,
+  formatPlainDate,
+  getBuildReferenceDate,
+  getUpcomingFixedHolidayYears,
+  getWeekdayName,
+  resolveRollingDate,
+} from '../../../lib/countdown';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
+
+const buildNow = getBuildReferenceDate();
+const target = resolveRollingDate(12, 25, buildNow);
+const snap = computeCountdown(target, buildNow);
+const nextDateText = formatPlainDate(target, 'fr');
+const nextWeekday = getWeekdayName(target, 'fr');
+const daysRemainingText = LOCALE_COPY.fr.daysRemainingLabel(snap.calendarDays);
+const weeksText = LOCALE_COPY.fr.weeksLabel(
+  snap.wholeWeeks,
+  snap.remainingDaysAfterWeeks,
+  snap.decimalWeeks,
+);
+const upcomingYears = getUpcomingFixedHolidayYears(12, 25, 5, 'fr', buildNow);
 
 const title = 'Combien de jours avant Noël ?';
 const description =
@@ -74,14 +95,15 @@ const faqSchema = {
   <h1>Combien de jours avant Noël ?</h1>
   <p class="lead">
     Noël est célébré chaque année le <strong>25 décembre</strong>, et le prochain aura lieu le{' '}
-    <strong><span data-live-next-date>25 décembre</span></strong>. Selon votre fuseau horaire,{' '}
-    <strong data-live-days-remaining>il reste — jours</strong>. Suivez le décompte seconde par seconde ci-dessous.
+    <strong><span data-live-next-date>{nextDateText}</span></strong>. Selon votre fuseau horaire,{' '}
+    <strong data-live-days-remaining>{daysRemainingText}</strong>. Suivez le décompte seconde par seconde ci-dessous.
   </p>
 
   <Countdown
     mode="christmas"
     locale="fr"
     badgeLabel="Compte à rebours de Noël"
+    initialTargetText={nextDateText}
   />
 
   <h2>Compte à rebours de Noël</h2>
@@ -105,12 +127,12 @@ const faqSchema = {
   <p>
     Dans les pays francophones, le réveillon du 24 décembre au soir occupe une place tout aussi importante que le
     jour férié du 25 décembre. La prochaine célébration aura lieu le{' '}
-    <strong><span data-live-next-date>25 décembre</span></strong>.
+    <strong><span data-live-next-date>{nextDateText}</span></strong>.
   </p>
 
   <h2>Quel jour de la semaine tombe Noël ?</h2>
   <p>
-    Le prochain jour de Noël tombera un <strong><span data-live-next-weekday>—</span></strong>. Comme le
+    Le prochain jour de Noël tombera un <strong><span data-live-next-weekday>{nextWeekday}</span></strong>. Comme le
     25 décembre ne change jamais de date, son jour de la
     semaine décale d’un rang après une année de 365 jours et de deux rangs après une année bissextile. En effet,
     une année classique compte 52 semaines et 1 jour supplémentaire, tandis qu’une année bissextile comporte 52
@@ -129,17 +151,25 @@ const faqSchema = {
           <th scope="col">Année</th>
           <th scope="col">Date</th>
           <th scope="col">Jour de la semaine</th>
+          <th scope="col">Note</th>
         </tr>
       </thead>
       <tbody
         data-upcoming-christmas-table
+        data-rendered-from={String(target.year)}
         data-col-year="Année"
         data-col-date="Date"
         data-col-day="Jour de la semaine"
+        data-col-note="Note"
       >
-        <tr>
-          <td colspan="3">Chargement des prochaines dates du 25 décembre…</td>
-        </tr>
+        {upcomingYears.map((row) => (
+          <tr>
+            <th scope="row" data-label="Année">{row.year}</th>
+            <td data-label="Date">{row.formattedDate}</td>
+            <td data-label="Jour de la semaine">{row.weekday}</td>
+            <td data-label="Note">{row.note}</td>
+          </tr>
+        ))}
       </tbody>
     </table>
   </div>
@@ -147,7 +177,7 @@ const faqSchema = {
   <h2>Combien de semaines avant Noël ?</h2>
   <p>
     À partir de la date du jour sur votre appareil, il reste{' '}
-    <strong><span data-live-weeks>—</span></strong> avant le prochain Noël. Ce calcul se met à jour chaque nuit
+    <strong><span data-live-weeks>{weeksText}</span></strong> avant le prochain Noël. Ce calcul se met à jour chaque nuit
     à minuit en divisant le nombre exact de jours calendaires par sept.
   </p>
   <p>

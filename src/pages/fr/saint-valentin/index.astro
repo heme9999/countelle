@@ -3,7 +3,24 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Countdown from '../../../components/Countdown.astro';
 import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
 import { HOLIDAYS_2027_ROUTE, LOCALE_COPY, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
+import {
+  computeCountdown,
+  formatPlainDate,
+  getBuildReferenceDate,
+  resolveValentinesTarget,
+} from '../../../lib/countdown';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
+
+const buildNow = getBuildReferenceDate();
+const target = resolveValentinesTarget(buildNow);
+const snap = computeCountdown(target, buildNow);
+const targetDateText = formatPlainDate(target, 'fr');
+const daysRemainingText = LOCALE_COPY.fr.daysRemainingLabel(snap.calendarDays);
+const weeksText = LOCALE_COPY.fr.weeksLabel(
+  snap.wholeWeeks,
+  snap.remainingDaysAfterWeeks,
+  snap.decimalWeeks,
+);
 
 const title = 'Combien de jours avant la Saint-Valentin 2027 ?';
 const description =
@@ -79,14 +96,14 @@ const faqSchema = {
   <h1>Combien de jours avant la Saint-Valentin ?</h1>
   <p class="lead">
     La Saint-Valentin 2027 aura lieu le <strong>dimanche 14 février 2027</strong>. Selon votre fuseau horaire,{' '}
-    <strong data-live-days-remaining>il reste — jours</strong>. Suivez le décompte seconde par seconde ci-dessous.
+    <strong data-live-days-remaining>{daysRemainingText}</strong>. Suivez le décompte seconde par seconde ci-dessous.
   </p>
 
   <Countdown
     mode="valentines"
     locale="fr"
     badgeLabel="La Saint-Valentin 2027"
-    initialTargetText="dimanche 14 février 2027"
+    initialTargetText={targetDateText}
   />
 
   <h2>Compte à rebours de la Saint-Valentin</h2>
@@ -132,7 +149,7 @@ const faqSchema = {
   <h2>Combien de semaines avant la Saint-Valentin ?</h2>
   <p>
     À compter de la date d’aujourd’hui sur votre appareil, il reste{' '}
-    <strong><span data-live-weeks>—</span></strong> avant le dimanche 14 février 2027. Une semaine comptant sept
+    <strong><span data-live-weeks>{weeksText}</span></strong> avant le dimanche 14 février 2027. Une semaine comptant sept
     jours pleins, cette estimation en semaines se met à jour automatiquement à chaque passage à minuit.
   </p>
   <p>

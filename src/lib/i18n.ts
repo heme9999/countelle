@@ -1,10 +1,20 @@
 import routesConfig from '../data/routes.json';
 
 export type Locale = 'en' | 'fr' | 'es';
-export type RouteGroup = 'home' | 'valentines' | 'christmas' | 'holidays2027' | 'none';
+export type RouteGroup =
+  | 'home'
+  | 'valentines'
+  | 'christmas'
+  | 'holidays2027'
+  | 'about'
+  | 'privacy'
+  | 'none';
 
 export const SITE_ORIGIN = routesConfig.siteOrigin;
+export const EN_ONLY_ROUTES = routesConfig.enOnlyRoutes;
 export const HOLIDAYS_2027_ROUTE = routesConfig.enOnlyRoutes.holidays2027;
+export const ABOUT_ROUTE = routesConfig.enOnlyRoutes.about;
+export const PRIVACY_ROUTE = routesConfig.enOnlyRoutes.privacy;
 
 export const TRILINGUAL_ROUTES: Record<'home' | 'valentines' | 'christmas', Record<Locale, string>> =
   routesConfig.trilingualRoutes;
@@ -17,8 +27,15 @@ export interface HreflangLink {
 }
 
 export function getHreflangLinks(group: RouteGroup): HreflangLink[] {
-  if (group === 'holidays2027' || group === 'none') {
+  if (group === 'none') {
     return [];
+  }
+  if (group === 'holidays2027' || group === 'about' || group === 'privacy') {
+    const path = EN_ONLY_ROUTES[group];
+    return [
+      { hreflang: 'en', href: `${SITE_ORIGIN}${path}` },
+      { hreflang: 'x-default', href: `${SITE_ORIGIN}${path}` },
+    ];
   }
   const map = TRILINGUAL_ROUTES[group];
   return [
@@ -37,6 +54,8 @@ export interface LocaleCopy {
   valentinesLabel: string;
   christmasLabel: string;
   holidays2027Label: string;
+  aboutLabel: string;
+  privacyLabel: string;
   navAriaLabel: string;
   langSwitcherLabel: string;
   units: {
@@ -71,6 +90,8 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
     valentinesLabel: "Valentine's Day",
     christmasLabel: 'Christmas',
     holidays2027Label: '2027 Holidays',
+    aboutLabel: 'About',
+    privacyLabel: 'Privacy Policy',
     navAriaLabel: 'Primary navigation',
     langSwitcherLabel: 'Language selector',
     units: {
@@ -80,7 +101,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
       seconds: 'Seconds',
     },
     privacyNote:
-      'Privacy: Countelle collects no personal data, sets no cookies, and uses cookieless Cloudflare Web Analytics.',
+      'Countelle requires no account and uses cookieless Cloudflare Web Analytics. Third-party advertising partners may use cookies; see our Privacy Policy for details.',
     copyright: 'Countelle',
     ogImageAlt: 'Countelle holiday countdown',
     todayLine: (date) => `Today is ${date}!`,
@@ -110,6 +131,8 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
     valentinesLabel: 'Saint-Valentin',
     christmasLabel: 'Noël',
     holidays2027Label: 'Jours fériés US 2027 (EN)',
+    aboutLabel: 'À propos (EN)',
+    privacyLabel: 'Confidentialité (EN)',
     navAriaLabel: 'Navigation principale',
     langSwitcherLabel: 'Sélecteur de langue',
     units: {
@@ -119,7 +142,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
       seconds: 'Secondes',
     },
     privacyNote:
-      'Confidentialité : Countelle ne collecte aucune donnée personnelle, n’utilise aucun cookie et mesure l’audience avec Cloudflare Web Analytics, sans cookie.',
+      'Countelle ne demande aucun compte et utilise Cloudflare Web Analytics sans cookie. Des partenaires publicitaires tiers peuvent utiliser des cookies ; consultez notre politique de confidentialité (EN).',
     copyright: 'Countelle',
     ogImageAlt: 'Countelle — compte à rebours des fêtes',
     todayLine: (date) => `Aujourd'hui, c'est le ${date}\u00A0!`,
@@ -151,6 +174,8 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
     valentinesLabel: 'San Valentín',
     christmasLabel: 'Navidad',
     holidays2027Label: 'Festivos de EE. UU. 2027 (EN)',
+    aboutLabel: 'Acerca de (EN)',
+    privacyLabel: 'Privacidad (EN)',
     navAriaLabel: 'Navegación principal',
     langSwitcherLabel: 'Selector de idioma',
     units: {
@@ -160,7 +185,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
       seconds: 'Segundos',
     },
     privacyNote:
-      'Privacidad: Countelle no recopila datos personales, no utiliza cookies y mide la audiencia con Cloudflare Web Analytics sin cookies.',
+      'Countelle no requiere cuenta y usa Cloudflare Web Analytics sin cookies. Terceros socios publicitarios pueden usar cookies; consulta nuestra política de privacidad (EN).',
     copyright: 'Countelle',
     ogImageAlt: 'Countelle — cuenta regresiva de fiestas',
     todayLine: (date) => `¡Hoy es ${date}!`,

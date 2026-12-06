@@ -1,0 +1,124 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  ABOUT_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  PRIVACY_ROUTE,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
+import { buildBreadcrumbSchema } from '../../lib/schema';
+
+const title = 'Privacy Policy | Countelle';
+const description =
+  'Countelle privacy policy: no registration, cookieless Cloudflare Web Analytics, third-party advertising cookies (Google AdSense), opt-out links, and contact.';
+
+const breadcrumbSchema = buildBreadcrumbSchema('en', 'Privacy Policy', PRIVACY_ROUTE);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="privacy"
+  hideLangSwitcher={true}
+  jsonLd={[breadcrumbSchema]}
+>
+  <h1>Privacy Policy</h1>
+  <p class="lead">
+    Countelle is built for simple, private holiday countdowns without accounts or sign-up forms.
+    This policy explains what limited technical data is processed when you visit the site and how
+    third-party advertising cookies work if ads are enabled.
+  </p>
+
+  <div class="fact-box">
+    <ul class="fact-list">
+      <li><strong>Effective date:</strong> December 6, 2026</li>
+      <li><strong>Last updated:</strong> December 6, 2026</li>
+      <li>
+        <strong>Privacy contact:</strong>{' '}
+        <a href="mailto:contact@countelle.com">contact@countelle.com</a>
+      </li>
+    </ul>
+  </div>
+
+  <h2>1. Information We Do Not Collect</h2>
+  <p>
+    Countelle does not require registration, user accounts, or email sign-ups, and we do not
+    actively collect personally identifiable information such as your name, postal address, or
+    phone number. Every holiday countdown calculates remaining days, hours, minutes, and seconds
+    locally inside your browser using your device clock and time zone without transmitting your
+    local schedule to our servers.
+  </p>
+
+  <h2>2. Cookieless Website Analytics</h2>
+  <p>
+    Countelle uses <strong>Cloudflare Web Analytics</strong> to measure aggregate page views,
+    referrer domains, browser families, and page load performance. Cloudflare Web Analytics is
+    privacy-first and cookieless: it does not set tracking cookies, does not use browser local
+    storage for cross-site tracking, and does not build individual visitor profiles.
+  </p>
+
+  <h2>3. Third-Party Advertising and Cookies</h2>
+  <p>
+    To support ongoing hosting and maintenance, Countelle may display third-party advertisements,
+    including ads served through <strong>Google AdSense</strong>. When third-party advertising is
+    active, Google and other participating vendors may use cookies or similar identifiers to serve
+    and measure advertisements based on your prior visits to Countelle or other websites across the
+    internet.
+  </p>
+  <p>
+    You can manage personalized advertising preferences or opt out of third-party advertising
+    cookies using the resources below, or disable cookies directly in your browser settings:
+  </p>
+  <div class="fact-box">
+    <ul class="fact-list">
+      <li>
+        <a href="https://adssettings.google.com/" rel="noopener noreferrer" target="_blank">
+          Google Ads Settings (adssettings.google.com)
+        </a>{' '}
+        — customize or turn off personalized Google advertising.
+      </li>
+      <li>
+        <a href="https://www.aboutads.info/choices/" rel="noopener noreferrer" target="_blank">
+          Digital Advertising Alliance Opt-Out (aboutads.info/choices)
+        </a>{' '}
+        — opt out of interest-based advertising from participating ad networks.
+      </li>
+    </ul>
+  </div>
+
+  <h2>4. Regional Privacy Rights (EEA, UK, and California)</h2>
+  <p>
+    If you visit Countelle from the European Economic Area (EEA) or the United Kingdom, any
+    non-essential advertising cookies or personalized ad measurement depend on applicable consent
+    requirements, and you may withdraw or update consent choices at any time through displayed
+    consent controls or your browser settings.
+  </p>
+  <p>
+    If you reside in California, you have the right to know what categories of technical identifiers
+    third-party ad partners may process and to opt out of personalized advertising through{' '}
+    <a href="https://adssettings.google.com/" rel="noopener noreferrer" target="_blank">
+      Google Ads Settings
+    </a>{' '}
+    or{' '}
+    <a href="https://www.aboutads.info/choices/" rel="noopener noreferrer" target="_blank">
+      aboutads.info/choices
+    </a>. Because Countelle does not collect user accounts or contact lists, we maintain no
+    personal contact records to broker or share with third parties.
+  </p>
+
+  <h2>5. Contact and Updates</h2>
+  <p>
+    If you have questions about this Privacy Policy, please email{' '}
+    <a href="mailto:contact@countelle.com">contact@countelle.com</a>. When practices change—such as
+    enabling or updating advertising partners—we will revise the effective date at the top of this
+    page.
+  </p>
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={ABOUT_ROUTE}>About Countelle</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+    <a href={TRILINGUAL_ROUTES.christmas.en}>Christmas Countdown</a>
+    <a href={TRILINGUAL_ROUTES.valentines.en}>Valentine's Day Countdown</a>
+  </div>
+</BaseLayout>

@@ -1,0 +1,24 @@
+name: Daily Rebuild
+
+on:
+  schedule:
+    # 05:05 UTC (~00:05 EST / 01:05 EDT) to refresh static build-time countdown snapshots daily
+    - cron: '5 5 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  trigger-cloudflare-pages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Cloudflare Pages deploy hook
+        env:
+          DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_PAGES_DEPLOY_HOOK }}
+        run: |
+          if [ -z "${DEPLOY_HOOK:-}" ]; then
+            echo "CLOUDFLARE_PAGES_DEPLOY_HOOK secret is not configured yet; skipping rebuild trigger."
+            exit 0
+          fi
+          curl -fsS -X POST "$DEPLOY_HOOK" > /dev/null
+          echo "Triggered Cloudflare Pages daily rebuild successfully."

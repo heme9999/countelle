@@ -2,14 +2,26 @@ import { describe, expect, it } from 'vitest';
 import {
   computeCountdown,
   formatPlainDate,
+  getBuildReferenceDate,
   getUpcomingFixedHolidayYears,
+  getWeekdayName,
   resolveFeaturedHoliday,
   resolveNextHoliday2027,
   resolveRollingDate,
   resolveValentinesTarget,
 } from '../src/lib/countdown';
 import { HOLIDAYS_2027 } from '../src/data/holidays2027';
-import { HOLIDAYS_2027_ROUTE, LOCALE_COPY, SITEMAP_PATHS, TRILINGUAL_ROUTES } from '../src/lib/i18n';
+import {
+  ABOUT_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  LOCALE_COPY,
+  PRIVACY_ROUTE,
+  SITE_ORIGIN,
+  SITEMAP_PATHS,
+  TRILINGUAL_ROUTES,
+  getHreflangLinks,
+} from '../src/lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildHolidayItemListSchema } from '../src/lib/schema';
 
 describe('countdown date logic', () => {
   it('computes 70 calendar days (10 weeks) from 2026-12-06 to Valentine’s Day 2027-02-14', () => {
@@ -213,12 +225,101 @@ describe('countdown date logic', () => {
 
   it('keeps sitemap paths and trilingual route definitions consistent', () => {
     const uniquePaths = new Set(SITEMAP_PATHS);
-    expect(uniquePaths.size).toBe(10);
+    expect(uniquePaths.size).toBe(12);
     expect(SITEMAP_PATHS).toContain(HOLIDAYS_2027_ROUTE);
+    expect(SITEMAP_PATHS).toContain(ABOUT_ROUTE);
+    expect(SITEMAP_PATHS).toContain(PRIVACY_ROUTE);
     for (const group of Object.values(TRILINGUAL_ROUTES)) {
       for (const path of Object.values(group)) {
         expect(SITEMAP_PATHS).toContain(path);
       }
     }
+  });
+
+  it('derives deterministic build reference dates in America/New_York', () => {
+    const beforeNyMidnight = getBuildReferenceDate('America/New_York', new Date('2026-12-06T03:30:00Z'));
+    expect(beforeNyMidnight.getFullYear()).toBe(2026);
+    expect(beforeNyMidnight.getMonth()).toBe(11);
+    expect(beforeNyMidnight.getDate()).toBe(5);
+    expect(beforeNyMidnight.getHours()).toBe(0);
+
+    const afterNyMidnight = getBuildReferenceDate('America/New_York', new Date('2026-12-06T06:00:00Z'));
+    expect(afterNyMidnight.getFullYear()).toBe(2026);
+    expect(afterNyMidnight.getMonth()).toBe(11);
+    expect(afterNyMidnight.getDate()).toBe(6);
+    expect(afterNyMidnight.getHours()).toBe(0);
+  });
+
+  it('formats localized weekday names and 5-year Christmas notes for EN/FR/ES', () => {
+    expect(getWeekdayName({ year: 2026, month: 12, day: 25 }, 'en')).toBe('Friday');
+    expect(getWeekdayName({ year: 2026, month: 12, day: 25 }, 'fr')).toBe('vendredi');
+    expect(getWeekdayName({ year: 2026, month: 12, day: 25 }, 'es')).toBe('viernes');
+
+    const dec6 = new Date(2026, 11, 6, 12, 0, 0, 0);
+    const enRows = getUpcomingFixedHolidayYears(12, 25, 5, 'en', dec6);
+    expect(enRows[1]?.note).toBe('Weekend · US federal observed Fri, Dec 24');
+    expect(enRows[2]?.note).toBe('Leap year');
+
+    const frRows = getUpcomingFixedHolidayYears(12, 25, 5, 'fr', dec6);
+    expect(frRows[1]?.note).toBe('Week-end');
+    expect(frRows[2]?.note).toBe('Année bissextile');
+
+    const esRows = getUpcomingFixedHolidayYears(12, 25, 5, 'es', dec6);
+    expect(esRows[1]?.note).toBe('Fin de semana');
+    expect(esRows[2]?.note).toBe('Año bisiesto');
+  });
+
+  it('emits self-referencing en + x-default hreflang links for EN-only routes and none for 404', () => {
+    for (const [group, path] of [
+      ['holidays2027', HOLIDAYS_2027_ROUTE],
+      ['about', ABOUT_ROUTE],
+      ['privacy', PRIVACY_ROUTE],
+    ] as const) {
+      expect(getHreflangLinks(group)).toEqual([
+        { hreflang: 'en', href: `${SITE_ORIGIN}${path}` },
+        { hreflang: 'x-default', href: `${SITE_ORIGIN}${path}` },
+      ]);
+    }
+    expect(getHreflangLinks('none')).toEqual([]);
+  });
+
+  it('builds ItemList JSON-LD for all 18 holidays and points Organization logo to 512x512 logo.png', () => {
+    expect(PUBLISHER_ORGANIZATION.logo).toEqual({
+      '@type': 'ImageObject',
+      url: `${SITE_ORIGIN}/logo.png`,
+      width: 512,
+      height: 512,
+    });
+
+    const schema = buildHolidayItemListSchema(
+      HOLIDAYS_2027,
+      '2027 US Federal and Cultural Holidays',
+      HOLIDAYS_2027_ROUTE,
+    );
+    expect(schema['@type']).toBe('ItemList');
+    expect(schema.numberOfItems).toBe(18);
+    const items = schema.itemListElement as Array<Record<string, unknown>>;
+    expect(items).toHaveLength(18);
+    items.forEach((item, idx) => {
+      expect(item.position).toBe(idx + 1);
+      expect(typeof item.name).toBe('string');
+      expect((item.name as string).length).toBeGreaterThan(0);
+      expect(typeof item.description).toBe('string');
+      expect((item.description as string).length).toBeGreaterThan(0);
+    });
+    const valItem = items.find((i) => i.name === "Valentine's Day");
+    const xmasItem = items.find((i) => i.name === 'Christmas Day');
+    expect(valItem?.url).toBe(`${SITE_ORIGIN}${TRILINGUAL_ROUTES.valentines.en}`);
+    expect(xmasItem?.url).toBe(`${SITE_ORIGIN}${TRILINGUAL_ROUTES.christmas.en}`);
+  });
+
+  it('keeps exact-midnight countdown at 00:00:00 across DST transitions', () => {
+    const march1 = new Date(2027, 2, 1, 0, 0, 0, 0);
+    const snap = computeCountdown({ year: 2027, month: 3, day: 28 }, march1);
+    expect(snap.calendarDays).toBe(27);
+    expect(snap.days).toBe(27);
+    expect(snap.hours).toBe(0);
+    expect(snap.minutes).toBe(0);
+    expect(snap.seconds).toBe(0);
   });
 });

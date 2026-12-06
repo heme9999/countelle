@@ -2,8 +2,25 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Countdown from '../../components/Countdown.astro';
 import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
-import { HOLIDAYS_2027_ROUTE, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../lib/i18n';
+import { HOLIDAYS_2027_ROUTE, LOCALE_COPY, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../lib/i18n';
+import {
+  computeCountdown,
+  formatPlainDate,
+  getBuildReferenceDate,
+  resolveValentinesTarget,
+} from '../../lib/countdown';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+
+const buildNow = getBuildReferenceDate();
+const target = resolveValentinesTarget(buildNow);
+const snap = computeCountdown(target, buildNow);
+const targetDateText = formatPlainDate(target, 'en');
+const daysRemainingText = LOCALE_COPY.en.daysRemainingLabel(snap.calendarDays);
+const weeksText = LOCALE_COPY.en.weeksLabel(
+  snap.wholeWeeks,
+  snap.remainingDaysAfterWeeks,
+  snap.decimalWeeks,
+);
 
 const title = "How Many Days Until Valentine's Day 2027";
 const description =
@@ -79,7 +96,7 @@ const faqSchema = {
   <h1>How Many Days Until Valentine's Day?</h1>
   <p class="lead">
     Valentine's Day 2027 is <strong>Sunday, February 14, 2027</strong>. In your local time zone,{' '}
-    <strong data-live-days-remaining>there are — days remaining</strong>. Follow the live countdown to the
+    <strong data-live-days-remaining>{daysRemainingText}</strong>. Follow the live countdown to the
     second below.
   </p>
 
@@ -87,7 +104,7 @@ const faqSchema = {
     mode="valentines"
     locale="en"
     badgeLabel="Valentine's Day 2027"
-    initialTargetText="Sunday, February 14, 2027"
+    initialTargetText={targetDateText}
   />
 
   <h2>Valentine's Day Countdown</h2>
@@ -134,7 +151,7 @@ const faqSchema = {
   <h2>How Many Weeks Until Valentine's Day?</h2>
   <p>
     Measured from today's local date, the remaining time until Sunday, February 14, 2027 is{' '}
-    <strong><span data-live-weeks>—</span></strong>. Because each week equals
+    <strong><span data-live-weeks>{weeksText}</span></strong>. Because each week equals
     seven calendar days, this figure updates automatically at midnight alongside the daily counter above.
   </p>
   <p>

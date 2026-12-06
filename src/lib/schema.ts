@@ -1,3 +1,4 @@
+import type { Holiday2027 } from '../data/holidays2027';
 import { LOCALE_COPY, SITE_ORIGIN, TRILINGUAL_ROUTES, type Locale } from './i18n';
 
 export const PUBLISHER_ORGANIZATION = {
@@ -6,9 +7,9 @@ export const PUBLISHER_ORGANIZATION = {
   url: `${SITE_ORIGIN}${TRILINGUAL_ROUTES.home.en}`,
   logo: {
     '@type': 'ImageObject',
-    url: `${SITE_ORIGIN}/apple-touch-icon.png`,
-    width: 180,
-    height: 180,
+    url: `${SITE_ORIGIN}/logo.png`,
+    width: 512,
+    height: 512,
   },
 } as const;
 
@@ -55,5 +56,39 @@ export function buildBreadcrumbSchema(
         item: `${SITE_ORIGIN}${currentPath}`,
       },
     ],
+  };
+}
+
+export function buildHolidayItemListSchema(
+  holidays: readonly Holiday2027[],
+  listName: string,
+  pagePath: string,
+): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: listName,
+    url: `${SITE_ORIGIN}${pagePath}`,
+    numberOfItems: holidays.length,
+    itemListElement: holidays.map((holiday, index) => {
+      const descriptionParts = [
+        `${holiday.weekday}, ${holiday.formattedDate}`,
+        holiday.category,
+        holiday.rule,
+      ];
+      if (holiday.observedNote) {
+        descriptionParts.push(holiday.observedNote);
+      }
+      const item: Record<string, unknown> = {
+        '@type': 'ListItem',
+        position: index + 1,
+        name: holiday.name,
+        description: descriptionParts.join(' · '),
+      };
+      if (holiday.href) {
+        item.url = `${SITE_ORIGIN}${holiday.href}`;
+      }
+      return item;
+    }),
   };
 }

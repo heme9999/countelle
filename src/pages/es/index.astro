@@ -1,21 +1,29 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Countdown from '../../components/Countdown.astro';
-import { LOCALE_COPY, TRILINGUAL_ROUTES } from '../../lib/i18n';
-import { formatPlainDate, resolveFeaturedHoliday } from '../../lib/countdown';
+import { HOLIDAYS_2027_ROUTE, LOCALE_COPY, TRILINGUAL_ROUTES } from '../../lib/i18n';
+import {
+  computeCountdown,
+  formatPlainDate,
+  getBuildReferenceDate,
+  resolveFeaturedHoliday,
+} from '../../lib/countdown';
 import { buildOrganizationSchema, buildWebsiteSchema } from '../../lib/schema';
 
-const title = 'Countelle — ¿Cuántos días faltan para la próxima fecha especial?';
+const title = 'Cuenta regresiva de fiestas 2027 — Navidad, San Valentín y festivos';
 const description =
   'Cuentas regresivas en vivo para el Día de San Valentín 2027 y Navidad. Consulta las fechas verificadas y el tiempo exacto que falta.';
 
 const websiteSchema = buildWebsiteSchema('es', 'es');
 const organizationSchema = buildOrganizationSchema();
 
-const featured = resolveFeaturedHoliday();
+const buildNow = getBuildReferenceDate();
+const featured = resolveFeaturedHoliday(buildNow);
+const featuredSnap = computeCountdown(featured.target, buildNow);
 const featuredName = LOCALE_COPY.es.featured[featured.key].inline;
 const featuredHref = TRILINGUAL_ROUTES[featured.key].es;
 const featuredDate = formatPlainDate(featured.target, 'es');
+const featuredDaysAway = LOCALE_COPY.es.daysAwayLabel(featuredSnap.calendarDays);
 ---
 <BaseLayout
   title={title}
@@ -24,25 +32,17 @@ const featuredDate = formatPlainDate(featured.target, 'es');
   routeGroup="home"
   jsonLd={[websiteSchema, organizationSchema]}
 >
-  <h1>¿Cuántos días faltan para la próxima fecha especial?</h1>
+  <h1>Cuenta regresiva de fiestas 2027 — Navidad y San Valentín</h1>
   <p class="lead">
     Countelle sigue las fechas clave del calendario con relojes en tiempo real. Próxima fecha destacada:{' '}
     <a href={featuredHref} data-next-link><strong data-next-name>{featuredName}</strong></a>, el{' '}
-    <span data-live-next-date>{featuredDate}</span> (<span data-live-days-away>faltan — días</span>).
+    <span data-live-next-date>{featuredDate}</span> (<span data-live-days-away>{featuredDaysAway}</span>).
   </p>
 
   <Countdown mode="next" locale="es" />
 
   <section aria-label="Cuentas regresivas disponibles en español">
     <div class="card-grid">
-      <a class="nav-card" href={TRILINGUAL_ROUTES.valentines.es}>
-        <span class="nav-card-title">Día de San Valentín 2027</span>
-        <span class="nav-card-desc">
-          Cuenta regresiva en vivo hasta el domingo 14 de febrero de 2027, con cálculo por semanas y fechas 2026–2028.
-        </span>
-        <span class="nav-card-cta">Abrir cuenta regresiva →</span>
-      </a>
-
       <a class="nav-card" href={TRILINGUAL_ROUTES.christmas.es}>
         <span class="nav-card-title">Navidad</span>
         <span class="nav-card-desc">
@@ -50,6 +50,34 @@ const featuredDate = formatPlainDate(featured.target, 'es');
         </span>
         <span class="nav-card-cta">Abrir cuenta regresiva de Navidad →</span>
       </a>
+
+      <a class="nav-card" href={TRILINGUAL_ROUTES.valentines.es}>
+        <span class="nav-card-title">Día de San Valentín 2027</span>
+        <span class="nav-card-desc">
+          Cuenta regresiva en vivo hasta el domingo 14 de febrero de 2027, con cálculo por semanas y fechas 2026–2028.
+        </span>
+        <span class="nav-card-cta">Abrir cuenta regresiva →</span>
+      </a>
     </div>
   </section>
+
+  <h2>Cambio automático de fecha y medianoche local</h2>
+  <p>
+    El reloj principal superior muestra automáticamente la próxima fecha destacada del calendario y
+    avanza de Navidad al 14 de febrero en cuanto llega la medianoche del 26 de diciembre. Cada
+    cuenta calcula días, horas, minutos y segundos hasta las 00:00 según tu zona horaria local y
+    mantiene la precisión durante los cambios de horario estacional.
+  </p>
+
+  <h2>Guías para Navidad, San Valentín y festivos de 2027</h2>
+  <p>
+    Visita la página de <a href={TRILINGUAL_ROUTES.christmas.es}>Navidad</a> para consultar la tabla
+    dinámica de los próximos cinco años, abre{' '}
+    <a href={TRILINGUAL_ROUTES.valentines.es}>Día de San Valentín 2027</a> para ver el detalle por
+    semanas, o revisa el calendario completo de{' '}
+    <a href={HOLIDAYS_2027_ROUTE}>{LOCALE_COPY.es.holidays2027Label}</a> con las 18 fechas
+    verificadas en inglés. Cada fecha publicada en Countelle se verifica según el calendario
+    gregoriano y las reglas federales estadounidenses, incluyendo los traslados por fin de semana y
+    los años bisiestos.
+  </p>
 </BaseLayout>

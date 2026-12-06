@@ -8,17 +8,62 @@ const SITE_ORIGIN = routesConfig.siteOrigin;
 const EXPECTED_SITEMAP_PATHS = routesConfig.sitemapPaths;
 const TRILINGUAL_GROUPS = Object.values(routesConfig.trilingualRoutes);
 const HOME_PAGES = Object.values(routesConfig.trilingualRoutes.home);
+const EN_ONLY_ROUTES = Object.values(routesConfig.enOnlyRoutes);
 const HOLIDAYS_2027_ROUTE = routesConfig.enOnlyRoutes.holidays2027;
+const ABOUT_ROUTE = routesConfig.enOnlyRoutes.about;
+const PRIVACY_ROUTE = routesConfig.enOnlyRoutes.privacy;
+const INFO_PAGES = [ABOUT_ROUTE, PRIVACY_ROUTE];
 const COUNTDOWN_PAGES = [
   ...Object.values(routesConfig.trilingualRoutes.valentines),
   ...Object.values(routesConfig.trilingualRoutes.christmas),
 ];
+const APP_PAGES = [...COUNTDOWN_PAGES, HOLIDAYS_2027_ROUTE];
 const CHRISTMAS_PAGES = Object.values(routesConfig.trilingualRoutes.christmas);
+const PRE_RENDERED_TIMER_PAGES = [...HOME_PAGES, ...COUNTDOWN_PAGES, HOLIDAYS_2027_ROUTE];
+
+const CHRISTMAS_SOURCE_FILES = [
+  'src/pages/christmas/index.astro',
+  'src/pages/fr/noel/index.astro',
+  'src/pages/es/navidad/index.astro',
+];
+const COUNTDOWN_SOURCE_FILES = [
+  'src/pages/valentines-day/index.astro',
+  'src/pages/fr/saint-valentin/index.astro',
+  'src/pages/es/dia-de-san-valentin/index.astro',
+  ...CHRISTMAS_SOURCE_FILES,
+];
+const COMMERCIAL_WORD_RE =
+  /\b(buy|shop|shopping|deal|deals|discount|coupon|coupons|sale|sales|promo|gift|gifts|store|stores|retail|purchase|cheap|price|prices|sell|achats?|acheter|cadeaux?|soldes?|magasins?|tiendas?|comprar|regalos?|ofertas?|descuentos?)\b/i;
 
 const failures = [];
 
 function routeToFile(route) {
   return route === '/' ? join(distRoot, 'index.html') : join(distRoot, route, 'index.html');
+}
+
+function decodeHtmlEntities(str) {
+  return str
+    .replace(/&amp;/g, '&')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>');
+}
+
+function getRouteLocale(route) {
+  if (route === '/fr/' || route.startsWith('/fr/')) return 'fr';
+  if (route === '/es/' || route.startsWith('/es/')) return 'es';
+  return 'en';
+}
+
+function assertChristmasBeforeValentines(fragment, locale, label) {
+  const christmasHref = routesConfig.trilingualRoutes.christmas[locale];
+  const valentinesHref = routesConfig.trilingualRoutes.valentines[locale];
+  const xIdx = fragment.indexOf(`href="${christmasHref}"`);
+  const vIdx = fragment.indexOf(`href="${valentinesHref}"`);
+  if (xIdx === -1 || vIdx === -1 || xIdx >= vIdx) {
+    failures.push(`${label}: expected ${christmasHref} before ${valentinesHref} (got ${xIdx} vs ${vIdx})`);
+  }
 }
 
 function stripTags(html) {
@@ -36,6 +81,8 @@ for (const asset of [
   'favicon.ico',
   'favicon.svg',
   'apple-touch-icon.png',
+  'logo.png',
+  'countelle-logo-hourglass.svg',
   'og/og-default.png',
   'og/og-valentines.png',
   'og/og-christmas.png',
@@ -46,7 +93,7 @@ for (const asset of [
   }
 }
 
-// 1. Sitemap check (exact 10 URLs)
+// 1. Sitemap check (exact 12 URLs)
 const sitemapPath = join(distRoot, 'sitemap.xml');
 if (!existsSync(sitemapPath)) {
   failures.push('Missing dist/sitemap.xml');
@@ -54,8 +101,8 @@ if (!existsSync(sitemapPath)) {
   const sitemapXml = readFileSync(sitemapPath, 'utf8');
   const locs = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
   const expectedLocs = EXPECTED_SITEMAP_PATHS.map((p) => `${SITE_ORIGIN}${p}`);
-  if (locs.length !== 10) {
-    failures.push(`sitemap.xml must contain exactly 10 URLs, found ${locs.length}`);
+  if (locs.length !== 12) {
+    failures.push(`sitemap.xml must contain exactly 12 URLs, found ${locs.length}`);
   }
   for (const expected of expectedLocs) {
     if (!locs.includes(expected)) {
@@ -79,6 +126,12 @@ if (!existsSync(notFoundPath)) {
   if (/property="og:url"/i.test(html404)) {
     failures.push('404.html must not emit <meta property="og:url">');
   }
+  const nav404 = html404.match(/<nav class="site-nav"[\s\S]*?<\/nav>/i)?.[0] ?? '';
+  const footer404 = html404.match(/<footer[\s\S]*?<\/footer>/i)?.[0] ?? '';
+  const inline404 = html404.match(/<div class="inline-links"[\s\S]*?<\/div>/i)?.[0] ?? '';
+  assertChristmasBeforeValentines(nav404, 'en', '404.html nav');
+  assertChristmasBeforeValentines(footer404, 'en', '404.html footer');
+  assertChristmasBeforeValentines(inline404, 'en', '404.html inline-links');
 }
 
 // 3. Per-page SEO, social tags, hreflang, structured data, word count, FAQ, and link checks
@@ -100,8 +153,12 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
 
   if (!title) failures.push(`${route}: missing <title>`);
   else {
-    if (titles.has(title)) failures.push(`${route}: duplicate <title> with ${titles.get(title)}`);
-    titles.set(title, route);
+    const decodedTitle = decodeHtmlEntities(title);
+    if (decodedTitle.length > 70) {
+      failures.push(`${route}: decoded <title> too long (${decodedTitle.length} > 70): ${decodedTitle}`);
+    }
+    if (titles.has(decodedTitle)) failures.push(`${route}: duplicate <title> with ${titles.get(decodedTitle)}`);
+    titles.set(decodedTitle, route);
   }
 
   if (!desc) failures.push(`${route}: missing meta description`);
@@ -162,14 +219,22 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
     }
   }
 
-  // hreflang checks
+  // hreflang & language switcher checks
   const headHtml = html.match(/<head>([\s\S]*?)<\/head>/i)?.[1] ?? '';
   const altLinks = [...headHtml.matchAll(/<link\s+rel="alternate"\s+hreflang="([^"]+)"\s+href="([^"]+)"/gi)].map(
     (m) => ({ hreflang: m[1], href: m[2] }),
   );
-  if (route === HOLIDAYS_2027_ROUTE) {
-    if (altLinks.length !== 0) {
-      failures.push(`${HOLIDAYS_2027_ROUTE} must be EN-only with zero hreflang alternates, found ${altLinks.length}`);
+  if (EN_ONLY_ROUTES.includes(route)) {
+    const expectedSelf = `${SITE_ORIGIN}${route}`;
+    const hasEn = altLinks.some((a) => a.hreflang === 'en' && a.href === expectedSelf);
+    const hasXDefault = altLinks.some((a) => a.hreflang === 'x-default' && a.href === expectedSelf);
+    if (altLinks.length !== 2 || !hasEn || !hasXDefault) {
+      failures.push(
+        `${route}: EN-only page must emit exact en + x-default self hreflang alternates, got ${JSON.stringify(altLinks)}`,
+      );
+    }
+    if (/class="lang-switcher"/i.test(html)) {
+      failures.push(`${route}: EN-only page must hide the language switcher`);
     }
   } else {
     const group = TRILINGUAL_GROUPS.find((g) => Object.values(g).includes(route));
@@ -188,25 +253,58 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
         }
       }
     }
+    if (!/class="lang-switcher"/i.test(html)) {
+      failures.push(`${route}: trilingual page must include language switcher`);
+    }
   }
 
   // Structured data checks
   const schemas = [...html.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/gi)].map((m) =>
     JSON.parse(m[1]),
   );
+  const expectedLogoUrl = `${SITE_ORIGIN}/logo.png`;
   if (HOME_PAGES.includes(route)) {
     const website = schemas.find((s) => s['@type'] === 'WebSite');
     const org = schemas.find((s) => s['@type'] === 'Organization');
     if (!website || website.publisher?.['@type'] !== 'Organization') {
       failures.push(`${route}: WebSite JSON-LD must include Organization publisher`);
     }
-    if (!org) {
-      failures.push(`${route}: missing Organization JSON-LD`);
+    if (
+      !org ||
+      org.logo?.url !== expectedLogoUrl ||
+      org.logo?.width !== 512 ||
+      org.logo?.height !== 512
+    ) {
+      failures.push(`${route}: missing Organization JSON-LD or invalid 512x512 logo.png reference`);
     }
-  } else {
+  } else if (INFO_PAGES.includes(route)) {
+    const breadcrumb = schemas.find((s) => s['@type'] === 'BreadcrumbList');
+    const items = breadcrumb?.itemListElement;
+    if (
+      !breadcrumb ||
+      !Array.isArray(items) ||
+      items.length !== 2 ||
+      items[0]?.position !== 1 ||
+      items[1]?.position !== 2 ||
+      !items[0]?.name ||
+      !items[1]?.name ||
+      typeof items[0]?.item !== 'string' ||
+      !items[0].item.startsWith(`${SITE_ORIGIN}/`) ||
+      items[1]?.item !== `${SITE_ORIGIN}${route}`
+    ) {
+      failures.push(`${route}: missing or invalid BreadcrumbList JSON-LD`);
+    }
+    if (!html.includes('mailto:contact@countelle.com') || !html.includes('contact@countelle.com')) {
+      failures.push(`${route}: info page must include mailto:contact@countelle.com`);
+    }
+  } else if (APP_PAGES.includes(route)) {
     const webApp = schemas.find((s) => s['@type'] === 'WebApplication');
-    if (!webApp || webApp.publisher?.['@type'] !== 'Organization') {
-      failures.push(`${route}: WebApplication JSON-LD must include Organization publisher`);
+    if (
+      !webApp ||
+      webApp.publisher?.['@type'] !== 'Organization' ||
+      webApp.publisher?.logo?.url !== expectedLogoUrl
+    ) {
+      failures.push(`${route}: WebApplication JSON-LD must include Organization publisher with logo.png`);
     }
 
     const breadcrumb = schemas.find((s) => s['@type'] === 'BreadcrumbList');
@@ -235,32 +333,131 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
         `${route}: FAQPage JSON-LD count (${faqSchema.mainEntity?.length}) does not match <details> count (${detailsCount})`,
       );
     }
-  }
 
-  // Countdown page specific checks
-  if (COUNTDOWN_PAGES.includes(route)) {
-    const mainMatch = html.match(/<main[^>]*>([\s\S]*?)<\/main>/i);
-    if (!mainMatch) {
-      failures.push(`${route}: missing <main>`);
-    } else {
-      const words = stripTags(mainMatch[1]).split(/\s+/).filter(Boolean).length;
-      if (words < 600) {
-        failures.push(`${route}: <main> word count ${words} is below 600`);
+    if (route === HOLIDAYS_2027_ROUTE) {
+      const itemList = schemas.find((s) => s['@type'] === 'ItemList');
+      const listItems = itemList?.itemListElement;
+      if (
+        !itemList ||
+        itemList.numberOfItems !== 18 ||
+        !Array.isArray(listItems) ||
+        listItems.length !== 18
+      ) {
+        failures.push(`${route}: missing or invalid ItemList JSON-LD (expected 18 items)`);
+      } else {
+        for (let i = 0; i < listItems.length; i++) {
+          const entry = listItems[i];
+          if (entry?.position !== i + 1 || !entry?.name || !entry?.description) {
+            failures.push(`${route}: invalid ItemList ListItem at index ${i}`);
+          }
+        }
+        const valEntry = listItems.find((e) => /Valentine/i.test(e?.name ?? ''));
+        const xmasEntry = listItems.find((e) => /Christmas/i.test(e?.name ?? ''));
+        if (valEntry?.url !== `${SITE_ORIGIN}${routesConfig.trilingualRoutes.valentines.en}`) {
+          failures.push(`${route}: ItemList Valentine's entry missing absolute url`);
+        }
+        if (xmasEntry?.url !== `${SITE_ORIGIN}${routesConfig.trilingualRoutes.christmas.en}`) {
+          failures.push(`${route}: ItemList Christmas entry missing absolute url`);
+        }
       }
     }
+  }
 
-    // No hardcoded stale day counts
-    if (/\b(70|19)\s+(days|jours|días)\b/i.test(html)) {
-      failures.push(`${route}: hardcoded day count detected in static HTML`);
+  // Footer & nav ordering + main content integrity across all routes
+  const routeLocale = getRouteLocale(route);
+  const navHtml = html.match(/<nav class="site-nav"[\s\S]*?<\/nav>/i)?.[0] ?? '';
+  assertChristmasBeforeValentines(navHtml, routeLocale, `${route} nav`);
+
+  const footerHtml = html.match(/<footer[\s\S]*?<\/footer>/i)?.[0] ?? '';
+  assertChristmasBeforeValentines(footerHtml, routeLocale, `${route} footer`);
+  if (!footerHtml.includes(`href="${ABOUT_ROUTE}"`) || !footerHtml.includes(`href="${PRIVACY_ROUTE}"`)) {
+    failures.push(`${route}: footer must link to ${ABOUT_ROUTE} and ${PRIVACY_ROUTE}`);
+  }
+  if (/sets no cookies|n’utilise aucun cookie|n'utilise aucun cookie|no utiliza cookies/i.test(footerHtml)) {
+    failures.push(`${route}: footer contains outdated "no cookies" statement`);
+  }
+
+  const mainHtml = html.match(/<main[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? '';
+  if (!mainHtml) {
+    failures.push(`${route}: missing <main>`);
+  } else {
+    const mainText = stripTags(mainHtml);
+    const commercialMatch = mainText.match(COMMERCIAL_WORD_RE);
+    if (commercialMatch) {
+      failures.push(`${route}: forbidden commercial word "${commercialMatch[0]}" in <main>`);
+    }
+
+    const words = mainText.split(/\s+/).filter(Boolean).length;
+    if (HOME_PAGES.includes(route)) {
+      const cardGridHtml = mainHtml.match(/<div class="card-grid"[\s\S]*?<\/div>/i)?.[0] ?? '';
+      assertChristmasBeforeValentines(cardGridHtml, routeLocale, `${route} card-grid`);
+      if (words < 220 || words > 320) {
+        failures.push(`${route}: home <main> word count ${words} must be within 220-320`);
+      }
+      const h2Count = [...mainHtml.matchAll(/<h2\b/gi)].length;
+      if (h2Count < 2) {
+        failures.push(`${route}: home page must contain at least 2 <h2> headings, found ${h2Count}`);
+      }
+    }
+    if (route === HOLIDAYS_2027_ROUTE) {
+      const inlineLinksHtml = mainHtml.match(/<div class="inline-links"[\s\S]*?<\/div>/i)?.[0] ?? '';
+      assertChristmasBeforeValentines(inlineLinksHtml, 'en', `${route} inline-links`);
+    }
+    if (COUNTDOWN_PAGES.includes(route) && words < 600) {
+      failures.push(`${route}: <main> word count ${words} is below 600`);
     }
   }
 
-  // Rolling Christmas rule: no static 2026 in <main>
-  if (CHRISTMAS_PAGES.includes(route)) {
-    const mainHtml = html.match(/<main[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? '';
-    if (/\b2026\b/.test(mainHtml)) {
-      failures.push(`${route}: static "2026" found in <main>; Christmas page must never hardcode 2026`);
+  // Pre-rendered timer & zero-placeholder checks
+  if (PRE_RENDERED_TIMER_PAGES.includes(route)) {
+    if (
+      />--<|—\s*(days|jours|días)|falls on a\s*(?:<[^>]+>)*\s*—|tombera un\s*(?:<[^>]+>)*\s*—|caerá en\s*(?:<[^>]+>)*\s*—|<span[^>]*data-live-(?:weeks|next-weekday)[^>]*>\s*—\s*<\/span>|Loading upcoming|Chargement des prochaines|Cargando las próximas/i.test(
+        html,
+      )
+    ) {
+      failures.push(`${route}: unrendered placeholder detected in static HTML`);
     }
+    const summaryText = stripTags(
+      html.match(/<p[^>]*data-countdown-summary[^>]*>([\s\S]*?)<\/p>/i)?.[1] ?? '',
+    );
+    if (!summaryText) {
+      failures.push(`${route}: empty [data-countdown-summary] in static HTML`);
+    }
+  }
+
+  // Rolling Christmas 5-year table pre-rendered check (exact 5 rows)
+  if (CHRISTMAS_PAGES.includes(route)) {
+    const tbodyMatch = html.match(/<tbody[^>]*data-upcoming-christmas-table[^>]*>([\s\S]*?)<\/tbody>/i);
+    if (!tbodyMatch) {
+      failures.push(`${route}: missing [data-upcoming-christmas-table]`);
+    } else {
+      const trs = [...tbodyMatch[1].matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)];
+      if (trs.length !== 5) {
+        failures.push(`${route}: expected 5 pre-rendered <tr> rows in Christmas table, found ${trs.length}`);
+      } else {
+        for (const tr of trs) {
+          const thCount = [...tr[1].matchAll(/<th\b/gi)].length;
+          const tdMatches = [...tr[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)];
+          if (thCount !== 1 || tdMatches.length !== 3 || tdMatches.some((td) => !stripTags(td[1]))) {
+            failures.push(`${route}: invalid pre-rendered row structure in Christmas 5-year table`);
+          }
+        }
+      }
+    }
+  }
+}
+
+// 3b. Source checks (Christmas source must not hardcode 2026; countdown sources must not hardcode 70/19 days)
+for (const srcPath of CHRISTMAS_SOURCE_FILES) {
+  const src = readFileSync(resolve(srcPath), 'utf8');
+  if (/\b2026\b/.test(src)) {
+    failures.push(`${srcPath}: hardcoded "2026" found in Christmas source file`);
+  }
+}
+for (const srcPath of COUNTDOWN_SOURCE_FILES) {
+  const src = readFileSync(resolve(srcPath), 'utf8');
+  if (/\b(70|19)\s+(days|jours|días)\b/i.test(src)) {
+    failures.push(`${srcPath}: hardcoded day count found in countdown source file`);
   }
 }
 

@@ -3,7 +3,28 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Countdown from '../../../components/Countdown.astro';
 import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
 import { HOLIDAYS_2027_ROUTE, LOCALE_COPY, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
+import {
+  computeCountdown,
+  formatPlainDate,
+  getBuildReferenceDate,
+  getUpcomingFixedHolidayYears,
+  getWeekdayName,
+  resolveRollingDate,
+} from '../../../lib/countdown';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
+
+const buildNow = getBuildReferenceDate();
+const target = resolveRollingDate(12, 25, buildNow);
+const snap = computeCountdown(target, buildNow);
+const nextDateText = formatPlainDate(target, 'es');
+const nextWeekday = getWeekdayName(target, 'es');
+const daysRemainingText = LOCALE_COPY.es.daysRemainingLabel(snap.calendarDays);
+const weeksText = LOCALE_COPY.es.weeksLabel(
+  snap.wholeWeeks,
+  snap.remainingDaysAfterWeeks,
+  snap.decimalWeeks,
+);
+const upcomingYears = getUpcomingFixedHolidayYears(12, 25, 5, 'es', buildNow);
 
 const title = '¿Cuántos días faltan para Navidad?';
 const description =
@@ -74,14 +95,15 @@ const faqSchema = {
   <h1>¿Cuántos días faltan para Navidad?</h1>
   <p class="lead">
     La Navidad se celebra cada año el <strong>25 de diciembre</strong>, y la próxima llegará el{' '}
-    <strong><span data-live-next-date>25 de diciembre</span></strong>. Según tu zona horaria local,{' '}
-    <strong data-live-days-remaining>faltan — días</strong>. Sigue la cuenta regresiva al segundo aquí abajo.
+    <strong><span data-live-next-date>{nextDateText}</span></strong>. Según tu zona horaria local,{' '}
+    <strong data-live-days-remaining>{daysRemainingText}</strong>. Sigue la cuenta regresiva al segundo aquí abajo.
   </p>
 
   <Countdown
     mode="christmas"
     locale="es"
     badgeLabel="Cuenta regresiva de Navidad"
+    initialTargetText={nextDateText}
   />
 
   <h2>Cuenta regresiva para Navidad</h2>
@@ -105,12 +127,12 @@ const faqSchema = {
   </p>
   <p>
     La noche del 24 de diciembre se celebra la Nochebuena, antesala del festivo oficial del 25 de diciembre.
-    La próxima llegada de Navidad será el <strong><span data-live-next-date>25 de diciembre</span></strong>.
+    La próxima llegada de Navidad será el <strong><span data-live-next-date>{nextDateText}</span></strong>.
   </p>
 
   <h2>¿Qué día de la semana cae Navidad?</h2>
   <p>
-    La próxima Navidad caerá en <strong><span data-live-next-weekday>—</span></strong>. Como el 25 de
+    La próxima Navidad caerá en <strong><span data-live-next-weekday>{nextWeekday}</span></strong>. Como el 25 de
     diciembre es una fecha fija en el calendario
     gregoriano, el día de la semana avanza un lugar en años de 365 días y dos lugares tras cada año bisiesto. Esto
     ocurre porque un año común equivale a 52 semanas más 1 día adicional, mientras que un año bisiesto suma 52
@@ -129,17 +151,25 @@ const faqSchema = {
           <th scope="col">Año</th>
           <th scope="col">Fecha</th>
           <th scope="col">Día de la semana</th>
+          <th scope="col">Nota</th>
         </tr>
       </thead>
       <tbody
         data-upcoming-christmas-table
+        data-rendered-from={String(target.year)}
         data-col-year="Año"
         data-col-date="Fecha"
         data-col-day="Día de la semana"
+        data-col-note="Nota"
       >
-        <tr>
-          <td colspan="3">Cargando las próximas fechas del 25 de diciembre…</td>
-        </tr>
+        {upcomingYears.map((row) => (
+          <tr>
+            <th scope="row" data-label="Año">{row.year}</th>
+            <td data-label="Fecha">{row.formattedDate}</td>
+            <td data-label="Día de la semana">{row.weekday}</td>
+            <td data-label="Nota">{row.note}</td>
+          </tr>
+        ))}
       </tbody>
     </table>
   </div>
@@ -147,7 +177,7 @@ const faqSchema = {
   <h2>¿Cuántas semanas faltan para Navidad?</h2>
   <p>
     Contando desde la fecha de hoy en tu dispositivo, el tiempo restante para el próximo día de Navidad es de{' '}
-    <strong><span data-live-weeks>—</span></strong>. Este valor se recalcula cada
+    <strong><span data-live-weeks>{weeksText}</span></strong>. Este valor se recalcula cada
     medianoche dividiendo entre siete el número exacto de días restantes.
   </p>
   <p>

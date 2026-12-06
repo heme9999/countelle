@@ -2,8 +2,29 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Countdown from '../../components/Countdown.astro';
 import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
-import { HOLIDAYS_2027_ROUTE, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../lib/i18n';
+import { HOLIDAYS_2027_ROUTE, LOCALE_COPY, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../lib/i18n';
+import {
+  computeCountdown,
+  formatPlainDate,
+  getBuildReferenceDate,
+  getUpcomingFixedHolidayYears,
+  getWeekdayName,
+  resolveRollingDate,
+} from '../../lib/countdown';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+
+const buildNow = getBuildReferenceDate();
+const target = resolveRollingDate(12, 25, buildNow);
+const snap = computeCountdown(target, buildNow);
+const nextDateText = formatPlainDate(target, 'en');
+const nextWeekday = getWeekdayName(target, 'en');
+const daysRemainingText = LOCALE_COPY.en.daysRemainingLabel(snap.calendarDays);
+const weeksText = LOCALE_COPY.en.weeksLabel(
+  snap.wholeWeeks,
+  snap.remainingDaysAfterWeeks,
+  snap.decimalWeeks,
+);
+const upcomingYears = getUpcomingFixedHolidayYears(12, 25, 5, 'en', buildNow);
 
 const title = 'How Many Days Until Christmas?';
 const description =
@@ -74,14 +95,15 @@ const faqSchema = {
   <h1>How Many Days Until Christmas?</h1>
   <p class="lead">
     Christmas Day falls on <strong>December 25</strong> every year, arriving next on{' '}
-    <strong><span data-live-next-date>December 25</span></strong>. In your local time zone,{' '}
-    <strong data-live-days-remaining>there are — days remaining</strong>. Follow the live clock below.
+    <strong><span data-live-next-date>{nextDateText}</span></strong>. In your local time zone,{' '}
+    <strong data-live-days-remaining>{daysRemainingText}</strong>. Follow the live clock below.
   </p>
 
   <Countdown
     mode="christmas"
     locale="en"
     badgeLabel="Christmas Countdown"
+    initialTargetText={nextDateText}
   />
 
   <h2>Christmas Countdown</h2>
@@ -104,7 +126,7 @@ const faqSchema = {
     traditions.
   </p>
   <p>
-    The next upcoming Christmas Day arrives on <strong><span data-live-next-date>December 25</span></strong>.
+    The next upcoming Christmas Day arrives on <strong><span data-live-next-date>{nextDateText}</span></strong>.
     In the United States and many other countries, Christmas Day is an official public holiday, and Christmas Eve
     on December 24 often brings adjusted afternoon hours for schools, offices, and transit schedules.
   </p>
@@ -121,7 +143,7 @@ const faqSchema = {
 
   <h2>What Day of the Week Is Christmas?</h2>
   <p>
-    The next Christmas Day falls on a <strong><span data-live-next-weekday>—</span></strong>. Because
+    The next Christmas Day falls on a <strong><span data-live-next-weekday>{nextWeekday}</span></strong>. Because
     December 25 stays fixed on the Gregorian calendar,
     its weekday shifts forward by one day each ordinary year and by two days whenever a leap year adds February 29.
     For example, a 365-day year equals 52 weeks plus 1 extra day, while a 366-day leap year equals 52 weeks
@@ -140,17 +162,25 @@ const faqSchema = {
           <th scope="col">Year</th>
           <th scope="col">Date</th>
           <th scope="col">Day of Week</th>
+          <th scope="col">Note</th>
         </tr>
       </thead>
       <tbody
         data-upcoming-christmas-table
+        data-rendered-from={String(target.year)}
         data-col-year="Year"
         data-col-date="Date"
         data-col-day="Day of Week"
+        data-col-note="Note"
       >
-        <tr>
-          <td colspan="3">Loading upcoming December 25 dates…</td>
-        </tr>
+        {upcomingYears.map((row) => (
+          <tr>
+            <th scope="row" data-label="Year">{row.year}</th>
+            <td data-label="Date">{row.formattedDate}</td>
+            <td data-label="Day of Week">{row.weekday}</td>
+            <td data-label="Note">{row.note}</td>
+          </tr>
+        ))}
       </tbody>
     </table>
   </div>
@@ -158,7 +188,7 @@ const faqSchema = {
   <h2>How Many Weeks Until Christmas?</h2>
   <p>
     Measured from today's local date, the remaining time until the next Christmas Day is{' '}
-    <strong><span data-live-weeks>—</span></strong>. Because each week equals
+    <strong><span data-live-weeks>{weeksText}</span></strong>. Because each week equals
     seven calendar days, the weekly breakdown adjusts automatically every midnight as the countdown progresses.
   </p>
   <p>

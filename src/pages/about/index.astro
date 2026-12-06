@@ -1,0 +1,113 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  ABOUT_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  PRIVACY_ROUTE,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
+import { buildBreadcrumbSchema } from '../../lib/schema';
+
+const title = 'About Countelle — Verified Holiday Countdowns & Calendars';
+const description =
+  'Learn how Countelle verifies EN, FR, and ES holiday countdowns and US federal dates using 5 U.S.C. § 6103, Gregorian Easter rules, and local clocks.';
+
+const breadcrumbSchema = buildBreadcrumbSchema('en', 'About', ABOUT_ROUTE);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="about"
+  hideLangSwitcher={true}
+  jsonLd={[breadcrumbSchema]}
+>
+  <h1>About Countelle</h1>
+  <p class="lead">
+    Countelle publishes fast, accurate holiday countdowns in English, French, and Spanish alongside
+    a verified 2027 US federal and cultural holiday reference calendar.
+  </p>
+
+  <h2>What Countelle Covers</h2>
+  <p>
+    Many calendar pages display static numbers that drift out of date as soon as midnight crosses a
+    different time zone or a holiday passes for the year. Countelle is designed around clean,
+    focused reference pages that stay current year-round—pairing static calendar explanations with
+    real-time timers in your own browser.
+  </p>
+  <p>
+    Every page is lightweight, accessible without registration, and built to answer date, weekday,
+    week-count, and rollover questions clearly in English, French, and Spanish.
+  </p>
+
+  <h2>How Dates and Countdowns Are Verified</h2>
+  <p>
+    Countelle verifies every date and live countdown using deterministic calendar rules rather than
+    manual guesswork:
+  </p>
+  <div class="fact-box">
+    <ul class="fact-list">
+      <li>
+        <strong>US Federal Holiday Rules (5 U.S.C. § 6103):</strong> All 11 federal holidays follow
+        statutory fixed-date or weekday definitions (such as the third Monday in January or the fourth
+        Thursday in November), including weekend observance shifts—Saturday holidays are observed on
+        the preceding Friday and Sunday holidays on the following Monday (so Saturday, January 1,
+        2028 is observed on Friday, December 31, 2027).
+      </li>
+      <li>
+        <strong>Gregorian Calendar Easter Algorithm:</strong> Movable Christian observance dates such
+        as Easter Sunday are calculated with the standard Gregorian computus algorithm and
+        cross-checked against official calendar tables (for example, Sunday, March 28, 2027).
+      </li>
+      <li>
+        <strong>Browser Local Time Zone Calculation:</strong> Live countdowns compute days, hours,
+        minutes, and seconds to 12:00:00 AM in your browser's local time zone, stay accurate across
+        Daylight Saving Time transitions, and automatically advance to the following occurrence after
+        each holiday concludes.
+      </li>
+    </ul>
+  </div>
+
+  <h2>Explore Countelle Pages</h2>
+  <p>
+    Use the directory below to jump directly to any live countdown or reference calendar:
+  </p>
+  <div class="fact-box">
+    <ul class="fact-list">
+      <li>
+        <a href={TRILINGUAL_ROUTES.home.en}>Holiday Countdown Home (EN)</a> ·{' '}
+        <a href={TRILINGUAL_ROUTES.home.fr}>Accueil (FR)</a> ·{' '}
+        <a href={TRILINGUAL_ROUTES.home.es}>Inicio (ES)</a>
+      </li>
+      <li>
+        <a href={TRILINGUAL_ROUTES.christmas.en}>Christmas Countdown (EN)</a> ·{' '}
+        <a href={TRILINGUAL_ROUTES.christmas.fr}>Noël (FR)</a> ·{' '}
+        <a href={TRILINGUAL_ROUTES.christmas.es}>Navidad (ES)</a>
+      </li>
+      <li>
+        <a href={TRILINGUAL_ROUTES.valentines.en}>Valentine's Day 2027 Countdown (EN)</a> ·{' '}
+        <a href={TRILINGUAL_ROUTES.valentines.fr}>Saint-Valentin (FR)</a> ·{' '}
+        <a href={TRILINGUAL_ROUTES.valentines.es}>Día de San Valentín (ES)</a>
+      </li>
+      <li>
+        <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays Calendar</a> — 18 verified federal and
+        cultural holidays with observed-date notes.
+      </li>
+      <li>
+        <a href={PRIVACY_ROUTE}>Privacy Policy</a> — analytics and advertising disclosures.
+      </li>
+    </ul>
+  </div>
+
+  <h2>Contact</h2>
+  <p>
+    Spot a calendar question, translation suggestion, or technical issue? Reach out anytime at{' '}
+    <a href="mailto:contact@countelle.com">contact@countelle.com</a>.
+  </p>
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+    <a href={PRIVACY_ROUTE}>Privacy Policy</a>
+  </div>
+</BaseLayout>

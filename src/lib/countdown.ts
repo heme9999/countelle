@@ -24,6 +24,7 @@ export interface HolidayYearRow {
   isoDate: string;
   weekday: string;
   formattedDate: string;
+  note: string;
 }
 
 export interface SimpleHolidayRef {
@@ -32,31 +33,54 @@ export interface SimpleHolidayRef {
   href?: string;
 }
 
-interface TemporalLikeNow {
-  zonedDateTimeISO(timeZone?: string): {
-    year: number;
-    month: number;
-    day: number;
-    until(
-      other: unknown,
-      options: { largestUnit: 'day'; smallestUnit: 'second' },
-    ): {
-      sign: number;
-      days: number;
-      hours: number;
-      minutes: number;
-      seconds: number;
-    };
+interface TemporalLikeZonedDateTime {
+  until(
+    other: unknown,
+    options: { largestUnit: 'day'; smallestUnit: 'second' },
+  ): {
+    sign: number;
+    days: number;
+    hours: number;
+    minutes: number;
+    seconds: number;
   };
 }
 
 interface TemporalLikeGlobal {
-  Now: TemporalLikeNow;
+  Instant?: {
+    fromEpochMilliseconds(epochMilliseconds: number): {
+      toZonedDateTimeISO(timeZone: string): TemporalLikeZonedDateTime;
+    };
+  };
   PlainDate: {
     from(item: { year: number; month: number; day: number }): {
       toZonedDateTime(opts: { timeZone: string; plainTime: string }): unknown;
     };
   };
+}
+
+export const DEFAULT_BUILD_TIMEZONE = 'America/New_York';
+
+/**
+ * Returns a local midnight Date matching the calendar date in `timeZone`
+ * (default America/New_York) so static build snapshots stay deterministic
+ * regardless of the build server's system time zone.
+ */
+export function getBuildReferenceDate(
+  timeZone: string = DEFAULT_BUILD_TIMEZONE,
+  now: Date = new Date(),
+): Date {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now);
+
+  const year = Number(parts.find((p) => p.type === 'year')?.value);
+  const month = Number(parts.find((p) => p.type === 'month')?.value);
+  const day = Number(parts.find((p) => p.type === 'day')?.value);
+  return new Date(year, month - 1, day, 0, 0, 0, 0);
 }
 
 export function getLocalPlainDate(now: Date = new Date()): PlainDateParts {
@@ -177,10 +201,14 @@ export function computeCountdown(target: PlainDateParts, now: Date = new Date())
   }
 
   const maybeTemporal = (globalThis as { Temporal?: TemporalLikeGlobal }).Temporal;
-  if (maybeTemporal && typeof maybeTemporal.Now?.zonedDateTimeISO === 'function') {
+  if (
+    maybeTemporal &&
+    typeof maybeTemporal.Instant?.fromEpochMilliseconds === 'function' &&
+    typeof maybeTemporal.PlainDate?.from === 'function'
+  ) {
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-      const zNow = maybeTemporal.Now.zonedDateTimeISO(tz);
+      const zNow = maybeTemporal.Instant.fromEpochMilliseconds(now.getTime()).toZonedDateTimeISO(tz);
       const zTarget = maybeTemporal.PlainDate.from(target).toZonedDateTime({
         timeZone: tz,
         plainTime: '00:00:00',
@@ -205,6 +233,26 @@ export function computeCountdown(target: PlainDateParts, now: Date = new Date())
     }
   }
 
+  const isExactMidnight =
+    now.getHours() === 0 &&
+    now.getMinutes() === 0 &&
+    now.getSeconds() === 0 &&
+    now.getMilliseconds() === 0;
+  if (isExactMidnight) {
+    return {
+      target,
+      calendarDays,
+      days: calendarDays,
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+      isToday: false,
+      wholeWeeks,
+      remainingDaysAfterWeeks,
+      decimalWeeks,
+    };
+  }
+
   const targetMidnight = new Date(target.year, target.month - 1, target.day, 0, 0, 0, 0);
   const diffMs = Math.max(0, targetMidnight.getTime() - now.getTime());
   const totalSeconds = Math.floor(diffMs / 1000);
@@ -216,8 +264,7 @@ export function computeCountdown(target: PlainDateParts, now: Date = new Date())
 
   // Use calendarDays minus 1 when current local time is after midnight, ensuring
   // DST transitions don't shift the remaining day count by +/- 1.
-  const isExactMidnight = now.getHours() === 0 && now.getMinutes() === 0 && now.getSeconds() === 0;
-  const days = isExactMidnight ? calendarDays : Math.max(0, calendarDays - 1);
+  const days = Math.max(0, calendarDays - 1);
 
   return {
     target,
@@ -250,6 +297,52 @@ export function formatPlainDate(target: PlainDateParts, locale: Locale): string 
   return `${weekday} ${datePart}`;
 }
 
+export function getWeekdayName(target: PlainDateParts, locale: Locale): string {
+  const intlLocale = LOCALE_COPY[locale].intlLocale;
+  const utcDate = new Date(Date.UTC(target.year, target.month - 1, target.day, 12, 0, 0));
+  return new Intl.DateTimeFormat(intlLocale, { weekday: 'long', timeZone: 'UTC' }).format(utcDate);
+}
+
+function isLeapYear(year: number): boolean {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
+function buildHolidayYearNote(
+  year: number,
+  month: number,
+  day: number,
+  utcWeekdayIndex: number,
+  locale: Locale,
+): string {
+  const leap = isLeapYear(year);
+  const isSat = utcWeekdayIndex === 6;
+  const isSun = utcWeekdayIndex === 0;
+  const isChristmas = month === 12 && day === 25;
+
+  if (locale === 'fr') {
+    if (isSat || isSun) {
+      return leap ? 'Week-end · Année bissextile' : 'Week-end';
+    }
+    return leap ? 'Année bissextile' : 'Jour de semaine';
+  }
+  if (locale === 'es') {
+    if (isSat || isSun) {
+      return leap ? 'Fin de semana · Año bisiesto' : 'Fin de semana';
+    }
+    return leap ? 'Año bisiesto' : 'Día entre semana';
+  }
+
+  if (isSat) {
+    const base = isChristmas ? 'Weekend · US federal observed Fri, Dec 24' : 'Weekend';
+    return leap ? `${base} · Leap year` : base;
+  }
+  if (isSun) {
+    const base = isChristmas ? 'Weekend · US federal observed Mon, Dec 26' : 'Weekend';
+    return leap ? `${base} · Leap year` : base;
+  }
+  return leap ? 'Leap year' : 'Weekday';
+}
+
 export function getUpcomingFixedHolidayYears(
   month: number,
   day: number,
@@ -273,11 +366,13 @@ export function getUpcomingFixedHolidayYears(
     }).format(utcDate);
     const mm = String(month).padStart(2, '0');
     const dd = String(day).padStart(2, '0');
+    const note = buildHolidayYearNote(year, month, day, utcDate.getUTCDay(), locale);
     rows.push({
       year,
       isoDate: `${year}-${mm}-${dd}`,
       weekday,
       formattedDate,
+      note,
     });
   }
 

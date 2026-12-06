@@ -1,22 +1,35 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Countdown from '../components/Countdown.astro';
-import { HOLIDAYS_2027_ROUTE, LOCALE_COPY, TRILINGUAL_ROUTES } from '../lib/i18n';
-import { formatPlainDate, resolveFeaturedHoliday } from '../lib/countdown';
+import {
+  ABOUT_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  LOCALE_COPY,
+  TRILINGUAL_ROUTES,
+} from '../lib/i18n';
+import {
+  computeCountdown,
+  formatPlainDate,
+  getBuildReferenceDate,
+  resolveFeaturedHoliday,
+} from '../lib/countdown';
 import { buildOrganizationSchema, buildWebsiteSchema } from '../lib/schema';
 
-const title = "Holiday Countdown: Christmas, Valentine's Day, 2027 US Holidays";
+const title = "Holiday Countdown 2027 — Christmas, Valentine's Day & US Holidays";
 const description =
   "Live holiday countdowns with verified dates. See how many days remain until Valentine's Day 2027, Christmas, and major 2027 US holidays.";
 
 const websiteSchema = buildWebsiteSchema('en', ['en', 'fr', 'es']);
 const organizationSchema = buildOrganizationSchema();
 
-// Build-time snapshot; the countdown script swaps name/date/link in the browser.
-const featured = resolveFeaturedHoliday();
+// Build-time snapshot anchored to America/New_York; the countdown script updates in the browser.
+const buildNow = getBuildReferenceDate();
+const featured = resolveFeaturedHoliday(buildNow);
+const featuredSnap = computeCountdown(featured.target, buildNow);
 const featuredName = LOCALE_COPY.en.featured[featured.key].inline;
 const featuredHref = TRILINGUAL_ROUTES[featured.key].en;
 const featuredDate = formatPlainDate(featured.target, 'en');
+const featuredDaysAway = LOCALE_COPY.en.daysAwayLabel(featuredSnap.calendarDays);
 ---
 <BaseLayout
   title={title}
@@ -25,31 +38,31 @@ const featuredDate = formatPlainDate(featured.target, 'en');
   routeGroup="home"
   jsonLd={[websiteSchema, organizationSchema]}
 >
-  <h1>How Many Days Until the Next Holiday?</h1>
+  <h1>Holiday Countdown 2027 — Christmas, Valentine's Day &amp; US Holidays</h1>
   <p class="lead">
     Countelle tracks verified holiday dates with real-time browser countdowns. Next up:{' '}
     <a href={featuredHref} data-next-link><strong data-next-name>{featuredName}</strong></a> on{' '}
-    <span data-live-next-date>{featuredDate}</span> (<span data-live-days-away>— days away</span>).
+    <span data-live-next-date>{featuredDate}</span> (<span data-live-days-away>{featuredDaysAway}</span>).
   </p>
 
   <Countdown mode="next" locale="en" />
 
   <section aria-label="Holiday countdown directory">
     <div class="card-grid">
-      <a class="nav-card" href={TRILINGUAL_ROUTES.valentines.en}>
-        <span class="nav-card-title">Valentine's Day 2027</span>
-        <span class="nav-card-desc">
-          Live countdown to Sunday, February 14, 2027, plus weekday and week breakdowns.
-        </span>
-        <span class="nav-card-cta">Open Valentine's Day countdown →</span>
-      </a>
-
       <a class="nav-card" href={TRILINGUAL_ROUTES.christmas.en}>
         <span class="nav-card-title">Christmas Day</span>
         <span class="nav-card-desc">
           Rolling live countdown to December 25 that automatically advances each year.
         </span>
         <span class="nav-card-cta">Open Christmas countdown →</span>
+      </a>
+
+      <a class="nav-card" href={TRILINGUAL_ROUTES.valentines.en}>
+        <span class="nav-card-title">Valentine's Day 2027</span>
+        <span class="nav-card-desc">
+          Live countdown to Sunday, February 14, 2027, plus weekday and week breakdowns.
+        </span>
+        <span class="nav-card-cta">Open Valentine's Day countdown →</span>
       </a>
 
       <a class="nav-card" href={HOLIDAYS_2027_ROUTE}>
@@ -61,4 +74,24 @@ const featuredDate = formatPlainDate(featured.target, 'en');
       </a>
     </div>
   </section>
+
+  <h2>Automatic Holiday Rollover and Local Midnight Timing</h2>
+  <p>
+    The featured timer above switches automatically to whichever major date comes next on your
+    calendar, moving smoothly from December 25 to February 14 at midnight on December 26. Every
+    countdown measures days, hours, minutes, and seconds to 12:00:00 AM in your device's local
+    time zone and stays accurate across Daylight Saving Time shifts. Read more on our{' '}
+    <a href={ABOUT_ROUTE}>About Countelle</a> page.
+  </p>
+
+  <h2>Dedicated Pages for Christmas, Valentine's Day, and 2027</h2>
+  <p>
+    Open the <a href={TRILINGUAL_ROUTES.christmas.en}>Christmas countdown</a> for a rolling
+    five-year December 25 weekday table, check{' '}
+    <a href={TRILINGUAL_ROUTES.valentines.en}>Valentine's Day 2027</a> for week-by-week calendar
+    breakdowns, or browse all 18 federal and cultural dates in the{' '}
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays calendar</a>. Every date on Countelle is verified
+    against Gregorian calendar rules and US federal holiday statutes (5 U.S.C. § 6103), so observed
+    weekend shifts and leap-year weekday jumps are always accurate.
+  </p>
 </BaseLayout>

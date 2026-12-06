@@ -1,7 +1,9 @@
 {
   "siteOrigin": "https://countelle.com",
   "enOnlyRoutes": {
-    "holidays2027": "/holidays-2027/"
+    "holidays2027": "/holidays-2027/",
+    "about": "/about/",
+    "privacy": "/privacy/"
   },
   "trilingualRoutes": {
     "home": {
@@ -23,6 +25,8 @@
   "sitemapPaths": [
     "/",
     "/holidays-2027/",
+    "/about/",
+    "/privacy/",
     "/valentines-day/",
     "/christmas/",
     "/fr/",

@@ -1,10 +1,12 @@
 ---
 import '../styles/global.css';
 import {
+  ABOUT_ROUTE,
   HOLIDAYS_2027_ROUTE,
   LOCALE_COPY,
-  TRILINGUAL_ROUTES,
+  PRIVACY_ROUTE,
   SITE_ORIGIN,
+  TRILINGUAL_ROUTES,
   getHreflangLinks,
   type Locale,
   type RouteGroup,
@@ -16,6 +18,7 @@ interface Props {
   locale?: Locale;
   routeGroup?: RouteGroup;
   noindex?: boolean;
+  hideLangSwitcher?: boolean;
   jsonLd?: Record<string, unknown>[];
   /** Site-relative path to a 1200×630 social preview image. */
   ogImage?: string;
@@ -29,6 +32,7 @@ const {
   locale = 'en',
   routeGroup = 'none',
   noindex = false,
+  hideLangSwitcher,
   jsonLd = [],
   ogImage = '/og/og-default.png',
   ogImageAlt,
@@ -41,11 +45,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE_ORIGIN).href;
 const hreflangLinks = getHreflangLinks(routeGroup);
 const ogImageUrl = new URL(ogImage, Astro.site ?? SITE_ORIGIN).href;
 const currentPath = Astro.url.pathname;
+const isSingleLangPage =
+  routeGroup === 'holidays2027' || routeGroup === 'about' || routeGroup === 'privacy';
+const showLangSwitcher = !(hideLangSwitcher ?? isSingleLangPage);
 
 const navLinks = [
   { href: TRILINGUAL_ROUTES.home[locale], label: copy.homeLabel },
-  { href: TRILINGUAL_ROUTES.valentines[locale], label: copy.valentinesLabel },
   { href: TRILINGUAL_ROUTES.christmas[locale], label: copy.christmasLabel },
+  { href: TRILINGUAL_ROUTES.valentines[locale], label: copy.valentinesLabel },
   ...(locale === 'en' ? [{ href: HOLIDAYS_2027_ROUTE, label: copy.holidays2027Label }] : []),
 ];
 
@@ -77,7 +84,7 @@ const switchTargets: { code: Locale; label: string; href: string }[] =
     {hreflangLinks.map((alt) => (
       <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
     ))}
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
@@ -102,7 +109,36 @@ const switchTargets: { code: Locale; label: string; href: string }[] =
     <header class="site-header">
       <div class="shell header-inner">
         <a class="brand" href={TRILINGUAL_ROUTES.home[locale]}>
-          <span class="brand-mark" aria-hidden="true">C</span>
+          <svg
+            class="brand-logo"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 240 240"
+            width="24"
+            height="24"
+            aria-hidden="true"
+          >
+            <rect class="logo-frame" x="28" y="16" width="184" height="13" rx="3" />
+            <rect class="logo-frame" x="28" y="211" width="184" height="13" rx="3" />
+            <path
+              class="logo-stroke"
+              d="M 40 29 C 40 86, 96 96, 108 120 C 96 144, 40 154, 40 211"
+              fill="none"
+              stroke-width="13"
+              stroke-linecap="round"
+            />
+            <path
+              class="logo-stroke"
+              d="M 200 29 C 200 86, 144 96, 132 120 C 144 144, 200 154, 200 211"
+              fill="none"
+              stroke-width="13"
+              stroke-linecap="round"
+            />
+            <path class="logo-sand" d="M 74 80 L 166 80 L 127 117 L 113 117 Z" />
+            <circle class="logo-sand" cx="120" cy="129" r="4.5" />
+            <circle class="logo-sand" cx="120" cy="141" r="4" />
+            <circle class="logo-sand" cx="120" cy="152" r="3.5" />
+            <path class="logo-sand" d="M 54 211 Q 120 118 186 211 Z" />
+          </svg>
           <span>Countelle</span>
         </a>
         <div class="header-controls">
@@ -116,17 +152,19 @@ const switchTargets: { code: Locale; label: string; href: string }[] =
               </a>
             ))}
           </nav>
-          <nav class="lang-switcher" aria-label={copy.langSwitcherLabel}>
-            {switchTargets.map((lang) => (
-              <a
-                href={lang.href}
-                hreflang={lang.code}
-                aria-current={locale === lang.code ? 'page' : undefined}
-              >
-                {lang.label}
-              </a>
-            ))}
-          </nav>
+          {showLangSwitcher && (
+            <nav class="lang-switcher" aria-label={copy.langSwitcherLabel}>
+              {switchTargets.map((lang) => (
+                <a
+                  href={lang.href}
+                  hreflang={lang.code}
+                  aria-current={locale === lang.code ? 'page' : undefined}
+                >
+                  {lang.label}
+                </a>
+              ))}
+            </nav>
+          )}
         </div>
       </div>
     </header>
@@ -140,9 +178,11 @@ const switchTargets: { code: Locale; label: string; href: string }[] =
           <span>{copy.privacyNote}</span>
         </div>
         <div class="footer-links">
-          <a href={TRILINGUAL_ROUTES.valentines[locale]}>{copy.valentinesLabel}</a>
           <a href={TRILINGUAL_ROUTES.christmas[locale]}>{copy.christmasLabel}</a>
+          <a href={TRILINGUAL_ROUTES.valentines[locale]}>{copy.valentinesLabel}</a>
           <a href={HOLIDAYS_2027_ROUTE}>{copy.holidays2027Label}</a>
+          <a href={ABOUT_ROUTE}>{copy.aboutLabel}</a>
+          <a href={PRIVACY_ROUTE}>{copy.privacyLabel}</a>
         </div>
       </div>
     </footer>

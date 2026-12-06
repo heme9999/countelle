@@ -1,6 +1,15 @@
 ---
+import { HOLIDAYS_2027 } from '../data/holidays2027';
 import { LOCALE_COPY, type Locale } from '../lib/i18n';
-import { formatPlainDate, resolveFeaturedHoliday } from '../lib/countdown';
+import {
+  computeCountdown,
+  formatPlainDate,
+  getBuildReferenceDate,
+  resolveFeaturedHoliday,
+  resolveNextHoliday2027,
+  resolveRollingDate,
+  resolveValentinesTarget,
+} from '../lib/countdown';
 
 interface Props {
   /** 'next' features whichever of Christmas / Valentine's Day comes first (home pages). */
@@ -16,15 +25,40 @@ interface Props {
 const { mode, locale = 'en', primary = true } = Astro.props;
 const copy = LOCALE_COPY[locale];
 
-// Build-time snapshot for mode 'next'; the client script re-resolves it on load,
-// so a stale build (e.g. after Dec 25) corrects itself in the browser.
-const featured = mode === 'next' ? resolveFeaturedHoliday() : null;
+function pad2(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
+// Build-time snapshot anchored to America/New_York; the client script re-resolves
+// in the visitor's local time zone on load so stale builds self-correct immediately.
+const buildNow = getBuildReferenceDate();
+const featured = mode === 'next' ? resolveFeaturedHoliday(buildNow) : null;
+const next2027 = mode === 'holidays2027' ? resolveNextHoliday2027(HOLIDAYS_2027, buildNow) : null;
+
+const initialTarget = featured
+  ? featured.target
+  : mode === 'christmas'
+    ? resolveRollingDate(12, 25, buildNow)
+    : mode === 'holidays2027' && next2027
+      ? next2027.target
+      : resolveValentinesTarget(buildNow);
+
+const initialSnap = computeCountdown(initialTarget, buildNow);
+const formattedInitialTarget = formatPlainDate(initialTarget, locale);
+
 const badgeLabel = featured
   ? `${copy.featured.badgePrefix} · ${copy.featured[featured.key].badge}`
-  : (Astro.props.badgeLabel ?? '');
+  : (Astro.props.badgeLabel ??
+    (next2027 ? `${copy.featured.badgePrefix} · ${next2027.name}` : ''));
+
 const initialTargetText = featured
-  ? formatPlainDate(featured.target, locale)
-  : (Astro.props.initialTargetText ?? '');
+  ? formattedInitialTarget
+  : (Astro.props.initialTargetText ?? formattedInitialTarget);
+
+const initialSummaryText = initialSnap.isToday
+  ? copy.todayLine(formattedInitialTarget)
+  : copy.summaryLine(initialSnap.calendarDays, formattedInitialTarget);
+
 const theme = featured
   ? featured.key
   : mode === 'christmas'
@@ -49,24 +83,24 @@ const theme = featured
 
   <div class="countdown-grid" aria-live="off">
     <div class="countdown-tile">
-      <span class="countdown-value" data-unit="days">--</span>
+      <span class="countdown-value" data-unit="days">{String(initialSnap.days)}</span>
       <span class="countdown-unit">{copy.units.days}</span>
     </div>
     <div class="countdown-tile">
-      <span class="countdown-value" data-unit="hours">--</span>
+      <span class="countdown-value" data-unit="hours">{pad2(initialSnap.hours)}</span>
       <span class="countdown-unit">{copy.units.hours}</span>
     </div>
     <div class="countdown-tile">
-      <span class="countdown-value" data-unit="minutes">--</span>
+      <span class="countdown-value" data-unit="minutes">{pad2(initialSnap.minutes)}</span>
       <span class="countdown-unit">{copy.units.minutes}</span>
     </div>
     <div class="countdown-tile">
-      <span class="countdown-value" data-unit="seconds">--</span>
+      <span class="countdown-value" data-unit="seconds">{pad2(initialSnap.seconds)}</span>
       <span class="countdown-unit">{copy.units.seconds}</span>
     </div>
   </div>
 
-  <p class="countdown-summary" data-countdown-summary aria-live="polite"></p>
+  <p class="countdown-summary" data-countdown-summary aria-live="polite">{initialSummaryText}</p>
 </section>
 
 <script>
@@ -191,11 +225,12 @@ const theme = featured
           const rows = getUpcomingFixedHolidayYears(12, 25, 5, locale, now);
           const colYear = tableBody.dataset.colYear ?? 'Year';
           const colDate = tableBody.dataset.colDate ?? 'Date';
-          const colDay = tableBody.dataset.colDay ?? 'Day of week';
+          const colDay = tableBody.dataset.colDay ?? 'Day of Week';
+          const colNote = tableBody.dataset.colNote ?? 'Note';
           tableBody.innerHTML = rows
             .map(
               (r) =>
-                `<tr><th scope="row" data-label="${colYear}">${r.year}</th><td data-label="${colDate}">${r.formattedDate}</td><td data-label="${colDay}">${r.weekday}</td></tr>`,
+                `<tr><th scope="row" data-label="${colYear}">${r.year}</th><td data-label="${colDate}">${r.formattedDate}</td><td data-label="${colDay}">${r.weekday}</td><td data-label="${colNote}">${r.note}</td></tr>`,
             )
             .join('');
         }
