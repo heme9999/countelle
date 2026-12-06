@@ -2,7 +2,8 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Countdown from '../../../components/Countdown.astro';
 import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
-import { SITE_ORIGIN } from '../../../lib/i18n';
+import { HOLIDAYS_2027_ROUTE, LOCALE_COPY, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
 
 const title = 'Combien de jours avant la Saint-Valentin 2027 ?';
 const description =
@@ -45,11 +46,14 @@ const webAppSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name: 'Countelle — Compte à rebours de la Saint-Valentin',
-  url: `${SITE_ORIGIN}/fr/saint-valentin/`,
+  url: `${SITE_ORIGIN}${TRILINGUAL_ROUTES.valentines.fr}`,
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'All',
+  publisher: PUBLISHER_ORGANIZATION,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 };
+
+const breadcrumbSchema = buildBreadcrumbSchema('fr', 'La Saint-Valentin 2027', TRILINGUAL_ROUTES.valentines.fr);
 
 const faqSchema = {
   '@context': 'https://schema.org',
@@ -69,13 +73,13 @@ const faqSchema = {
   description={description}
   locale="fr"
   routeGroup="valentines"
-  jsonLd={[webAppSchema, faqSchema]}
+  ogImage="/og/og-valentines.png"
+  jsonLd={[webAppSchema, faqSchema, breadcrumbSchema]}
 >
   <h1>Combien de jours avant la Saint-Valentin ?</h1>
   <p class="lead">
-    La Saint-Valentin 2027 aura lieu le <strong>dimanche 14 février 2027</strong>. À cet instant précis, il reste{' '}
-    <strong><span data-live-days>—</span> jours</strong> avant le 14 février 2027, calculés seconde par seconde
-    selon votre fuseau horaire.
+    La Saint-Valentin 2027 aura lieu le <strong>dimanche 14 février 2027</strong>. Selon votre fuseau horaire,{' '}
+    <strong data-live-days-remaining>il reste — jours</strong>. Suivez le décompte seconde par seconde ci-dessous.
   </p>
 
   <Countdown
@@ -138,10 +142,10 @@ const faqSchema = {
 
   <h2>La Saint-Valentin en 2026 et en 2028</h2>
   <p>
-    Observer les années voisines aide à visualiser le glissement du calendrier. Comme 2027 compte 365 jours, le
-    14 février avance d’un seul jour de la semaine entre 2026 et 2027, puis encore d’un seul jour entre 2027 et
-    2028. Le 29 février 2028 intervenant deux semaines après la Saint-Valentin, l’effet de l’année bissextile ne
-    se fera sentir qu’en 2029.
+    Observer les années voisines aide à visualiser le glissement du calendrier. Aucun 29 février ne tombant entre
+    le 14 février 2026 et le 14 février 2027, ni entre le 14 février 2027 et le 14 février 2028, la date avance
+    d’un seul jour de la semaine à chaque passage d’année. Le 29 février 2028 intervenant deux semaines après la
+    Saint-Valentin, le saut de deux jours de l’année bissextile ne se fera sentir qu’en 2029.
   </p>
   <div class="fact-box">
     <ul class="fact-list">
@@ -162,8 +166,8 @@ const faqSchema = {
   />
 
   <div class="inline-links">
-    <a href="/fr/">Accueil Countelle (FR)</a>
-    <a href="/fr/noel/">Compte à rebours de Noël</a>
-    <a href="/holidays-2027/">2027 US Holidays (EN)</a>
+    <a href={TRILINGUAL_ROUTES.home.fr}>Accueil Countelle (FR)</a>
+    <a href={TRILINGUAL_ROUTES.christmas.fr}>Compte à rebours de Noël</a>
+    <a href={HOLIDAYS_2027_ROUTE}>{LOCALE_COPY.fr.holidays2027Label}</a>
   </div>
 </BaseLayout>

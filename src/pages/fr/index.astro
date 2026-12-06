@@ -1,44 +1,42 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Countdown from '../../components/Countdown.astro';
-import { SITE_ORIGIN } from '../../lib/i18n';
+import { LOCALE_COPY, TRILINGUAL_ROUTES } from '../../lib/i18n';
+import { formatPlainDate, resolveFeaturedHoliday } from '../../lib/countdown';
+import { buildOrganizationSchema, buildWebsiteSchema } from '../../lib/schema';
 
 const title = 'Countelle — Combien de jours avant la prochaine fête ?';
 const description =
   'Comptes à rebours en direct pour la Saint-Valentin 2027 et Noël. Consultez les dates vérifiées et le temps restant à la seconde près.';
 
-const websiteSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: 'Countelle',
-  url: `${SITE_ORIGIN}/fr/`,
-  inLanguage: 'fr',
-};
+const websiteSchema = buildWebsiteSchema('fr', 'fr');
+const organizationSchema = buildOrganizationSchema();
+
+const featured = resolveFeaturedHoliday();
+const featuredName = LOCALE_COPY.fr.featured[featured.key].inline;
+const featuredHref = TRILINGUAL_ROUTES[featured.key].fr;
+const featuredDate = formatPlainDate(featured.target, 'fr');
 ---
 <BaseLayout
   title={title}
   description={description}
   locale="fr"
   routeGroup="home"
-  jsonLd={[websiteSchema]}
+  jsonLd={[websiteSchema, organizationSchema]}
 >
   <h1>Combien de jours avant la prochaine fête ?</h1>
   <p class="lead">
     Countelle suit les grandes dates du calendrier avec des comptes à rebours en temps réel.
-    Prochaine grande échéance : <strong>la Saint-Valentin</strong>, le dimanche 14 février 2027
-    (dans <span data-live-days>—</span> jours).
+    Prochaine grande échéance :{' '}
+    <a href={featuredHref} data-next-link><strong data-next-name>{featuredName}</strong></a>, le{' '}
+    <span data-live-next-date>{featuredDate}</span> (<span data-live-days-away>dans — jours</span>).
   </p>
 
-  <Countdown
-    mode="valentines"
-    locale="fr"
-    badgeLabel="Prochain compte à rebours · La Saint-Valentin"
-    initialTargetText="dimanche 14 février 2027"
-  />
+  <Countdown mode="next" locale="fr" />
 
   <section aria-label="Comptes à rebours disponibles en français">
     <div class="card-grid">
-      <a class="nav-card" href="/fr/saint-valentin/">
+      <a class="nav-card" href={TRILINGUAL_ROUTES.valentines.fr}>
         <span class="nav-card-title">La Saint-Valentin 2027</span>
         <span class="nav-card-desc">
           Décompte en direct jusqu'au dimanche 14 février 2027, avec le détail en semaines et les dates 2026–2028.
@@ -46,7 +44,7 @@ const websiteSchema = {
         <span class="nav-card-cta">Voir le compte à rebours →</span>
       </a>
 
-      <a class="nav-card" href="/fr/noel/">
+      <a class="nav-card" href={TRILINGUAL_ROUTES.christmas.fr}>
         <span class="nav-card-title">Noël</span>
         <span class="nav-card-desc">
           Compte à rebours automatique jusqu'au 25 décembre qui passe seul à l'année suivante après les fêtes.

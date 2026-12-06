@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { HOLIDAYS_2027_ROUTE, TRILINGUAL_ROUTES } from '../lib/i18n';
 ---
 <BaseLayout
   title="404 — Page Not Found | Countelle"
@@ -13,9 +14,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     That page does not exist or may have moved. Use one of our live holiday countdowns below.
   </p>
   <div class="inline-links">
-    <a href="/">Countelle Home</a>
-    <a href="/valentines-day/">Valentine's Day Countdown</a>
-    <a href="/christmas/">Christmas Countdown</a>
-    <a href="/holidays-2027/">2027 US Holidays</a>
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={TRILINGUAL_ROUTES.valentines.en}>Valentine's Day Countdown</a>
+    <a href={TRILINGUAL_ROUTES.christmas.en}>Christmas Countdown</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
   </div>
 </BaseLayout>

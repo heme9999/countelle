@@ -1,43 +1,42 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Countdown from '../components/Countdown.astro';
-import { SITE_ORIGIN } from '../lib/i18n';
+import { HOLIDAYS_2027_ROUTE, LOCALE_COPY, TRILINGUAL_ROUTES } from '../lib/i18n';
+import { formatPlainDate, resolveFeaturedHoliday } from '../lib/countdown';
+import { buildOrganizationSchema, buildWebsiteSchema } from '../lib/schema';
 
-const title = "Countelle — How Many Days Until the Next Holiday?";
+const title = "Holiday Countdown: Christmas, Valentine's Day, 2027 US Holidays";
 const description =
   "Live holiday countdowns with verified dates. See how many days remain until Valentine's Day 2027, Christmas, and major 2027 US holidays.";
 
-const websiteSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: 'Countelle',
-  url: `${SITE_ORIGIN}/`,
-  inLanguage: ['en', 'fr', 'es'],
-};
+const websiteSchema = buildWebsiteSchema('en', ['en', 'fr', 'es']);
+const organizationSchema = buildOrganizationSchema();
+
+// Build-time snapshot; the countdown script swaps name/date/link in the browser.
+const featured = resolveFeaturedHoliday();
+const featuredName = LOCALE_COPY.en.featured[featured.key].inline;
+const featuredHref = TRILINGUAL_ROUTES[featured.key].en;
+const featuredDate = formatPlainDate(featured.target, 'en');
 ---
 <BaseLayout
   title={title}
   description={description}
   locale="en"
   routeGroup="home"
-  jsonLd={[websiteSchema]}
+  jsonLd={[websiteSchema, organizationSchema]}
 >
   <h1>How Many Days Until the Next Holiday?</h1>
   <p class="lead">
-    Countelle tracks verified holiday dates with real-time browser countdowns. Next major countdown:
-    <strong>Valentine’s Day</strong> on Sunday, February 14, 2027 (<span data-live-days>—</span> days away).
+    Countelle tracks verified holiday dates with real-time browser countdowns. Next up:{' '}
+    <a href={featuredHref} data-next-link><strong data-next-name>{featuredName}</strong></a> on{' '}
+    <span data-live-next-date>{featuredDate}</span> (<span data-live-days-away>— days away</span>).
   </p>
 
-  <Countdown
-    mode="valentines"
-    locale="en"
-    badgeLabel="Next Featured Countdown · Valentine's Day"
-    initialTargetText="Sunday, February 14, 2027"
-  />
+  <Countdown mode="next" locale="en" />
 
   <section aria-label="Holiday countdown directory">
     <div class="card-grid">
-      <a class="nav-card" href="/valentines-day/">
+      <a class="nav-card" href={TRILINGUAL_ROUTES.valentines.en}>
         <span class="nav-card-title">Valentine's Day 2027</span>
         <span class="nav-card-desc">
           Live countdown to Sunday, February 14, 2027, plus weekday and week breakdowns.
@@ -45,7 +44,7 @@ const websiteSchema = {
         <span class="nav-card-cta">Open Valentine's Day countdown →</span>
       </a>
 
-      <a class="nav-card" href="/christmas/">
+      <a class="nav-card" href={TRILINGUAL_ROUTES.christmas.en}>
         <span class="nav-card-title">Christmas Day</span>
         <span class="nav-card-desc">
           Rolling live countdown to December 25 that automatically advances each year.
@@ -53,7 +52,7 @@ const websiteSchema = {
         <span class="nav-card-cta">Open Christmas countdown →</span>
       </a>
 
-      <a class="nav-card" href="/holidays-2027/">
+      <a class="nav-card" href={HOLIDAYS_2027_ROUTE}>
         <span class="nav-card-title">2027 US Holidays</span>
         <span class="nav-card-desc">
           Verified calendar of 2027 US federal and cultural holidays with a live next-holiday timer.

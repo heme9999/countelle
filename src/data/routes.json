@@ -1,0 +1,35 @@
+{
+  "siteOrigin": "https://countelle.com",
+  "enOnlyRoutes": {
+    "holidays2027": "/holidays-2027/"
+  },
+  "trilingualRoutes": {
+    "home": {
+      "en": "/",
+      "fr": "/fr/",
+      "es": "/es/"
+    },
+    "valentines": {
+      "en": "/valentines-day/",
+      "fr": "/fr/saint-valentin/",
+      "es": "/es/dia-de-san-valentin/"
+    },
+    "christmas": {
+      "en": "/christmas/",
+      "fr": "/fr/noel/",
+      "es": "/es/navidad/"
+    }
+  },
+  "sitemapPaths": [
+    "/",
+    "/holidays-2027/",
+    "/valentines-day/",
+    "/christmas/",
+    "/fr/",
+    "/fr/saint-valentin/",
+    "/fr/noel/",
+    "/es/",
+    "/es/dia-de-san-valentin/",
+    "/es/navidad/"
+  ]
+}

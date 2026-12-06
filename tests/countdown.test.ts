@@ -3,11 +3,13 @@ import {
   computeCountdown,
   formatPlainDate,
   getUpcomingFixedHolidayYears,
+  resolveFeaturedHoliday,
   resolveNextHoliday2027,
   resolveRollingDate,
   resolveValentinesTarget,
 } from '../src/lib/countdown';
 import { HOLIDAYS_2027 } from '../src/data/holidays2027';
+import { HOLIDAYS_2027_ROUTE, LOCALE_COPY, SITEMAP_PATHS, TRILINGUAL_ROUTES } from '../src/lib/i18n';
 
 describe('countdown date logic', () => {
   it('computes 70 calendar days (10 weeks) from 2026-12-06 to Valentine’s Day 2027-02-14', () => {
@@ -88,8 +90,8 @@ describe('countdown date logic', () => {
     expect(rows2027[0]?.weekday).toBe('Saturday');
   });
 
-  it('verifies all 17 2027 US holiday dates and weekdays match UTC calendar', () => {
-    expect(HOLIDAYS_2027).toHaveLength(17);
+  it('verifies all 18 2027 US holiday dates and weekdays match UTC calendar', () => {
+    expect(HOLIDAYS_2027).toHaveLength(18);
     for (const h of HOLIDAYS_2027) {
       const [y, m, d] = h.isoDate.split('-').map(Number);
       const utc = new Date(Date.UTC(y!, m! - 1, d!, 12, 0, 0));
@@ -103,5 +105,120 @@ describe('countdown date logic', () => {
     const nextFromJan2 = resolveNextHoliday2027(HOLIDAYS_2027, new Date(2027, 0, 2, 9, 0, 0));
     expect(nextFromJan2.name).toBe('Martin Luther King Jr. Day');
     expect(nextFromJan2.target).toEqual({ year: 2027, month: 1, day: 18 });
+
+    const nextFromDec26 = resolveNextHoliday2027(HOLIDAYS_2027, new Date(2027, 11, 26, 9, 0, 0));
+    expect(nextFromDec26.name).toBe("New Year's Day 2028 (observed)");
+    expect(nextFromDec26.target).toEqual({ year: 2027, month: 12, day: 31 });
+
+    const jan1Of2028 = new Date(2028, 0, 1, 9, 0, 0);
+    const nextOn2028Jan1 = resolveNextHoliday2027(HOLIDAYS_2027, jan1Of2028);
+    expect(nextOn2028Jan1.name).toBe("New Year's Day 2028");
+    expect(nextOn2028Jan1.target).toEqual({ year: 2028, month: 1, day: 1 });
+    expect(computeCountdown(nextOn2028Jan1.target, jan1Of2028).isToday).toBe(true);
+
+    const jan2Of2028 = new Date(2028, 0, 2, 9, 0, 0);
+    const nextOn2028Jan2 = resolveNextHoliday2027(HOLIDAYS_2027, jan2Of2028);
+    expect(nextOn2028Jan2.name).toBe("New Year's Day 2029");
+    expect(nextOn2028Jan2.target).toEqual({ year: 2029, month: 1, day: 1 });
+    const snap2028Jan2 = computeCountdown(nextOn2028Jan2.target, jan2Of2028);
+    expect(snap2028Jan2.isToday).toBe(false);
+    expect(snap2028Jan2.calendarDays).toBe(365);
+  });
+
+  it('features the nearer of Christmas and Valentine’s Day on the home pages', () => {
+    expect(resolveFeaturedHoliday(new Date(2026, 11, 6, 15, 0, 0))).toEqual({
+      key: 'christmas',
+      target: { year: 2026, month: 12, day: 25 },
+    });
+    expect(resolveFeaturedHoliday(new Date(2026, 11, 25, 23, 59, 0)).key).toBe('christmas');
+    expect(resolveFeaturedHoliday(new Date(2026, 11, 26, 0, 0, 1))).toEqual({
+      key: 'valentines',
+      target: { year: 2027, month: 2, day: 14 },
+    });
+    expect(resolveFeaturedHoliday(new Date(2027, 1, 15, 9, 0, 0))).toEqual({
+      key: 'christmas',
+      target: { year: 2027, month: 12, day: 25 },
+    });
+  });
+
+  it('formats whole weeks cleanly without decimal redundancy and uses French singular below 2', () => {
+    expect(LOCALE_COPY.en.weeksLabel(10, 0, '10.0')).toBe('10 weeks');
+    expect(LOCALE_COPY.en.weeksLabel(1, 0, '1.0')).toBe('1 week');
+    expect(LOCALE_COPY.fr.weeksLabel(10, 0, '10.0')).toBe('10 semaines');
+    expect(LOCALE_COPY.fr.weeksLabel(1, 0, '1.0')).toBe('1 semaine');
+    expect(LOCALE_COPY.fr.weeksLabel(0, 0, '0.0')).toBe('0 semaine');
+    expect(LOCALE_COPY.fr.weeksLabel(2, 0, '2.0')).toBe('2 semaines');
+    expect(LOCALE_COPY.es.weeksLabel(10, 0, '10.0')).toBe('10 semanas');
+    expect(LOCALE_COPY.es.weeksLabel(1, 0, '1.0')).toBe('1 semana');
+
+    expect(LOCALE_COPY.en.weeksLabel(2, 5, '2.7')).toBe('2 weeks and 5 days (2.7 weeks)');
+    expect(LOCALE_COPY.en.weeksLabel(1, 1, '1.1')).toBe('1 week and 1 day (1.1 weeks)');
+    expect(LOCALE_COPY.en.weeksLabel(0, 1, '0.1')).toBe('1 day (0.1 weeks)');
+
+    expect(LOCALE_COPY.fr.weeksLabel(2, 5, '2.7')).toBe('2 semaines et 5 jours (2,7 semaines)');
+    expect(LOCALE_COPY.fr.weeksLabel(2, 1, '2.1')).toBe('2 semaines et 1 jour (2,1 semaines)');
+    expect(LOCALE_COPY.fr.weeksLabel(1, 6, '1.9')).toBe('1 semaine et 6 jours (1,9 semaine)');
+    expect(LOCALE_COPY.fr.weeksLabel(1, 1, '1.1')).toBe('1 semaine et 1 jour (1,1 semaine)');
+    expect(LOCALE_COPY.fr.weeksLabel(0, 3, '0.4')).toBe('3 jours (0,4 semaine)');
+    expect(LOCALE_COPY.fr.weeksLabel(0, 1, '0.1')).toBe('1 jour (0,1 semaine)');
+
+    expect(LOCALE_COPY.es.weeksLabel(2, 5, '2.7')).toBe('2 semanas y 5 días (2.7 semanas)');
+    expect(LOCALE_COPY.es.weeksLabel(1, 1, '1.1')).toBe('1 semana y 1 día (1.1 semanas)');
+    expect(LOCALE_COPY.es.weeksLabel(0, 1, '0.1')).toBe('1 día (0.1 semanas)');
+  });
+
+  it('formats daysAwayLabel and daysRemainingLabel across days = 0, 1, 2, 70 in EN/FR/ES', () => {
+    expect(LOCALE_COPY.en.daysAwayLabel(0)).toBe('today');
+    expect(LOCALE_COPY.en.daysAwayLabel(1)).toBe('1 day away');
+    expect(LOCALE_COPY.en.daysAwayLabel(2)).toBe('2 days away');
+    expect(LOCALE_COPY.en.daysAwayLabel(70)).toBe('70 days away');
+    expect(LOCALE_COPY.en.daysRemainingLabel(0)).toBe('today is the day');
+    expect(LOCALE_COPY.en.daysRemainingLabel(1)).toBe('there is 1 day remaining');
+    expect(LOCALE_COPY.en.daysRemainingLabel(2)).toBe('there are 2 days remaining');
+    expect(LOCALE_COPY.en.daysRemainingLabel(70)).toBe('there are 70 days remaining');
+
+    expect(LOCALE_COPY.fr.daysAwayLabel(0)).toBe("aujourd'hui");
+    expect(LOCALE_COPY.fr.daysAwayLabel(1)).toBe('dans 1 jour');
+    expect(LOCALE_COPY.fr.daysAwayLabel(2)).toBe('dans 2 jours');
+    expect(LOCALE_COPY.fr.daysAwayLabel(70)).toBe('dans 70 jours');
+    expect(LOCALE_COPY.fr.daysRemainingLabel(0)).toBe("c'est aujourd'hui");
+    expect(LOCALE_COPY.fr.daysRemainingLabel(1)).toBe('il reste 1 jour');
+    expect(LOCALE_COPY.fr.daysRemainingLabel(2)).toBe('il reste 2 jours');
+    expect(LOCALE_COPY.fr.daysRemainingLabel(70)).toBe('il reste 70 jours');
+
+    expect(LOCALE_COPY.es.daysAwayLabel(0)).toBe('hoy');
+    expect(LOCALE_COPY.es.daysAwayLabel(1)).toBe('falta 1 día');
+    expect(LOCALE_COPY.es.daysAwayLabel(2)).toBe('faltan 2 días');
+    expect(LOCALE_COPY.es.daysAwayLabel(70)).toBe('faltan 70 días');
+    expect(LOCALE_COPY.es.daysRemainingLabel(0)).toBe('hoy es el día');
+    expect(LOCALE_COPY.es.daysRemainingLabel(1)).toBe('falta 1 día');
+    expect(LOCALE_COPY.es.daysRemainingLabel(2)).toBe('faltan 2 días');
+    expect(LOCALE_COPY.es.daysRemainingLabel(70)).toBe('faltan 70 días');
+  });
+
+  it('formats todayLine with localized punctuation and non-breaking space in French', () => {
+    const xmas = { year: 2026, month: 12, day: 25 };
+    expect(LOCALE_COPY.en.todayLine(formatPlainDate(xmas, 'en'))).toBe('Today is Friday, December 25, 2026!');
+    expect(LOCALE_COPY.fr.todayLine(formatPlainDate(xmas, 'fr'))).toBe(
+      "Aujourd'hui, c'est le vendredi 25 décembre 2026\u00A0!",
+    );
+    expect(LOCALE_COPY.es.todayLine(formatPlainDate(xmas, 'es'))).toBe('¡Hoy es viernes 25 de diciembre de 2026!');
+  });
+
+  it('provides localized ogImageAlt strings for EN/FR/ES', () => {
+    expect(LOCALE_COPY.en.ogImageAlt).toBe('Countelle holiday countdown');
+    expect(LOCALE_COPY.fr.ogImageAlt).toBe('Countelle — compte à rebours des fêtes');
+    expect(LOCALE_COPY.es.ogImageAlt).toBe('Countelle — cuenta regresiva de fiestas');
+  });
+
+  it('keeps sitemap paths and trilingual route definitions consistent', () => {
+    const uniquePaths = new Set(SITEMAP_PATHS);
+    expect(uniquePaths.size).toBe(10);
+    expect(SITEMAP_PATHS).toContain(HOLIDAYS_2027_ROUTE);
+    for (const group of Object.values(TRILINGUAL_ROUTES)) {
+      for (const path of Object.values(group)) {
+        expect(SITEMAP_PATHS).toContain(path);
+      }
+    }
   });
 });

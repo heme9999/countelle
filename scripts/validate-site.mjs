@@ -1,38 +1,19 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const distRoot = resolve('dist');
-const SITE_ORIGIN = 'https://countelle.com';
+const routesConfig = JSON.parse(readFileSync(resolve('src/data/routes.json'), 'utf8'));
 
-const EXPECTED_SITEMAP_PATHS = [
-  '/',
-  '/holidays-2027/',
-  '/valentines-day/',
-  '/christmas/',
-  '/fr/',
-  '/fr/saint-valentin/',
-  '/fr/noel/',
-  '/es/',
-  '/es/dia-de-san-valentin/',
-  '/es/navidad/',
-];
-
-const TRILINGUAL_GROUPS = [
-  { en: '/', fr: '/fr/', es: '/es/' },
-  { en: '/valentines-day/', fr: '/fr/saint-valentin/', es: '/es/dia-de-san-valentin/' },
-  { en: '/christmas/', fr: '/fr/noel/', es: '/es/navidad/' },
-];
-
+const SITE_ORIGIN = routesConfig.siteOrigin;
+const EXPECTED_SITEMAP_PATHS = routesConfig.sitemapPaths;
+const TRILINGUAL_GROUPS = Object.values(routesConfig.trilingualRoutes);
+const HOME_PAGES = Object.values(routesConfig.trilingualRoutes.home);
+const HOLIDAYS_2027_ROUTE = routesConfig.enOnlyRoutes.holidays2027;
 const COUNTDOWN_PAGES = [
-  '/valentines-day/',
-  '/christmas/',
-  '/fr/saint-valentin/',
-  '/fr/noel/',
-  '/es/dia-de-san-valentin/',
-  '/es/navidad/',
+  ...Object.values(routesConfig.trilingualRoutes.valentines),
+  ...Object.values(routesConfig.trilingualRoutes.christmas),
 ];
-
-const CHRISTMAS_PAGES = ['/christmas/', '/fr/noel/', '/es/navidad/'];
+const CHRISTMAS_PAGES = Object.values(routesConfig.trilingualRoutes.christmas);
 
 const failures = [];
 
@@ -48,6 +29,21 @@ function stripTags(html) {
     .replace(/&[a-z0-9#]+;/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+// 0. Required static public assets in dist/
+for (const asset of [
+  'favicon.ico',
+  'favicon.svg',
+  'apple-touch-icon.png',
+  'og/og-default.png',
+  'og/og-valentines.png',
+  'og/og-christmas.png',
+]) {
+  const fullPath = join(distRoot, asset);
+  if (!existsSync(fullPath) || statSync(fullPath).size === 0) {
+    failures.push(`Missing or empty required static asset: dist/${asset}`);
+  }
 }
 
 // 1. Sitemap check (exact 10 URLs)
@@ -68,7 +64,7 @@ if (!existsSync(sitemapPath)) {
   }
 }
 
-// 2. 404.html check
+// 2. 404.html check (noindex, nofollow and no canonical/og:url)
 const notFoundPath = join(distRoot, '404.html');
 if (!existsSync(notFoundPath)) {
   failures.push('Missing dist/404.html');
@@ -77,9 +73,15 @@ if (!existsSync(notFoundPath)) {
   if (!/name="robots"\s+content="noindex,\s*nofollow"/i.test(html404)) {
     failures.push('404.html must include noindex, nofollow');
   }
+  if (/rel="canonical"/i.test(html404)) {
+    failures.push('404.html must not emit <link rel="canonical">');
+  }
+  if (/property="og:url"/i.test(html404)) {
+    failures.push('404.html must not emit <meta property="og:url">');
+  }
 }
 
-// 3. Per-page SEO, hreflang, word count, FAQ, and link checks
+// 3. Per-page SEO, social tags, hreflang, structured data, word count, FAQ, and link checks
 const titles = new Map();
 const h1s = new Map();
 
@@ -107,6 +109,30 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
 
   if (canonical !== `${SITE_ORIGIN}${route}`) {
     failures.push(`${route}: expected canonical ${SITE_ORIGIN}${route}, got ${canonical}`);
+  }
+
+  // Open Graph & Twitter image tags
+  const ogImage = html.match(/<meta\s+property="og:image"\s+content="([^"]+)"/i)?.[1]?.trim();
+  const ogWidth = html.match(/<meta\s+property="og:image:width"\s+content="([^"]+)"/i)?.[1]?.trim();
+  const ogHeight = html.match(/<meta\s+property="og:image:height"\s+content="([^"]+)"/i)?.[1]?.trim();
+  const ogImageAlt = html.match(/<meta\s+property="og:image:alt"\s+content="([^"]+)"/i)?.[1]?.trim();
+  const twitterCard = html.match(/<meta\s+name="twitter:card"\s+content="([^"]+)"/i)?.[1]?.trim();
+  const twitterImage = html.match(/<meta\s+name="twitter:image"\s+content="([^"]+)"/i)?.[1]?.trim();
+
+  if (!ogImage || !ogImage.startsWith(`${SITE_ORIGIN}/og/`)) {
+    failures.push(`${route}: missing or invalid og:image (${ogImage})`);
+  }
+  if (ogWidth !== '1200' || ogHeight !== '630') {
+    failures.push(`${route}: expected og:image dimensions 1200x630, got ${ogWidth}x${ogHeight}`);
+  }
+  if (!ogImageAlt) {
+    failures.push(`${route}: missing or empty og:image:alt`);
+  }
+  if (twitterCard !== 'summary_large_image') {
+    failures.push(`${route}: expected twitter:card="summary_large_image", got ${twitterCard}`);
+  }
+  if (!twitterImage || twitterImage !== ogImage) {
+    failures.push(`${route}: missing or mismatched twitter:image (${twitterImage})`);
   }
 
   if (h1Matches.length !== 1) {
@@ -141,9 +167,9 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
   const altLinks = [...headHtml.matchAll(/<link\s+rel="alternate"\s+hreflang="([^"]+)"\s+href="([^"]+)"/gi)].map(
     (m) => ({ hreflang: m[1], href: m[2] }),
   );
-  if (route === '/holidays-2027/') {
+  if (route === HOLIDAYS_2027_ROUTE) {
     if (altLinks.length !== 0) {
-      failures.push(`/holidays-2027/ must be EN-only with zero hreflang alternates, found ${altLinks.length}`);
+      failures.push(`${HOLIDAYS_2027_ROUTE} must be EN-only with zero hreflang alternates, found ${altLinks.length}`);
     }
   } else {
     const group = TRILINGUAL_GROUPS.find((g) => Object.values(g).includes(route));
@@ -164,6 +190,53 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
     }
   }
 
+  // Structured data checks
+  const schemas = [...html.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/gi)].map((m) =>
+    JSON.parse(m[1]),
+  );
+  if (HOME_PAGES.includes(route)) {
+    const website = schemas.find((s) => s['@type'] === 'WebSite');
+    const org = schemas.find((s) => s['@type'] === 'Organization');
+    if (!website || website.publisher?.['@type'] !== 'Organization') {
+      failures.push(`${route}: WebSite JSON-LD must include Organization publisher`);
+    }
+    if (!org) {
+      failures.push(`${route}: missing Organization JSON-LD`);
+    }
+  } else {
+    const webApp = schemas.find((s) => s['@type'] === 'WebApplication');
+    if (!webApp || webApp.publisher?.['@type'] !== 'Organization') {
+      failures.push(`${route}: WebApplication JSON-LD must include Organization publisher`);
+    }
+
+    const breadcrumb = schemas.find((s) => s['@type'] === 'BreadcrumbList');
+    const items = breadcrumb?.itemListElement;
+    if (
+      !breadcrumb ||
+      !Array.isArray(items) ||
+      items.length !== 2 ||
+      items[0]?.position !== 1 ||
+      items[1]?.position !== 2 ||
+      !items[0]?.name ||
+      !items[1]?.name ||
+      typeof items[0]?.item !== 'string' ||
+      !items[0].item.startsWith(`${SITE_ORIGIN}/`) ||
+      items[1]?.item !== `${SITE_ORIGIN}${route}`
+    ) {
+      failures.push(`${route}: missing or invalid BreadcrumbList JSON-LD`);
+    }
+
+    const faqSchema = schemas.find((s) => s['@type'] === 'FAQPage');
+    const detailsCount = [...html.matchAll(/<details\b/gi)].length;
+    if (!faqSchema) {
+      failures.push(`${route}: missing FAQPage JSON-LD`);
+    } else if (!Array.isArray(faqSchema.mainEntity) || faqSchema.mainEntity.length !== detailsCount) {
+      failures.push(
+        `${route}: FAQPage JSON-LD count (${faqSchema.mainEntity?.length}) does not match <details> count (${detailsCount})`,
+      );
+    }
+  }
+
   // Countdown page specific checks
   if (COUNTDOWN_PAGES.includes(route)) {
     const mainMatch = html.match(/<main[^>]*>([\s\S]*?)<\/main>/i);
@@ -180,23 +253,9 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
     if (/\b(70|19)\s+(days|jours|días)\b/i.test(html)) {
       failures.push(`${route}: hardcoded day count detected in static HTML`);
     }
-
-    // FAQPage JSON-LD vs <details>
-    const schemas = [...html.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/gi)].map((m) =>
-      JSON.parse(m[1]),
-    );
-    const faqSchema = schemas.find((s) => s['@type'] === 'FAQPage');
-    const detailsCount = [...html.matchAll(/<details\b/gi)].length;
-    if (!faqSchema) {
-      failures.push(`${route}: missing FAQPage JSON-LD`);
-    } else if (!Array.isArray(faqSchema.mainEntity) || faqSchema.mainEntity.length !== detailsCount) {
-      failures.push(
-        `${route}: FAQPage JSON-LD count (${faqSchema.mainEntity?.length}) does not match <details> count (${detailsCount})`,
-      );
-    }
   }
 
-  // Rolling Christmas rule: no static 2026 in body/main (except maybe FAQ/copyright? Wait: 2026 should not appear in Christmas main!)
+  // Rolling Christmas rule: no static 2026 in <main>
   if (CHRISTMAS_PAGES.includes(route)) {
     const mainHtml = html.match(/<main[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? '';
     if (/\b2026\b/.test(mainHtml)) {
@@ -206,7 +265,7 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
 }
 
 // 4. Exact H2 order on /valentines-day/ and /christmas/
-const valHtml = readFileSync(routeToFile('/valentines-day/'), 'utf8');
+const valHtml = readFileSync(routeToFile(routesConfig.trilingualRoutes.valentines.en), 'utf8');
 const valH2s = [...valHtml.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/gi)].map((m) => stripTags(m[1]));
 const expectedValH2s = [
   "Valentine's Day Countdown",
@@ -217,10 +276,10 @@ const expectedValH2s = [
   'Frequently Asked Questions',
 ];
 if (JSON.stringify(valH2s) !== JSON.stringify(expectedValH2s)) {
-  failures.push(`/valentines-day/ H2 order mismatch: ${JSON.stringify(valH2s)}`);
+  failures.push(`${routesConfig.trilingualRoutes.valentines.en} H2 order mismatch: ${JSON.stringify(valH2s)}`);
 }
 
-const xmasHtml = readFileSync(routeToFile('/christmas/'), 'utf8');
+const xmasHtml = readFileSync(routeToFile(routesConfig.trilingualRoutes.christmas.en), 'utf8');
 const xmasH2s = [...xmasHtml.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/gi)].map((m) => stripTags(m[1]));
 const expectedXmasH2s = [
   'Christmas Countdown',
@@ -230,13 +289,14 @@ const expectedXmasH2s = [
   'Frequently Asked Questions',
 ];
 if (JSON.stringify(xmasH2s) !== JSON.stringify(expectedXmasH2s)) {
-  failures.push(`/christmas/ H2 order mismatch: ${JSON.stringify(xmasH2s)}`);
+  failures.push(`${routesConfig.trilingualRoutes.christmas.en} H2 order mismatch: ${JSON.stringify(xmasH2s)}`);
 }
 
 // 5. ES Valentine's must mention Día del Amor y la Amistad
-const esValHtml = readFileSync(routeToFile('/es/dia-de-san-valentin/'), 'utf8');
+const esValRoute = routesConfig.trilingualRoutes.valentines.es;
+const esValHtml = readFileSync(routeToFile(esValRoute), 'utf8');
 if (!esValHtml.includes('Día del Amor y la Amistad')) {
-  failures.push('/es/dia-de-san-valentin/ must include "Día del Amor y la Amistad"');
+  failures.push(`${esValRoute} must include "Día del Amor y la Amistad"`);
 }
 
 if (failures.length > 0) {

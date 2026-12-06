@@ -2,7 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Countdown from '../../components/Countdown.astro';
 import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
-import { SITE_ORIGIN } from '../../lib/i18n';
+import { HOLIDAYS_2027_ROUTE, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
 
 const title = "How Many Days Until Valentine's Day 2027";
 const description =
@@ -45,11 +46,14 @@ const webAppSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name: "Countelle Valentine's Day Countdown",
-  url: `${SITE_ORIGIN}/valentines-day/`,
+  url: `${SITE_ORIGIN}${TRILINGUAL_ROUTES.valentines.en}`,
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'All',
+  publisher: PUBLISHER_ORGANIZATION,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 };
+
+const breadcrumbSchema = buildBreadcrumbSchema('en', "Valentine's Day 2027", TRILINGUAL_ROUTES.valentines.en);
 
 const faqSchema = {
   '@context': 'https://schema.org',
@@ -69,13 +73,14 @@ const faqSchema = {
   description={description}
   locale="en"
   routeGroup="valentines"
-  jsonLd={[webAppSchema, faqSchema]}
+  ogImage="/og/og-valentines.png"
+  jsonLd={[webAppSchema, faqSchema, breadcrumbSchema]}
 >
   <h1>How Many Days Until Valentine's Day?</h1>
   <p class="lead">
-    Valentine's Day 2027 is <strong>Sunday, February 14, 2027</strong>. Right now, there are{' '}
-    <strong><span data-live-days>—</span> days</strong> remaining until February 14, 2027, tracked live to the
-    second in your local time zone below.
+    Valentine's Day 2027 is <strong>Sunday, February 14, 2027</strong>. In your local time zone,{' '}
+    <strong data-live-days-remaining>there are — days remaining</strong>. Follow the live countdown to the
+    second below.
   </p>
 
   <Countdown
@@ -128,8 +133,8 @@ const faqSchema = {
 
   <h2>How Many Weeks Until Valentine's Day?</h2>
   <p>
-    Measured from today's local date, there are{' '}
-    <strong><span data-live-weeks>—</span></strong> until Sunday, February 14, 2027. Because each week equals
+    Measured from today's local date, the remaining time until Sunday, February 14, 2027 is{' '}
+    <strong><span data-live-weeks>—</span></strong>. Because each week equals
     seven calendar days, this figure updates automatically at midnight alongside the daily counter above.
   </p>
   <p>
@@ -139,10 +144,10 @@ const faqSchema = {
 
   <h2>Valentine's Day 2026 and 2028</h2>
   <p>
-    Comparing adjacent years makes the weekday progression easy to see. Because 2027 is a common year of 365
-    days, February 14 steps forward by one day of the week from 2026 to 2027, and by one more day from 2027 to
-    2028. (The extra leap day on February 29, 2028 happens two weeks after Valentine's Day, so it affects 2029
-    rather than 2028.)
+    Comparing adjacent years makes the weekday progression easy to see. Because no February 29 falls between
+    February 14, 2026 and February 14, 2027—nor between February 14, 2027 and February 14, 2028—February 14 steps
+    forward by one day of the week each year across that span. (The extra leap day on February 29, 2028 happens
+    two weeks after Valentine's Day, so it shifts 2029 by two weekdays rather than 2028.)
   </p>
   <div class="fact-box">
     <ul class="fact-list">
@@ -163,8 +168,8 @@ const faqSchema = {
   />
 
   <div class="inline-links">
-    <a href="/">Countelle Home</a>
-    <a href="/holidays-2027/">2027 US Holidays Calendar</a>
-    <a href="/christmas/">Christmas Countdown</a>
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays Calendar</a>
+    <a href={TRILINGUAL_ROUTES.christmas.en}>Christmas Countdown</a>
   </div>
 </BaseLayout>

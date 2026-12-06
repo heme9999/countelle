@@ -1,3 +1,5 @@
+import { TRILINGUAL_ROUTES } from '../lib/i18n';
+
 export interface Holiday2027 {
   isoDate: string;
   name: string;
@@ -33,7 +35,7 @@ export const HOLIDAYS_2027: readonly Holiday2027[] = [
     formattedDate: 'February 14, 2027',
     category: 'Observance',
     rule: 'Fixed: February 14',
-    href: '/valentines-day/',
+    href: TRILINGUAL_ROUTES.valentines.en,
   },
   {
     isoDate: '2027-02-15',
@@ -149,6 +151,15 @@ export const HOLIDAYS_2027: readonly Holiday2027[] = [
     category: 'Federal',
     rule: 'Fixed: December 25',
     observedNote: 'Federal observed: Friday, December 24',
-    href: '/christmas/',
+    href: TRILINGUAL_ROUTES.christmas.en,
+  },
+  {
+    isoDate: '2027-12-31',
+    name: "New Year's Day 2028 (observed)",
+    weekday: 'Friday',
+    formattedDate: 'December 31, 2027',
+    category: 'Federal',
+    rule: 'Observed: January 1, 2028 falls on a Saturday',
+    observedNote: 'Federal observed holiday for Saturday, January 1, 2028',
   },
 ];

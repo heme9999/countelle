@@ -2,7 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Countdown from '../../components/Countdown.astro';
 import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
-import { SITE_ORIGIN } from '../../lib/i18n';
+import { HOLIDAYS_2027_ROUTE, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
 
 const title = 'How Many Days Until Christmas?';
 const description =
@@ -40,11 +41,14 @@ const webAppSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name: 'Countelle Christmas Countdown',
-  url: `${SITE_ORIGIN}/christmas/`,
+  url: `${SITE_ORIGIN}${TRILINGUAL_ROUTES.christmas.en}`,
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'All',
+  publisher: PUBLISHER_ORGANIZATION,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 };
+
+const breadcrumbSchema = buildBreadcrumbSchema('en', 'Christmas', TRILINGUAL_ROUTES.christmas.en);
 
 const faqSchema = {
   '@context': 'https://schema.org',
@@ -64,13 +68,14 @@ const faqSchema = {
   description={description}
   locale="en"
   routeGroup="christmas"
-  jsonLd={[webAppSchema, faqSchema]}
+  ogImage="/og/og-christmas.png"
+  jsonLd={[webAppSchema, faqSchema, breadcrumbSchema]}
 >
   <h1>How Many Days Until Christmas?</h1>
   <p class="lead">
-    Christmas Day falls on <strong>December 25</strong> every year. Right now, there are{' '}
-    <strong><span data-live-days>—</span> days</strong> remaining until the next Christmas Day on{' '}
-    <strong><span data-live-next-date>December 25</span></strong>, tracked live in your local time zone below.
+    Christmas Day falls on <strong>December 25</strong> every year, arriving next on{' '}
+    <strong><span data-live-next-date>December 25</span></strong>. In your local time zone,{' '}
+    <strong data-live-days-remaining>there are — days remaining</strong>. Follow the live clock below.
   </p>
 
   <Countdown
@@ -104,10 +109,20 @@ const faqSchema = {
     on December 24 often brings adjusted afternoon hours for schools, offices, and transit schedules.
   </p>
 
+  <h3>Christmas Eve vs. Christmas Day</h3>
+  <p>
+    Many families begin celebrating on <strong>Christmas Eve (December 24)</strong>, which traditionally marks the
+    final day of Advent and features evening church services, candlelight vigils, and late family dinners.{' '}
+    <strong>Christmas Day (December 25)</strong> is the official federal and public holiday itself, when government
+    offices, banks, and schools close across the United States. Because this timer counts down to 12:00:00 AM on
+    December 25 in your local time zone, the clock reaches zero at the exact transition from Christmas Eve night
+    into Christmas morning.
+  </p>
+
   <h2>What Day of the Week Is Christmas?</h2>
   <p>
-    The next Christmas Day falls on a <strong><span data-live-next-weekday>—</span></strong>{' '}
-    (<span data-live-next-date>December 25</span>). Because December 25 stays fixed on the Gregorian calendar,
+    The next Christmas Day falls on a <strong><span data-live-next-weekday>—</span></strong>. Because
+    December 25 stays fixed on the Gregorian calendar,
     its weekday shifts forward by one day each ordinary year and by two days whenever a leap year adds February 29.
     For example, a 365-day year equals 52 weeks plus 1 extra day, while a 366-day leap year equals 52 weeks
     plus 2 extra days—which is why December 25 skips a weekday immediately following February 29.
@@ -142,8 +157,8 @@ const faqSchema = {
 
   <h2>How Many Weeks Until Christmas?</h2>
   <p>
-    Measured from today's local date, there are{' '}
-    <strong><span data-live-weeks>—</span></strong> left until the next Christmas Day. Because each week equals
+    Measured from today's local date, the remaining time until the next Christmas Day is{' '}
+    <strong><span data-live-weeks>—</span></strong>. Because each week equals
     seven calendar days, the weekly breakdown adjusts automatically every midnight as the countdown progresses.
   </p>
   <p>
@@ -159,8 +174,8 @@ const faqSchema = {
   />
 
   <div class="inline-links">
-    <a href="/">Countelle Home</a>
-    <a href="/holidays-2027/">2027 US Holidays Calendar</a>
-    <a href="/valentines-day/">Next Holiday: Valentine's Day Countdown</a>
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays Calendar</a>
+    <a href={TRILINGUAL_ROUTES.valentines.en}>Valentine's Day Countdown</a>
   </div>
 </BaseLayout>

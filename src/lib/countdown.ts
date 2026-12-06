@@ -105,9 +105,26 @@ export function resolveValentinesTarget(now: Date = new Date()): PlainDateParts 
   return resolveRollingDate(2, 14, now);
 }
 
+export type FeaturedHolidayKey = 'christmas' | 'valentines';
+
 /**
- * Resolves the next upcoming holiday from a sorted 2027 holiday list,
- * falling back to New Year's Day 2028 once past Dec 25, 2027.
+ * Picks whichever featured countdown (next Christmas or next Valentine's Day)
+ * comes first on or after today's local date. On Christmas Day itself this
+ * stays on Christmas; from Dec 26 it rolls to Valentine's Day.
+ */
+export function resolveFeaturedHoliday(
+  now: Date = new Date(),
+): { key: FeaturedHolidayKey; target: PlainDateParts } {
+  const christmas = resolveRollingDate(12, 25, now);
+  const valentines = resolveValentinesTarget(now);
+  return comparePlainDates(christmas, valentines) <= 0
+    ? { key: 'christmas', target: christmas }
+    : { key: 'valentines', target: valentines };
+}
+
+/**
+ * Resolves the next upcoming holiday from a sorted 2027 holiday list (through 2027-12-31),
+ * dynamically rolling to the next January 1 once all 2027 dates have passed.
  */
 export function resolveNextHoliday2027(
   holidays: readonly SimpleHolidayRef[],
@@ -125,9 +142,10 @@ export function resolveNextHoliday2027(
       return { name: h.name, target, href: h.href };
     }
   }
+  const nextNewYear = resolveRollingDate(1, 1, now);
   return {
-    name: "New Year's Day 2028",
-    target: { year: 2028, month: 1, day: 1 },
+    name: `New Year's Day ${nextNewYear.year}`,
+    target: nextNewYear,
   };
 }
 

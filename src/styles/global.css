@@ -215,6 +215,46 @@ body {
   box-shadow: var(--shadow-sm);
 }
 
+/* Compact two-row header on phones: brand + language switcher on one row,
+   primary nav as a single horizontally scrollable row (was 3 rows / ~183px). */
+@media (max-width: 640px) {
+  .header-inner {
+    gap: 0.4rem 0.75rem;
+    min-block-size: 0;
+    padding-block: 0.45rem 0.35rem;
+  }
+
+  .header-controls {
+    display: contents;
+  }
+
+  .lang-switcher {
+    order: 1;
+  }
+
+  .site-nav {
+    order: 2;
+    flex: 1 0 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 0.25rem;
+    margin-inline: -0.65rem;
+    padding-inline: 0.65rem;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .site-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .site-nav a {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 0.3rem 0.6rem;
+  }
+}
+
 /* Main */
 main {
   flex: 1 0 auto;
@@ -506,6 +546,14 @@ tbody th {
 
   thead {
     display: none;
+  }
+
+  caption {
+    display: block;
+  }
+
+  tbody th {
+    text-align: start;
   }
 
   tr {

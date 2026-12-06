@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import {
+  HOLIDAYS_2027_ROUTE,
   LOCALE_COPY,
   TRILINGUAL_ROUTES,
   SITE_ORIGIN,
@@ -16,6 +17,10 @@ interface Props {
   routeGroup?: RouteGroup;
   noindex?: boolean;
   jsonLd?: Record<string, unknown>[];
+  /** Site-relative path to a 1200×630 social preview image. */
+  ogImage?: string;
+  /** Optional localized alt text override for og:image. */
+  ogImageAlt?: string;
 }
 
 const {
@@ -25,18 +30,23 @@ const {
   routeGroup = 'none',
   noindex = false,
   jsonLd = [],
+  ogImage = '/og/og-default.png',
+  ogImageAlt,
 } = Astro.props;
 
 const copy = LOCALE_COPY[locale];
+const resolvedOgImageAlt = ogImageAlt ?? copy.ogImageAlt;
+const currentYear = new Date().getUTCFullYear();
 const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE_ORIGIN).href;
 const hreflangLinks = getHreflangLinks(routeGroup);
+const ogImageUrl = new URL(ogImage, Astro.site ?? SITE_ORIGIN).href;
 const currentPath = Astro.url.pathname;
 
 const navLinks = [
   { href: TRILINGUAL_ROUTES.home[locale], label: copy.homeLabel },
   { href: TRILINGUAL_ROUTES.valentines[locale], label: copy.valentinesLabel },
   { href: TRILINGUAL_ROUTES.christmas[locale], label: copy.christmasLabel },
-  ...(locale === 'en' ? [{ href: '/holidays-2027/', label: copy.holidays2027Label }] : []),
+  ...(locale === 'en' ? [{ href: HOLIDAYS_2027_ROUTE, label: copy.holidays2027Label }] : []),
 ];
 
 const switchTargets: { code: Locale; label: string; href: string }[] =
@@ -47,9 +57,9 @@ const switchTargets: { code: Locale; label: string; href: string }[] =
         { code: 'es', label: 'ES', href: TRILINGUAL_ROUTES[routeGroup].es },
       ]
     : [
-        { code: 'en', label: 'EN', href: '/' },
-        { code: 'fr', label: 'FR', href: '/fr/' },
-        { code: 'es', label: 'ES', href: '/es/' },
+        { code: 'en', label: 'EN', href: TRILINGUAL_ROUTES.home.en },
+        { code: 'fr', label: 'FR', href: TRILINGUAL_ROUTES.home.fr },
+        { code: 'es', label: 'ES', href: TRILINGUAL_ROUTES.home.es },
       ];
 ---
 <!doctype html>
@@ -59,21 +69,30 @@ const switchTargets: { code: Locale; label: string; href: string }[] =
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#be123c" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#be123c" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1120" />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
-    <link rel="canonical" href={canonical} />
+    {!noindex && <link rel="canonical" href={canonical} />}
     {hreflangLinks.map((alt) => (
       <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
     ))}
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Countelle" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
-    <meta name="twitter:card" content="summary" />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={resolvedOgImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
     {jsonLd.map((schema) => (
       <script type="application/ld+json" set:html={JSON.stringify(schema)} />
     ))}
@@ -97,7 +116,7 @@ const switchTargets: { code: Locale; label: string; href: string }[] =
               </a>
             ))}
           </nav>
-          <div class="lang-switcher" role="navigation" aria-label={copy.langSwitcherLabel}>
+          <nav class="lang-switcher" aria-label={copy.langSwitcherLabel}>
             {switchTargets.map((lang) => (
               <a
                 href={lang.href}
@@ -107,7 +126,7 @@ const switchTargets: { code: Locale; label: string; href: string }[] =
                 {lang.label}
               </a>
             ))}
-          </div>
+          </nav>
         </div>
       </div>
     </header>
@@ -117,15 +136,21 @@ const switchTargets: { code: Locale; label: string; href: string }[] =
     <footer class="site-footer">
       <div class="shell footer-inner">
         <div>
-          <span>© {new Date().getUTCFullYear()} {copy.copyright}. </span>
+          <span>© <span data-copyright-year>{currentYear}</span> {copy.copyright}. </span>
           <span>{copy.privacyNote}</span>
         </div>
         <div class="footer-links">
           <a href={TRILINGUAL_ROUTES.valentines[locale]}>{copy.valentinesLabel}</a>
           <a href={TRILINGUAL_ROUTES.christmas[locale]}>{copy.christmasLabel}</a>
-          <a href="/holidays-2027/">{copy.holidays2027Label}</a>
+          <a href={HOLIDAYS_2027_ROUTE}>{copy.holidays2027Label}</a>
         </div>
       </div>
     </footer>
+    <script>
+      const year = String(new Date().getFullYear());
+      document.querySelectorAll<HTMLElement>('[data-copyright-year]').forEach((el) => {
+        if (el.textContent !== year) el.textContent = year;
+      });
+    </script>
   </body>
 </html>

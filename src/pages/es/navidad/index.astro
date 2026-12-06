@@ -2,7 +2,8 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Countdown from '../../../components/Countdown.astro';
 import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
-import { SITE_ORIGIN } from '../../../lib/i18n';
+import { HOLIDAYS_2027_ROUTE, LOCALE_COPY, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
 
 const title = '¿Cuántos días faltan para Navidad?';
 const description =
@@ -40,11 +41,14 @@ const webAppSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name: 'Countelle — Cuenta regresiva para Navidad',
-  url: `${SITE_ORIGIN}/es/navidad/`,
+  url: `${SITE_ORIGIN}${TRILINGUAL_ROUTES.christmas.es}`,
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'All',
+  publisher: PUBLISHER_ORGANIZATION,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 };
+
+const breadcrumbSchema = buildBreadcrumbSchema('es', 'Navidad', TRILINGUAL_ROUTES.christmas.es);
 
 const faqSchema = {
   '@context': 'https://schema.org',
@@ -64,13 +68,14 @@ const faqSchema = {
   description={description}
   locale="es"
   routeGroup="christmas"
-  jsonLd={[webAppSchema, faqSchema]}
+  ogImage="/og/og-christmas.png"
+  jsonLd={[webAppSchema, faqSchema, breadcrumbSchema]}
 >
   <h1>¿Cuántos días faltan para Navidad?</h1>
   <p class="lead">
-    La Navidad se celebra cada año el <strong>25 de diciembre</strong>. En este momento faltan{' '}
-    <strong><span data-live-days>—</span> días</strong> para la próxima Navidad, el{' '}
-    <strong><span data-live-next-date>25 de diciembre</span></strong>, con actualización al segundo aquí abajo.
+    La Navidad se celebra cada año el <strong>25 de diciembre</strong>, y la próxima llegará el{' '}
+    <strong><span data-live-next-date>25 de diciembre</span></strong>. Según tu zona horaria local,{' '}
+    <strong data-live-days-remaining>faltan — días</strong>. Sigue la cuenta regresiva al segundo aquí abajo.
   </p>
 
   <Countdown
@@ -105,8 +110,8 @@ const faqSchema = {
 
   <h2>¿Qué día de la semana cae Navidad?</h2>
   <p>
-    La próxima Navidad caerá en <strong><span data-live-next-weekday>—</span></strong>{' '}
-    (<span data-live-next-date>25 de diciembre</span>). Como el 25 de diciembre es una fecha fija en el calendario
+    La próxima Navidad caerá en <strong><span data-live-next-weekday>—</span></strong>. Como el 25 de
+    diciembre es una fecha fija en el calendario
     gregoriano, el día de la semana avanza un lugar en años de 365 días y dos lugares tras cada año bisiesto. Esto
     ocurre porque un año común equivale a 52 semanas más 1 día adicional, mientras que un año bisiesto suma 52
     semanas y 2 días adicionales después del 29 de febrero.
@@ -141,8 +146,8 @@ const faqSchema = {
 
   <h2>¿Cuántas semanas faltan para Navidad?</h2>
   <p>
-    Contando desde la fecha de hoy en tu dispositivo, faltan{' '}
-    <strong><span data-live-weeks>—</span></strong> para el próximo día de Navidad. Este valor se recalcula cada
+    Contando desde la fecha de hoy en tu dispositivo, el tiempo restante para el próximo día de Navidad es de{' '}
+    <strong><span data-live-weeks>—</span></strong>. Este valor se recalcula cada
     medianoche dividiendo entre siete el número exacto de días restantes.
   </p>
   <p>
@@ -158,8 +163,8 @@ const faqSchema = {
   />
 
   <div class="inline-links">
-    <a href="/es/">Inicio Countelle (ES)</a>
-    <a href="/es/dia-de-san-valentin/">Próxima fecha: Día de San Valentín</a>
-    <a href="/holidays-2027/">2027 US Holidays (EN)</a>
+    <a href={TRILINGUAL_ROUTES.home.es}>Inicio Countelle (ES)</a>
+    <a href={TRILINGUAL_ROUTES.valentines.es}>Cuenta regresiva del Día de San Valentín</a>
+    <a href={HOLIDAYS_2027_ROUTE}>{LOCALE_COPY.es.holidays2027Label}</a>
   </div>
 </BaseLayout>

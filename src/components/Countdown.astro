@@ -1,16 +1,37 @@
 ---
 import { LOCALE_COPY, type Locale } from '../lib/i18n';
+import { formatPlainDate, resolveFeaturedHoliday } from '../lib/countdown';
 
 interface Props {
-  mode: 'valentines' | 'christmas' | 'holidays2027';
+  /** 'next' features whichever of Christmas / Valentine's Day comes first (home pages). */
+  mode: 'valentines' | 'christmas' | 'holidays2027' | 'next';
   locale?: Locale;
-  badgeLabel: string;
+  /** Ignored for mode 'next', which builds its own localized badge. */
+  badgeLabel?: string;
   initialTargetText?: string;
+  /** Only the primary countdown on a page updates document-wide [data-live-*] placeholders. */
+  primary?: boolean;
 }
 
-const { mode, locale = 'en', badgeLabel, initialTargetText = '' } = Astro.props;
+const { mode, locale = 'en', primary = true } = Astro.props;
 const copy = LOCALE_COPY[locale];
-const theme = mode === 'christmas' ? 'christmas' : mode === 'valentines' ? 'valentines' : 'holidays';
+
+// Build-time snapshot for mode 'next'; the client script re-resolves it on load,
+// so a stale build (e.g. after Dec 25) corrects itself in the browser.
+const featured = mode === 'next' ? resolveFeaturedHoliday() : null;
+const badgeLabel = featured
+  ? `${copy.featured.badgePrefix} · ${copy.featured[featured.key].badge}`
+  : (Astro.props.badgeLabel ?? '');
+const initialTargetText = featured
+  ? formatPlainDate(featured.target, locale)
+  : (Astro.props.initialTargetText ?? '');
+const theme = featured
+  ? featured.key
+  : mode === 'christmas'
+    ? 'christmas'
+    : mode === 'valentines'
+      ? 'valentines'
+      : 'holidays';
 ---
 <section
   class="countdown-card"
@@ -18,6 +39,7 @@ const theme = mode === 'christmas' ? 'christmas' : mode === 'valentines' ? 'vale
   data-mode={mode}
   data-locale={locale}
   data-theme={theme}
+  data-primary={primary ? 'true' : 'false'}
   aria-label={badgeLabel}
 >
   <div class="countdown-meta">
@@ -52,33 +74,48 @@ const theme = mode === 'christmas' ? 'christmas' : mode === 'valentines' ? 'vale
     computeCountdown,
     formatPlainDate,
     getUpcomingFixedHolidayYears,
+    resolveFeaturedHoliday,
     resolveNextHoliday2027,
     resolveRollingDate,
     resolveValentinesTarget,
+    type FeaturedHolidayKey,
   } from '../lib/countdown';
-  import { LOCALE_COPY, type Locale } from '../lib/i18n';
+  import { LOCALE_COPY, TRILINGUAL_ROUTES, type Locale } from '../lib/i18n';
   import { HOLIDAYS_2027 } from '../data/holidays2027';
 
   function pad2(n: number): string {
     return String(n).padStart(2, '0');
   }
 
+  // Only touch the DOM when the text actually changes, so aria-live regions are
+  // not re-announced every second and static tables are not rebuilt every tick.
+  function setText(el: Element | null, text: string) {
+    if (el && el.textContent !== text) el.textContent = text;
+  }
+
   function updatePage(now: Date) {
-    const roots = document.querySelectorAll<HTMLElement>('[data-countdown-root]');
+    const roots = Array.from(document.querySelectorAll<HTMLElement>('[data-countdown-root]'));
+    const primaryRoot = roots.find((r) => r.dataset.primary === 'true') ?? null;
     roots.forEach((root) => {
-      const mode = (root.dataset.mode ?? 'valentines') as 'valentines' | 'christmas' | 'holidays2027';
+      const mode = (root.dataset.mode ?? 'valentines') as 'valentines' | 'christmas' | 'holidays2027' | 'next';
       const locale = (root.dataset.locale ?? 'en') as Locale;
       const copy = LOCALE_COPY[locale] ?? LOCALE_COPY.en;
 
       let target = resolveValentinesTarget(now);
       let holidayLabel: string | null = null;
+      let featuredKey: FeaturedHolidayKey | null = null;
 
-      if (mode === 'christmas') {
+      if (mode === 'next') {
+        const next = resolveFeaturedHoliday(now);
+        target = next.target;
+        featuredKey = next.key;
+        holidayLabel = `${copy.featured.badgePrefix} · ${copy.featured[next.key].badge}`;
+      } else if (mode === 'christmas') {
         target = resolveRollingDate(12, 25, now);
       } else if (mode === 'holidays2027') {
         const next = resolveNextHoliday2027(HOLIDAYS_2027, now);
         target = next.target;
-        holidayLabel = next.name;
+        holidayLabel = `${copy.featured.badgePrefix} · ${next.name}`;
       }
 
       const snap = computeCountdown(target, now);
@@ -92,57 +129,76 @@ const theme = mode === 'christmas' ? 'christmas' : mode === 'valentines' ? 'vale
       const summaryEl = root.querySelector('[data-countdown-summary]');
       const badgeEl = root.querySelector('[data-countdown-badge]');
 
-      if (daysEl) daysEl.textContent = String(snap.days);
-      if (hoursEl) hoursEl.textContent = pad2(snap.hours);
-      if (minsEl) minsEl.textContent = pad2(snap.minutes);
-      if (secsEl) secsEl.textContent = pad2(snap.seconds);
-      if (targetDateEl) targetDateEl.textContent = formattedTarget;
-      if (badgeEl && holidayLabel) badgeEl.textContent = holidayLabel;
+      setText(daysEl, String(snap.days));
+      setText(hoursEl, pad2(snap.hours));
+      setText(minsEl, pad2(snap.minutes));
+      setText(secsEl, pad2(snap.seconds));
+      setText(targetDateEl, formattedTarget);
+      if (holidayLabel) {
+        setText(badgeEl, holidayLabel);
+        if (root.getAttribute('aria-label') !== holidayLabel) root.setAttribute('aria-label', holidayLabel);
+      }
+      setText(
+        summaryEl,
+        snap.isToday
+          ? copy.todayLine(formattedTarget)
+          : copy.summaryLine(snap.calendarDays, formattedTarget),
+      );
 
-      const dayWord = snap.calendarDays === 1 ? copy.oneDayLeftSuffix : copy.daysLeftSuffix;
-      if (summaryEl) {
-        summaryEl.textContent = snap.isToday
-          ? `${copy.todayPrefix} ${formattedTarget}!`
-          : `${snap.calendarDays} ${dayWord} — ${formattedTarget}`;
+      if (featuredKey && root.dataset.theme !== featuredKey) {
+        root.dataset.theme = featuredKey;
       }
 
-      // Sync page-level dynamic placeholders on the same page
-      document.querySelectorAll<HTMLElement>('[data-live-days]').forEach((el) => {
-        el.textContent = String(snap.calendarDays);
-      });
-      document.querySelectorAll<HTMLElement>('[data-live-weeks]').forEach((el) => {
-        el.textContent = copy.weeksLabel(
-          snap.wholeWeeks,
-          snap.remainingDaysAfterWeeks,
-          snap.decimalWeeks,
-        );
-      });
-      document.querySelectorAll<HTMLElement>('[data-live-next-date]').forEach((el) => {
-        el.textContent = formattedTarget;
-      });
-      document.querySelectorAll<HTMLElement>('[data-live-next-year]').forEach((el) => {
-        el.textContent = String(target.year);
-      });
-      document.querySelectorAll<HTMLElement>('[data-live-next-weekday]').forEach((el) => {
-        const utc = new Date(Date.UTC(target.year, target.month - 1, target.day, 12, 0, 0));
-        el.textContent = new Intl.DateTimeFormat(copy.intlLocale, {
-          weekday: 'long',
-          timeZone: 'UTC',
-        }).format(utc);
-      });
+      if (root === primaryRoot) {
+        if (featuredKey) {
+          const featuredName = copy.featured[featuredKey].inline;
+          const featuredHref = TRILINGUAL_ROUTES[featuredKey][locale];
+          document.querySelectorAll<HTMLElement>('[data-next-name]').forEach((el) => setText(el, featuredName));
+          document.querySelectorAll<HTMLAnchorElement>('a[data-next-link]').forEach((el) => {
+            if (el.getAttribute('href') !== featuredHref) el.setAttribute('href', featuredHref);
+          });
+        }
 
-      const tableBody = document.querySelector<HTMLElement>('[data-upcoming-christmas-table]');
-      if (tableBody && mode === 'christmas') {
-        const rows = getUpcomingFixedHolidayYears(12, 25, 5, locale, now);
-        const colYear = tableBody.dataset.colYear ?? 'Year';
-        const colDate = tableBody.dataset.colDate ?? 'Date';
-        const colDay = tableBody.dataset.colDay ?? 'Day of week';
-        tableBody.innerHTML = rows
-          .map(
-            (r) =>
-              `<tr><th scope="row" data-label="${colYear}">${r.year}</th><td data-label="${colDate}">${r.formattedDate}</td><td data-label="${colDay}">${r.weekday}</td></tr>`,
-          )
-          .join('');
+        // Sync page-level dynamic placeholders on the same page
+        document.querySelectorAll<HTMLElement>('[data-live-days]').forEach((el) => {
+          setText(el, String(snap.calendarDays));
+        });
+        document.querySelectorAll<HTMLElement>('[data-live-days-away]').forEach((el) => {
+          setText(el, copy.daysAwayLabel(snap.calendarDays));
+        });
+        document.querySelectorAll<HTMLElement>('[data-live-days-remaining]').forEach((el) => {
+          setText(el, copy.daysRemainingLabel(snap.calendarDays));
+        });
+        document.querySelectorAll<HTMLElement>('[data-live-weeks]').forEach((el) => {
+          setText(el, copy.weeksLabel(snap.wholeWeeks, snap.remainingDaysAfterWeeks, snap.decimalWeeks));
+        });
+        document.querySelectorAll<HTMLElement>('[data-live-next-date]').forEach((el) => {
+          setText(el, formattedTarget);
+        });
+        document.querySelectorAll<HTMLElement>('[data-live-next-year]').forEach((el) => {
+          setText(el, String(target.year));
+        });
+        const weekday = new Intl.DateTimeFormat(copy.intlLocale, { weekday: 'long', timeZone: 'UTC' }).format(
+          new Date(Date.UTC(target.year, target.month - 1, target.day, 12, 0, 0)),
+        );
+        document.querySelectorAll<HTMLElement>('[data-live-next-weekday]').forEach((el) => {
+          setText(el, weekday);
+        });
+
+        const tableBody = document.querySelector<HTMLElement>('[data-upcoming-christmas-table]');
+        if (tableBody && mode === 'christmas' && tableBody.dataset.renderedFrom !== String(target.year)) {
+          tableBody.dataset.renderedFrom = String(target.year);
+          const rows = getUpcomingFixedHolidayYears(12, 25, 5, locale, now);
+          const colYear = tableBody.dataset.colYear ?? 'Year';
+          const colDate = tableBody.dataset.colDate ?? 'Date';
+          const colDay = tableBody.dataset.colDay ?? 'Day of week';
+          tableBody.innerHTML = rows
+            .map(
+              (r) =>
+                `<tr><th scope="row" data-label="${colYear}">${r.year}</th><td data-label="${colDate}">${r.formattedDate}</td><td data-label="${colDay}">${r.weekday}</td></tr>`,
+            )
+            .join('');
+        }
       }
     });
   }
