@@ -67,7 +67,7 @@ const formattedInitialTarget = formatPlainDate(initialTarget, locale);
 const badgeLabel = featured
   ? `${copy.featured.badgePrefix} · ${copy.featured[featured.key].badge}`
   : (Astro.props.badgeLabel ??
-    (next2027 ? `${copy.featured.badgePrefix} · ${next2027.name}` : ''));
+    (next2027 ? `Next 2027 holiday · ${next2027.name}` : ''));
 
 const initialTargetText = featured
   ? formattedInitialTarget
@@ -188,7 +188,7 @@ const theme = featured
       } else if (mode === 'holidays2027') {
         const next = resolveNextHoliday2027(HOLIDAYS_2027, now);
         target = next.target;
-        holidayLabel = `${copy.featured.badgePrefix} · ${next.name}`;
+        holidayLabel = `Next 2027 holiday · ${next.name}`;
       }
 
       const snap = computeCountdown(target, now);

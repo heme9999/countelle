@@ -4,20 +4,20 @@ import Countdown from '../../components/Countdown.astro';
 import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
 import { HOLIDAYS_2027 } from '../../data/holidays2027';
 import { formatPlainDate, getBuildReferenceDate, resolveNextHoliday2027 } from '../../lib/countdown';
-import { HOLIDAYS_2027_ROUTE, LOCALE_COPY, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../lib/i18n';
+import { HOLIDAYS_2027_ROUTE, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../lib/i18n';
 import {
   PUBLISHER_ORGANIZATION,
   buildBreadcrumbSchema,
   buildHolidayItemListSchema,
 } from '../../lib/schema';
 
-const title = '2027 US Holidays Calendar and Countdowns | Countelle';
+const title = '2027 Holidays Calendar and Countdowns | Countelle';
 const description =
-  'Verified dates and weekdays for major 2027 US federal and cultural holidays, with a live countdown to the next upcoming holiday.';
+  'Verified dates and weekdays for major 2027 US federal and cultural holidays, with a live countdown to the next upcoming 2027 holiday.';
 
 const buildNow = getBuildReferenceDate();
 const initialNextHoliday = resolveNextHoliday2027(HOLIDAYS_2027, buildNow);
-const initialBadgeLabel = `${LOCALE_COPY.en.featured.badgePrefix} · ${initialNextHoliday.name}`;
+const initialBadgeLabel = `Next 2027 holiday · ${initialNextHoliday.name}`;
 const initialTargetText = formatPlainDate(initialNextHoliday.target, 'en');
 
 const faqs: FaqItem[] = [
@@ -91,7 +91,7 @@ const itemListSchema = buildHolidayItemListSchema(
   <h1>2027 US Holidays</h1>
   <p class="lead">
     Every date and weekday on this 2027 US holiday calendar is verified against federal calendar rules.
-    The live timer below tracks the next upcoming holiday on your local clock.
+    The live timer below tracks the next upcoming 2027 holiday on your local clock.
   </p>
 
   <Countdown
