@@ -2,10 +2,14 @@
 import '../styles/global.css';
 import {
   ABOUT_ROUTE,
+  CONTACT_ROUTE,
+  DISCLAIMER_ROUTE,
+  EN_ONLY_ROUTES,
   HOLIDAYS_2027_ROUTE,
   LOCALE_COPY,
   PRIVACY_ROUTE,
   SITE_ORIGIN,
+  TERMS_ROUTE,
   TRILINGUAL_ROUTES,
   getHreflangLinks,
   type Locale,
@@ -45,8 +49,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE_ORIGIN).href;
 const hreflangLinks = getHreflangLinks(routeGroup);
 const ogImageUrl = new URL(ogImage, Astro.site ?? SITE_ORIGIN).href;
 const currentPath = Astro.url.pathname;
-const isSingleLangPage =
-  routeGroup === 'holidays2027' || routeGroup === 'about' || routeGroup === 'privacy';
+const isSingleLangPage = routeGroup in EN_ONLY_ROUTES;
 const showLangSwitcher = !(hideLangSwitcher ?? isSingleLangPage);
 
 const navLinks = [
@@ -57,7 +60,10 @@ const navLinks = [
 ];
 
 const switchTargets: { code: Locale; label: string; href: string }[] =
-  routeGroup === 'home' || routeGroup === 'valentines' || routeGroup === 'christmas'
+  routeGroup === 'home' ||
+  routeGroup === 'valentines' ||
+  routeGroup === 'christmas' ||
+  routeGroup === 'newYear'
     ? [
         { code: 'en', label: 'EN', href: TRILINGUAL_ROUTES[routeGroup].en },
         { code: 'fr', label: 'FR', href: TRILINGUAL_ROUTES[routeGroup].fr },
@@ -182,7 +188,10 @@ const switchTargets: { code: Locale; label: string; href: string }[] =
           <a href={TRILINGUAL_ROUTES.valentines[locale]}>{copy.valentinesLabel}</a>
           <a href={HOLIDAYS_2027_ROUTE}>{copy.holidays2027Label}</a>
           <a href={ABOUT_ROUTE}>{copy.aboutLabel}</a>
+          <a href={CONTACT_ROUTE}>{copy.contactLabel}</a>
           <a href={PRIVACY_ROUTE}>{copy.privacyLabel}</a>
+          <a href={TERMS_ROUTE}>{copy.termsLabel}</a>
+          <a href={DISCLAIMER_ROUTE}>{copy.disclaimerLabel}</a>
         </div>
       </div>
     </footer>

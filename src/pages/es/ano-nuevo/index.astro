@@ -1,0 +1,213 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Countdown from '../../../components/Countdown.astro';
+import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
+import {
+  computeCountdown,
+  formatPlainDate,
+  getBuildReferenceDate,
+  getUpcomingFixedHolidayYears,
+  getWeekdayName,
+  resolveRollingDate,
+} from '../../../lib/countdown';
+import { HOLIDAYS_2027_ROUTE, LOCALE_COPY, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
+
+const buildNow = getBuildReferenceDate();
+const target = resolveRollingDate(1, 1, buildNow);
+const snap = computeCountdown(target, buildNow);
+const nextDateText = formatPlainDate(target, 'es');
+const nextWeekday = getWeekdayName(target, 'es');
+const daysRemainingText = LOCALE_COPY.es.daysRemainingLabel(snap.calendarDays);
+const weeksText = LOCALE_COPY.es.weeksLabel(
+  snap.wholeWeeks,
+  snap.remainingDaysAfterWeeks,
+  snap.decimalWeeks,
+);
+const upcomingYears = getUpcomingFixedHolidayYears(1, 1, 5, 'es', buildNow);
+
+const title = '¿Cuántos días faltan para Año Nuevo?';
+const description =
+  'Cuenta regresiva en vivo para Año Nuevo (1 de enero). Consulta los días, horas, minutos, segundos restantes y la tabla de los próximos cinco años.';
+
+const faqs: FaqItem[] = [
+  {
+    question: '¿Cuándo es Año Nuevo?',
+    answer:
+      'El Día de Año Nuevo se celebra todos los años el 1 de enero en el calendario gregoriano, justo después de Nochevieja el 31 de diciembre.',
+  },
+  {
+    question: '¿Cuántos días faltan para Año Nuevo?',
+    answer:
+      'El reloj en la parte superior calcula en tiempo real los días, horas, minutos y segundos exactos que faltan hasta la medianoche del próximo 1 de enero en tu zona horaria local.',
+  },
+  {
+    question: '¿Qué día de la semana cae el 1 de enero de 2027?',
+    answer:
+      'El Año Nuevo de 2027 cae en viernes 1 de enero de 2027, formando un fin de semana largo de tres días.',
+  },
+  {
+    question: '¿Es festivo oficial el 1 de enero?',
+    answer:
+      'Sí. El 1 de enero es día festivo oficial en España, México, Argentina, Colombia, Estados Unidos y la mayor parte del mundo.',
+  },
+  {
+    question: '¿Cuántas semanas faltan para Año Nuevo?',
+    answer:
+      'Dividiendo los días naturales restantes entre siete obtienes el número exacto de semanas, dato que se actualiza cada medianoche en la sección superior.',
+  },
+  {
+    question: '¿La cuenta regresiva cambia de año automáticamente?',
+    answer:
+      'Sí. En cuanto pasa el 1 de enero, el reloj avanza de forma automática el 2 de enero para contar hasta el 1 de enero del año siguiente.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Countelle — Cuenta regresiva para Año Nuevo',
+  url: `${SITE_ORIGIN}${TRILINGUAL_ROUTES.newYear.es}`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'All',
+  publisher: PUBLISHER_ORGANIZATION,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema('es', 'Año Nuevo', TRILINGUAL_ROUTES.newYear.es);
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="es"
+  routeGroup="newYear"
+  jsonLd={[webAppSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>¿Cuántos días faltan para Año Nuevo?</h1>
+  <p class="lead">
+    El Día de Año Nuevo se celebra cada año el <strong>1 de enero</strong>, y llegará próximamente
+    el <strong><span data-live-next-date>{nextDateText}</span></strong>. En tu zona horaria local{' '}
+    <strong data-live-days-remaining>{daysRemainingText}</strong>. Sigue el reloj en directo abajo.
+  </p>
+
+  <Countdown
+    mode="new-year"
+    locale="es"
+    badgeLabel="Cuenta regresiva de Año Nuevo"
+    initialTargetText={nextDateText}
+  />
+
+  <h2>Cuenta regresiva de Año Nuevo y medianoche local</h2>
+  <p>
+    Este reloj continuo mide el tiempo exacto que separa la hora actual de tu dispositivo de las
+    00:00 del próximo 1 de enero. A diferencia de los contadores estáticos que quedan desfasados
+    según el país desde el que se consulten, el cálculo se ejecuta directamente en tu navegador
+    tomando tu propia medianoche local.
+  </p>
+  <p>
+    La llegada del nuevo año avanza de este a oeste a lo largo de 24 husos horarios principales: las
+    islas del Pacífico y Oceanía reciben el 1 de enero varias horas antes que Europa o América. Por
+    eso la cuenta aquí mostrada refleja exactamente cuándo cambian las campanadas en tu ciudad, y
+    el 2 de enero pasa automáticamente al año siguiente.
+  </p>
+
+  <h2>Por qué el Año Nuevo se celebra el 1 de enero</h2>
+  <p>
+    El 1 de enero marca el inicio del año civil desde la reforma del calendario juliano en el año 45
+    a. C., cuando enero recibió su nombre de Jano, deidad romana de los comienzos y las puertas. Con
+    la entrada en vigor del calendario gregoriano en 1582 en España y el mundo hispano, el 1 de enero
+    quedó consolidado definitivamente como el primer día del año oficial.
+  </p>
+  <p>
+    En la actualidad es festivo nacional en prácticamente todos los países que siguen el calendario
+    gregoriano: bancos, oficinas públicas, correos y centros educativos permanecen cerrados durante
+    toda la jornada.
+  </p>
+
+  <h3>Nochevieja vs. Día de Año Nuevo</h3>
+  <p>
+    La <strong>Nochevieja (31 de diciembre)</strong> es la última jornada del año que termina y
+    suele mantener actividad laboral ordinaria durante la mañana, con horarios reducidos por la
+    tarde. El <strong>Día de Año Nuevo (1 de enero)</strong> comienza justo a las 00:00 y es el
+    festivo oficial. Este reloj llega a cero en el instante exacto en que termina el 31 de
+    diciembre.
+  </p>
+
+  <h2>¿Qué día de la semana cae Año Nuevo?</h2>
+  <p>
+    El próximo 1 de enero caerá en <strong><span data-live-next-weekday>{nextWeekday}</span></strong>.
+    Al ser una fecha fija en el calendario gregoriano, su día de la semana avanza un lugar tras
+    cada año común de 365 días y dos lugares después de un año bisiesto de 366 días. Como el 29 de
+    febrero llega en febrero, el año bisiesto 2028 provoca un salto de dos días en el 1 de enero de{' '}
+    <em>2029</em>, no en 2028.
+  </p>
+
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="newyear-es-years-caption">
+    <table>
+      <caption id="newyear-es-years-caption">Próximas fechas de Año Nuevo (1 de enero)</caption>
+      <thead>
+        <tr>
+          <th scope="col">Año</th>
+          <th scope="col">Fecha</th>
+          <th scope="col">Día de la semana</th>
+          <th scope="col">Nota</th>
+        </tr>
+      </thead>
+      <tbody
+        data-upcoming-holiday-table
+        data-rendered-from={String(target.year)}
+        data-col-year="Año"
+        data-col-date="Fecha"
+        data-col-day="Día de la semana"
+        data-col-note="Nota"
+      >
+        {upcomingYears.map((row) => (
+          <tr>
+            <th scope="row" data-label="Año">{row.year}</th>
+            <td data-label="Fecha">{row.formattedDate}</td>
+            <td data-label="Día de la semana">{row.weekday}</td>
+            <td data-label="Nota">{row.note}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>¿Cuántas semanas faltan para Año Nuevo?</h2>
+  <p>
+    Contando desde la fecha actual de tu dispositivo, faltan{' '}
+    <strong><span data-live-weeks>{weeksText}</span></strong> para el próximo 1 de enero. Cada
+    semana equivale a siete días naturales completos y el dato se actualiza automáticamente cada
+    medianoche.
+  </p>
+  <p>
+    Ver el tiempo restante en semanas resulta útil para planificar vacaciones de invierno, cierres
+    contables de fin de año y viajes de regreso en enero.
+  </p>
+
+  <FaqAccordion
+    headingId="faq-heading"
+    headingText="Preguntas frecuentes"
+    items={faqs}
+  />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.es}>Inicio Countelle (ES)</a>
+    <a href={TRILINGUAL_ROUTES.christmas.es}>Cuenta regresiva de Navidad</a>
+    <a href={TRILINGUAL_ROUTES.valentines.es}>Día de San Valentín 2027</a>
+    <a href={HOLIDAYS_2027_ROUTE}>{LOCALE_COPY.es.holidays2027Label}</a>
+  </div>
+</BaseLayout>

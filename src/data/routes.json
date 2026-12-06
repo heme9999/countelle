@@ -3,7 +3,15 @@
   "enOnlyRoutes": {
     "holidays2027": "/holidays-2027/",
     "about": "/about/",
-    "privacy": "/privacy/"
+    "contact": "/contact/",
+    "privacy": "/privacy/",
+    "terms": "/terms/",
+    "disclaimer": "/disclaimer/",
+    "easter": "/easter/",
+    "mothersDay": "/mothers-day/",
+    "thanksgiving": "/thanksgiving/",
+    "federalObserved": "/federal-holidays-observed-rules/",
+    "howCountdownsWork": "/how-holiday-countdowns-work/"
   },
   "trilingualRoutes": {
     "home": {
@@ -20,20 +28,36 @@
       "en": "/christmas/",
       "fr": "/fr/noel/",
       "es": "/es/navidad/"
+    },
+    "newYear": {
+      "en": "/new-years-day/",
+      "fr": "/fr/jour-de-lan/",
+      "es": "/es/ano-nuevo/"
     }
   },
   "sitemapPaths": [
     "/",
     "/holidays-2027/",
     "/about/",
+    "/contact/",
     "/privacy/",
+    "/terms/",
+    "/disclaimer/",
     "/valentines-day/",
     "/christmas/",
+    "/new-years-day/",
+    "/easter/",
+    "/mothers-day/",
+    "/thanksgiving/",
+    "/federal-holidays-observed-rules/",
+    "/how-holiday-countdowns-work/",
     "/fr/",
     "/fr/saint-valentin/",
     "/fr/noel/",
+    "/fr/jour-de-lan/",
     "/es/",
     "/es/dia-de-san-valentin/",
-    "/es/navidad/"
+    "/es/navidad/",
+    "/es/ano-nuevo/"
   ]
 }

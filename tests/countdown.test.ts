@@ -1,23 +1,35 @@
 import { describe, expect, it } from 'vitest';
 import {
   computeCountdown,
+  computeGregorianEaster,
+  computeNthWeekdayOfMonth,
   formatPlainDate,
   getBuildReferenceDate,
   getUpcomingFixedHolidayYears,
   getWeekdayName,
+  resolveEasterTarget,
   resolveFeaturedHoliday,
   resolveNextHoliday2027,
+  resolveNthWeekdayTarget,
   resolveRollingDate,
   resolveValentinesTarget,
 } from '../src/lib/countdown';
 import { HOLIDAYS_2027 } from '../src/data/holidays2027';
 import {
   ABOUT_ROUTE,
+  CONTACT_ROUTE,
+  DISCLAIMER_ROUTE,
+  EASTER_ROUTE,
+  FEDERAL_OBSERVED_ROUTE,
   HOLIDAYS_2027_ROUTE,
+  HOW_COUNTDOWNS_WORK_ROUTE,
   LOCALE_COPY,
+  MOTHERS_DAY_ROUTE,
   PRIVACY_ROUTE,
   SITE_ORIGIN,
   SITEMAP_PATHS,
+  TERMS_ROUTE,
+  THANKSGIVING_ROUTE,
   TRILINGUAL_ROUTES,
   getHreflangLinks,
 } from '../src/lib/i18n';
@@ -225,10 +237,22 @@ describe('countdown date logic', () => {
 
   it('keeps sitemap paths and trilingual route definitions consistent', () => {
     const uniquePaths = new Set(SITEMAP_PATHS);
-    expect(uniquePaths.size).toBe(12);
-    expect(SITEMAP_PATHS).toContain(HOLIDAYS_2027_ROUTE);
-    expect(SITEMAP_PATHS).toContain(ABOUT_ROUTE);
-    expect(SITEMAP_PATHS).toContain(PRIVACY_ROUTE);
+    expect(uniquePaths.size).toBe(23);
+    for (const route of [
+      HOLIDAYS_2027_ROUTE,
+      ABOUT_ROUTE,
+      CONTACT_ROUTE,
+      PRIVACY_ROUTE,
+      TERMS_ROUTE,
+      DISCLAIMER_ROUTE,
+      EASTER_ROUTE,
+      MOTHERS_DAY_ROUTE,
+      THANKSGIVING_ROUTE,
+      FEDERAL_OBSERVED_ROUTE,
+      HOW_COUNTDOWNS_WORK_ROUTE,
+    ]) {
+      expect(SITEMAP_PATHS).toContain(route);
+    }
     for (const group of Object.values(TRILINGUAL_ROUTES)) {
       for (const path of Object.values(group)) {
         expect(SITEMAP_PATHS).toContain(path);
@@ -321,5 +345,43 @@ describe('countdown date logic', () => {
     expect(snap.hours).toBe(0);
     expect(snap.minutes).toBe(0);
     expect(snap.seconds).toBe(0);
+  });
+
+  it('computes Easter Sunday, Mother’s Day, and Thanksgiving 2027–2031 accurately', () => {
+    expect([2027, 2028, 2029, 2030, 2031].map(computeGregorianEaster)).toEqual([
+      { year: 2027, month: 3, day: 28 },
+      { year: 2028, month: 4, day: 16 },
+      { year: 2029, month: 4, day: 1 },
+      { year: 2030, month: 4, day: 21 },
+      { year: 2031, month: 4, day: 13 },
+    ]);
+    expect(resolveEasterTarget(new Date(2027, 2, 28, 10, 0, 0))).toEqual({ year: 2027, month: 3, day: 28 });
+    expect(resolveEasterTarget(new Date(2027, 2, 29, 0, 1, 0))).toEqual({ year: 2028, month: 4, day: 16 });
+
+    expect([2027, 2028, 2029, 2030, 2031].map((y) => computeNthWeekdayOfMonth(y, 5, 0, 2))).toEqual([
+      { year: 2027, month: 5, day: 9 },
+      { year: 2028, month: 5, day: 14 },
+      { year: 2029, month: 5, day: 13 },
+      { year: 2030, month: 5, day: 12 },
+      { year: 2031, month: 5, day: 11 },
+    ]);
+    expect(resolveNthWeekdayTarget(5, 0, 2, new Date(2027, 4, 10, 8, 0, 0))).toEqual({
+      year: 2028,
+      month: 5,
+      day: 14,
+    });
+
+    expect([2027, 2028, 2029, 2030, 2031].map((y) => computeNthWeekdayOfMonth(y, 11, 4, 4))).toEqual([
+      { year: 2027, month: 11, day: 25 },
+      { year: 2028, month: 11, day: 23 },
+      { year: 2029, month: 11, day: 22 },
+      { year: 2030, month: 11, day: 28 },
+      { year: 2031, month: 11, day: 27 },
+    ]);
+    expect(resolveNthWeekdayTarget(11, 4, 4, new Date(2027, 10, 26, 8, 0, 0))).toEqual({
+      year: 2028,
+      month: 11,
+      day: 23,
+    });
   });
 });

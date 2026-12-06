@@ -1,0 +1,92 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  ABOUT_ROUTE,
+  CONTACT_ROUTE,
+  DISCLAIMER_ROUTE,
+  FEDERAL_OBSERVED_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  PRIVACY_ROUTE,
+  TERMS_ROUTE,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
+import { buildBreadcrumbSchema } from '../../lib/schema';
+
+const title = 'Disclaimer | Countelle';
+const description =
+  'Countelle calendar disclaimer: independent verification from Gregorian rules and 5 U.S.C. § 6103, non-government status, and local device clock notes.';
+
+const breadcrumbSchema = buildBreadcrumbSchema('en', 'Disclaimer', DISCLAIMER_ROUTE);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="disclaimer"
+  hideLangSwitcher={true}
+  jsonLd={[breadcrumbSchema]}
+>
+  <h1>Calendar &amp; Editorial Disclaimer</h1>
+  <p class="lead">
+    Countelle is an independent online calendar and countdown publisher. Please review the
+    scope and limitations below before relying on any date or timer for official deadlines.
+  </p>
+
+  <div class="fact-box">
+    <ul class="fact-list">
+      <li><strong>Effective date:</strong> December 6, 2026</li>
+      <li>
+        <strong>Editorial contact:</strong>{' '}
+        <a href="mailto:contact@countelle.com">contact@countelle.com</a>
+      </li>
+    </ul>
+  </div>
+
+  <h2>1. No Government or Institutional Affiliation</h2>
+  <p>
+    Countelle is not affiliated with, endorsed by, or operated by the U.S. Office of Personnel
+    Management (OPM), the Federal Reserve System, the United States Postal Service (USPS), or any
+    state, municipal, or foreign government authority. References to federal statutes such as{' '}
+    <a href={FEDERAL_OBSERVED_ROUTE}>5 U.S.C. § 6103</a> are provided solely to explain how
+    public holiday dates are calculated.
+  </p>
+
+  <h2>2. Official Closures and Operating Schedules</h2>
+  <p>
+    Observance of a federal or cultural holiday varies widely by employer, school district, state
+    government, financial clearinghouse, and postal carrier. For example, many private businesses and
+    local transit agencies remain open on federal holidays such as Presidents' Day or Veterans Day,
+    while some state courts observe additional state holidays not listed on a federal calendar.
+    Always verify critical banking cutoffs, court filing dates, and travel schedules directly with
+    the relevant institution.
+  </p>
+
+  <h2>3. Client-Side Clock and Time Zone Accuracy</h2>
+  <p>
+    Live countdowns on Countelle read the date, time, and IANA time zone configured on your own
+    device. If your computer or phone clock is set manually or lags behind network time, the live
+    days, hours, minutes, and seconds shown on screen will reflect your device's clock.
+  </p>
+
+  <h2>4. External Links and Third-Party Services</h2>
+  <p>
+    Our <a href={PRIVACY_ROUTE}>Privacy Policy</a> links to external opt-out portals operated by
+    Google and the Digital Advertising Alliance. Countelle is not responsible for the content or
+    availability of external third-party websites.
+  </p>
+
+  <h2>5. Corrections</h2>
+  <p>
+    If you notice any date, weekday, or statutory note that appears inaccurate, please contact{' '}
+    <a href="mailto:contact@countelle.com">contact@countelle.com</a> for prompt review.
+  </p>
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={ABOUT_ROUTE}>About Countelle</a>
+    <a href={CONTACT_ROUTE}>Contact</a>
+    <a href={PRIVACY_ROUTE}>Privacy Policy</a>
+    <a href={TERMS_ROUTE}>Terms of Use</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+  </div>
+</BaseLayout>

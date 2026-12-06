@@ -1,0 +1,245 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Countdown from '../../components/Countdown.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import {
+  computeCountdown,
+  computeGregorianEaster,
+  formatPlainDate,
+  getBuildReferenceDate,
+  getUpcomingMovableHolidayYears,
+  getWeekdayName,
+  resolveEasterTarget,
+} from '../../lib/countdown';
+import {
+  EASTER_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  HOW_COUNTDOWNS_WORK_ROUTE,
+  LOCALE_COPY,
+  SITE_ORIGIN,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+
+const buildNow = getBuildReferenceDate();
+const target = resolveEasterTarget(buildNow);
+const snap = computeCountdown(target, buildNow);
+const nextDateText = formatPlainDate(target, 'en');
+const nextWeekday = getWeekdayName(target, 'en');
+const daysRemainingText = LOCALE_COPY.en.daysRemainingLabel(snap.calendarDays);
+const weeksText = LOCALE_COPY.en.weeksLabel(
+  snap.wholeWeeks,
+  snap.remainingDaysAfterWeeks,
+  snap.decimalWeeks,
+);
+const upcomingYears = getUpcomingMovableHolidayYears(
+  computeGregorianEaster,
+  target.year,
+  5,
+  'en',
+  (_year, parts) => (parts.month === 3 ? 'March Easter' : 'April Easter'),
+);
+
+const title = 'How Many Days Until Easter Sunday 2027?';
+const description =
+  'Live countdown to Easter Sunday, March 28, 2027. Learn how the Paschal full moon sets Easter dates, view 2027–2031 dates, and track weeks left.';
+
+const faqs: FaqItem[] = [
+  {
+    question: 'When is Easter 2027?',
+    answer:
+      'Western (Gregorian) Easter Sunday 2027 falls on Sunday, March 28, 2027. Good Friday is two days earlier on Friday, March 26, 2027.',
+  },
+  {
+    question: 'How many days until Easter?',
+    answer:
+      'The live countdown at the top of this page calculates the exact days, hours, minutes, and seconds remaining until 12:00:00 AM on the next Easter Sunday in your local time zone.',
+  },
+  {
+    question: 'Why does Easter change dates every year?',
+    answer:
+      'Easter is a movable holiday tied to both the solar equinox and the lunar cycle: it falls on the first Sunday after the first ecclesiastical full moon on or after March 21.',
+  },
+  {
+    question: 'What are the earliest and latest possible dates for Easter?',
+    answer:
+      'Under Gregorian calendar rules, Western Easter can fall as early as March 22 and as late as April 25—a 35-day window.',
+  },
+  {
+    question: 'Is Easter Sunday a US federal holiday?',
+    answer:
+      'No. Easter Sunday is a major cultural and religious observance in the United States, not a statutory federal holiday under 5 U.S.C. § 6103.',
+  },
+  {
+    question: 'When is Easter 2028?',
+    answer:
+      'Easter Sunday 2028 falls on Sunday, April 16, 2028, nearly three weeks later than in 2027.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Countelle Easter Sunday Countdown',
+  url: `${SITE_ORIGIN}${EASTER_ROUTE}`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'All',
+  publisher: PUBLISHER_ORGANIZATION,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema('en', 'Easter Sunday', EASTER_ROUTE);
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="easter"
+  hideLangSwitcher={true}
+  jsonLd={[webAppSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>How Many Days Until Easter?</h1>
+  <p class="lead">
+    The next Western Easter Sunday arrives on <strong><span data-live-next-date>{nextDateText}</span></strong>.
+    In your local time zone, <strong data-live-days-remaining>{daysRemainingText}</strong>. Follow
+    the live countdown timer below.
+  </p>
+
+  <Countdown
+    mode="easter"
+    locale="en"
+    badgeLabel="Easter Sunday Countdown"
+    initialTargetText={nextDateText}
+  />
+
+  <h2>Easter Sunday Countdown</h2>
+  <p>
+    This live Easter countdown computes the remaining days, hours, minutes, and seconds until
+    12:00:00 AM on the next Gregorian Easter Sunday in your device's local time zone. Because Easter
+    is a movable date rather than a fixed day of the month, the timer uses the standard Gregorian
+    computus algorithm to resolve each year's exact Sunday and automatically rolls to the following
+    year's Easter once the holiday concludes.
+  </p>
+  <p>
+    In 2027, Easter falls relatively early in the spring—on <strong>Sunday, March 28, 2027</strong>—just
+    a week after the astronomical vernal equinox.
+  </p>
+
+  <h2>How Easter Dates Are Calculated</h2>
+  <p>
+    Unlike fixed holidays such as Christmas (December 25) or Independence Day (July 4), Easter
+    follows a lunisolar rule established at the First Council of Nicaea in 325 CE and formalized in
+    the Gregorian calendar in 1582. Western Easter Sunday is defined as the <strong>first Sunday
+    strictly following the Paschal full moon</strong>—the first ecclesiastical full moon occurring on
+    or after the fixed ecclesiastical equinox of <strong>March 21</strong>.
+  </p>
+  <p>
+    Notice two important nuances of that rule:
+  </p>
+  <div class="fact-box">
+    <ul class="fact-list">
+      <li>
+        <strong>Ecclesiastical tables vs. astronomical full moons:</strong> The calendar uses a
+        standardized 19-year Metonic cycle and a fixed March 21 equinox rather than real-time
+        observatory measurements, ensuring every time zone agrees on the same Sunday.
+      </li>
+      <li>
+        <strong>Strictly after the full moon:</strong> If the Paschal full moon itself falls on a
+        Sunday, Easter is pushed to the <em>next</em> Sunday, seven days later.
+      </li>
+      <li>
+        <strong>35-day seasonal window:</strong> Together, these rules confine Western Easter
+        between <strong>March 22</strong> (the earliest possible date) and <strong>April 25</strong>{' '}
+        (the latest possible date).
+      </li>
+    </ul>
+  </div>
+
+  <h3>Good Friday, Easter Monday, and Orthodox Easter</h3>
+  <p>
+    Easter anchors an entire spring calendar sequence. <strong>Good Friday</strong> falls two days
+    before Easter Sunday (Friday, March 26, 2027) and is a statutory public holiday in several US
+    states, Canada, and the United Kingdom, as well as a US stock market holiday.{' '}
+    <strong>Easter Monday</strong> (Monday, March 29, 2027) is a public bank holiday across much
+    of Europe, the UK, and Australia, though US federal offices and markets operate normally.
+  </p>
+  <p>
+    Eastern Orthodox churches calculate Easter using the Julian calendar and its 13-day offset, so
+    Orthodox Easter often lands on a different Sunday—sometimes one to five weeks later than
+    Western Easter—and occasionally coincides on the same day.
+  </p>
+
+  <h2>Upcoming Easter Sunday Dates (2027–2031)</h2>
+  <p>
+    The next Easter falls on a <strong><span data-live-next-weekday>{nextWeekday}</span></strong>{' '}
+    (<span data-live-next-date>{nextDateText}</span>). Because lunar cycles shift roughly 11 days
+    earlier each year until a leap-month adjustment jumps forward, Easter swings noticeably between
+    late March and mid-April across consecutive years:
+  </p>
+
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="easter-years-caption">
+    <table>
+      <caption id="easter-years-caption">Upcoming Western (Gregorian) Easter Sunday Dates</caption>
+      <thead>
+        <tr>
+          <th scope="col">Year</th>
+          <th scope="col">Date</th>
+          <th scope="col">Day of Week</th>
+          <th scope="col">Window</th>
+        </tr>
+      </thead>
+      <tbody
+        data-upcoming-holiday-table
+        data-rendered-from={String(target.year)}
+        data-col-year="Year"
+        data-col-date="Date"
+        data-col-day="Day of Week"
+        data-col-note="Window"
+      >
+        {upcomingYears.map((row) => (
+          <tr>
+            <th scope="row" data-label="Year">{row.year}</th>
+            <td data-label="Date">{row.formattedDate}</td>
+            <td data-label="Day of Week">{row.weekday}</td>
+            <td data-label="Window">{row.note}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>How Many Weeks Until Easter?</h2>
+  <p>
+    From today's local date, there are <strong><span data-live-weeks>{weeksText}</span></strong>{' '}
+    until the next Easter Sunday. Because each week equals seven calendar days, this count updates
+    automatically at midnight alongside the main timer above—helping families, schools, and
+    travelers plan spring break schedules around early or late Easter years.
+  </p>
+
+  <FaqAccordion
+    headingId="faq-heading"
+    headingText="Frequently Asked Questions"
+    items={faqs}
+  />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+    <a href={TRILINGUAL_ROUTES.valentines.en}>Valentine's Day 2027</a>
+    <a href={TRILINGUAL_ROUTES.christmas.en}>Christmas Countdown</a>
+    <a href={HOW_COUNTDOWNS_WORK_ROUTE}>How Time Zones &amp; DST Work</a>
+  </div>
+</BaseLayout>

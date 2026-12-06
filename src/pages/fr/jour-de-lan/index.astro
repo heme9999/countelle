@@ -1,0 +1,215 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Countdown from '../../../components/Countdown.astro';
+import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
+import {
+  computeCountdown,
+  formatPlainDate,
+  getBuildReferenceDate,
+  getUpcomingFixedHolidayYears,
+  getWeekdayName,
+  resolveRollingDate,
+} from '../../../lib/countdown';
+import { HOLIDAYS_2027_ROUTE, LOCALE_COPY, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
+
+const buildNow = getBuildReferenceDate();
+const target = resolveRollingDate(1, 1, buildNow);
+const snap = computeCountdown(target, buildNow);
+const nextDateText = formatPlainDate(target, 'fr');
+const nextWeekday = getWeekdayName(target, 'fr');
+const daysRemainingText = LOCALE_COPY.fr.daysRemainingLabel(snap.calendarDays);
+const weeksText = LOCALE_COPY.fr.weeksLabel(
+  snap.wholeWeeks,
+  snap.remainingDaysAfterWeeks,
+  snap.decimalWeeks,
+);
+const upcomingYears = getUpcomingFixedHolidayYears(1, 1, 5, 'fr', buildNow);
+
+const title = "Combien de jours avant le Jour de l'An ?";
+const description =
+  "Compte à rebours en direct jusqu'au 1er janvier (Jour de l'An). Découvrez les jours, heures, minutes, secondes et le calendrier des cinq prochaines années.";
+
+const faqs: FaqItem[] = [
+  {
+    question: "Quand a lieu le Jour de l'An ?",
+    answer:
+      "Le Jour de l'An est célébré chaque année le 1er janvier selon le calendrier grégorien, juste après le réveillon de la Saint-Sylvestre le 31 décembre.",
+  },
+  {
+    question: "Combien de jours reste-t-il avant le Jour de l'An ?",
+    answer:
+      "Le compteur en haut de cette page calcule en temps réel le nombre exact de jours, d'heures, de minutes et de secondes restants jusqu'au prochain 1er janvier à minuit, selon votre fuseau horaire local.",
+  },
+  {
+    question: "Quel jour de la semaine tombe le 1er janvier 2027 ?",
+    answer:
+      "En 2027, le Jour de l'An tombe le vendredi 1 janvier 2027, ce qui offre un week-end prolongé de trois jours dans de nombreux pays.",
+  },
+  {
+    question: "Le Jour de l'An est-il un jour férié ?",
+    answer:
+      "Oui. Le 1er janvier est un jour férié légal en France, en Belgique, en Suisse, au Canada ainsi qu'aux États-Unis.",
+  },
+  {
+    question: "Combien de semaines avant le Jour de l'An ?",
+    answer:
+      "Le calcul en semaines divise simplement le nombre exact de jours calendaires par sept et s'actualise chaque nuit à minuit dans la section dédiée ci-dessus.",
+  },
+  {
+    question: "Que se passe-t-il une fois le 1er janvier passé ?",
+    answer:
+      "Dès le 2 janvier, ce compte à rebours bascule automatiquement vers le 1er janvier de l'année suivante afin de rester exact toute l'année.",
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: "Countelle — Compte à rebours du Jour de l'An",
+  url: `${SITE_ORIGIN}${TRILINGUAL_ROUTES.newYear.fr}`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'All',
+  publisher: PUBLISHER_ORGANIZATION,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema('fr', "Jour de l'An", TRILINGUAL_ROUTES.newYear.fr);
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="fr"
+  routeGroup="newYear"
+  jsonLd={[webAppSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>Combien de jours avant le Jour de l'An ?</h1>
+  <p class="lead">
+    Le Jour de l'An est célébré chaque année le <strong>1er janvier</strong>, et tombera
+    prochainement le <strong><span data-live-next-date>{nextDateText}</span></strong>. Dans votre
+    fuseau horaire, <strong data-live-days-remaining>{daysRemainingText}</strong>. Suivez le
+    décompte en direct ci-dessous.
+  </p>
+
+  <Countdown
+    mode="new-year"
+    locale="fr"
+    badgeLabel="Compte à rebours du Jour de l'An"
+    initialTargetText={nextDateText}
+  />
+
+  <h2>Compte à rebours du Jour de l'An et passage à minuit</h2>
+  <p>
+    Ce compteur glissant calcule l'écart exact entre l'horloge locale de votre appareil et le
+    prochain 1er janvier à 00 h 00. Contrairement aux pages statiques dont le décompte devient faux
+    dès qu'on change de fuseau horaire ou que minuit approche, le calcul s'effectue directement dans
+    votre navigateur à la seconde près.
+  </p>
+  <p>
+    Le passage à la nouvelle année progresse d'est en ouest sur vingt-quatre fuseaux horaires :
+    les îles du Pacifique et la Nouvelle-Zélande franchissent minuit bien avant l'Europe ou les
+    Amériques. Le compteur affiché ici reflète donc toujours le temps réel restant là où vous vous
+    trouvez, puis repart automatiquement pour l'année suivante dès le 2 janvier.
+  </p>
+
+  <h2>Pourquoi fête-t-on le Nouvel An le 1er janvier ?</h2>
+  <p>
+    Le 1er janvier ouvre l'année civile depuis l'instauration du calendrier julien en 45 avant notre
+    ère, mois nommé en hommage à Janus, divinité romaine des commencements et des passages. Lorsque
+    le calendrier grégorien a été introduit en 1582 pour corriger la dérive astronomique des
+    saisons, le 1er janvier a été confirmé comme premier jour de l'année en France dès l'édit de
+    Roussillon (1564), puis adopté progressivement dans le reste du monde.
+  </p>
+  <p>
+    Aujourd'hui, le 1er janvier est un jour férié légal dans l'immense majorité des pays utilisant
+    le calendrier grégorien : administrations, banques, bureaux de poste et établissements scolaires
+    restent fermés pour marquer l'ouverture de l'année civile.
+  </p>
+
+  <h3>Saint-Sylvestre vs Jour de l'An</h3>
+  <p>
+    Le <strong>réveillon de la Saint-Sylvestre (31 décembre)</strong> correspond au dernier jour de
+    l'année sortante et demeure généralement un jour ouvré normal, même si de nombreux services
+    ferment plus tôt en fin d'après-midi. Le <strong>Jour de l'An (1er janvier)</strong> débute à
+    minuit pile et constitue le jour férié officiel. C'est précisément ce basculement à 00 h 00 que
+    mesure le minuteur ci-dessus.
+  </p>
+
+  <h2>Quel jour de la semaine tombe le 1er janvier ?</h2>
+  <p>
+    Le prochain Jour de l'An tombera un <strong><span data-live-next-weekday>{nextWeekday}</span></strong>.
+    Comme le 1er janvier reste figé sur le calendrier grégorien, son jour de la semaine avance d'un
+    rang après une année ordinaire de 365 jours, et de deux rangs après une année bissextile de
+    366 jours. Le 29 février ayant lieu fin février, l'année bissextile 2028 provoque un saut de
+    deux jours sur le 1er janvier <em>2029</em> (et non 2028).
+  </p>
+
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="newyear-fr-years-caption">
+    <table>
+      <caption id="newyear-fr-years-caption">Prochaines dates du Jour de l'An (1er janvier)</caption>
+      <thead>
+        <tr>
+          <th scope="col">Année</th>
+          <th scope="col">Date</th>
+          <th scope="col">Jour de la semaine</th>
+          <th scope="col">Remarque</th>
+        </tr>
+      </thead>
+      <tbody
+        data-upcoming-holiday-table
+        data-rendered-from={String(target.year)}
+        data-col-year="Année"
+        data-col-date="Date"
+        data-col-day="Jour de la semaine"
+        data-col-note="Remarque"
+      >
+        {upcomingYears.map((row) => (
+          <tr>
+            <th scope="row" data-label="Année">{row.year}</th>
+            <td data-label="Date">{row.formattedDate}</td>
+            <td data-label="Jour de la semaine">{row.weekday}</td>
+            <td data-label="Remarque">{row.note}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Combien de semaines avant le Jour de l'An ?</h2>
+  <p>
+    À compter d'aujourd'hui sur votre appareil, il reste{' '}
+    <strong><span data-live-weeks>{weeksText}</span></strong> avant le prochain 1er janvier. Chaque
+    semaine équivaut à sept jours calendaires complets et ce chiffre s'actualise automatiquement à
+    minuit.
+  </p>
+  <p>
+    Suivre l'échéance en semaines facilite l'organisation des congés d'hiver, des déplacements en
+    train ou en avion et des clôtures administratives de fin d'année.
+  </p>
+
+  <FaqAccordion
+    headingId="faq-heading"
+    headingText="Questions fréquentes"
+    items={faqs}
+  />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.fr}>Accueil Countelle (FR)</a>
+    <a href={TRILINGUAL_ROUTES.christmas.fr}>Compte à rebours de Noël</a>
+    <a href={TRILINGUAL_ROUTES.valentines.fr}>Saint-Valentin 2027</a>
+    <a href={HOLIDAYS_2027_ROUTE}>{LOCALE_COPY.fr.holidays2027Label}</a>
+  </div>
+</BaseLayout>

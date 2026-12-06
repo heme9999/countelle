@@ -1,0 +1,284 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import {
+  EASTER_ROUTE,
+  FEDERAL_OBSERVED_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  HOW_COUNTDOWNS_WORK_ROUTE,
+  SITE_ORIGIN,
+  THANKSGIVING_ROUTE,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+
+const title = 'US Federal Holidays Observed Rules (5 U.S.C. § 6103 Guide)';
+const description =
+  'Complete guide to 5 U.S.C. § 6103: fixed vs Monday federal holidays, Saturday-to-Friday and Sunday-to-Monday observed rules, and 2027–2028 examples.';
+
+const faqs: FaqItem[] = [
+  {
+    question: 'What happens when a US federal holiday falls on a Saturday?',
+    answer:
+      'Under 5 U.S.C. § 6103(b), when a fixed-date federal holiday falls on a Saturday, the federal observed holiday moves backward one day to the preceding Friday.',
+  },
+  {
+    question: 'What happens when a US federal holiday falls on a Sunday?',
+    answer:
+      'When a fixed-date federal holiday falls on a Sunday, the federal observed holiday moves forward one day to the following Monday.',
+  },
+  {
+    question: 'Why are there 12 federal observed days in 2027?',
+    answer:
+      "There are 11 statutory federal holidays each year, but because New Year's Day 2028 falls on Saturday, January 1, 2028, its observed federal day off lands inside 2027 on Friday, December 31, 2027.",
+  },
+  {
+    question: 'Do banks and the Federal Reserve observe Saturday holidays on Friday?',
+    answer:
+      'No—and this is a common misconception. Under Federal Reserve Bank holiday policy, when a fixed holiday falls on a Saturday, Reserve Banks remain open on the preceding Friday, whereas Sunday holidays are observed on Monday.',
+  },
+  {
+    question: 'Are Inauguration Day and Election Day federal holidays?',
+    answer:
+      'Inauguration Day (January 20 every four years following a presidential election) is a federal holiday only for employees in the Washington, D.C. metro area. Election Day is not a federal holiday, though many states observe it.',
+  },
+];
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  mainEntityOfPage: `${SITE_ORIGIN}${FEDERAL_OBSERVED_ROUTE}`,
+  datePublished: '2026-12-06',
+  dateModified: '2026-12-06',
+  author: PUBLISHER_ORGANIZATION,
+  publisher: PUBLISHER_ORGANIZATION,
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema(
+  'en',
+  'Federal Observed Rules',
+  FEDERAL_OBSERVED_ROUTE,
+);
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="federalObserved"
+  hideLangSwitcher={true}
+  jsonLd={[articleSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>US Federal Holidays Observed Rules: How 5 U.S.C. § 6103 Works</h1>
+  <p class="lead">
+    Why does a Saturday holiday give federal workers Friday off, while a Sunday holiday moves to
+    Monday—and why do banks sometimes stay open when federal offices close? This guide breaks down
+    the statutory calendar rules in <strong>5 U.S.C. § 6103</strong> and how they apply in 2027
+    and 2028.
+  </p>
+
+  <h2>1. The 11 Statutory US Federal Holidays</h2>
+  <p>
+    Federal holidays in the United States are established by Congress under Title 5, Section 6103 of
+    the United States Code. Technically, federal statutory holidays apply directly to federal
+    executive agencies and the District of Columbia, though most state governments, financial
+    institutions, and private employers align many of their calendars with them.
+  </p>
+  <p>
+    The 11 annual federal holidays fall into two structural groups: <strong>five fixed-date
+    holidays</strong> (anchored to a specific month and day number) and <strong>six weekday-rule
+    holidays</strong> (most created or standardized by the Uniform Monday Holiday Act of 1968).
+  </p>
+
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="federal-11-caption">
+    <table>
+      <caption id="federal-11-caption">All 11 Annual US Federal Holidays Under 5 U.S.C. § 6103</caption>
+      <thead>
+        <tr>
+          <th scope="col">Federal Holiday</th>
+          <th scope="col">Statutory Rule</th>
+          <th scope="col">2027 Actual Date</th>
+          <th scope="col">2027 Observed Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row"><a href={TRILINGUAL_ROUTES.newYear.en}>New Year's Day</a></th>
+          <td data-label="Statutory Rule">Fixed: January 1</td>
+          <td data-label="2027 Actual Date">Friday, Jan 1, 2027</td>
+          <td data-label="2027 Observed Date">Friday, Jan 1, 2027</td>
+        </tr>
+        <tr>
+          <th scope="row">Martin Luther King Jr. Day</th>
+          <td data-label="Statutory Rule">Third Monday in January</td>
+          <td data-label="2027 Actual Date">Monday, Jan 18, 2027</td>
+          <td data-label="2027 Observed Date">Monday, Jan 18, 2027</td>
+        </tr>
+        <tr>
+          <th scope="row">Washington's Birthday (Presidents' Day)</th>
+          <td data-label="Statutory Rule">Third Monday in February</td>
+          <td data-label="2027 Actual Date">Monday, Feb 15, 2027</td>
+          <td data-label="2027 Observed Date">Monday, Feb 15, 2027</td>
+        </tr>
+        <tr>
+          <th scope="row">Memorial Day</th>
+          <td data-label="Statutory Rule">Last Monday in May</td>
+          <td data-label="2027 Actual Date">Monday, May 31, 2027</td>
+          <td data-label="2027 Observed Date">Monday, May 31, 2027</td>
+        </tr>
+        <tr>
+          <th scope="row">Juneteenth National Independence Day</th>
+          <td data-label="Statutory Rule">Fixed: June 19</td>
+          <td data-label="2027 Actual Date">Saturday, Jun 19, 2027</td>
+          <td data-label="2027 Observed Date">Friday, Jun 18, 2027</td>
+        </tr>
+        <tr>
+          <th scope="row">Independence Day</th>
+          <td data-label="Statutory Rule">Fixed: July 4</td>
+          <td data-label="2027 Actual Date">Sunday, Jul 4, 2027</td>
+          <td data-label="2027 Observed Date">Monday, Jul 5, 2027</td>
+        </tr>
+        <tr>
+          <th scope="row">Labor Day</th>
+          <td data-label="Statutory Rule">First Monday in September</td>
+          <td data-label="2027 Actual Date">Monday, Sep 6, 2027</td>
+          <td data-label="2027 Observed Date">Monday, Sep 6, 2027</td>
+        </tr>
+        <tr>
+          <th scope="row">Columbus Day</th>
+          <td data-label="Statutory Rule">Second Monday in October</td>
+          <td data-label="2027 Actual Date">Monday, Oct 11, 2027</td>
+          <td data-label="2027 Observed Date">Monday, Oct 11, 2027</td>
+        </tr>
+        <tr>
+          <th scope="row">Veterans Day</th>
+          <td data-label="Statutory Rule">Fixed: November 11</td>
+          <td data-label="2027 Actual Date">Thursday, Nov 11, 2027</td>
+          <td data-label="2027 Observed Date">Thursday, Nov 11, 2027</td>
+        </tr>
+        <tr>
+          <th scope="row"><a href={THANKSGIVING_ROUTE}>Thanksgiving Day</a></th>
+          <td data-label="Statutory Rule">Fourth Thursday in November</td>
+          <td data-label="2027 Actual Date">Thursday, Nov 25, 2027</td>
+          <td data-label="2027 Observed Date">Thursday, Nov 25, 2027</td>
+        </tr>
+        <tr>
+          <th scope="row"><a href={TRILINGUAL_ROUTES.christmas.en}>Christmas Day</a></th>
+          <td data-label="Statutory Rule">Fixed: December 25</td>
+          <td data-label="2027 Actual Date">Saturday, Dec 25, 2027</td>
+          <td data-label="2027 Observed Date">Friday, Dec 24, 2027</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>2. Weekend Observance Rules: Saturday vs. Sunday</h2>
+  <p>
+    Weekday-rule holidays—including MLK Jr. Day, Presidents' Day, Memorial Day, Labor Day, Columbus
+    Day, and Thanksgiving—can never fall on a weekend. Fixed-date holidays, however, rotate through
+    all seven days of the week. To ensure federal employees on a standard Monday-through-Friday
+    schedule still receive the holiday, <strong>5 U.S.C. § 6103(b)</strong> and Executive Order
+    11582 establish two symmetric rules:
+  </p>
+  <div class="fact-box">
+    <ul class="fact-list">
+      <li>
+        <strong>Saturday holiday → Observed on Friday:</strong> If a fixed holiday falls on Saturday,
+        the preceding Friday is treated as the federal legal public holiday.
+      </li>
+      <li>
+        <strong>Sunday holiday → Observed on Monday:</strong> If a fixed holiday falls on Sunday,
+        the following Monday is treated as the federal legal public holiday.
+      </li>
+    </ul>
+  </div>
+
+  <h2>3. Worked Calendar Cases in 2027 and Early 2028</h2>
+  <p>
+    2027 is an unusually active year for weekend observance shifts because three 2027 fixed holidays
+    plus New Year's Day 2028 all land on weekends:
+  </p>
+  <div class="fact-box">
+    <ul class="fact-list">
+      <li>
+        <strong>Juneteenth (Saturday, June 19, 2027):</strong> Observed by federal agencies on{' '}
+        <strong>Friday, June 18, 2027</strong>.
+      </li>
+      <li>
+        <strong>Independence Day (Sunday, July 4, 2027):</strong> Observed by federal agencies on{' '}
+        <strong>Monday, July 5, 2027</strong>.
+      </li>
+      <li>
+        <strong>Christmas Day (Saturday, December 25, 2027):</strong> Observed by federal agencies
+        on <strong>Friday, December 24, 2027</strong>.
+      </li>
+      <li>
+        <strong>New Year's Day 2028 (Saturday, January 1, 2028):</strong> Observed by federal
+        agencies on <strong>Friday, December 31, 2027</strong>—giving 2027 twelve federal observed
+        days off on the OPM calendar.
+      </li>
+    </ul>
+  </div>
+
+  <h2>4. Federal Agencies vs. Banks, USPS, and State Holidays</h2>
+  <p>
+    Knowing the federal observed rule is only half the picture; banking systems, mail carriers, and
+    state governments each follow slightly different operational policies:
+  </p>
+  <p>
+    <strong>Federal Reserve &amp; Commercial Banks:</strong> The Federal Reserve System observes
+    Sunday holidays on the following Monday (closing on Monday, July 5, 2027 for Independence Day),
+    but <strong>stays open on Fridays preceding Saturday holidays</strong>. That means Fedwire,
+    ACH settlements, and most commercial bank branches operate normally on Friday, June 18, 2027
+    (Juneteenth), Friday, December 24, 2027 (Christmas Eve), and Friday, December 31, 2027 (New
+    Year's Eve), even while federal offices are closed.
+  </p>
+  <p>
+    <strong>USPS &amp; Courts:</strong> The U.S. Postal Service suspends regular mail delivery on
+    the actual holiday or its Monday observance (Monday, July 5, 2027), while local post office
+    counters often maintain Saturday-holiday closures on the holiday itself rather than Friday.
+    Federal district and appellate courts generally follow the OPM observed-date calendar, whereas
+    state courts and municipal offices follow state statutes—for instance, several states observe
+    Statehood Day, Patriots' Day, or the Friday after Thanksgiving while omitting Columbus Day.
+    Meanwhile, cultural observances such as{' '}
+    <a href={TRILINGUAL_ROUTES.valentines.en}>Valentine's Day</a> and{' '}
+    <a href={EASTER_ROUTE}>Easter Sunday</a> are not federal holidays at all, so standard weekday
+    schedules apply.
+  </p>
+  <p>
+    <strong>Uniform Monday Holiday Act Context:</strong> Before 1971, Washington's Birthday
+    (February 22), Memorial Day (May 30), and Columbus Day (October 12) fell on fixed calendar
+    dates that frequently landed mid-week. The Uniform Monday Holiday Act moved those observances
+    to designated Mondays to create predictable three-day weekends and reduce mid-week office
+    disruptions, while preserving fixed-date status for New Year's Day, Independence Day, Veterans
+    Day, Christmas Day, and—since 2021—Juneteenth National Independence Day.
+  </p>
+
+  <FaqAccordion
+    headingId="faq-heading"
+    headingText="Frequently Asked Questions"
+    items={faqs}
+  />
+
+  <div class="inline-links">
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays Calendar</a>
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={TRILINGUAL_ROUTES.newYear.en}>New Year's Day Countdown</a>
+    <a href={TRILINGUAL_ROUTES.christmas.en}>Christmas Countdown</a>
+    <a href={HOW_COUNTDOWNS_WORK_ROUTE}>How Time Zones &amp; DST Work</a>
+  </div>
+</BaseLayout>

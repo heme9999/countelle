@@ -1,0 +1,103 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  ABOUT_ROUTE,
+  CONTACT_ROUTE,
+  DISCLAIMER_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  PRIVACY_ROUTE,
+  TERMS_ROUTE,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
+import { buildBreadcrumbSchema } from '../../lib/schema';
+
+const title = 'Terms of Use | Countelle';
+const description =
+  'Terms of Use for Countelle: informational calendar reference rules, acceptable use, intellectual property, service availability, and contact details.';
+
+const breadcrumbSchema = buildBreadcrumbSchema('en', 'Terms of Use', TERMS_ROUTE);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="terms"
+  hideLangSwitcher={true}
+  jsonLd={[breadcrumbSchema]}
+>
+  <h1>Terms of Use</h1>
+  <p class="lead">
+    Welcome to Countelle (countelle.com). By accessing or using this website, you agree to these
+    Terms of Use. If you do not agree with any part of these terms, please discontinue use of the
+    site.
+  </p>
+
+  <div class="fact-box">
+    <ul class="fact-list">
+      <li><strong>Effective date:</strong> December 6, 2026</li>
+      <li>
+        <strong>Questions:</strong>{' '}
+        <a href="mailto:contact@countelle.com">contact@countelle.com</a>
+      </li>
+    </ul>
+  </div>
+
+  <h2>1. Informational Reference Purpose</h2>
+  <p>
+    Countelle provides live holiday countdowns, calendar date tables, and explanatory reference
+    articles in English, French, and Spanish. All content is provided strictly for general
+    informational and personal planning purposes. Countelle does not provide legal, financial, tax,
+    or employment compliance advice.
+  </p>
+
+  <h2>2. Acceptable Use</h2>
+  <p>
+    You may view, bookmark, and link to pages on Countelle for personal or non-commercial
+    reference. You agree not to:
+  </p>
+  <div class="fact-box">
+    <ul class="fact-list">
+      <li>Use automated scraping tools to overload our hosting infrastructure or copy full pages for republication.</li>
+      <li>Attempt to interfere with site security, DNS routing, or client-side countdown scripts.</li>
+      <li>Misrepresent Countelle pages or countdown embeds as an official government portal.</li>
+    </ul>
+  </div>
+
+  <h2>3. Intellectual Property</h2>
+  <p>
+    Original text, layout, custom SVG artwork, and client-side countdown software published on
+    Countelle are owned by Countelle unless otherwise noted. Underlying statutory calendar rules
+    and public holiday dates are factual public-domain information.
+  </p>
+
+  <h2>4. Availability and Accuracy</h2>
+  <p>
+    Live countdowns run locally in your web browser based on your device's system clock and time zone.
+    While we verify all published calendar rules against official statutes and Gregorian tables,
+    Countelle is provided on an "as is" and "as available" basis without warranties of any kind,
+    express or implied.
+  </p>
+
+  <h2>5. Limitation of Liability</h2>
+  <p>
+    To the fullest extent permitted by applicable law, Countelle shall not be liable for any
+    indirect, incidental, or consequential damages arising from reliance on a countdown timer,
+    calendar table, or device clock setting.
+  </p>
+
+  <h2>6. Updates and Contact</h2>
+  <p>
+    We may revise these Terms of Use periodically by updating the effective date at the top of this
+    page. Questions regarding these terms may be sent to{' '}
+    <a href="mailto:contact@countelle.com">contact@countelle.com</a>.
+  </p>
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={ABOUT_ROUTE}>About Countelle</a>
+    <a href={CONTACT_ROUTE}>Contact</a>
+    <a href={PRIVACY_ROUTE}>Privacy Policy</a>
+    <a href={DISCLAIMER_ROUTE}>Disclaimer</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+  </div>
+</BaseLayout>

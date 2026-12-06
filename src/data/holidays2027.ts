@@ -1,4 +1,9 @@
-import { TRILINGUAL_ROUTES } from '../lib/i18n';
+import {
+  EASTER_ROUTE,
+  MOTHERS_DAY_ROUTE,
+  THANKSGIVING_ROUTE,
+  TRILINGUAL_ROUTES,
+} from '../lib/i18n';
 
 export interface Holiday2027 {
   isoDate: string;
@@ -19,6 +24,7 @@ export const HOLIDAYS_2027: readonly Holiday2027[] = [
     formattedDate: 'January 1, 2027',
     category: 'Federal',
     rule: 'Fixed: January 1',
+    href: TRILINGUAL_ROUTES.newYear.en,
   },
   {
     isoDate: '2027-01-18',
@@ -60,6 +66,7 @@ export const HOLIDAYS_2027: readonly Holiday2027[] = [
     formattedDate: 'March 28, 2027',
     category: 'Observance',
     rule: 'First Sunday after the paschal full moon',
+    href: EASTER_ROUTE,
   },
   {
     isoDate: '2027-05-09',
@@ -68,6 +75,7 @@ export const HOLIDAYS_2027: readonly Holiday2027[] = [
     formattedDate: 'May 9, 2027',
     category: 'Observance',
     rule: 'Second Sunday in May',
+    href: MOTHERS_DAY_ROUTE,
   },
   {
     isoDate: '2027-05-31',
@@ -142,6 +150,7 @@ export const HOLIDAYS_2027: readonly Holiday2027[] = [
     formattedDate: 'November 25, 2027',
     category: 'Federal',
     rule: 'Fourth Thursday in November',
+    href: THANKSGIVING_ROUTE,
   },
   {
     isoDate: '2027-12-25',

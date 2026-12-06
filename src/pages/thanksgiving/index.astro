@@ -1,0 +1,225 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Countdown from '../../components/Countdown.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import {
+  computeCountdown,
+  computeNthWeekdayOfMonth,
+  formatPlainDate,
+  getBuildReferenceDate,
+  getUpcomingMovableHolidayYears,
+  getWeekdayName,
+  resolveNthWeekdayTarget,
+} from '../../lib/countdown';
+import {
+  FEDERAL_OBSERVED_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  HOW_COUNTDOWNS_WORK_ROUTE,
+  LOCALE_COPY,
+  SITE_ORIGIN,
+  THANKSGIVING_ROUTE,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+
+const buildNow = getBuildReferenceDate();
+const target = resolveNthWeekdayTarget(11, 4, 4, buildNow);
+const snap = computeCountdown(target, buildNow);
+const nextDateText = formatPlainDate(target, 'en');
+const nextWeekday = getWeekdayName(target, 'en');
+const daysRemainingText = LOCALE_COPY.en.daysRemainingLabel(snap.calendarDays);
+const weeksText = LOCALE_COPY.en.weeksLabel(
+  snap.wholeWeeks,
+  snap.remainingDaysAfterWeeks,
+  snap.decimalWeeks,
+);
+const upcomingYears = getUpcomingMovableHolidayYears(
+  (y) => computeNthWeekdayOfMonth(y, 11, 4, 4),
+  target.year,
+  5,
+  'en',
+  (_year, parts) => `Fourth Thursday in Nov (Nov ${parts.day})`,
+);
+
+const title = 'How Many Days Until Thanksgiving?';
+const description =
+  'Live countdown to US Thanksgiving Day (fourth Thursday in November, next on November 25, 2027). See days left, 2027–2031 dates, and calendar history.';
+
+const faqs: FaqItem[] = [
+  {
+    question: 'When is Thanksgiving 2027?',
+    answer:
+      'In the United States, Thanksgiving Day 2027 falls on Thursday, November 25, 2027.',
+  },
+  {
+    question: 'How many days until Thanksgiving?',
+    answer:
+      'The live countdown at the top of this page calculates the exact days, hours, minutes, and seconds remaining until 12:00:00 AM on the fourth Thursday in November in your local time zone.',
+  },
+  {
+    question: 'Why is Thanksgiving always between November 22 and November 28?',
+    answer:
+      'The first Thursday of November always lands between November 1 and November 7, so adding three weeks places the fourth Thursday strictly between November 22 and November 28.',
+  },
+  {
+    question: 'What happens when November has five Thursdays?',
+    answer:
+      'Under the 1941 federal law, Thanksgiving is always the fourth Thursday—never the fifth. For example, in 2029 November has five Thursdays (Nov 1, 8, 15, 22, 29), so Thanksgiving falls on November 22.',
+  },
+  {
+    question: 'Is the Friday after Thanksgiving a federal holiday?',
+    answer:
+      'No. While many state governments, public schools, and private employers close on the Friday after Thanksgiving, it is not a statutory US federal holiday under 5 U.S.C. § 6103.',
+  },
+  {
+    question: 'When is Canadian Thanksgiving?',
+    answer:
+      'Canada celebrates Thanksgiving on the second Monday in October, roughly six weeks before US Thanksgiving.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Countelle Thanksgiving Countdown',
+  url: `${SITE_ORIGIN}${THANKSGIVING_ROUTE}`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'All',
+  publisher: PUBLISHER_ORGANIZATION,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema('en', 'Thanksgiving Day', THANKSGIVING_ROUTE);
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="thanksgiving"
+  hideLangSwitcher={true}
+  jsonLd={[webAppSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>How Many Days Until Thanksgiving?</h1>
+  <p class="lead">
+    US Thanksgiving Day falls on the <strong>fourth Thursday in November</strong>, arriving next on{' '}
+    <strong><span data-live-next-date>{nextDateText}</span></strong>. In your local time zone,{' '}
+    <strong data-live-days-remaining>{daysRemainingText}</strong>. Follow the live countdown below.
+  </p>
+
+  <Countdown
+    mode="thanksgiving"
+    locale="en"
+    badgeLabel="Thanksgiving Countdown"
+    initialTargetText={nextDateText}
+  />
+
+  <h2>Thanksgiving Countdown</h2>
+  <p>
+    This rolling Thanksgiving countdown tracks the exact days, hours, minutes, and seconds left
+    until 12:00:00 AM on the next fourth Thursday in November in your device's local time zone.
+    Once Thanksgiving concludes, the timer automatically advances to the following year's November
+    date so the page stays accurate year-round.
+  </p>
+  <p>
+    Because November 1, 2027 falls on a Monday, the four Thursdays of November 2027 land on
+    November 4, 11, 18, and <strong>Thursday, November 25, 2027</strong>.
+  </p>
+
+  <h2>How the Fourth Thursday Rule Was Set</h2>
+  <p>
+    From 1863—when President Abraham Lincoln proclaimed a national day of thanksgiving on the final
+    Thursday of November—until 1939, presidents traditionally chose the last Thursday of the month.
+    In 1939, however, November had five Thursdays, and President Franklin D. Roosevelt moved the
+    observance up to the fourth Thursday (November 23) to create a longer autumn-to-Christmas
+    calendar window.
+  </p>
+  <p>
+    After two years of split state calendars—often called "Franksgiving"—Congress resolved the
+    confusion with House Joint Resolution 41, signed into law on December 26, 1941. That statute
+    permanently fixed US Thanksgiving on the <strong>fourth Thursday in November</strong> (now
+    codified in <a href={FEDERAL_OBSERVED_ROUTE}>5 U.S.C. § 6103</a>).
+  </p>
+
+  <h3>Fourth Thursday vs. Last Thursday (Five-Thursday Novembers)</h3>
+  <p>
+    Whenever November begins on a Wednesday or Thursday, the month contains five Thursdays, and
+    Thanksgiving falls a full week before the end of the month. For instance, in 2029 November 1
+    falls on a Thursday, placing the fourth Thursday on <strong>November 22</strong>—leaving nine
+    full days in November afterward. Conversely, when November begins on a Friday (as in 2030),
+    the fourth Thursday lands on <strong>November 28</strong>, its latest possible date.
+  </p>
+
+  <h2>Upcoming US Thanksgiving Dates (2027–2031)</h2>
+  <p>
+    The next US Thanksgiving falls on a <strong><span data-live-next-weekday>{nextWeekday}</span></strong>{' '}
+    (<span data-live-next-date>{nextDateText}</span>). Because Thanksgiving is always on a
+    Thursday, federal offices, the Federal Reserve, US stock markets, and the postal service close
+    every year without needing weekend observance shifts:
+  </p>
+
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="thanksgiving-years-caption">
+    <table>
+      <caption id="thanksgiving-years-caption">Upcoming US Thanksgiving Day Dates</caption>
+      <thead>
+        <tr>
+          <th scope="col">Year</th>
+          <th scope="col">Date</th>
+          <th scope="col">Day of Week</th>
+          <th scope="col">Rule</th>
+        </tr>
+      </thead>
+      <tbody
+        data-upcoming-holiday-table
+        data-rendered-from={String(target.year)}
+        data-col-year="Year"
+        data-col-date="Date"
+        data-col-day="Day of Week"
+        data-col-note="Rule"
+      >
+        {upcomingYears.map((row) => (
+          <tr>
+            <th scope="row" data-label="Year">{row.year}</th>
+            <td data-label="Date">{row.formattedDate}</td>
+            <td data-label="Day of Week">{row.weekday}</td>
+            <td data-label="Rule">{row.note}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>How Many Weeks Until Thanksgiving?</h2>
+  <p>
+    Measured from today's local date, there are <strong><span data-live-weeks>{weeksText}</span></strong>{' '}
+    left until the next US Thanksgiving Day. Because Thanksgiving always arrives roughly four weeks
+    before Christmas, watching the weekly count helps travelers coordinate autumn flights, school
+    recess schedules, and family gatherings well in advance.
+  </p>
+
+  <FaqAccordion
+    headingId="faq-heading"
+    headingText="Frequently Asked Questions"
+    items={faqs}
+  />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+    <a href={TRILINGUAL_ROUTES.christmas.en}>Christmas Countdown</a>
+    <a href={FEDERAL_OBSERVED_ROUTE}>Federal Observed Rules</a>
+    <a href={HOW_COUNTDOWNS_WORK_ROUTE}>How Time Zones &amp; DST Work</a>
+  </div>
+</BaseLayout>

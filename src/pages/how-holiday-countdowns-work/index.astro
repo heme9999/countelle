@@ -1,0 +1,239 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import {
+  ABOUT_ROUTE,
+  EASTER_ROUTE,
+  FEDERAL_OBSERVED_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  HOW_COUNTDOWNS_WORK_ROUTE,
+  SITE_ORIGIN,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+
+const title = 'How Time Zones & DST Affect Holiday Countdowns | Countelle';
+const description =
+  'Technical guide to holiday countdown math: calendar days vs remaining hours, 23-hour and 25-hour DST days, and global time zone differences.';
+
+const faqs: FaqItem[] = [
+  {
+    question: 'Why does a countdown show "18 days, 3 hours" when the summary says "19 calendar days"?',
+    answer:
+      'Calendar days count whole midnight-to-midnight transitions between today and the target date, whereas the four-tile clock shows the exact remaining full 24-hour periods plus the leftover hours, minutes, and seconds until 12:00:00 AM.',
+  },
+  {
+    question: 'How does Daylight Saving Time affect a holiday countdown?',
+    answer:
+      'On a spring-forward transition day (23 hours long) or a fall-back transition day (25 hours long), dividing raw milliseconds by 86,400,000 can miscount the day total by one day. Countelle uses calendar-date arithmetic and Temporal ZonedDateTime so DST transitions never skew the day count.',
+  },
+  {
+    question: 'Why do two people in different countries see different countdown numbers?',
+    answer:
+      'A fixed-date holiday such as December 25 or January 1 begins at 12:00:00 AM in each visitor’s local time zone. Visitors in Tokyo or Sydney reach midnight many hours earlier than visitors in London or New York.',
+  },
+  {
+    question: 'Why do some static websites show outdated day counts?',
+    answer:
+      'Sites that hardcode a static number in HTML—or cache a server-rendered page without daily rebuilds—stay frozen on the day they were generated. Countelle combines daily refreshed HTML snapshots with live browser calculation on load.',
+  },
+  {
+    question: 'Does Countelle need GPS or location permission to calculate my countdown?',
+    answer:
+      'No. Your browser already exposes your local system clock and IANA time zone locally on your device, without requesting GPS permissions or sending personal location data to a server.',
+  },
+];
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  mainEntityOfPage: `${SITE_ORIGIN}${HOW_COUNTDOWNS_WORK_ROUTE}`,
+  datePublished: '2026-12-06',
+  dateModified: '2026-12-06',
+  author: PUBLISHER_ORGANIZATION,
+  publisher: PUBLISHER_ORGANIZATION,
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema(
+  'en',
+  'How Time Zones & DST Work',
+  HOW_COUNTDOWNS_WORK_ROUTE,
+);
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="howCountdownsWork"
+  hideLangSwitcher={true}
+  jsonLd={[articleSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>How Time Zones, Local Midnight, and Daylight Saving Time Affect Holiday Countdowns</h1>
+  <p class="lead">
+    Why do two countdown sites sometimes disagree by a full day on the same holiday? The answer
+    comes down to three subtle clock mechanics: calendar-day vs. wall-clock math, Daylight Saving
+    Time (DST) transitions, and local midnight across time zones.
+  </p>
+
+  <h2>1. Calendar Days vs. Exact Wall-Clock Time</h2>
+  <p>
+    When someone asks "How many days until Valentine's Day?" at 8:00 PM on February 13, there are
+    only <strong>4 hours</strong> left until midnight on February 14—so a live timer displays{' '}
+    <code>0 days, 04 hours</code>. Yet if you compare the two calendar dates (February 13 and
+    February 14), they are <strong>1 calendar day</strong> apart.
+  </p>
+  <p>
+    Many online counters confuse visitors by mixing those two definitions. On Countelle, the four
+    numeric tiles always measure exact remaining wall-clock time to <strong>12:00:00 AM</strong> on
+    the target date, while the summary line directly underneath states the integer{' '}
+    <strong>calendar days</strong> clearly so both numbers make intuitive sense together.
+  </p>
+
+  <h2>2. Why Millisecond Division Breaks on Daylight Saving Time</h2>
+  <p>
+    A common shortcut in naive JavaScript timers is to subtract two timestamps and divide by{' '}
+    <code>86,400,000</code> (the number of milliseconds in a 24-hour day). That shortcut silently
+    breaks twice a year in regions that observe Daylight Saving Time:
+  </p>
+  <div class="fact-box">
+    <ul class="fact-list">
+      <li>
+        <strong>Spring Forward (23-hour day):</strong> When clocks jump from 1:59 AM to 3:00 AM,
+        the span from midnight to midnight is only 23 hours. Dividing by 24 hours rounds down and
+        can undercount a future holiday by one full day.
+      </li>
+      <li>
+        <strong>Fall Back (25-hour day):</strong> When clocks repeat the 1:00 AM hour in autumn,
+        midnight-to-midnight spans 25 hours, leaving an extra leftover hour in naive epoch math.
+      </li>
+    </ul>
+  </div>
+  <p>
+    To prevent DST drift, Countelle uses the browser's modern <code>Temporal.ZonedDateTime</code>{' '}
+    API (when supported) together with a calendar-UTC fallback that counts exact calendar dates
+    independently of 23-hour or 25-hour clock jumps. Consider a real example in March 2027: US
+    clocks spring forward on Sunday, March 14, 2027, making that Sunday 23 hours long. Counting
+    from midnight on March 1 to midnight on{' '}
+    <a href={EASTER_ROUTE}>Easter Sunday (March 28, 2027)</a> spans 27 calendar days—even though
+    the total elapsed hours equal 647 rather than 648. Dividing 647 hours by 24 yields 26.958 days,
+    which floors to 26 days in naive code unless calendar-day arithmetic is used.
+  </p>
+
+  <h2>3. How Six Cities See the Same Instant Differently</h2>
+  <p>
+    Because calendar holidays begin at local midnight in each region rather than a single global
+    UTC timestamp, two visitors checking the same holiday at the exact same moment in UTC can be on
+    different calendar dates. Across the International Date Line in the Pacific, easternmost zones
+    such as <code>Pacific/Auckland</code> (UTC+13 in summer) and <code>Asia/Tokyo</code> (UTC+9)
+    cross midnight many hours ahead of Europe and the Americas—so at 20:00 UTC on December 6,
+    New Zealand and Japan are already in the morning of December 7, while London, Paris, New York,
+    and Los Angeles remain on December 6. The table below illustrates how that single instant—
+    <strong>December 6, 2026 at 20:00 UTC</strong>—appears across six major cities counting
+    down to December 25:
+  </p>
+
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="tz-example-caption">
+    <table>
+      <caption id="tz-example-caption">Example Countdown Snapshot at 2026-12-06 20:00 UTC</caption>
+      <thead>
+        <tr>
+          <th scope="col">City</th>
+          <th scope="col">IANA Time Zone</th>
+          <th scope="col">Local Clock</th>
+          <th scope="col">Calendar Days to Dec 25</th>
+          <th scope="col">Timer Display</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Auckland</th>
+          <td data-label="IANA Time Zone">Pacific/Auckland (UTC+13)</td>
+          <td data-label="Local Clock">Dec 7, 09:00</td>
+          <td data-label="Calendar Days to Dec 25">18 calendar days</td>
+          <td data-label="Timer Display">17d 15h 00m</td>
+        </tr>
+        <tr>
+          <th scope="row">Tokyo</th>
+          <td data-label="IANA Time Zone">Asia/Tokyo (UTC+9)</td>
+          <td data-label="Local Clock">Dec 7, 05:00</td>
+          <td data-label="Calendar Days to Dec 25">18 calendar days</td>
+          <td data-label="Timer Display">17d 19h 00m</td>
+        </tr>
+        <tr>
+          <th scope="row">London</th>
+          <td data-label="IANA Time Zone">Europe/London (UTC+0)</td>
+          <td data-label="Local Clock">Dec 6, 20:00</td>
+          <td data-label="Calendar Days to Dec 25">19 calendar days</td>
+          <td data-label="Timer Display">18d 04h 00m</td>
+        </tr>
+        <tr>
+          <th scope="row">Paris</th>
+          <td data-label="IANA Time Zone">Europe/Paris (UTC+1)</td>
+          <td data-label="Local Clock">Dec 6, 21:00</td>
+          <td data-label="Calendar Days to Dec 25">19 calendar days</td>
+          <td data-label="Timer Display">18d 03h 00m</td>
+        </tr>
+        <tr>
+          <th scope="row">New York</th>
+          <td data-label="IANA Time Zone">America/New_York (UTC-5)</td>
+          <td data-label="Local Clock">Dec 6, 15:00</td>
+          <td data-label="Calendar Days to Dec 25">19 calendar days</td>
+          <td data-label="Timer Display">18d 09h 00m</td>
+        </tr>
+        <tr>
+          <th scope="row">Los Angeles</th>
+          <td data-label="IANA Time Zone">America/Los_Angeles (UTC-8)</td>
+          <td data-label="Local Clock">Dec 6, 12:00</td>
+          <td data-label="Calendar Days to Dec 25">19 calendar days</td>
+          <td data-label="Timer Display">18d 12h 00m</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>4. Hybrid Static Pre-Rendering + Client Hydration</h2>
+  <p>
+    Search engines read initial HTML quickly, while human visitors expect a ticking clock adjusted
+    to their own city. Countelle pairs an <code>America/New_York</code> daily build snapshot in
+    static HTML with immediate client-side hydration on load. That ensures crawlers always read
+    clean, non-placeholder date facts, while every visitor's browser instantly adjusts the tiles,
+    weeks summary, and upcoming-years table to their local clock.
+  </p>
+  <p>
+    Because the client script only updates DOM nodes when their displayed text actually changes,
+    screen-reader live regions remain quiet between second ticks, and page scrolling stays smooth
+    even when a tab returns from the background after several hours. Together with{' '}
+    <a href={FEDERAL_OBSERVED_ROUTE}>5 U.S.C. § 6103 observed-date rules</a>, this architecture
+    keeps every countdown verifiable from the initial HTML response down to the individual second.
+  </p>
+
+  <FaqAccordion
+    headingId="faq-heading"
+    headingText="Frequently Asked Questions"
+    items={faqs}
+  />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={ABOUT_ROUTE}>About Countelle</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+    <a href={FEDERAL_OBSERVED_ROUTE}>Federal Observed Rules</a>
+    <a href={TRILINGUAL_ROUTES.christmas.en}>Christmas Countdown</a>
+    <a href={TRILINGUAL_ROUTES.valentines.en}>Valentine's Day Countdown</a>
+  </div>
+</BaseLayout>

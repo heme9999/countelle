@@ -318,6 +318,7 @@ function buildHolidayYearNote(
   const isSat = utcWeekdayIndex === 6;
   const isSun = utcWeekdayIndex === 0;
   const isChristmas = month === 12 && day === 25;
+  const isNewYear = month === 1 && day === 1;
 
   if (locale === 'fr') {
     if (isSat || isSun) {
@@ -333,11 +334,19 @@ function buildHolidayYearNote(
   }
 
   if (isSat) {
-    const base = isChristmas ? 'Weekend · US federal observed Fri, Dec 24' : 'Weekend';
+    const base = isChristmas
+      ? 'Weekend · US federal observed Fri, Dec 24'
+      : isNewYear
+        ? 'Weekend · US federal observed Fri, Dec 31 (prior year)'
+        : 'Weekend';
     return leap ? `${base} · Leap year` : base;
   }
   if (isSun) {
-    const base = isChristmas ? 'Weekend · US federal observed Mon, Dec 26' : 'Weekend';
+    const base = isChristmas
+      ? 'Weekend · US federal observed Mon, Dec 26'
+      : isNewYear
+        ? 'Weekend · US federal observed Mon, Jan 2'
+        : 'Weekend';
     return leap ? `${base} · Leap year` : base;
   }
   return leap ? 'Leap year' : 'Weekday';
@@ -367,6 +376,101 @@ export function getUpcomingFixedHolidayYears(
     const mm = String(month).padStart(2, '0');
     const dd = String(day).padStart(2, '0');
     const note = buildHolidayYearNote(year, month, day, utcDate.getUTCDay(), locale);
+    rows.push({
+      year,
+      isoDate: `${year}-${mm}-${dd}`,
+      weekday,
+      formattedDate,
+      note,
+    });
+  }
+
+  return rows;
+}
+
+/**
+ * Anonymous Gregorian algorithm for Western Easter Sunday (month 3 or 4).
+ */
+export function computeGregorianEaster(year: number): PlainDateParts {
+  const a = year % 19;
+  const b = Math.floor(year / 100);
+  const c = year % 100;
+  const d = Math.floor(b / 4);
+  const e = b % 4;
+  const f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4);
+  const k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31);
+  const day = ((h + l - 7 * m + 114) % 31) + 1;
+  return { year, month, day };
+}
+
+export function resolveEasterTarget(now: Date = new Date()): PlainDateParts {
+  const today = getLocalPlainDate(now);
+  const candidate = computeGregorianEaster(today.year);
+  if (comparePlainDates(today, candidate) <= 0) {
+    return candidate;
+  }
+  return computeGregorianEaster(today.year + 1);
+}
+
+/**
+ * Computes the nth occurrence (1-indexed) of a weekday (0=Sun..6=Sat) in a month.
+ */
+export function computeNthWeekdayOfMonth(
+  year: number,
+  month: number,
+  utcWeekday: number,
+  nth: number,
+): PlainDateParts {
+  const firstWeekday = new Date(Date.UTC(year, month - 1, 1, 12, 0, 0)).getUTCDay();
+  const offset = (utcWeekday - firstWeekday + 7) % 7;
+  const day = 1 + offset + 7 * (nth - 1);
+  return { year, month, day };
+}
+
+export function resolveNthWeekdayTarget(
+  month: number,
+  utcWeekday: number,
+  nth: number,
+  now: Date = new Date(),
+): PlainDateParts {
+  const today = getLocalPlainDate(now);
+  const candidate = computeNthWeekdayOfMonth(today.year, month, utcWeekday, nth);
+  if (comparePlainDates(today, candidate) <= 0) {
+    return candidate;
+  }
+  return computeNthWeekdayOfMonth(today.year + 1, month, utcWeekday, nth);
+}
+
+export function getUpcomingMovableHolidayYears(
+  resolverForYear: (year: number) => PlainDateParts,
+  firstTargetYear: number,
+  count: number,
+  locale: Locale,
+  noteFn?: (year: number, parts: PlainDateParts) => string,
+): HolidayYearRow[] {
+  const intlLocale = LOCALE_COPY[locale].intlLocale;
+  const rows: HolidayYearRow[] = [];
+
+  for (let i = 0; i < count; i++) {
+    const year = firstTargetYear + i;
+    const parts = resolverForYear(year);
+    const utcDate = new Date(Date.UTC(parts.year, parts.month - 1, parts.day, 12, 0, 0));
+    const weekday = new Intl.DateTimeFormat(intlLocale, { weekday: 'long', timeZone: 'UTC' }).format(utcDate);
+    const formattedDate = new Intl.DateTimeFormat(intlLocale, {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      timeZone: 'UTC',
+    }).format(utcDate);
+    const mm = String(parts.month).padStart(2, '0');
+    const dd = String(parts.day).padStart(2, '0');
+    const note = noteFn ? noteFn(year, parts) : isLeapYear(year) ? 'Leap year' : 'Standard year';
     rows.push({
       year,
       isoDate: `${year}-${mm}-${dd}`,

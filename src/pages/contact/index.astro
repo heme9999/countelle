@@ -1,0 +1,89 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  ABOUT_ROUTE,
+  CONTACT_ROUTE,
+  DISCLAIMER_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  PRIVACY_ROUTE,
+  TERMS_ROUTE,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
+import { buildBreadcrumbSchema } from '../../lib/schema';
+
+const title = 'Contact Countelle | Editorial & Calendar Support';
+const description =
+  'Contact Countelle at contact@countelle.com for calendar date questions, French or Spanish localization feedback, or technical countdown reports.';
+
+const breadcrumbSchema = buildBreadcrumbSchema('en', 'Contact', CONTACT_ROUTE);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="contact"
+  hideLangSwitcher={true}
+  jsonLd={[breadcrumbSchema]}
+>
+  <h1>Contact Countelle</h1>
+  <p class="lead">
+    Have a calendar verification question, a French or Spanish localization suggestion, or a
+    technical bug report? Reach the Countelle editorial team directly by email.
+  </p>
+
+  <div class="fact-box">
+    <ul class="fact-list">
+      <li>
+        <strong>Editorial &amp; General Inquiries:</strong>{' '}
+        <a href="mailto:contact@countelle.com">contact@countelle.com</a>
+      </li>
+      <li>
+        <strong>Typical Response Time:</strong> Within 2 business days (Monday–Friday)
+      </li>
+      <li>
+        <strong>Publisher Status:</strong> Independent calendar reference site (not affiliated with
+        any government agency)
+      </li>
+    </ul>
+  </div>
+
+  <h2>How We Handle Corrections and Calendar Inquiries</h2>
+  <p>
+    Every holiday date on Countelle is checked against Gregorian calendar rules and US federal
+    statutes (5 U.S.C. § 6103), and live countdowns compute time remaining against midnight in your
+    device's local time zone. If you spot a discrepancy in a date table, an observed-holiday note,
+    or a French or Spanish phrasing, please email{' '}
+    <a href="mailto:contact@countelle.com">contact@countelle.com</a> so we can review and update the
+    relevant reference page.
+  </p>
+
+  <h2>Helpful Details to Include in Your Message</h2>
+  <p>
+    When reporting a timer or display issue, including a few technical details helps us reproduce it
+    accurately:
+  </p>
+  <div class="fact-box">
+    <ul class="fact-list">
+      <li>The exact page URL where you noticed the issue (for example, `/christmas/` or `/easter/`).</li>
+      <li>Your local time zone (such as America/New_York, Europe/Paris, or America/Mexico_City).</li>
+      <li>Your device type and browser name, plus whether your system clock was set automatically.</li>
+    </ul>
+  </div>
+
+  <h2>Privacy and Advertising Questions</h2>
+  <p>
+    For questions about privacy, cookieless Cloudflare Web Analytics, or third-party advertising
+    disclosures, write to <a href="mailto:contact@countelle.com">contact@countelle.com</a> or review
+    our <a href={PRIVACY_ROUTE}>Privacy Policy</a>, <a href={TERMS_ROUTE}>Terms of Use</a>, and{' '}
+    <a href={DISCLAIMER_ROUTE}>Calendar Disclaimer</a>.
+  </p>
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={ABOUT_ROUTE}>About Countelle</a>
+    <a href={PRIVACY_ROUTE}>Privacy Policy</a>
+    <a href={TERMS_ROUTE}>Terms of Use</a>
+    <a href={DISCLAIMER_ROUTE}>Disclaimer</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+  </div>
+</BaseLayout>

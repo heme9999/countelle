@@ -1,0 +1,233 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Countdown from '../../components/Countdown.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import {
+  computeCountdown,
+  formatPlainDate,
+  getBuildReferenceDate,
+  getUpcomingFixedHolidayYears,
+  getWeekdayName,
+  resolveRollingDate,
+} from '../../lib/countdown';
+import {
+  FEDERAL_OBSERVED_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  HOW_COUNTDOWNS_WORK_ROUTE,
+  LOCALE_COPY,
+  SITE_ORIGIN,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+
+const buildNow = getBuildReferenceDate();
+const target = resolveRollingDate(1, 1, buildNow);
+const snap = computeCountdown(target, buildNow);
+const nextDateText = formatPlainDate(target, 'en');
+const nextWeekday = getWeekdayName(target, 'en');
+const daysRemainingText = LOCALE_COPY.en.daysRemainingLabel(snap.calendarDays);
+const weeksText = LOCALE_COPY.en.weeksLabel(
+  snap.wholeWeeks,
+  snap.remainingDaysAfterWeeks,
+  snap.decimalWeeks,
+);
+const upcomingYears = getUpcomingFixedHolidayYears(1, 1, 5, 'en', buildNow);
+
+const title = "How Many Days Until New Year's Day?";
+const description =
+  "Live countdown to New Year's Day, January 1. See exact days, hours, minutes, and seconds left, plus five-year weekdays and US federal observed rules.";
+
+const faqs: FaqItem[] = [
+  {
+    question: "When is New Year's Day?",
+    answer:
+      "New Year's Day is celebrated every year on January 1 in the Gregorian calendar, immediately following New Year's Eve on December 31.",
+  },
+  {
+    question: "How many days until New Year's Day?",
+    answer:
+      "The live countdown at the top of this page calculates the exact days, hours, minutes, and seconds remaining until 12:00:00 AM on the next January 1 in your local time zone.",
+  },
+  {
+    question: "What day of the week is New Year's Day 2027?",
+    answer:
+      "New Year's Day 2027 falls on Friday, January 1, 2027, creating a three-day weekend in the United States.",
+  },
+  {
+    question: "Why is New Year's Day 2028 observed on December 31, 2027?",
+    answer:
+      "Because January 1, 2028 falls on a Saturday, US federal law (5 U.S.C. § 6103) shifts the federal observed day off to the preceding Friday, December 31, 2027.",
+  },
+  {
+    question: "How many weeks until New Year's Day?",
+    answer:
+      "Divide the current calendar day count by seven to see the remaining weeks. The live weeks section above updates automatically every midnight.",
+  },
+  {
+    question: "Does the New Year's Day countdown roll over automatically?",
+    answer:
+      "Yes. Once midnight passes on January 1, the timer automatically advances to count down to January 1 of the following year on January 2.",
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: "Countelle New Year's Day Countdown",
+  url: `${SITE_ORIGIN}${TRILINGUAL_ROUTES.newYear.en}`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'All',
+  publisher: PUBLISHER_ORGANIZATION,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema('en', "New Year's Day", TRILINGUAL_ROUTES.newYear.en);
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="newYear"
+  jsonLd={[webAppSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>How Many Days Until New Year's Day?</h1>
+  <p class="lead">
+    New Year's Day arrives on <strong>January 1</strong> every year, falling next on{' '}
+    <strong><span data-live-next-date>{nextDateText}</span></strong>. In your local time zone,{' '}
+    <strong data-live-days-remaining>{daysRemainingText}</strong>. Track the live countdown below.
+  </p>
+
+  <Countdown
+    mode="new-year"
+    locale="en"
+    badgeLabel="New Year's Day Countdown"
+    initialTargetText={nextDateText}
+  />
+
+  <h2>New Year's Day Countdown and Local Midnight</h2>
+  <p>
+    This rolling New Year's Day countdown measures the exact time remaining between your device's
+    current clock and 12:00:00 AM on the next January 1. Unlike static calendar counters that freeze
+    or fall behind across international time zones, every calculation executes live in your browser
+    against your own local midnight.
+  </p>
+  <p>
+    Because the global transition into a new calendar year sweeps westward across 24 primary time
+    zones—beginning in Kiribati and New Zealand many hours before reaching London, New York, or Los
+    Angeles—your remaining hours and minutes always reflect when midnight arrives where you are
+    currently located. Once January 1 ends, the clock automatically rolls forward on January 2 to
+    track the following year.
+  </p>
+
+  <h2>Why New Year's Day Falls on January 1</h2>
+  <p>
+    January 1 has anchored the civil year in Western calendars since 45 BCE, when Julius Caesar
+    introduced the Julian calendar and named the month of January after Janus, the Roman god of
+    beginnings and transitions. When Pope Gregory XIII enacted the Gregorian calendar reform in
+    1582 to keep the solar year aligned with the seasons, January 1 remained the opening day of the
+    year, and Britain along with its North American colonies formally adopted January 1 as the legal
+    start of the calendar year in 1752.
+  </p>
+  <p>
+    Today, January 1 is one of the most widely recognized public holidays in the world. Across the
+    United States, it is a statutory federal holiday under{' '}
+    <a href={FEDERAL_OBSERVED_ROUTE}>5 U.S.C. § 6103</a>, meaning federal government offices, the
+    Federal Reserve banking system, and the United States Postal Service suspend regular operations.
+  </p>
+
+  <h3>New Year's Eve vs. New Year's Day</h3>
+  <p>
+    <strong>New Year's Eve (December 31)</strong> is the final day of the outgoing calendar year and
+    is typically a standard business day for banks and postal services, though many offices and
+    transit agencies operate on modified evening schedules. <strong>New Year's Day (January 1)</strong>{' '}
+    begins at the stroke of midnight and serves as the official public holiday. Because this timer
+    targets 12:00:00 AM on January 1, it reaches zero at the exact moment December 31 turns into
+    January 1.
+  </p>
+
+  <h2>What Day of the Week Is New Year's Day?</h2>
+  <p>
+    The next New Year's Day falls on a <strong><span data-live-next-weekday>{nextWeekday}</span></strong>.
+    Because January 1 is fixed on the Gregorian calendar, its weekday advances by one day after a
+    365-day standard year and by two days after a 366-day leap year. Notice that leap day (February
+    29) occurs in February—so a leap year such as 2028 shifts January 1 by two weekdays in{' '}
+    <em>2029</em>, not in 2028 itself.
+  </p>
+  <p>
+    When January 1 falls on a Saturday—as it does in 2028—US federal observance rules create a rare
+    quirk: the observed federal day off shifts backward into the prior calendar year on{' '}
+    <strong>Friday, December 31, 2027</strong>. When January 1 falls on a Sunday, the observed
+    federal holiday shifts forward to Monday, January 2.
+  </p>
+
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="newyear-years-caption">
+    <table>
+      <caption id="newyear-years-caption">Upcoming New Year's Day Dates and Weekdays</caption>
+      <thead>
+        <tr>
+          <th scope="col">Year</th>
+          <th scope="col">Date</th>
+          <th scope="col">Day of Week</th>
+          <th scope="col">Note</th>
+        </tr>
+      </thead>
+      <tbody
+        data-upcoming-holiday-table
+        data-rendered-from={String(target.year)}
+        data-col-year="Year"
+        data-col-date="Date"
+        data-col-day="Day of Week"
+        data-col-note="Note"
+      >
+        {upcomingYears.map((row) => (
+          <tr>
+            <th scope="row" data-label="Year">{row.year}</th>
+            <td data-label="Date">{row.formattedDate}</td>
+            <td data-label="Day of Week">{row.weekday}</td>
+            <td data-label="Note">{row.note}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>How Many Weeks Until New Year's Day?</h2>
+  <p>
+    Measured from today's local calendar date, the remaining time until the next January 1 is{' '}
+    <strong><span data-live-weeks>{weeksText}</span></strong>. Each week represents seven full
+    calendar days, and this weekly summary updates automatically every midnight alongside the main
+    countdown clock.
+  </p>
+  <p>
+    Tracking both days and weeks is practical for year-end financial cutoffs, annual leave
+    scheduling, winter travel bookings, and coordinating early-January return-to-work calendars.
+  </p>
+
+  <FaqAccordion
+    headingId="faq-heading"
+    headingText="Frequently Asked Questions"
+    items={faqs}
+  />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={TRILINGUAL_ROUTES.christmas.en}>Christmas Countdown</a>
+    <a href={TRILINGUAL_ROUTES.valentines.en}>Valentine's Day Countdown</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+    <a href={FEDERAL_OBSERVED_ROUTE}>Federal Observed Rules</a>
+    <a href={HOW_COUNTDOWNS_WORK_ROUTE}>How Time Zones &amp; DST Work</a>
+  </div>
+</BaseLayout>

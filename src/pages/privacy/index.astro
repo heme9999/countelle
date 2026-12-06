@@ -2,8 +2,11 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
   ABOUT_ROUTE,
+  CONTACT_ROUTE,
+  DISCLAIMER_ROUTE,
   HOLIDAYS_2027_ROUTE,
   PRIVACY_ROUTE,
+  TERMS_ROUTE,
   TRILINGUAL_ROUTES,
 } from '../../lib/i18n';
 import { buildBreadcrumbSchema } from '../../lib/schema';
@@ -114,9 +117,32 @@ const breadcrumbSchema = buildBreadcrumbSchema('en', 'Privacy Policy', PRIVACY_R
     page.
   </p>
 
+  <h2>6. Personalized Advertising, DART Cookies, and EEA/UK Consent (CMP)</h2>
+  <p>
+    When Google AdSense is enabled on Countelle, Google uses cookies (including the DoubleClick
+    and AdSense cookies) to serve ads based on a visitor's prior visits to this website or other
+    websites across the internet. You may opt out of personalized advertising at any time through{' '}
+    <a href="https://adssettings.google.com/" rel="noopener noreferrer" target="_blank">
+      Google Ads Settings
+    </a>{' '}
+    or{' '}
+    <a href="https://www.aboutads.info/choices/" rel="noopener noreferrer" target="_blank">
+      aboutads.info/choices
+    </a>.
+  </p>
+  <p>
+    For visitors located in the European Economic Area (EEA), the United Kingdom, and Switzerland,
+    Countelle deploys a Google-certified Consent Management Platform (CMP) aligned with the IAB
+    Transparency and Consent Framework (TCF) whenever advertising cookies are active, allowing
+    visitors to grant, customize, or withdraw consent at any time.
+  </p>
+
   <div class="inline-links">
     <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
     <a href={ABOUT_ROUTE}>About Countelle</a>
+    <a href={CONTACT_ROUTE}>Contact</a>
+    <a href={TERMS_ROUTE}>Terms of Use</a>
+    <a href={DISCLAIMER_ROUTE}>Disclaimer</a>
     <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
     <a href={TRILINGUAL_ROUTES.christmas.en}>Christmas Countdown</a>
     <a href={TRILINGUAL_ROUTES.valentines.en}>Valentine's Day Countdown</a>

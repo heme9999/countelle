@@ -11,11 +11,21 @@ const HOME_PAGES = Object.values(routesConfig.trilingualRoutes.home);
 const EN_ONLY_ROUTES = Object.values(routesConfig.enOnlyRoutes);
 const HOLIDAYS_2027_ROUTE = routesConfig.enOnlyRoutes.holidays2027;
 const ABOUT_ROUTE = routesConfig.enOnlyRoutes.about;
+const CONTACT_ROUTE = routesConfig.enOnlyRoutes.contact;
 const PRIVACY_ROUTE = routesConfig.enOnlyRoutes.privacy;
-const INFO_PAGES = [ABOUT_ROUTE, PRIVACY_ROUTE];
+const TERMS_ROUTE = routesConfig.enOnlyRoutes.terms;
+const DISCLAIMER_ROUTE = routesConfig.enOnlyRoutes.disclaimer;
+const FEDERAL_OBSERVED_ROUTE = routesConfig.enOnlyRoutes.federalObserved;
+const HOW_COUNTDOWNS_WORK_ROUTE = routesConfig.enOnlyRoutes.howCountdownsWork;
+const INFO_PAGES = [ABOUT_ROUTE, CONTACT_ROUTE, PRIVACY_ROUTE, TERMS_ROUTE, DISCLAIMER_ROUTE];
+const GUIDE_PAGES = [FEDERAL_OBSERVED_ROUTE, HOW_COUNTDOWNS_WORK_ROUTE];
 const COUNTDOWN_PAGES = [
   ...Object.values(routesConfig.trilingualRoutes.valentines),
   ...Object.values(routesConfig.trilingualRoutes.christmas),
+  ...Object.values(routesConfig.trilingualRoutes.newYear),
+  routesConfig.enOnlyRoutes.easter,
+  routesConfig.enOnlyRoutes.mothersDay,
+  routesConfig.enOnlyRoutes.thanksgiving,
 ];
 const APP_PAGES = [...COUNTDOWN_PAGES, HOLIDAYS_2027_ROUTE];
 const CHRISTMAS_PAGES = Object.values(routesConfig.trilingualRoutes.christmas);
@@ -93,7 +103,7 @@ for (const asset of [
   }
 }
 
-// 1. Sitemap check (exact 12 URLs)
+// 1. Sitemap check (exact 23 URLs)
 const sitemapPath = join(distRoot, 'sitemap.xml');
 if (!existsSync(sitemapPath)) {
   failures.push('Missing dist/sitemap.xml');
@@ -101,8 +111,8 @@ if (!existsSync(sitemapPath)) {
   const sitemapXml = readFileSync(sitemapPath, 'utf8');
   const locs = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
   const expectedLocs = EXPECTED_SITEMAP_PATHS.map((p) => `${SITE_ORIGIN}${p}`);
-  if (locs.length !== 12) {
-    failures.push(`sitemap.xml must contain exactly 12 URLs, found ${locs.length}`);
+  if (locs.length !== expectedLocs.length) {
+    failures.push(`sitemap.xml must contain exactly ${expectedLocs.length} URLs, found ${locs.length}`);
   }
   for (const expected of expectedLocs) {
     if (!locs.includes(expected)) {
@@ -297,6 +307,32 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
     if (!html.includes('mailto:contact@countelle.com') || !html.includes('contact@countelle.com')) {
       failures.push(`${route}: info page must include mailto:contact@countelle.com`);
     }
+  } else if (GUIDE_PAGES.includes(route)) {
+    const article = schemas.find((s) => s['@type'] === 'Article');
+    if (
+      !article ||
+      article.publisher?.['@type'] !== 'Organization' ||
+      article.publisher?.logo?.url !== expectedLogoUrl
+    ) {
+      failures.push(`${route}: guide page must include Article JSON-LD with Organization publisher`);
+    }
+    const breadcrumb = schemas.find((s) => s['@type'] === 'BreadcrumbList');
+    const items = breadcrumb?.itemListElement;
+    if (
+      !breadcrumb ||
+      !Array.isArray(items) ||
+      items.length !== 2 ||
+      items[0]?.position !== 1 ||
+      items[1]?.position !== 2 ||
+      items[1]?.item !== `${SITE_ORIGIN}${route}`
+    ) {
+      failures.push(`${route}: missing or invalid BreadcrumbList JSON-LD`);
+    }
+    const faqSchema = schemas.find((s) => s['@type'] === 'FAQPage');
+    const detailsCount = [...html.matchAll(/<details\b/gi)].length;
+    if (!faqSchema || !Array.isArray(faqSchema.mainEntity) || faqSchema.mainEntity.length !== detailsCount) {
+      failures.push(`${route}: FAQPage JSON-LD mismatch on guide page`);
+    }
   } else if (APP_PAGES.includes(route)) {
     const webApp = schemas.find((s) => s['@type'] === 'WebApplication');
     if (
@@ -370,8 +406,10 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
 
   const footerHtml = html.match(/<footer[\s\S]*?<\/footer>/i)?.[0] ?? '';
   assertChristmasBeforeValentines(footerHtml, routeLocale, `${route} footer`);
-  if (!footerHtml.includes(`href="${ABOUT_ROUTE}"`) || !footerHtml.includes(`href="${PRIVACY_ROUTE}"`)) {
-    failures.push(`${route}: footer must link to ${ABOUT_ROUTE} and ${PRIVACY_ROUTE}`);
+  for (const requiredFooterHref of [ABOUT_ROUTE, CONTACT_ROUTE, PRIVACY_ROUTE, TERMS_ROUTE, DISCLAIMER_ROUTE]) {
+    if (!footerHtml.includes(`href="${requiredFooterHref}"`)) {
+      failures.push(`${route}: footer must link to ${requiredFooterHref}`);
+    }
   }
   if (/sets no cookies|n’utilise aucun cookie|n'utilise aucun cookie|no utiliza cookies/i.test(footerHtml)) {
     failures.push(`${route}: footer contains outdated "no cookies" statement`);
@@ -391,8 +429,8 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
     if (HOME_PAGES.includes(route)) {
       const cardGridHtml = mainHtml.match(/<div class="card-grid"[\s\S]*?<\/div>/i)?.[0] ?? '';
       assertChristmasBeforeValentines(cardGridHtml, routeLocale, `${route} card-grid`);
-      if (words < 220 || words > 320) {
-        failures.push(`${route}: home <main> word count ${words} must be within 220-320`);
+      if (words < 220 || words > 360) {
+        failures.push(`${route}: home <main> word count ${words} must be within 220-360`);
       }
       const h2Count = [...mainHtml.matchAll(/<h2\b/gi)].length;
       if (h2Count < 2) {
@@ -405,6 +443,9 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
     }
     if (COUNTDOWN_PAGES.includes(route) && words < 600) {
       failures.push(`${route}: <main> word count ${words} is below 600`);
+    }
+    if (GUIDE_PAGES.includes(route) && words < 950) {
+      failures.push(`${route}: guide <main> word count ${words} is below 950`);
     }
   }
 

@@ -1,22 +1,25 @@
 import routesConfig from '../data/routes.json';
 
 export type Locale = 'en' | 'fr' | 'es';
-export type RouteGroup =
-  | 'home'
-  | 'valentines'
-  | 'christmas'
-  | 'holidays2027'
-  | 'about'
-  | 'privacy'
-  | 'none';
+export type EnOnlyRouteKey = keyof typeof routesConfig.enOnlyRoutes;
+export type TrilingualRouteKey = keyof typeof routesConfig.trilingualRoutes;
+export type RouteGroup = TrilingualRouteKey | EnOnlyRouteKey | 'none';
 
 export const SITE_ORIGIN = routesConfig.siteOrigin;
 export const EN_ONLY_ROUTES = routesConfig.enOnlyRoutes;
 export const HOLIDAYS_2027_ROUTE = routesConfig.enOnlyRoutes.holidays2027;
 export const ABOUT_ROUTE = routesConfig.enOnlyRoutes.about;
+export const CONTACT_ROUTE = routesConfig.enOnlyRoutes.contact;
 export const PRIVACY_ROUTE = routesConfig.enOnlyRoutes.privacy;
+export const TERMS_ROUTE = routesConfig.enOnlyRoutes.terms;
+export const DISCLAIMER_ROUTE = routesConfig.enOnlyRoutes.disclaimer;
+export const EASTER_ROUTE = routesConfig.enOnlyRoutes.easter;
+export const MOTHERS_DAY_ROUTE = routesConfig.enOnlyRoutes.mothersDay;
+export const THANKSGIVING_ROUTE = routesConfig.enOnlyRoutes.thanksgiving;
+export const FEDERAL_OBSERVED_ROUTE = routesConfig.enOnlyRoutes.federalObserved;
+export const HOW_COUNTDOWNS_WORK_ROUTE = routesConfig.enOnlyRoutes.howCountdownsWork;
 
-export const TRILINGUAL_ROUTES: Record<'home' | 'valentines' | 'christmas', Record<Locale, string>> =
+export const TRILINGUAL_ROUTES: Record<TrilingualRouteKey, Record<Locale, string>> =
   routesConfig.trilingualRoutes;
 
 export const SITEMAP_PATHS: readonly string[] = routesConfig.sitemapPaths;
@@ -26,11 +29,15 @@ export interface HreflangLink {
   href: string;
 }
 
+function isEnOnlyRouteKey(group: RouteGroup): group is EnOnlyRouteKey {
+  return group in EN_ONLY_ROUTES;
+}
+
 export function getHreflangLinks(group: RouteGroup): HreflangLink[] {
   if (group === 'none') {
     return [];
   }
-  if (group === 'holidays2027' || group === 'about' || group === 'privacy') {
+  if (isEnOnlyRouteKey(group)) {
     const path = EN_ONLY_ROUTES[group];
     return [
       { hreflang: 'en', href: `${SITE_ORIGIN}${path}` },
@@ -53,9 +60,13 @@ export interface LocaleCopy {
   homeLabel: string;
   valentinesLabel: string;
   christmasLabel: string;
+  newYearLabel: string;
   holidays2027Label: string;
   aboutLabel: string;
+  contactLabel: string;
   privacyLabel: string;
+  termsLabel: string;
+  disclaimerLabel: string;
   navAriaLabel: string;
   langSwitcherLabel: string;
   units: {
@@ -89,9 +100,13 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
     homeLabel: 'Home',
     valentinesLabel: "Valentine's Day",
     christmasLabel: 'Christmas',
+    newYearLabel: "New Year's Day",
     holidays2027Label: '2027 Holidays',
     aboutLabel: 'About',
+    contactLabel: 'Contact',
     privacyLabel: 'Privacy Policy',
+    termsLabel: 'Terms',
+    disclaimerLabel: 'Disclaimer',
     navAriaLabel: 'Primary navigation',
     langSwitcherLabel: 'Language selector',
     units: {
@@ -130,9 +145,13 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
     homeLabel: 'Accueil',
     valentinesLabel: 'Saint-Valentin',
     christmasLabel: 'Noël',
+    newYearLabel: "Jour de l'An",
     holidays2027Label: 'Jours fériés US 2027 (EN)',
     aboutLabel: 'À propos (EN)',
+    contactLabel: 'Contact (EN)',
     privacyLabel: 'Confidentialité (EN)',
+    termsLabel: 'Conditions (EN)',
+    disclaimerLabel: 'Mentions (EN)',
     navAriaLabel: 'Navigation principale',
     langSwitcherLabel: 'Sélecteur de langue',
     units: {
@@ -173,9 +192,13 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
     homeLabel: 'Inicio',
     valentinesLabel: 'San Valentín',
     christmasLabel: 'Navidad',
+    newYearLabel: 'Año Nuevo',
     holidays2027Label: 'Festivos de EE. UU. 2027 (EN)',
     aboutLabel: 'Acerca de (EN)',
+    contactLabel: 'Contacto (EN)',
     privacyLabel: 'Privacidad (EN)',
+    termsLabel: 'Términos (EN)',
+    disclaimerLabel: 'Aviso legal (EN)',
     navAriaLabel: 'Navegación principal',
     langSwitcherLabel: 'Selector de idioma',
     units: {

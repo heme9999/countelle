@@ -303,6 +303,13 @@ p {
   max-width: 68ch;
 }
 
+.countdown-context-note {
+  margin: -1rem 0 1.75rem;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
 a {
   color: var(--accent);
   text-underline-offset: 0.18em;

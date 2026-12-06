@@ -1,0 +1,262 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Countdown from '../../components/Countdown.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import {
+  computeCountdown,
+  computeNthWeekdayOfMonth,
+  formatPlainDate,
+  getBuildReferenceDate,
+  getUpcomingMovableHolidayYears,
+  getWeekdayName,
+  resolveNthWeekdayTarget,
+} from '../../lib/countdown';
+import {
+  EASTER_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  HOW_COUNTDOWNS_WORK_ROUTE,
+  LOCALE_COPY,
+  MOTHERS_DAY_ROUTE,
+  SITE_ORIGIN,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+
+const buildNow = getBuildReferenceDate();
+const target = resolveNthWeekdayTarget(5, 0, 2, buildNow);
+const snap = computeCountdown(target, buildNow);
+const nextDateText = formatPlainDate(target, 'en');
+const nextWeekday = getWeekdayName(target, 'en');
+const daysRemainingText = LOCALE_COPY.en.daysRemainingLabel(snap.calendarDays);
+const weeksText = LOCALE_COPY.en.weeksLabel(
+  snap.wholeWeeks,
+  snap.remainingDaysAfterWeeks,
+  snap.decimalWeeks,
+);
+const upcomingYears = getUpcomingMovableHolidayYears(
+  (y) => computeNthWeekdayOfMonth(y, 5, 0, 2),
+  target.year,
+  5,
+  'en',
+  (_year, parts) => `Second Sunday in May (May ${parts.day})`,
+);
+
+const title = "How Many Days Until Mother's Day?";
+const description =
+  "Live countdown to Mother's Day (second Sunday in May, next on May 9, 2027). See exact days left, 2027–2031 dates, and international date differences.";
+
+const faqs: FaqItem[] = [
+  {
+    question: "When is Mother's Day 2027?",
+    answer:
+      "In the United States, Canada, Australia, and many other countries, Mother's Day 2027 falls on Sunday, May 9, 2027.",
+  },
+  {
+    question: "How many days until Mother's Day?",
+    answer:
+      "The live countdown at the top of this page calculates the exact days, hours, minutes, and seconds remaining until midnight on the second Sunday in May in your local time zone.",
+  },
+  {
+    question: "Why is Mother's Day always between May 8 and May 14?",
+    answer:
+      "Because May 1 can land on any day of the week, the first Sunday in May always falls between May 1 and May 7, placing the second Sunday in May between May 8 and May 14.",
+  },
+  {
+    question: "Is Mother's Day celebrated on the same date in the UK and Mexico?",
+    answer:
+      "No. The United Kingdom observes Mothering Sunday on the fourth Sunday of Lent (March 7, 2027), while Mexico celebrates Día de las Madres every year on a fixed date, May 10.",
+  },
+  {
+    question: "Is Mother's Day a US federal holiday?",
+    answer:
+      "No. Mother's Day is an official national observance established by a 1914 presidential proclamation under a joint resolution of Congress, not a federal business-closure holiday.",
+  },
+  {
+    question: "When is Mother's Day 2028?",
+    answer:
+      "US Mother's Day 2028 falls on Sunday, May 14, 2028—the latest possible calendar date for the second Sunday in May.",
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: "Countelle Mother's Day Countdown",
+  url: `${SITE_ORIGIN}${MOTHERS_DAY_ROUTE}`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'All',
+  publisher: PUBLISHER_ORGANIZATION,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema('en', "Mother's Day", MOTHERS_DAY_ROUTE);
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="mothersDay"
+  hideLangSwitcher={true}
+  jsonLd={[webAppSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>How Many Days Until Mother's Day?</h1>
+  <p class="lead">
+    In the United States, Mother's Day is observed on the <strong>second Sunday in May</strong>,
+    arriving next on <strong><span data-live-next-date>{nextDateText}</span></strong>. In your local
+    time zone, <strong data-live-days-remaining>{daysRemainingText}</strong>. Track the live timer
+    below.
+  </p>
+
+  <Countdown
+    mode="mothers-day"
+    locale="en"
+    badgeLabel="Mother's Day Countdown"
+    initialTargetText={nextDateText}
+  />
+
+  <h2>Mother's Day Countdown</h2>
+  <p>
+    This rolling Mother's Day countdown calculates the exact time remaining until 12:00:00 AM on
+    the next second Sunday in May in your device's local time zone. Because the date shifts within
+    a seven-day window every spring, the timer resolves each year's calendar date dynamically and
+    advances automatically to the following year once Mother's Day concludes.
+  </p>
+  <p>
+    In 2027, May 1 falls on a Saturday, making Sunday, May 2 the first Sunday of the month and{' '}
+    <strong>Sunday, May 9, 2027</strong> the second Sunday.
+  </p>
+
+  <h2>Why Mother's Day Falls on the Second Sunday in May</h2>
+  <p>
+    The modern American Mother's Day began in 1908 when Anna Jarvis organized a memorial ceremony in
+    Grafton, West Virginia, honoring her mother, Ann Reeves Jarvis, on the Sunday closest to the
+    anniversary of her passing in early May. Following widespread state-level adoption, the U.S.
+    Congress passed a joint resolution in May 1914 and President Woodrow Wilson issued Proclamation
+    1268 designating the <strong>second Sunday in May</strong> as a national day of recognition for
+    mothers.
+  </p>
+  <p>
+    Because the rule anchors to a weekday rather than a fixed day number, Mother's Day always falls
+    on a Sunday between <strong>May 8 and May 14</strong>. That seven-day band ensures it never
+    overlaps with Memorial Day at the end of May.
+  </p>
+
+  <h2>International Mother's Day Dates</h2>
+  <p>
+    While dozens of countries follow the May second-Sunday rule, several regions observe Mother's
+    Day on completely different dates rooted in local religious or civic calendars:
+  </p>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="mothers-intl-caption">
+    <table>
+      <caption id="mothers-intl-caption">Mother's Day Calendar Rules Around the World</caption>
+      <thead>
+        <tr>
+          <th scope="col">Country / Region</th>
+          <th scope="col">Calendar Rule</th>
+          <th scope="col">2027 Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">United States, Canada, Australia, Germany</th>
+          <td data-label="Calendar Rule">Second Sunday in May</td>
+          <td data-label="2027 Date">Sunday, May 9, 2027</td>
+        </tr>
+        <tr>
+          <th scope="row">Spain, Portugal, Lithuania</th>
+          <td data-label="Calendar Rule">First Sunday in May</td>
+          <td data-label="2027 Date">Sunday, May 2, 2027</td>
+        </tr>
+        <tr>
+          <th scope="row">Mexico, El Salvador, Guatemala</th>
+          <td data-label="Calendar Rule">Fixed date: May 10</td>
+          <td data-label="2027 Date">Monday, May 10, 2027</td>
+        </tr>
+        <tr>
+          <th scope="row">United Kingdom &amp; Ireland (Mothering Sunday)</th>
+          <td data-label="Calendar Rule">Fourth Sunday of Lent (3 weeks before Easter)</td>
+          <td data-label="2027 Date">Sunday, March 7, 2027</td>
+        </tr>
+        <tr>
+          <th scope="row">France (Fête des Mères)</th>
+          <td data-label="Calendar Rule">Last Sunday in May (moves to first Sunday in June if Pentecost falls on last Sunday)</td>
+          <td data-label="2027 Date">Sunday, May 30, 2027</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Upcoming US Mother's Day Dates (2027–2031)</h2>
+  <p>
+    The next US Mother's Day falls on a <strong><span data-live-next-weekday>{nextWeekday}</span></strong>{' '}
+    (<span data-live-next-date>{nextDateText}</span>). Notice how May 2028 reaches May 14—the
+    latest possible date—before stepping back one day per standard year and two days after a leap
+    year:
+  </p>
+
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="mothers-years-caption">
+    <table>
+      <caption id="mothers-years-caption">Upcoming US Mother's Day Dates</caption>
+      <thead>
+        <tr>
+          <th scope="col">Year</th>
+          <th scope="col">Date</th>
+          <th scope="col">Day of Week</th>
+          <th scope="col">Rule</th>
+        </tr>
+      </thead>
+      <tbody
+        data-upcoming-holiday-table
+        data-rendered-from={String(target.year)}
+        data-col-year="Year"
+        data-col-date="Date"
+        data-col-day="Day of Week"
+        data-col-note="Rule"
+      >
+        {upcomingYears.map((row) => (
+          <tr>
+            <th scope="row" data-label="Year">{row.year}</th>
+            <td data-label="Date">{row.formattedDate}</td>
+            <td data-label="Day of Week">{row.weekday}</td>
+            <td data-label="Rule">{row.note}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>How Many Weeks Until Mother's Day?</h2>
+  <p>
+    From today's local date, there are <strong><span data-live-weeks>{weeksText}</span></strong>{' '}
+    until the next US Mother's Day. Tracking the remaining weeks alongside the daily counter makes
+    it simple to coordinate family travel, weekend dining reservations, and postal delivery timelines
+    ahead of early May.
+  </p>
+
+  <FaqAccordion
+    headingId="faq-heading"
+    headingText="Frequently Asked Questions"
+    items={faqs}
+  />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+    <a href={EASTER_ROUTE}>Easter 2027 Countdown</a>
+    <a href={TRILINGUAL_ROUTES.valentines.en}>Valentine's Day 2027</a>
+    <a href={HOW_COUNTDOWNS_WORK_ROUTE}>How Time Zones &amp; DST Work</a>
+  </div>
+</BaseLayout>
