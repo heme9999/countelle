@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Countdown from '../../components/Countdown.astro';
+import { SITE_ORIGIN } from '../../lib/i18n';
+
+const title = 'Countelle — Combien de jours avant la prochaine fête ?';
+const description =
+  'Comptes à rebours en direct pour la Saint-Valentin 2027 et Noël. Consultez les dates vérifiées et le temps restant à la seconde près.';
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Countelle',
+  url: `${SITE_ORIGIN}/fr/`,
+  inLanguage: 'fr',
+};
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="fr"
+  routeGroup="home"
+  jsonLd={[websiteSchema]}
+>
+  <h1>Combien de jours avant la prochaine fête ?</h1>
+  <p class="lead">
+    Countelle suit les grandes dates du calendrier avec des comptes à rebours en temps réel.
+    Prochaine grande échéance : <strong>la Saint-Valentin</strong>, le dimanche 14 février 2027
+    (dans <span data-live-days>—</span> jours).
+  </p>
+
+  <Countdown
+    mode="valentines"
+    locale="fr"
+    badgeLabel="Prochain compte à rebours · La Saint-Valentin"
+    initialTargetText="dimanche 14 février 2027"
+  />
+
+  <section aria-label="Comptes à rebours disponibles en français">
+    <div class="card-grid">
+      <a class="nav-card" href="/fr/saint-valentin/">
+        <span class="nav-card-title">La Saint-Valentin 2027</span>
+        <span class="nav-card-desc">
+          Décompte en direct jusqu'au dimanche 14 février 2027, avec le détail en semaines et les dates 2026–2028.
+        </span>
+        <span class="nav-card-cta">Voir le compte à rebours →</span>
+      </a>
+
+      <a class="nav-card" href="/fr/noel/">
+        <span class="nav-card-title">Noël</span>
+        <span class="nav-card-desc">
+          Compte à rebours automatique jusqu'au 25 décembre qui passe seul à l'année suivante après les fêtes.
+        </span>
+        <span class="nav-card-cta">Voir le compte à rebours de Noël →</span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>

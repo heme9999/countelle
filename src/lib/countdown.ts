@@ -1,0 +1,267 @@
+import { LOCALE_COPY, type Locale } from './i18n';
+
+export interface PlainDateParts {
+  year: number;
+  month: number; // 1-12
+  day: number; // 1-31
+}
+
+export interface CountdownSnapshot {
+  target: PlainDateParts;
+  calendarDays: number;
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+  isToday: boolean;
+  wholeWeeks: number;
+  remainingDaysAfterWeeks: number;
+  decimalWeeks: string;
+}
+
+export interface HolidayYearRow {
+  year: number;
+  isoDate: string;
+  weekday: string;
+  formattedDate: string;
+}
+
+export interface SimpleHolidayRef {
+  isoDate: string;
+  name: string;
+  href?: string;
+}
+
+interface TemporalLikeNow {
+  zonedDateTimeISO(timeZone?: string): {
+    year: number;
+    month: number;
+    day: number;
+    until(
+      other: unknown,
+      options: { largestUnit: 'day'; smallestUnit: 'second' },
+    ): {
+      sign: number;
+      days: number;
+      hours: number;
+      minutes: number;
+      seconds: number;
+    };
+  };
+}
+
+interface TemporalLikeGlobal {
+  Now: TemporalLikeNow;
+  PlainDate: {
+    from(item: { year: number; month: number; day: number }): {
+      toZonedDateTime(opts: { timeZone: string; plainTime: string }): unknown;
+    };
+  };
+}
+
+export function getLocalPlainDate(now: Date = new Date()): PlainDateParts {
+  return {
+    year: now.getFullYear(),
+    month: now.getMonth() + 1,
+    day: now.getDate(),
+  };
+}
+
+export function comparePlainDates(a: PlainDateParts, b: PlainDateParts): number {
+  if (a.year !== b.year) return a.year - b.year;
+  if (a.month !== b.month) return a.month - b.month;
+  return a.day - b.day;
+}
+
+export function calendarDaysBetween(from: PlainDateParts, to: PlainDateParts): number {
+  const fromUtc = Date.UTC(from.year, from.month - 1, from.day);
+  const toUtc = Date.UTC(to.year, to.month - 1, to.day);
+  return Math.round((toUtc - fromUtc) / 86_400_000);
+}
+
+/**
+ * Resolves the next occurrence of a fixed annual calendar date (month/day)
+ * on or after today's local date.
+ */
+export function resolveRollingDate(month: number, day: number, now: Date = new Date()): PlainDateParts {
+  const today = getLocalPlainDate(now);
+  const candidate: PlainDateParts = { year: today.year, month, day };
+  if (comparePlainDates(today, candidate) <= 0) {
+    return candidate;
+  }
+  return { year: today.year + 1, month, day };
+}
+
+/**
+ * Valentine's Day target: Feb 14, 2027 while today <= 2027-02-14,
+ * then automatically rolls to the next Feb 14 (2028-02-14, etc.).
+ */
+export function resolveValentinesTarget(now: Date = new Date()): PlainDateParts {
+  const today = getLocalPlainDate(now);
+  const initialTarget: PlainDateParts = { year: 2027, month: 2, day: 14 };
+  if (comparePlainDates(today, initialTarget) <= 0) {
+    return initialTarget;
+  }
+  return resolveRollingDate(2, 14, now);
+}
+
+/**
+ * Resolves the next upcoming holiday from a sorted 2027 holiday list,
+ * falling back to New Year's Day 2028 once past Dec 25, 2027.
+ */
+export function resolveNextHoliday2027(
+  holidays: readonly SimpleHolidayRef[],
+  now: Date = new Date(),
+): { name: string; target: PlainDateParts; href?: string } {
+  const today = getLocalPlainDate(now);
+  for (const h of holidays) {
+    const [yStr, mStr, dStr] = h.isoDate.split('-');
+    const target: PlainDateParts = {
+      year: Number(yStr),
+      month: Number(mStr),
+      day: Number(dStr),
+    };
+    if (comparePlainDates(today, target) <= 0) {
+      return { name: h.name, target, href: h.href };
+    }
+  }
+  return {
+    name: "New Year's Day 2028",
+    target: { year: 2028, month: 1, day: 1 },
+  };
+}
+
+/**
+ * Computes a live countdown snapshot to target 00:00:00 local time.
+ * Uses native Temporal when available, with a DST-safe calendar fallback.
+ */
+export function computeCountdown(target: PlainDateParts, now: Date = new Date()): CountdownSnapshot {
+  const today = getLocalPlainDate(now);
+  const calendarDays = Math.max(0, calendarDaysBetween(today, target));
+  const isToday = calendarDays === 0;
+  const wholeWeeks = Math.floor(calendarDays / 7);
+  const remainingDaysAfterWeeks = calendarDays % 7;
+  const decimalWeeks = (calendarDays / 7).toFixed(1);
+
+  if (isToday) {
+    return {
+      target,
+      calendarDays: 0,
+      days: 0,
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+      isToday: true,
+      wholeWeeks: 0,
+      remainingDaysAfterWeeks: 0,
+      decimalWeeks: '0.0',
+    };
+  }
+
+  const maybeTemporal = (globalThis as { Temporal?: TemporalLikeGlobal }).Temporal;
+  if (maybeTemporal && typeof maybeTemporal.Now?.zonedDateTimeISO === 'function') {
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+      const zNow = maybeTemporal.Now.zonedDateTimeISO(tz);
+      const zTarget = maybeTemporal.PlainDate.from(target).toZonedDateTime({
+        timeZone: tz,
+        plainTime: '00:00:00',
+      });
+      const dur = zNow.until(zTarget, { largestUnit: 'day', smallestUnit: 'second' });
+      if (dur.sign >= 0) {
+        return {
+          target,
+          calendarDays,
+          days: dur.days,
+          hours: dur.hours,
+          minutes: dur.minutes,
+          seconds: dur.seconds,
+          isToday: false,
+          wholeWeeks,
+          remainingDaysAfterWeeks,
+          decimalWeeks,
+        };
+      }
+    } catch {
+      // Fall through to local calendar/wall-clock calculation
+    }
+  }
+
+  const targetMidnight = new Date(target.year, target.month - 1, target.day, 0, 0, 0, 0);
+  const diffMs = Math.max(0, targetMidnight.getTime() - now.getTime());
+  const totalSeconds = Math.floor(diffMs / 1000);
+  const seconds = totalSeconds % 60;
+  const totalMinutes = Math.floor(totalSeconds / 60);
+  const minutes = totalMinutes % 60;
+  const totalHours = Math.floor(totalMinutes / 60);
+  const hours = totalHours % 24;
+
+  // Use calendarDays minus 1 when current local time is after midnight, ensuring
+  // DST transitions don't shift the remaining day count by +/- 1.
+  const isExactMidnight = now.getHours() === 0 && now.getMinutes() === 0 && now.getSeconds() === 0;
+  const days = isExactMidnight ? calendarDays : Math.max(0, calendarDays - 1);
+
+  return {
+    target,
+    calendarDays,
+    days,
+    hours,
+    minutes,
+    seconds,
+    isToday: false,
+    wholeWeeks,
+    remainingDaysAfterWeeks,
+    decimalWeeks,
+  };
+}
+
+export function formatPlainDate(target: PlainDateParts, locale: Locale): string {
+  const intlLocale = LOCALE_COPY[locale].intlLocale;
+  const utcDate = new Date(Date.UTC(target.year, target.month - 1, target.day, 12, 0, 0));
+  const weekday = new Intl.DateTimeFormat(intlLocale, { weekday: 'long', timeZone: 'UTC' }).format(utcDate);
+  const datePart = new Intl.DateTimeFormat(intlLocale, {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(utcDate);
+
+  if (locale === 'en') {
+    return `${weekday}, ${datePart}`;
+  }
+  return `${weekday} ${datePart}`;
+}
+
+export function getUpcomingFixedHolidayYears(
+  month: number,
+  day: number,
+  count: number,
+  locale: Locale,
+  now: Date = new Date(),
+): HolidayYearRow[] {
+  const startYear = resolveRollingDate(month, day, now).year;
+  const intlLocale = LOCALE_COPY[locale].intlLocale;
+  const rows: HolidayYearRow[] = [];
+
+  for (let i = 0; i < count; i++) {
+    const year = startYear + i;
+    const utcDate = new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
+    const weekday = new Intl.DateTimeFormat(intlLocale, { weekday: 'long', timeZone: 'UTC' }).format(utcDate);
+    const formattedDate = new Intl.DateTimeFormat(intlLocale, {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      timeZone: 'UTC',
+    }).format(utcDate);
+    const mm = String(month).padStart(2, '0');
+    const dd = String(day).padStart(2, '0');
+    rows.push({
+      year,
+      isoDate: `${year}-${mm}-${dd}`,
+      weekday,
+      formattedDate,
+    });
+  }
+
+  return rows;
+}

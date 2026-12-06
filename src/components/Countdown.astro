@@ -1,0 +1,171 @@
+---
+import { LOCALE_COPY, type Locale } from '../lib/i18n';
+
+interface Props {
+  mode: 'valentines' | 'christmas' | 'holidays2027';
+  locale?: Locale;
+  badgeLabel: string;
+  initialTargetText?: string;
+}
+
+const { mode, locale = 'en', badgeLabel, initialTargetText = '' } = Astro.props;
+const copy = LOCALE_COPY[locale];
+const theme = mode === 'christmas' ? 'christmas' : mode === 'valentines' ? 'valentines' : 'holidays';
+---
+<section
+  class="countdown-card"
+  data-countdown-root
+  data-mode={mode}
+  data-locale={locale}
+  data-theme={theme}
+  aria-label={badgeLabel}
+>
+  <div class="countdown-meta">
+    <span class="countdown-badge" data-countdown-badge>{badgeLabel}</span>
+    <span class="countdown-target-date" data-countdown-target-date>{initialTargetText}</span>
+  </div>
+
+  <div class="countdown-grid" aria-live="off">
+    <div class="countdown-tile">
+      <span class="countdown-value" data-unit="days">--</span>
+      <span class="countdown-unit">{copy.units.days}</span>
+    </div>
+    <div class="countdown-tile">
+      <span class="countdown-value" data-unit="hours">--</span>
+      <span class="countdown-unit">{copy.units.hours}</span>
+    </div>
+    <div class="countdown-tile">
+      <span class="countdown-value" data-unit="minutes">--</span>
+      <span class="countdown-unit">{copy.units.minutes}</span>
+    </div>
+    <div class="countdown-tile">
+      <span class="countdown-value" data-unit="seconds">--</span>
+      <span class="countdown-unit">{copy.units.seconds}</span>
+    </div>
+  </div>
+
+  <p class="countdown-summary" data-countdown-summary aria-live="polite"></p>
+</section>
+
+<script>
+  import {
+    computeCountdown,
+    formatPlainDate,
+    getUpcomingFixedHolidayYears,
+    resolveNextHoliday2027,
+    resolveRollingDate,
+    resolveValentinesTarget,
+  } from '../lib/countdown';
+  import { LOCALE_COPY, type Locale } from '../lib/i18n';
+  import { HOLIDAYS_2027 } from '../data/holidays2027';
+
+  function pad2(n: number): string {
+    return String(n).padStart(2, '0');
+  }
+
+  function updatePage(now: Date) {
+    const roots = document.querySelectorAll<HTMLElement>('[data-countdown-root]');
+    roots.forEach((root) => {
+      const mode = (root.dataset.mode ?? 'valentines') as 'valentines' | 'christmas' | 'holidays2027';
+      const locale = (root.dataset.locale ?? 'en') as Locale;
+      const copy = LOCALE_COPY[locale] ?? LOCALE_COPY.en;
+
+      let target = resolveValentinesTarget(now);
+      let holidayLabel: string | null = null;
+
+      if (mode === 'christmas') {
+        target = resolveRollingDate(12, 25, now);
+      } else if (mode === 'holidays2027') {
+        const next = resolveNextHoliday2027(HOLIDAYS_2027, now);
+        target = next.target;
+        holidayLabel = next.name;
+      }
+
+      const snap = computeCountdown(target, now);
+      const formattedTarget = formatPlainDate(target, locale);
+
+      const daysEl = root.querySelector('[data-unit="days"]');
+      const hoursEl = root.querySelector('[data-unit="hours"]');
+      const minsEl = root.querySelector('[data-unit="minutes"]');
+      const secsEl = root.querySelector('[data-unit="seconds"]');
+      const targetDateEl = root.querySelector('[data-countdown-target-date]');
+      const summaryEl = root.querySelector('[data-countdown-summary]');
+      const badgeEl = root.querySelector('[data-countdown-badge]');
+
+      if (daysEl) daysEl.textContent = String(snap.days);
+      if (hoursEl) hoursEl.textContent = pad2(snap.hours);
+      if (minsEl) minsEl.textContent = pad2(snap.minutes);
+      if (secsEl) secsEl.textContent = pad2(snap.seconds);
+      if (targetDateEl) targetDateEl.textContent = formattedTarget;
+      if (badgeEl && holidayLabel) badgeEl.textContent = holidayLabel;
+
+      const dayWord = snap.calendarDays === 1 ? copy.oneDayLeftSuffix : copy.daysLeftSuffix;
+      if (summaryEl) {
+        summaryEl.textContent = snap.isToday
+          ? `${copy.todayPrefix} ${formattedTarget}!`
+          : `${snap.calendarDays} ${dayWord} — ${formattedTarget}`;
+      }
+
+      // Sync page-level dynamic placeholders on the same page
+      document.querySelectorAll<HTMLElement>('[data-live-days]').forEach((el) => {
+        el.textContent = String(snap.calendarDays);
+      });
+      document.querySelectorAll<HTMLElement>('[data-live-weeks]').forEach((el) => {
+        el.textContent = copy.weeksLabel(
+          snap.wholeWeeks,
+          snap.remainingDaysAfterWeeks,
+          snap.decimalWeeks,
+        );
+      });
+      document.querySelectorAll<HTMLElement>('[data-live-next-date]').forEach((el) => {
+        el.textContent = formattedTarget;
+      });
+      document.querySelectorAll<HTMLElement>('[data-live-next-year]').forEach((el) => {
+        el.textContent = String(target.year);
+      });
+      document.querySelectorAll<HTMLElement>('[data-live-next-weekday]').forEach((el) => {
+        const utc = new Date(Date.UTC(target.year, target.month - 1, target.day, 12, 0, 0));
+        el.textContent = new Intl.DateTimeFormat(copy.intlLocale, {
+          weekday: 'long',
+          timeZone: 'UTC',
+        }).format(utc);
+      });
+
+      const tableBody = document.querySelector<HTMLElement>('[data-upcoming-christmas-table]');
+      if (tableBody && mode === 'christmas') {
+        const rows = getUpcomingFixedHolidayYears(12, 25, 5, locale, now);
+        const colYear = tableBody.dataset.colYear ?? 'Year';
+        const colDate = tableBody.dataset.colDate ?? 'Date';
+        const colDay = tableBody.dataset.colDay ?? 'Day of week';
+        tableBody.innerHTML = rows
+          .map(
+            (r) =>
+              `<tr><th scope="row" data-label="${colYear}">${r.year}</th><td data-label="${colDate}">${r.formattedDate}</td><td data-label="${colDay}">${r.weekday}</td></tr>`,
+          )
+          .join('');
+      }
+    });
+  }
+
+  let timerId: number | undefined;
+
+  function scheduleTick() {
+    if (document.hidden) return;
+    const now = new Date();
+    updatePage(now);
+    const msUntilNextSec = 1000 - now.getMilliseconds() + 15;
+    timerId = window.setTimeout(scheduleTick, msUntilNextSec);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (timerId !== undefined) {
+      window.clearTimeout(timerId);
+      timerId = undefined;
+    }
+    if (!document.hidden) {
+      scheduleTick();
+    }
+  });
+
+  scheduleTick();
+</script>

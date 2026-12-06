@@ -1,0 +1,169 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Countdown from '../../../components/Countdown.astro';
+import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
+import { SITE_ORIGIN } from '../../../lib/i18n';
+
+const title = 'Combien de jours avant la Saint-Valentin 2027 ?';
+const description =
+  'Compte à rebours en direct jusqu’à la Saint-Valentin, le dimanche 14 février 2027. Découvrez le nombre exact de jours, heures, minutes et secondes restants.';
+
+const faqs: FaqItem[] = [
+  {
+    question: 'Quand a lieu la Saint-Valentin 2027 ?',
+    answer:
+      'La Saint-Valentin 2027 tombe le dimanche 14 février 2027. Comme chaque année, la fête des amoureux reste fixée au 14 février.',
+  },
+  {
+    question: 'Combien de jours reste-t-il avant la Saint-Valentin ?',
+    answer:
+      'Le compteur en haut de cette page calcule en direct le nombre exact de jours, d’heures, de minutes et de secondes jusqu’au 14 février 2027 à minuit, selon l’heure locale de votre appareil.',
+  },
+  {
+    question: 'Quel jour de la semaine tombe la Saint-Valentin 2027 ?',
+    answer:
+      'En 2027, le 14 février tombe un dimanche.',
+  },
+  {
+    question: 'Quel jour était la Saint-Valentin 2026 ?',
+    answer:
+      'La Saint-Valentin 2026 a eu lieu le samedi 14 février 2026.',
+  },
+  {
+    question: 'Quand aura lieu la Saint-Valentin 2028 ?',
+    answer:
+      'La Saint-Valentin 2028 tombera le lundi 14 février 2028. Bien que 2028 soit une année bissextile, le 29 février arrive deux semaines après la Saint-Valentin.',
+  },
+  {
+    question: 'Combien de semaines reste-t-il avant la Saint-Valentin ?',
+    answer:
+      'Le nombre de semaines est calculé automatiquement en divisant le nombre de jours restants par sept. Vous pouvez consulter l’équivalent exact en semaines dans la section dédiée ci-dessus.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Countelle — Compte à rebours de la Saint-Valentin',
+  url: `${SITE_ORIGIN}/fr/saint-valentin/`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'All',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="fr"
+  routeGroup="valentines"
+  jsonLd={[webAppSchema, faqSchema]}
+>
+  <h1>Combien de jours avant la Saint-Valentin ?</h1>
+  <p class="lead">
+    La Saint-Valentin 2027 aura lieu le <strong>dimanche 14 février 2027</strong>. À cet instant précis, il reste{' '}
+    <strong><span data-live-days>—</span> jours</strong> avant le 14 février 2027, calculés seconde par seconde
+    selon votre fuseau horaire.
+  </p>
+
+  <Countdown
+    mode="valentines"
+    locale="fr"
+    badgeLabel="La Saint-Valentin 2027"
+    initialTargetText="dimanche 14 février 2027"
+  />
+
+  <h2>Compte à rebours de la Saint-Valentin</h2>
+  <p>
+    Ce compte à rebours mesure en temps réel l’écart exact entre l’horloge de votre appareil et le début du
+    dimanche 14 février 2027 à 00 h 00. Contrairement aux pages figées qui affichent un chiffre statique vite
+    dépassé d’un fuseau horaire à l’autre, le calcul s’effectue directement dans votre navigateur à chaque
+    ouverture de la page.
+  </p>
+  <p>
+    Que vous prépariez un dîner à deux, un week-end romantique ou un petit mot accompagné de fleurs pour souhaiter
+    une <strong>Bonne Saint-Valentin</strong>, les quatre compteurs ci-dessus indiquent à tout moment les jours,
+    heures, minutes et secondes restants.
+  </p>
+
+  <h2>Quand a lieu la Saint-Valentin ?</h2>
+  <p>
+    La Saint-Valentin est célébrée chaque année à date fixe, le <strong>14 février</strong>. Associée depuis le
+    Moyen Âge aux lettres d’amour et aux déclarations romantiques en Europe, cette journée porte le nom de saint
+    Valentin, figure chrétienne du IIIe siècle honorée le 14 février. Au fil des siècles, la tradition s’est
+    imposée comme la fête des amoureux dans de nombreux pays francophones et à travers le monde.
+  </p>
+  <p>
+    À la différence de Pâques ou d’autres fêtes mobiles liées au calendrier lunaire, la date de la Saint-Valentin
+    ne change jamais : c’est uniquement le jour de la semaine qui avance d’un cran chaque année ordinaire, et de
+    deux crans après un 29 février.
+  </p>
+
+  <h2>Quel jour tombe la Saint-Valentin 2027 ?</h2>
+  <p>
+    En 2027, la Saint-Valentin tombe un <strong>dimanche 14 février 2027</strong>. Ce positionnement en fin de
+    week-end facilite l’organisation : beaucoup de couples choisissent de fêter l’événement dès le samedi soir
+    13 février ou autour d’un déjeuner dominical le 14.
+  </p>
+  <div class="fact-box">
+    <ul class="fact-list">
+      <li><strong>Date exacte :</strong> 14 février 2027</li>
+      <li><strong>Jour de la semaine :</strong> dimanche</li>
+      <li><strong>Caractère :</strong> fête culturelle et traditionnelle (ce n’est pas un jour férié en France, au Canada, en Belgique ni en Suisse)</li>
+    </ul>
+  </div>
+
+  <h2>Combien de semaines avant la Saint-Valentin ?</h2>
+  <p>
+    À compter de la date d’aujourd’hui sur votre appareil, il reste{' '}
+    <strong><span data-live-weeks>—</span></strong> avant le dimanche 14 février 2027. Une semaine comptant sept
+    jours pleins, cette estimation en semaines se met à jour automatiquement à chaque passage à minuit.
+  </p>
+  <p>
+    Raisonner en semaines permet d’anticiper plus sereinement les réservations de restaurant, les commandes en
+    ligne soumises aux délais postaux ou les escapades de février avant que les disponibilités ne se réduisent.
+  </p>
+
+  <h2>La Saint-Valentin en 2026 et en 2028</h2>
+  <p>
+    Observer les années voisines aide à visualiser le glissement du calendrier. Comme 2027 compte 365 jours, le
+    14 février avance d’un seul jour de la semaine entre 2026 et 2027, puis encore d’un seul jour entre 2027 et
+    2028. Le 29 février 2028 intervenant deux semaines après la Saint-Valentin, l’effet de l’année bissextile ne
+    se fera sentir qu’en 2029.
+  </p>
+  <div class="fact-box">
+    <ul class="fact-list">
+      <li><strong>Saint-Valentin 2026 :</strong> samedi 14 février 2026</li>
+      <li><strong>Saint-Valentin 2027 :</strong> dimanche 14 février 2027</li>
+      <li><strong>Saint-Valentin 2028 :</strong> lundi 14 février 2028</li>
+    </ul>
+  </div>
+  <p>
+    Dès que la journée du 14 février 2027 sera passée, le compte à rebours basculera automatiquement vers la
+    prochaine édition, le <strong>lundi 14 février 2028</strong>.
+  </p>
+
+  <FaqAccordion
+    headingId="faq-heading"
+    headingText="Questions fréquentes"
+    items={faqs}
+  />
+
+  <div class="inline-links">
+    <a href="/fr/">Accueil Countelle (FR)</a>
+    <a href="/fr/noel/">Compte à rebours de Noël</a>
+    <a href="/holidays-2027/">2027 US Holidays (EN)</a>
+  </div>
+</BaseLayout>

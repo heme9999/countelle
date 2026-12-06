@@ -1,0 +1,131 @@
+---
+import '../styles/global.css';
+import {
+  LOCALE_COPY,
+  TRILINGUAL_ROUTES,
+  SITE_ORIGIN,
+  getHreflangLinks,
+  type Locale,
+  type RouteGroup,
+} from '../lib/i18n';
+
+interface Props {
+  title: string;
+  description: string;
+  locale?: Locale;
+  routeGroup?: RouteGroup;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  locale = 'en',
+  routeGroup = 'none',
+  noindex = false,
+  jsonLd = [],
+} = Astro.props;
+
+const copy = LOCALE_COPY[locale];
+const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE_ORIGIN).href;
+const hreflangLinks = getHreflangLinks(routeGroup);
+const currentPath = Astro.url.pathname;
+
+const navLinks = [
+  { href: TRILINGUAL_ROUTES.home[locale], label: copy.homeLabel },
+  { href: TRILINGUAL_ROUTES.valentines[locale], label: copy.valentinesLabel },
+  { href: TRILINGUAL_ROUTES.christmas[locale], label: copy.christmasLabel },
+  ...(locale === 'en' ? [{ href: '/holidays-2027/', label: copy.holidays2027Label }] : []),
+];
+
+const switchTargets: { code: Locale; label: string; href: string }[] =
+  routeGroup === 'home' || routeGroup === 'valentines' || routeGroup === 'christmas'
+    ? [
+        { code: 'en', label: 'EN', href: TRILINGUAL_ROUTES[routeGroup].en },
+        { code: 'fr', label: 'FR', href: TRILINGUAL_ROUTES[routeGroup].fr },
+        { code: 'es', label: 'ES', href: TRILINGUAL_ROUTES[routeGroup].es },
+      ]
+    : [
+        { code: 'en', label: 'EN', href: '/' },
+        { code: 'fr', label: 'FR', href: '/fr/' },
+        { code: 'es', label: 'ES', href: '/es/' },
+      ];
+---
+<!doctype html>
+<html lang={copy.langAttr}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#be123c" />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonical} />
+    {hreflangLinks.map((alt) => (
+      <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+    ))}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Countelle" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {jsonLd.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">{copy.skipToContent}</a>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href={TRILINGUAL_ROUTES.home[locale]}>
+          <span class="brand-mark" aria-hidden="true">C</span>
+          <span>Countelle</span>
+        </a>
+        <div class="header-controls">
+          <nav class="site-nav" aria-label={copy.navAriaLabel}>
+            {navLinks.map((item) => (
+              <a
+                href={item.href}
+                aria-current={currentPath === item.href ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+          <div class="lang-switcher" role="navigation" aria-label={copy.langSwitcherLabel}>
+            {switchTargets.map((lang) => (
+              <a
+                href={lang.href}
+                hreflang={lang.code}
+                aria-current={locale === lang.code ? 'page' : undefined}
+              >
+                {lang.label}
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </header>
+    <main id="main-content" class="shell">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <div>
+          <span>© {new Date().getUTCFullYear()} {copy.copyright}. </span>
+          <span>{copy.privacyNote}</span>
+        </div>
+        <div class="footer-links">
+          <a href={TRILINGUAL_ROUTES.valentines[locale]}>{copy.valentinesLabel}</a>
+          <a href={TRILINGUAL_ROUTES.christmas[locale]}>{copy.christmasLabel}</a>
+          <a href="/holidays-2027/">{copy.holidays2027Label}</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

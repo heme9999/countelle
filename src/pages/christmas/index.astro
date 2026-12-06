@@ -1,0 +1,166 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Countdown from '../../components/Countdown.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import { SITE_ORIGIN } from '../../lib/i18n';
+
+const title = 'How Many Days Until Christmas?';
+const description =
+  'Live countdown to Christmas Day, December 25. See exactly how many days, hours, minutes and seconds are left.';
+
+const faqs: FaqItem[] = [
+  {
+    question: 'When is Christmas?',
+    answer:
+      'Christmas Day is celebrated every year on December 25, while Christmas Eve is observed the evening before on December 24.',
+  },
+  {
+    question: 'How many days until Christmas?',
+    answer:
+      'The live countdown at the top of this page calculates the exact number of days, hours, minutes, and seconds remaining until the next December 25 in your local time zone.',
+  },
+  {
+    question: 'What day of the week is Christmas?',
+    answer:
+      'Because December 25 is a fixed calendar date, the day of the week advances by one weekday after a normal year and by two weekdays after a leap year. Check the live upcoming-years table above for each year.',
+  },
+  {
+    question: 'How many weeks until Christmas?',
+    answer:
+      'Divide the current remaining day count by seven to get the exact number of weeks until the next Christmas Day. The live weeks summary above updates automatically every day.',
+  },
+  {
+    question: 'When is Christmas 2027?',
+    answer:
+      'Christmas Day 2027 falls on Saturday, December 25, 2027.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Countelle Christmas Countdown',
+  url: `${SITE_ORIGIN}/christmas/`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'All',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="christmas"
+  jsonLd={[webAppSchema, faqSchema]}
+>
+  <h1>How Many Days Until Christmas?</h1>
+  <p class="lead">
+    Christmas Day falls on <strong>December 25</strong> every year. Right now, there are{' '}
+    <strong><span data-live-days>—</span> days</strong> remaining until the next Christmas Day on{' '}
+    <strong><span data-live-next-date>December 25</span></strong>, tracked live in your local time zone below.
+  </p>
+
+  <Countdown
+    mode="christmas"
+    locale="en"
+    badgeLabel="Christmas Countdown"
+  />
+
+  <h2>Christmas Countdown</h2>
+  <p>
+    This rolling Christmas countdown always targets the next December 25 on the calendar. As soon as December 25
+    concludes, the timer automatically advances at midnight on December 26 to begin counting down to the following
+    year's Christmas Day—so the clock never expires or shows stale numbers.
+  </p>
+  <p>
+    All calculations run live in your browser using your device's local clock and time zone. That means whether
+    you check the page in early December or in the middle of July, you immediately see the exact days, hours,
+    minutes, and seconds left until midnight on December 25.
+  </p>
+
+  <h2>When Is Christmas?</h2>
+  <p>
+    Christmas Day is observed annually on <strong>December 25</strong>. Originating in the fourth century as the
+    Christian celebration of the Nativity of Jesus, December 25 evolved over centuries into both a religious
+    feast and a widely celebrated cultural holiday marked by winter gatherings, shared meals, and family
+    traditions.
+  </p>
+  <p>
+    The next upcoming Christmas Day arrives on <strong><span data-live-next-date>December 25</span></strong>.
+    In the United States and many other countries, Christmas Day is an official public holiday, and Christmas Eve
+    on December 24 often brings adjusted afternoon hours for schools, offices, and transit schedules.
+  </p>
+
+  <h2>What Day of the Week Is Christmas?</h2>
+  <p>
+    The next Christmas Day falls on a <strong><span data-live-next-weekday>—</span></strong>{' '}
+    (<span data-live-next-date>December 25</span>). Because December 25 stays fixed on the Gregorian calendar,
+    its weekday shifts forward by one day each ordinary year and by two days whenever a leap year adds February 29.
+    For example, a 365-day year equals 52 weeks plus 1 extra day, while a 366-day leap year equals 52 weeks
+    plus 2 extra days—which is why December 25 skips a weekday immediately following February 29.
+  </p>
+  <p>
+    The table below is generated dynamically in your browser from that fixed December 25 rule so it always shows
+    the next five upcoming occurrences without ever displaying outdated past years.
+  </p>
+
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="christmas-years-caption">
+    <table>
+      <caption id="christmas-years-caption">Upcoming Christmas Day Dates and Weekdays</caption>
+      <thead>
+        <tr>
+          <th scope="col">Year</th>
+          <th scope="col">Date</th>
+          <th scope="col">Day of Week</th>
+        </tr>
+      </thead>
+      <tbody
+        data-upcoming-christmas-table
+        data-col-year="Year"
+        data-col-date="Date"
+        data-col-day="Day of Week"
+      >
+        <tr>
+          <td colspan="3">Loading upcoming December 25 dates…</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>How Many Weeks Until Christmas?</h2>
+  <p>
+    Measured from today's local date, there are{' '}
+    <strong><span data-live-weeks>—</span></strong> left until the next Christmas Day. Because each week equals
+    seven calendar days, the weekly breakdown adjusts automatically every midnight as the countdown progresses.
+  </p>
+  <p>
+    Keeping track of both days and weeks is helpful for travel planning, school winter breaks, and coordinating
+    end-of-year schedules well before December arrives. After December 25 passes, the rolling weekly figure resets
+    to roughly 52 weeks until the following December, giving you a continuous year-round view of the calendar.
+  </p>
+
+  <FaqAccordion
+    headingId="faq-heading"
+    headingText="Frequently Asked Questions"
+    items={faqs}
+  />
+
+  <div class="inline-links">
+    <a href="/">Countelle Home</a>
+    <a href="/holidays-2027/">2027 US Holidays Calendar</a>
+    <a href="/valentines-day/">Next Holiday: Valentine's Day Countdown</a>
+  </div>
+</BaseLayout>

@@ -1,0 +1,98 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Countdown from '../../components/Countdown.astro';
+import { HOLIDAYS_2027 } from '../../data/holidays2027';
+import { SITE_ORIGIN } from '../../lib/i18n';
+
+const title = '2027 US Holidays Calendar and Countdowns | Countelle';
+const description =
+  'Verified dates and weekdays for major 2027 US federal and cultural holidays, with a live countdown to the next upcoming holiday.';
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Countelle 2027 US Holidays Countdown',
+  url: `${SITE_ORIGIN}/holidays-2027/`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'All',
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+};
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="holidays2027"
+  jsonLd={[webAppSchema]}
+>
+  <h1>2027 US Holidays</h1>
+  <p class="lead">
+    Every date and weekday on this 2027 US holiday calendar is verified against federal calendar rules.
+    The live timer below tracks the next upcoming holiday on your local clock.
+  </p>
+
+  <Countdown
+    mode="holidays2027"
+    locale="en"
+    badgeLabel="Next Upcoming Holiday"
+  />
+
+  <h2>2027 US Federal and Cultural Holidays</h2>
+  <p>
+    Federal holidays in the United States follow fixed calendar dates or specific weekday rules set by law.
+    When a fixed-date federal holiday falls on a weekend in 2027—such as Juneteenth (Saturday, June 19),
+    Independence Day (Sunday, July 4), or Christmas Day (Saturday, December 25)—federal agencies observe
+    the day off on the nearest weekday.
+  </p>
+
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="holidays-2027-caption">
+    <table>
+      <caption id="holidays-2027-caption">Verified 2027 US Holiday Dates</caption>
+      <thead>
+        <tr>
+          <th scope="col">Holiday</th>
+          <th scope="col">Date (2027)</th>
+          <th scope="col">Day of Week</th>
+          <th scope="col">Type</th>
+        </tr>
+      </thead>
+      <tbody>
+        {HOLIDAYS_2027.map((item) => (
+          <tr>
+            <th scope="row">
+              {item.href ? <a href={item.href}>{item.name}</a> : item.name}
+            </th>
+            <td data-label="Date (2027)">
+              {item.formattedDate}
+              {item.observedNote && (
+                <>
+                  <br />
+                  <small>{item.observedNote}</small>
+                </>
+              )}
+            </td>
+            <td data-label="Day of Week">{item.weekday}</td>
+            <td data-label="Type">{item.category}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Featured Live Countdowns</h2>
+  <p>
+    Track individual holidays down to the second with our dedicated countdown pages for{' '}
+    <a href="/valentines-day/">Valentine's Day 2027 (Sunday, February 14, 2027)</a> and{' '}
+    <a href="/christmas/">Christmas Day (December 25)</a>.
+  </p>
+
+  <div class="inline-links">
+    <a href="/">Countelle Home</a>
+    <a href="/valentines-day/">How Many Days Until Valentine's Day?</a>
+    <a href="/christmas/">How Many Days Until Christmas?</a>
+  </div>
+</BaseLayout>

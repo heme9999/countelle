@@ -1,0 +1,166 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Countdown from '../../../components/Countdown.astro';
+import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
+import { SITE_ORIGIN } from '../../../lib/i18n';
+
+const title = '¿Cuántos días faltan para el Día de San Valentín 2027?';
+const description =
+  'Cuenta regresiva en vivo para el Día de San Valentín, domingo 14 de febrero de 2027. Consulta los días, horas, minutos y segundos exactos que faltan.';
+
+const faqs: FaqItem[] = [
+  {
+    question: '¿Cuándo es el Día de San Valentín 2027?',
+    answer:
+      'El Día de San Valentín 2027 se celebra el domingo 14 de febrero de 2027. Como cada año, la fecha es fija el 14 de febrero.',
+  },
+  {
+    question: '¿Cuántos días faltan para el Día de San Valentín?',
+    answer:
+      'La cuenta regresiva en la parte superior calcula en tiempo real los días, horas, minutos y segundos exactos que faltan hasta la medianoche del 14 de febrero de 2027 según la hora local de tu dispositivo.',
+  },
+  {
+    question: '¿Qué día de la semana cae San Valentín 2027?',
+    answer:
+      'En 2027, el 14 de febrero cae en domingo.',
+  },
+  {
+    question: '¿Qué día fue el Día de San Valentín 2026?',
+    answer:
+      'El Día de San Valentín 2026 cayó el sábado 14 de febrero de 2026.',
+  },
+  {
+    question: '¿Cuándo será el Día de San Valentín 2028?',
+    answer:
+      'El Día de San Valentín 2028 caerá el lunes 14 de febrero de 2028. Aunque 2028 es año bisiesto, el 29 de febrero llega dos semanas después.',
+  },
+  {
+    question: '¿También se celebra el Día del Amor y la Amistad el 14 de febrero?',
+    answer:
+      'Sí. En México y gran parte de América Latina el 14 de febrero se conoce popularmente como el Día del Amor y la Amistad, y en 2027 también se celebra el domingo 14 de febrero de 2027.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Countelle — Cuenta regresiva para el Día de San Valentín',
+  url: `${SITE_ORIGIN}/es/dia-de-san-valentin/`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'All',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="es"
+  routeGroup="valentines"
+  jsonLd={[webAppSchema, faqSchema]}
+>
+  <h1>¿Cuántos días faltan para el Día de San Valentín?</h1>
+  <p class="lead">
+    El Día de San Valentín 2027 se celebrará el <strong>domingo 14 de febrero de 2027</strong>. En este momento
+    faltan <strong><span data-live-days>—</span> días</strong> para el 14 de febrero de 2027, calculados al
+    segundo según tu zona horaria local.
+  </p>
+
+  <Countdown
+    mode="valentines"
+    locale="es"
+    badgeLabel="Día de San Valentín 2027"
+    initialTargetText="domingo 14 de febrero de 2027"
+  />
+
+  <h2>Cuenta regresiva para el Día de San Valentín</h2>
+  <p>
+    Este reloj en vivo calcula exactamente cuánto tiempo queda desde la hora actual de tu dispositivo hasta las
+    00:00 del domingo 14 de febrero de 2027. A diferencia de los listados estáticos que muestran cifras
+    desactualizadas cuando cambia el día en distintos países, la cuenta se actualiza cada segundo directamente
+    en tu navegador.
+  </p>
+  <p>
+    Tanto si estás organizando una cena especial, una escapada de fin de semana o preparando tarjetas para
+    desear un <strong>Feliz Día de San Valentín</strong>, los cuatro bloques superiores muestran al instante los
+    días, horas, minutos y segundos restantes.
+  </p>
+
+  <h2>¿Cuándo es el Día de San Valentín?</h2>
+  <p>
+    El Día de San Valentín se celebra cada año en una fecha fija: el <strong>14 de febrero</strong>. Su origen se
+    remonta a la figura de San Valentín, sacerdote romano del siglo III cuya festividad del 14 de febrero quedó
+    vinculada durante la Edad Media europea a la poesía amorosa y al intercambio de cartas y dedicatorias.
+  </p>
+  <p>
+    A diferencia de fechas móviles como la Semana Santa, el 14 de febrero no cambia de mes ni de número en el
+    calendario: solo avanza un día de la semana en los años comunes y dos días después de un año bisiesto.
+  </p>
+
+  <h2>¿Qué día cae San Valentín 2027?</h2>
+  <p>
+    En 2027, el Día de San Valentín cae el <strong>domingo 14 de febrero de 2027</strong>. Al coincidir en
+    domingo, muchas personas aprovechan tanto la noche del sábado 13 como toda la jornada del domingo 14 para
+    reunirse con su pareja o con amigos.
+  </p>
+  <div class="fact-box">
+    <ul class="fact-list">
+      <li><strong>Fecha:</strong> 14 de febrero de 2027</li>
+      <li><strong>Día de la semana:</strong> domingo</li>
+      <li><strong>Carácter:</strong> celebración cultural (es día laborable habitual, no festivo oficial)</li>
+    </ul>
+  </div>
+
+  <h2>¿Cuántas semanas faltan para San Valentín?</h2>
+  <p>
+    Contando desde hoy en tu reloj local, faltan <strong><span data-live-weeks>—</span></strong> para el
+    domingo 14 de febrero de 2027. Como cada semana tiene siete días exactos, este dato se ajusta de forma
+    automática cada medianoche junto con el contador de días.
+  </p>
+  <p>
+    Ver el tiempo restante en semanas facilita planificar reservas en restaurantes, envíos por paquetería o
+    viajes cortos de febrero antes de que suban los precios o se agote la disponibilidad.
+  </p>
+
+  <h2>Día del Amor y la Amistad: fechas en 2026 y 2028</h2>
+  <p>
+    En México y en numerosos países de América Latina, el 14 de febrero se celebra como el{' '}
+    <strong>Día del Amor y la Amistad</strong>, una jornada dedicada tanto a las parejas como a los amigos y
+    compañeros. Al revisar los años cercanos se ve claramente cómo avanza el calendario:
+  </p>
+  <div class="fact-box">
+    <ul class="fact-list">
+      <li><strong>Día de San Valentín 2026:</strong> sábado 14 de febrero de 2026</li>
+      <li><strong>Día de San Valentín 2027:</strong> domingo 14 de febrero de 2027</li>
+      <li><strong>Día de San Valentín 2028:</strong> lunes 14 de febrero de 2028</li>
+    </ul>
+  </div>
+  <p>
+    Una vez que pase el 14 de febrero de 2027, esta cuenta regresiva avanzará automáticamente hacia la siguiente
+    celebración, el <strong>lunes 14 de febrero de 2028</strong>.
+  </p>
+
+  <FaqAccordion
+    headingId="faq-heading"
+    headingText="Preguntas frecuentes"
+    items={faqs}
+  />
+
+  <div class="inline-links">
+    <a href="/es/">Inicio Countelle (ES)</a>
+    <a href="/es/navidad/">Cuenta regresiva de Navidad</a>
+    <a href="/holidays-2027/">2027 US Holidays (EN)</a>
+  </div>
+</BaseLayout>

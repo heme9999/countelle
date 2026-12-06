@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://countelle.com/sitemap.xml

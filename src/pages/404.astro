@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout
+  title="404 — Page Not Found | Countelle"
+  description="The requested page could not be found on Countelle."
+  locale="en"
+  routeGroup="none"
+  noindex={true}
+>
+  <h1>404 — Page Not Found</h1>
+  <p class="lead">
+    That page does not exist or may have moved. Use one of our live holiday countdowns below.
+  </p>
+  <div class="inline-links">
+    <a href="/">Countelle Home</a>
+    <a href="/valentines-day/">Valentine's Day Countdown</a>
+    <a href="/christmas/">Christmas Countdown</a>
+    <a href="/holidays-2027/">2027 US Holidays</a>
+  </div>
+</BaseLayout>

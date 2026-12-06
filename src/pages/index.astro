@@ -1,0 +1,65 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Countdown from '../components/Countdown.astro';
+import { SITE_ORIGIN } from '../lib/i18n';
+
+const title = "Countelle — How Many Days Until the Next Holiday?";
+const description =
+  "Live holiday countdowns with verified dates. See how many days remain until Valentine's Day 2027, Christmas, and major 2027 US holidays.";
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Countelle',
+  url: `${SITE_ORIGIN}/`,
+  inLanguage: ['en', 'fr', 'es'],
+};
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="home"
+  jsonLd={[websiteSchema]}
+>
+  <h1>How Many Days Until the Next Holiday?</h1>
+  <p class="lead">
+    Countelle tracks verified holiday dates with real-time browser countdowns. Next major countdown:
+    <strong>Valentine’s Day</strong> on Sunday, February 14, 2027 (<span data-live-days>—</span> days away).
+  </p>
+
+  <Countdown
+    mode="valentines"
+    locale="en"
+    badgeLabel="Next Featured Countdown · Valentine's Day"
+    initialTargetText="Sunday, February 14, 2027"
+  />
+
+  <section aria-label="Holiday countdown directory">
+    <div class="card-grid">
+      <a class="nav-card" href="/valentines-day/">
+        <span class="nav-card-title">Valentine's Day 2027</span>
+        <span class="nav-card-desc">
+          Live countdown to Sunday, February 14, 2027, plus weekday and week breakdowns.
+        </span>
+        <span class="nav-card-cta">Open Valentine's Day countdown →</span>
+      </a>
+
+      <a class="nav-card" href="/christmas/">
+        <span class="nav-card-title">Christmas Day</span>
+        <span class="nav-card-desc">
+          Rolling live countdown to December 25 that automatically advances each year.
+        </span>
+        <span class="nav-card-cta">Open Christmas countdown →</span>
+      </a>
+
+      <a class="nav-card" href="/holidays-2027/">
+        <span class="nav-card-title">2027 US Holidays</span>
+        <span class="nav-card-desc">
+          Verified calendar of 2027 US federal and cultural holidays with a live next-holiday timer.
+        </span>
+        <span class="nav-card-cta">View 2027 holiday calendar →</span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>

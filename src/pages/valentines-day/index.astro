@@ -1,0 +1,170 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Countdown from '../../components/Countdown.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import { SITE_ORIGIN } from '../../lib/i18n';
+
+const title = "How Many Days Until Valentine's Day 2027";
+const description =
+  "Live countdown to Valentine's Day, Sunday, February 14, 2027. See exactly how many days, hours, minutes and seconds are left.";
+
+const faqs: FaqItem[] = [
+  {
+    question: "When is Valentine's Day 2027?",
+    answer:
+      "Valentine's Day 2027 is on Sunday, February 14, 2027. Like every year, the holiday is observed on the fixed calendar date of February 14.",
+  },
+  {
+    question: "How many days until Valentine's Day?",
+    answer:
+      "The live countdown at the top of this page calculates the exact number of days, hours, minutes, and seconds remaining until midnight on February 14, 2027 in your local time zone.",
+  },
+  {
+    question: "What day of the week is Valentine's Day 2027?",
+    answer:
+      "In 2027, Valentine's Day falls on a Sunday (February 14, 2027).",
+  },
+  {
+    question: "When was Valentine's Day 2026?",
+    answer:
+      "Valentine's Day 2026 was on Saturday, February 14, 2026.",
+  },
+  {
+    question: "When is Valentine's Day 2028?",
+    answer:
+      "Valentine's Day 2028 falls on Monday, February 14, 2028. Because 2028 is a leap year, the leap day occurs on February 29—two weeks after Valentine's Day.",
+  },
+  {
+    question: "How many weeks until Valentine's Day?",
+    answer:
+      "You can divide the current day count shown in the live timer by seven to see the exact number of weeks remaining. That live week figure updates automatically every day in the weeks section above.",
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: "Countelle Valentine's Day Countdown",
+  url: `${SITE_ORIGIN}/valentines-day/`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'All',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="valentines"
+  jsonLd={[webAppSchema, faqSchema]}
+>
+  <h1>How Many Days Until Valentine's Day?</h1>
+  <p class="lead">
+    Valentine's Day 2027 is <strong>Sunday, February 14, 2027</strong>. Right now, there are{' '}
+    <strong><span data-live-days>—</span> days</strong> remaining until February 14, 2027, tracked live to the
+    second in your local time zone below.
+  </p>
+
+  <Countdown
+    mode="valentines"
+    locale="en"
+    badgeLabel="Valentine's Day 2027"
+    initialTargetText="Sunday, February 14, 2027"
+  />
+
+  <h2>Valentine's Day Countdown</h2>
+  <p>
+    This live Valentine's Day countdown computes the exact time left between your device's current local clock
+    and 12:00:00 AM on February 14, 2027. Rather than displaying a cached or pre-printed day number that drifts
+    out of sync as midnight passes across different time zones, the timer recalculates every second directly in
+    your browser.
+  </p>
+  <p>
+    Because February 14 is a fixed calendar date, the holiday arrives on the same date every year regardless of
+    which time zone you live in. Whether you are planning dinner reservations, travel, or school card exchanges,
+    the four tiles above show the full days, hours, minutes, and seconds remaining right now.
+  </p>
+
+  <h2>When Is Valentine's Day?</h2>
+  <p>
+    Valentine's Day is always celebrated on <strong>February 14</strong>. Named after Saint Valentine, a third-century
+    Roman figure remembered in Christian and European tradition, the mid-February date became closely associated
+    with romantic poetry and handwritten notes during the Late Middle Ages. By the eighteenth and nineteenth
+    centuries, exchanging printed cards, flowers, and small sweets on February 14 had grown into a widespread
+    annual custom.
+  </p>
+  <p>
+    Unlike moving holidays such as Easter or Thanksgiving, Valentine's Day never shifts to a different week or
+    month. Every year, it lands on February 14, while the day of the week advances by one weekday in standard
+    years and by two weekdays after a leap year.
+  </p>
+
+  <h2>What Day Is Valentine's Day 2027?</h2>
+  <p>
+    Valentine's Day 2027 falls on <strong>Sunday, February 14, 2027</strong>. Falling on a Sunday gives many
+    people the entire weekend to celebrate—whether that means a Saturday evening out on February 13 or a quiet
+    Sunday brunch on February 14 itself.
+  </p>
+  <div class="fact-box">
+    <ul class="fact-list">
+      <li><strong>Date:</strong> February 14, 2027</li>
+      <li><strong>Day of the week:</strong> Sunday</li>
+      <li><strong>Federal status:</strong> Cultural observance (US banks, post offices, and schools follow normal Sunday schedules)</li>
+    </ul>
+  </div>
+
+  <h2>How Many Weeks Until Valentine's Day?</h2>
+  <p>
+    Measured from today's local date, there are{' '}
+    <strong><span data-live-weeks>—</span></strong> until Sunday, February 14, 2027. Because each week equals
+    seven calendar days, this figure updates automatically at midnight alongside the daily counter above.
+  </p>
+  <p>
+    Converting the remaining days into weeks makes it easier to pace preparations—such as ordering custom items
+    with shipping lead times or booking weekend travel before early February availability tightens.
+  </p>
+
+  <h2>Valentine's Day 2026 and 2028</h2>
+  <p>
+    Comparing adjacent years makes the weekday progression easy to see. Because 2027 is a common year of 365
+    days, February 14 steps forward by one day of the week from 2026 to 2027, and by one more day from 2027 to
+    2028. (The extra leap day on February 29, 2028 happens two weeks after Valentine's Day, so it affects 2029
+    rather than 2028.)
+  </p>
+  <div class="fact-box">
+    <ul class="fact-list">
+      <li><strong>Valentine's Day 2026:</strong> Saturday, February 14, 2026</li>
+      <li><strong>Valentine's Day 2027:</strong> Sunday, February 14, 2027</li>
+      <li><strong>Valentine's Day 2028:</strong> Monday, February 14, 2028 (the next Valentine's Day after 2027)</li>
+    </ul>
+  </div>
+  <p>
+    Once February 14, 2027 passes, this countdown automatically rolls forward to the next Valentine's Day on{' '}
+    <strong>Monday, February 14, 2028</strong>, so the timer never stops or displays negative numbers.
+  </p>
+
+  <FaqAccordion
+    headingId="faq-heading"
+    headingText="Frequently Asked Questions"
+    items={faqs}
+  />
+
+  <div class="inline-links">
+    <a href="/">Countelle Home</a>
+    <a href="/holidays-2027/">2027 US Holidays Calendar</a>
+    <a href="/christmas/">Christmas Countdown</a>
+  </div>
+</BaseLayout>

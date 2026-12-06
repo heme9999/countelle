@@ -1,0 +1,165 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Countdown from '../../../components/Countdown.astro';
+import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
+import { SITE_ORIGIN } from '../../../lib/i18n';
+
+const title = '¿Cuántos días faltan para Navidad?';
+const description =
+  'Cuenta regresiva en vivo para Navidad, el 25 de diciembre. Mira en tiempo real cuántos días, horas, minutos y segundos faltan.';
+
+const faqs: FaqItem[] = [
+  {
+    question: '¿Cuándo es Navidad?',
+    answer:
+      'La Navidad se celebra todos los años el 25 de diciembre, mientras que la Nochebuena tiene lugar la noche anterior, el 24 de diciembre.',
+  },
+  {
+    question: '¿Cuántos días faltan para Navidad?',
+    answer:
+      'El contador en la parte superior calcula en directo cuántos días, horas, minutos y segundos faltan hasta el próximo 25 de diciembre en tu zona horaria local.',
+  },
+  {
+    question: '¿Qué día de la semana cae Navidad?',
+    answer:
+      'Al ser una fecha fija en el calendario, el 25 de diciembre avanza un día de la semana tras cada año normal y dos días después de un año bisiesto. Consulta la tabla dinámica superior para ver los próximos cinco años.',
+  },
+  {
+    question: '¿Cuántas semanas faltan para Navidad?',
+    answer:
+      'Solo hay que dividir los días restantes entre siete para obtener las semanas exactas que faltan. El resumen de semanas de arriba se actualiza automáticamente cada día.',
+  },
+  {
+    question: '¿Cuándo es Navidad 2027?',
+    answer:
+      'La Navidad de 2027 cae el sábado 25 de diciembre de 2027.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Countelle — Cuenta regresiva para Navidad',
+  url: `${SITE_ORIGIN}/es/navidad/`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'All',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="es"
+  routeGroup="christmas"
+  jsonLd={[webAppSchema, faqSchema]}
+>
+  <h1>¿Cuántos días faltan para Navidad?</h1>
+  <p class="lead">
+    La Navidad se celebra cada año el <strong>25 de diciembre</strong>. En este momento faltan{' '}
+    <strong><span data-live-days>—</span> días</strong> para la próxima Navidad, el{' '}
+    <strong><span data-live-next-date>25 de diciembre</span></strong>, con actualización al segundo aquí abajo.
+  </p>
+
+  <Countdown
+    mode="christmas"
+    locale="es"
+    badgeLabel="Cuenta regresiva de Navidad"
+  />
+
+  <h2>Cuenta regresiva para Navidad</h2>
+  <p>
+    Esta cuenta regresiva continua apunta siempre al próximo 25 de diciembre del calendario. Cuando termina el
+    día de Navidad, el reloj cambia de forma automática a la medianoche del 26 de diciembre para empezar a contar
+    hacia la Navidad del año siguiente, sin quedar nunca desfasado.
+  </p>
+  <p>
+    Todo el cálculo se realiza en tu navegador tomando la hora local de tu dispositivo. Ya sea en pleno mes de
+    diciembre o a mitad de año, siempre verás con precisión los días, horas, minutos y segundos que faltan para
+    volver a desear <strong>Feliz Navidad</strong> en familia.
+  </p>
+
+  <h2>¿Cuándo es Navidad?</h2>
+  <p>
+    El día de Navidad cae invariablemente el <strong>25 de diciembre</strong>. Establecida en el siglo IV para
+    conmemorar la Natividad en la tradición cristiana, esta fecha se ha consolidado en todo el mundo hispanohablante
+    como una de las celebraciones más importantes del invierno o del fin de año, marcada por cenas familiares y
+    reuniones en casa.
+  </p>
+  <p>
+    La noche del 24 de diciembre se celebra la Nochebuena, antesala del festivo oficial del 25 de diciembre.
+    La próxima llegada de Navidad será el <strong><span data-live-next-date>25 de diciembre</span></strong>.
+  </p>
+
+  <h2>¿Qué día de la semana cae Navidad?</h2>
+  <p>
+    La próxima Navidad caerá en <strong><span data-live-next-weekday>—</span></strong>{' '}
+    (<span data-live-next-date>25 de diciembre</span>). Como el 25 de diciembre es una fecha fija en el calendario
+    gregoriano, el día de la semana avanza un lugar en años de 365 días y dos lugares tras cada año bisiesto. Esto
+    ocurre porque un año común equivale a 52 semanas más 1 día adicional, mientras que un año bisiesto suma 52
+    semanas y 2 días adicionales después del 29 de febrero.
+  </p>
+  <p>
+    La tabla siguiente se genera en vivo dentro de tu navegador a partir de esa regla fija del 25 de diciembre, de
+    modo que siempre muestra los próximos cinco años sin quedarse con fechas antiguas.
+  </p>
+
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="christmas-es-years-caption">
+    <table>
+      <caption id="christmas-es-years-caption">Próximas fechas de Navidad (25 de diciembre)</caption>
+      <thead>
+        <tr>
+          <th scope="col">Año</th>
+          <th scope="col">Fecha</th>
+          <th scope="col">Día de la semana</th>
+        </tr>
+      </thead>
+      <tbody
+        data-upcoming-christmas-table
+        data-col-year="Año"
+        data-col-date="Fecha"
+        data-col-day="Día de la semana"
+      >
+        <tr>
+          <td colspan="3">Cargando las próximas fechas del 25 de diciembre…</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>¿Cuántas semanas faltan para Navidad?</h2>
+  <p>
+    Contando desde la fecha de hoy en tu dispositivo, faltan{' '}
+    <strong><span data-live-weeks>—</span></strong> para el próximo día de Navidad. Este valor se recalcula cada
+    medianoche dividiendo entre siete el número exacto de días restantes.
+  </p>
+  <p>
+    Tener presente el número de semanas ayuda a organizar con tiempo los viajes de fin de año, las vacaciones
+    escolares y las reuniones familiares antes de que llegue diciembre. Una vez pasado el 25 de diciembre, el
+    cálculo semanal se reinicia automáticamente cerca de las 52 semanas hasta la siguiente Navidad.
+  </p>
+
+  <FaqAccordion
+    headingId="faq-heading"
+    headingText="Preguntas frecuentes"
+    items={faqs}
+  />
+
+  <div class="inline-links">
+    <a href="/es/">Inicio Countelle (ES)</a>
+    <a href="/es/dia-de-san-valentin/">Próxima fecha: Día de San Valentín</a>
+    <a href="/holidays-2027/">2027 US Holidays (EN)</a>
+  </div>
+</BaseLayout>

@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Countdown from '../../components/Countdown.astro';
+import { SITE_ORIGIN } from '../../lib/i18n';
+
+const title = 'Countelle — ¿Cuántos días faltan para la próxima fecha especial?';
+const description =
+  'Cuentas regresivas en vivo para el Día de San Valentín 2027 y Navidad. Consulta las fechas verificadas y el tiempo exacto que falta.';
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Countelle',
+  url: `${SITE_ORIGIN}/es/`,
+  inLanguage: 'es',
+};
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="es"
+  routeGroup="home"
+  jsonLd={[websiteSchema]}
+>
+  <h1>¿Cuántos días faltan para la próxima fecha especial?</h1>
+  <p class="lead">
+    Countelle sigue las fechas clave del calendario con relojes en tiempo real. Próxima fecha destacada:
+    <strong>el Día de San Valentín</strong>, el domingo 14 de febrero de 2027
+    (faltan <span data-live-days>—</span> días).
+  </p>
+
+  <Countdown
+    mode="valentines"
+    locale="es"
+    badgeLabel="Próxima cuenta regresiva · Día de San Valentín"
+    initialTargetText="domingo 14 de febrero de 2027"
+  />
+
+  <section aria-label="Cuentas regresivas disponibles en español">
+    <div class="card-grid">
+      <a class="nav-card" href="/es/dia-de-san-valentin/">
+        <span class="nav-card-title">Día de San Valentín 2027</span>
+        <span class="nav-card-desc">
+          Cuenta regresiva en vivo hasta el domingo 14 de febrero de 2027, con cálculo por semanas y fechas 2026–2028.
+        </span>
+        <span class="nav-card-cta">Abrir cuenta regresiva →</span>
+      </a>
+
+      <a class="nav-card" href="/es/navidad/">
+        <span class="nav-card-title">Navidad</span>
+        <span class="nav-card-desc">
+          Reloj continuo hacia el 25 de diciembre que avanza automáticamente al año siguiente tras cada Navidad.
+        </span>
+        <span class="nav-card-cta">Abrir cuenta regresiva de Navidad →</span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>

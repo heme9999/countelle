@@ -1,0 +1,165 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Countdown from '../../../components/Countdown.astro';
+import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
+import { SITE_ORIGIN } from '../../../lib/i18n';
+
+const title = 'Combien de jours avant Noël ?';
+const description =
+  'Compte à rebours en direct jusqu’au jour de Noël, le 25 décembre. Voyez en temps réel combien de jours, d’heures, de minutes et de secondes il reste.';
+
+const faqs: FaqItem[] = [
+  {
+    question: 'Quand est-ce que c’est Noël ?',
+    answer:
+      'Le jour de Noël a lieu chaque année le 25 décembre. Le réveillon de Noël se célèbre la veille au soir, le 24 décembre.',
+  },
+  {
+    question: 'Combien de jours avant Noël ?',
+    answer:
+      'Le compteur en haut de cette page calcule en temps réel le nombre exact de jours, d’heures, de minutes et de secondes restants jusqu’au prochain 25 décembre dans votre fuseau horaire.',
+  },
+  {
+    question: 'Quel jour de la semaine tombe Noël ?',
+    answer:
+      'Comme le 25 décembre est une date fixe, le jour de la semaine avance d’un jour chaque année ordinaire et de deux jours après une année bissextile. Consultez le tableau dynamique ci-dessus pour voir les cinq prochaines années.',
+  },
+  {
+    question: 'Combien de semaines avant Noël ?',
+    answer:
+      'Pour connaître le nombre de semaines restantes, il suffit de diviser le nombre de jours par sept. La valeur exacte en semaines apparaît automatiquement dans la section ci-dessus.',
+  },
+  {
+    question: 'Quel jour tombe Noël 2027 ?',
+    answer:
+      'En 2027, Noël tombe le samedi 25 décembre 2027.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Countelle — Compte à rebours de Noël',
+  url: `${SITE_ORIGIN}/fr/noel/`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'All',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="fr"
+  routeGroup="christmas"
+  jsonLd={[webAppSchema, faqSchema]}
+>
+  <h1>Combien de jours avant Noël ?</h1>
+  <p class="lead">
+    Noël est célébré chaque année le <strong>25 décembre</strong>. À l’instant présent, il reste{' '}
+    <strong><span data-live-days>—</span> jours</strong> avant le prochain jour de Noël, le{' '}
+    <strong><span data-live-next-date>25 décembre</span></strong>, suivi seconde par seconde ci-dessous.
+  </p>
+
+  <Countdown
+    mode="christmas"
+    locale="fr"
+    badgeLabel="Compte à rebours de Noël"
+  />
+
+  <h2>Compte à rebours de Noël</h2>
+  <p>
+    Ce compte à rebours glissant vise toujours le prochain 25 décembre sur votre calendrier local. Dès que la
+    journée de Noël s’achève, le compteur bascule automatiquement le 26 décembre à minuit vers le 25 décembre
+    de l’année suivante, sans jamais devenir obsolète.
+  </p>
+  <p>
+    L’ensemble du calcul s’exécute directement dans votre navigateur à partir de l’heure de votre appareil.
+    Que vous consultiez la page en plein mois de décembre ou au cœur de l’été, vous obtenez immédiatement le
+    décompte exact jusqu’au matin de Noël et au traditionnel moment où l’on se souhaite <strong>Joyeux Noël</strong>.
+  </p>
+
+  <h2>Quand est-ce que c’est Noël ?</h2>
+  <p>
+    Noël tombe invariablement le <strong>25 décembre</strong>. Instituée au IVe siècle pour célébrer la
+    Nativité dans la tradition chrétienne, cette date est devenue au fil des siècles une fête majeure de
+    l’hiver, mêlant rassemblements familiaux, repas du réveillon et traditions populaires.
+  </p>
+  <p>
+    Dans les pays francophones, le réveillon du 24 décembre au soir occupe une place tout aussi importante que le
+    jour férié du 25 décembre. La prochaine célébration aura lieu le{' '}
+    <strong><span data-live-next-date>25 décembre</span></strong>.
+  </p>
+
+  <h2>Quel jour de la semaine tombe Noël ?</h2>
+  <p>
+    Le prochain jour de Noël tombera un <strong><span data-live-next-weekday>—</span></strong>{' '}
+    (<span data-live-next-date>25 décembre</span>). Comme le 25 décembre ne change jamais de date, son jour de la
+    semaine décale d’un rang après une année de 365 jours et de deux rangs après une année bissextile. En effet,
+    une année classique compte 52 semaines et 1 jour supplémentaire, tandis qu’une année bissextile comporte 52
+    semaines et 2 jours supplémentaires, ce qui provoque ce saut de deux jours après le 29 février.
+  </p>
+  <p>
+    Le tableau ci-dessous est généré en direct dans votre navigateur à partir de cette règle fixe du 25 décembre,
+    afin d’afficher uniquement les cinq prochains Noël à venir sans jamais laisser d’années passées.
+  </p>
+
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="christmas-fr-years-caption">
+    <table>
+      <caption id="christmas-fr-years-caption">Prochaines dates de Noël (25 décembre)</caption>
+      <thead>
+        <tr>
+          <th scope="col">Année</th>
+          <th scope="col">Date</th>
+          <th scope="col">Jour de la semaine</th>
+        </tr>
+      </thead>
+      <tbody
+        data-upcoming-christmas-table
+        data-col-year="Année"
+        data-col-date="Date"
+        data-col-day="Jour de la semaine"
+      >
+        <tr>
+          <td colspan="3">Chargement des prochaines dates du 25 décembre…</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Combien de semaines avant Noël ?</h2>
+  <p>
+    À partir de la date du jour sur votre appareil, il reste{' '}
+    <strong><span data-live-weeks>—</span></strong> avant le prochain Noël. Ce calcul se met à jour chaque nuit
+    à minuit en divisant le nombre exact de jours calendaires par sept.
+  </p>
+  <p>
+    Connaître le nombre de semaines restantes aide à planifier les trajets en train ou en avion, les congés
+    scolaires d’hiver et l’organisation des repas de fin d’année bien avant l’arrivée de décembre. Une fois le
+    25 décembre passé, l’indicateur repart automatiquement autour de 52 semaines jusqu’au Noël suivant.
+  </p>
+
+  <FaqAccordion
+    headingId="faq-heading"
+    headingText="Questions fréquentes"
+    items={faqs}
+  />
+
+  <div class="inline-links">
+    <a href="/fr/">Accueil Countelle (FR)</a>
+    <a href="/fr/saint-valentin/">Prochaine fête : la Saint-Valentin</a>
+    <a href="/holidays-2027/">2027 US Holidays (EN)</a>
+  </div>
+</BaseLayout>
