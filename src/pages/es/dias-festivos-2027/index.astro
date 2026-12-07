@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
-import { ES_HOLIDAYS_2027_ROUTE, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
+import { ES_HOLIDAYS_2027_ROUTE, ES_PUENTES_2027_ROUTE, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
 
 const title = 'Días festivos 2027 en México y España: calendario y puentes';
@@ -79,7 +79,7 @@ const articleSchema = {
   inLanguage: 'es',
   mainEntityOfPage: `${SITE_ORIGIN}${ES_HOLIDAYS_2027_ROUTE}`,
   datePublished: '2026-12-06',
-  dateModified: '2026-12-06',
+  dateModified: '2026-12-07',
   author: PUBLISHER_ORGANIZATION,
   publisher: PUBLISHER_ORGANIZATION,
 };
@@ -246,6 +246,10 @@ const breadcrumbSchema = buildBreadcrumbSchema('es', 'Días festivos 2027', ES_H
     <a href={TRILINGUAL_ROUTES.valentines.es}>para el Día de San Valentín</a> y{' '}
     <a href={TRILINGUAL_ROUTES.christmas.es}>para Navidad</a>.
   </p>
+  <p>
+    Si quieres saber cuántos días de vacaciones hay que pedir para alargar cada festivo, consulta
+    nuestra guía de <a href={ES_PUENTES_2027_ROUTE}>puentes 2027 en México y España</a>.
+  </p>
 
   <FaqAccordion headingId="faq-heading" headingText="Preguntas frecuentes" items={faqs} />
 
@@ -254,5 +258,6 @@ const breadcrumbSchema = buildBreadcrumbSchema('es', 'Días festivos 2027', ES_H
     <a href={TRILINGUAL_ROUTES.christmas.es}>Cuenta regresiva Navidad</a>
     <a href={TRILINGUAL_ROUTES.valentines.es}>Cuenta regresiva San Valentín</a>
     <a href={TRILINGUAL_ROUTES.newYear.es}>Cuenta regresiva Año Nuevo</a>
+    <a href={ES_PUENTES_2027_ROUTE}>Puentes 2027</a>
   </div>
 </BaseLayout>

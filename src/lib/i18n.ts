@@ -38,6 +38,7 @@ export const SINGLE_LOCALE_ROUTES: Record<SingleLocaleRouteKey, { locale: Locale
   routesConfig.singleLocaleRoutes as Record<SingleLocaleRouteKey, { locale: Locale; path: string }>;
 export const FR_HOLIDAYS_2027_ROUTE = routesConfig.singleLocaleRoutes.frHolidays2027.path;
 export const ES_HOLIDAYS_2027_ROUTE = routesConfig.singleLocaleRoutes.esHolidays2027.path;
+export const ES_PUENTES_2027_ROUTE = routesConfig.singleLocaleRoutes.esPuentes2027.path;
 
 export const TRILINGUAL_ROUTES: Record<TrilingualRouteKey, Record<Locale, string>> =
   routesConfig.trilingualRoutes;

@@ -1,0 +1,339 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
+import { ES_HOLIDAYS_2027_ROUTE, ES_PUENTES_2027_ROUTE, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
+
+const title = 'Puentes 2027 en México y España: cuántos días de vacaciones pedir';
+const description =
+  'Los puentes de 2027 en México y España, festivo por festivo: cuántos días libres seguidos tendrás y cuántos días de vacaciones hay que pedir para alargarlos.';
+
+interface PuenteRow {
+  holiday: string;
+  free: string;
+  plan: string;
+  total: string;
+}
+
+const mexicoRows: PuenteRow[] = [
+  {
+    holiday: 'Año Nuevo (viernes 1 de enero)',
+    free: 'Del viernes 1 al domingo 3 de enero: 3 días',
+    plan: 'No hace falta pedir días',
+    total: '3 días · 0 de vacaciones',
+  },
+  {
+    holiday: 'Día de la Constitución (lunes 1 de febrero)',
+    free: 'Del sábado 30 de enero al lunes 1 de febrero: 3 días',
+    plan: 'Pide del martes 2 al viernes 5 de febrero (4 días)',
+    total: 'Hasta 9 días · 4 de vacaciones',
+  },
+  {
+    holiday: 'Natalicio de Benito Juárez (lunes 15 de marzo)',
+    free: 'Del sábado 13 al lunes 15 de marzo: 3 días',
+    plan: 'No hace falta pedir días',
+    total: '3 días · 0 de vacaciones',
+  },
+  {
+    holiday: 'Día del Trabajo (sábado 1 de mayo)',
+    free: 'Cae en sábado: no hay puente',
+    plan: 'La ley no lo traslada a otro día',
+    total: '—',
+  },
+  {
+    holiday: 'Día de la Independencia (jueves 16 de septiembre)',
+    free: 'Solo el jueves 16',
+    plan: 'Pide el viernes 17: del jueves 16 al domingo 19',
+    total: '4 días · 1 de vacaciones',
+  },
+  {
+    holiday: 'Día de la Revolución (lunes 15 de noviembre)',
+    free: 'Del sábado 13 al lunes 15 de noviembre: 3 días',
+    plan: 'No hace falta pedir días',
+    total: '3 días · 0 de vacaciones',
+  },
+  {
+    holiday: 'Navidad (sábado 25 de diciembre)',
+    free: 'Cae en sábado: no hay puente',
+    plan: 'La ley no lo traslada a otro día',
+    total: '—',
+  },
+];
+
+const spainRows: PuenteRow[] = [
+  {
+    holiday: 'Año Nuevo y Reyes (viernes 1 y miércoles 6 de enero)',
+    free: 'Del viernes 1 al domingo 3 de enero: 3 días',
+    plan: 'Pide el lunes 4, el martes 5, el jueves 7 y el viernes 8',
+    total: 'Hasta 10 días · 4 de vacaciones',
+  },
+  {
+    holiday: 'Semana Santa (jueves 25 y viernes 26 de marzo)',
+    free: 'Del jueves 25 al domingo 28 de marzo: 4 días',
+    plan: 'Pide del lunes 22 al miércoles 24 (3 días)',
+    total: 'Hasta 9 días · 3 de vacaciones',
+  },
+  {
+    holiday: 'Fiesta del Trabajo (sábado 1 de mayo)',
+    free: 'Cae en sábado: no hay puente',
+    plan: 'Por regla general no se traslada',
+    total: '—',
+  },
+  {
+    holiday: 'Asunción (domingo 15 de agosto)',
+    free: 'Donde se traslada al lunes 16: del sábado 14 al lunes 16',
+    plan: 'Depende de tu comunidad autónoma',
+    total: '3 días · 0 de vacaciones',
+  },
+  {
+    holiday: 'Fiesta Nacional (martes 12 de octubre)',
+    free: 'Solo el martes 12',
+    plan: 'Pide el lunes 11: del sábado 9 al martes 12',
+    total: '4 días · 1 de vacaciones',
+  },
+  {
+    holiday: 'Todos los Santos (lunes 1 de noviembre)',
+    free: 'Del sábado 30 de octubre al lunes 1 de noviembre: 3 días',
+    plan: 'No hace falta pedir días',
+    total: '3 días · 0 de vacaciones',
+  },
+  {
+    holiday: 'Constitución e Inmaculada (lunes 6 y miércoles 8 de diciembre)',
+    free: 'El lunes 6 y el miércoles 8, sueltos',
+    plan: 'Pide el martes 7 (5 días) o también el jueves 9 y el viernes 10',
+    total: '5 días con 1 de vacaciones · 9 días con 3',
+  },
+  {
+    holiday: 'Navidad (sábado 25 de diciembre)',
+    free: 'Cae en sábado: no hay puente',
+    plan: 'Por regla general no se traslada',
+    total: '—',
+  },
+];
+
+const faqs: FaqItem[] = [
+  {
+    question: '¿Cuál es el mejor puente de 2027 en España?',
+    answer:
+      'Por rendimiento, el de diciembre: pidiendo solo el martes 7 tienes cinco días seguidos, del sábado 4 al miércoles 8. Si buscas un descanso largo, el de enero es el más generoso: con cuatro días de vacaciones (4, 5, 7 y 8 de enero) encadenas Año Nuevo y Reyes y descansas diez días, del viernes 1 al domingo 10 de enero.',
+  },
+  {
+    question: '¿Hay puente el 16 de septiembre de 2027 en México?',
+    answer:
+      'No de forma automática. El Día de la Independencia cae en jueves y la Ley Federal del Trabajo no lo mueve, así que el viernes 17 es un día laborable normal. Si pides ese viernes como vacaciones, descansas cuatro días seguidos, del jueves 16 al domingo 19 de septiembre.',
+  },
+  {
+    question: '¿Se recorre un festivo que cae en sábado?',
+    answer:
+      'En México, no: el artículo 74 de la Ley Federal del Trabajo no prevé trasladar el 1 de mayo ni el 25 de diciembre cuando caen en sábado. En España, las comunidades autónomas suelen trasladar al lunes los festivos que caen en domingo, como el 15 de agosto de 2027, pero los que caen en sábado normalmente se quedan donde están. Confirma siempre el calendario de tu comunidad.',
+  },
+  {
+    question: '¿Cuántos días de vacaciones me corresponden para hacer puentes?',
+    answer:
+      'En México, desde la reforma vigente en 2023, el artículo 76 de la Ley Federal del Trabajo garantiza 12 días de vacaciones a partir del primer año de servicio, con aumentos en los años siguientes. En España, el artículo 38 del Estatuto de los Trabajadores fija un mínimo de 30 días naturales al año; muchos convenios los expresan en días laborables.',
+  },
+  {
+    question: '¿Los puentes escolares coinciden con estos?',
+    answer:
+      'No necesariamente. Esta página trata los días de descanso laboral. Las escuelas siguen su propio calendario: en México el de la Secretaría de Educación Pública y en España el que aprueba cada comunidad autónoma, que puede añadir días no lectivos que no son festivos para los trabajadores.',
+  },
+];
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  inLanguage: 'es',
+  mainEntityOfPage: `${SITE_ORIGIN}${ES_PUENTES_2027_ROUTE}`,
+  datePublished: '2026-12-07',
+  dateModified: '2026-12-07',
+  author: PUBLISHER_ORGANIZATION,
+  publisher: PUBLISHER_ORGANIZATION,
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: 'es',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema('es', 'Puentes 2027', ES_PUENTES_2027_ROUTE);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="es"
+  routeGroup="esPuentes2027"
+  hideLangSwitcher={true}
+  jsonLd={[articleSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>Puentes 2027 en México y España</h1>
+  <p class="lead">
+    Un puente es la unión de un festivo con el fin de semana, a veces ayudada por uno o dos días de
+    vacaciones. Aquí tienes cada festivo de 2027 en <strong>México</strong> y en <strong>España</strong>
+    con dos cifras claras: cuántos días libres seguidos te da por sí solo y cuántos días de vacaciones
+    tendrías que pedir para alargarlo.
+  </p>
+
+  <h2>Cómo hemos contado los días</h2>
+  <p>
+    Partimos de una semana laboral de <strong>lunes a viernes</strong>. Los «días libres» incluyen el
+    festivo, el sábado y el domingo; los «días de vacaciones» son solo días laborables que tendrías que
+    solicitar. Si trabajas los sábados o por turnos, el cálculo cambia, y en ese caso lo que cuenta es
+    tu contrato o convenio colectivo.
+  </p>
+  <p>
+    Las fechas proceden de las mismas fuentes que nuestro{' '}
+    <a href={ES_HOLIDAYS_2027_ROUTE}>calendario de días festivos 2027 en México y España</a>: el
+    artículo 74 de la Ley Federal del Trabajo para México y la relación de fiestas laborales comunes
+    para España. Solo usamos los festivos nacionales o comunes; los autonómicos y locales se tratan
+    aparte, más abajo.
+  </p>
+
+  <h2>Puentes en México en 2027</h2>
+  <p>
+    En México, tres de los siete días de descanso obligatorio se celebran por ley en lunes, de modo que
+    2027 trae tres fines de semana largos garantizados: febrero, marzo y noviembre. Año Nuevo cae en
+    viernes y aporta un cuarto. A cambio, el 1 de mayo y el 25 de diciembre caen en sábado y no se
+    recorren a otro día.
+  </p>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="mx-puentes-caption">
+    <table>
+      <caption id="mx-puentes-caption">Puentes de 2027 en México, días de descanso obligatorio</caption>
+      <thead>
+        <tr>
+          <th scope="col">Festivo</th>
+          <th scope="col">Sin pedir días</th>
+          <th scope="col">Para alargarlo</th>
+          <th scope="col">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {mexicoRows.map((row) => (
+          <tr>
+            <th scope="row">{row.holiday}</th>
+            <td data-label="Sin pedir días">{row.free}</td>
+            <td data-label="Para alargarlo">{row.plan}</td>
+            <td data-label="Total">{row.total}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Semana Santa y otras fechas en México</h3>
+  <p>
+    El <strong>Jueves y el Viernes Santo</strong> (25 y 26 de marzo de 2027) no son días de descanso
+    obligatorio, aunque muchas empresas los conceden. Si tu centro de trabajo los da libres, descansas
+    del jueves 25 al domingo 28 sin gastar vacaciones; si no, necesitas dos días de vacaciones para el
+    mismo resultado. Lo mismo ocurre con el Día de Muertos (lunes 1 y martes 2 de noviembre) y con el
+    12 de diciembre, que en 2027 cae en domingo.
+  </p>
+  <p>
+    El puente más rentable del año es el de <strong>septiembre</strong>: un solo día de vacaciones, el
+    viernes 17, convierte el jueves 16 en cuatro días seguidos. Si quieres una semana completa, pide
+    además del lunes 13 al miércoles 15 y descansarás nueve días, del sábado 11 al domingo 19, con
+    cuatro días de vacaciones.
+  </p>
+
+  <h2>Puentes en España en 2027</h2>
+  <p>
+    España tiene en 2027 un calendario favorable para encadenar días: Reyes cae en miércoles, la Fiesta
+    Nacional en martes y diciembre vuelve a ofrecer el «acueducto» del 6 y el 8. Como en México, el 1 de
+    mayo y el 25 de diciembre caen en sábado.
+  </p>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="es-puentes-caption">
+    <table>
+      <caption id="es-puentes-caption">Puentes de 2027 en España, fiestas nacionales y comunes</caption>
+      <thead>
+        <tr>
+          <th scope="col">Festivo</th>
+          <th scope="col">Sin pedir días</th>
+          <th scope="col">Para alargarlo</th>
+          <th scope="col">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {spainRows.map((row) => (
+          <tr>
+            <th scope="row">{row.holiday}</th>
+            <td data-label="Sin pedir días">{row.free}</td>
+            <td data-label="Para alargarlo">{row.plan}</td>
+            <td data-label="Total">{row.total}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Lo que depende de tu comunidad y de tu municipio</h3>
+  <p>
+    El cálculo de <strong>Semana Santa</strong> supone que el Jueves Santo es festivo en tu comunidad,
+    como ocurre en casi todas. Donde no lo es, necesitas un día más de vacaciones para el mismo puente;
+    y donde además el <strong>Lunes de Pascua</strong> (29 de marzo) es festivo, el descanso se alarga
+    hasta el lunes. El <strong>15 de agosto</strong> cae en domingo y la mayoría de comunidades lo pasa
+    al lunes 16, pero no todas.
+  </p>
+  <p>
+    Cada trabajador tiene además dos fiestas locales que fija su ayuntamiento, y cada comunidad puede
+    sumar fiestas propias. Una fiesta local en lunes o viernes puede crear un puente que no aparece en
+    esta tabla, así que conviene revisar el calendario laboral de tu comunidad y de tu municipio antes
+    de pedir vacaciones.
+  </p>
+
+  <h2>Los puentes más rentables de 2027</h2>
+  <p>
+    Si tus días de vacaciones son pocos, compara cuántos días libres obtienes por cada día que pides:
+  </p>
+  <ul>
+    <li>
+      <strong>España, diciembre:</strong> 1 día de vacaciones (martes 7) para 5 días libres, del sábado
+      4 al miércoles 8.
+    </li>
+    <li>
+      <strong>México, septiembre:</strong> 1 día (viernes 17) para 4 días libres, del jueves 16 al
+      domingo 19.
+    </li>
+    <li>
+      <strong>España, octubre:</strong> 1 día (lunes 11) para 4 días libres, del sábado 9 al martes 12.
+    </li>
+    <li>
+      <strong>España, enero:</strong> 4 días para 10 días libres, del viernes 1 al domingo 10, uniendo
+      Año Nuevo y Reyes.
+    </li>
+    <li>
+      <strong>España, Semana Santa:</strong> 3 días para 9 días libres, del sábado 20 al domingo 28 de
+      marzo.
+    </li>
+  </ul>
+  <p>
+    Los puentes «gratis», sin pedir ningún día, son en México los de Año Nuevo, febrero, marzo y
+    noviembre, y en España los de Año Nuevo, Todos los Santos y, en la mayoría de comunidades, el del
+    15 de agosto.
+  </p>
+
+  <h2>Cuenta regresiva para las próximas fiestas</h2>
+  <p>
+    Para saber cuánto falta exactamente, Countelle calcula los días, horas y minutos según la
+    medianoche de tu zona horaria:{' '}
+    <a href={TRILINGUAL_ROUTES.newYear.es}>cuántos días faltan para Año Nuevo</a>,{' '}
+    <a href={TRILINGUAL_ROUTES.valentines.es}>para el Día de San Valentín</a> y{' '}
+    <a href={TRILINGUAL_ROUTES.christmas.es}>para Navidad</a>.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Preguntas frecuentes" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.es}>Inicio Countelle</a>
+    <a href={ES_HOLIDAYS_2027_ROUTE}>Días festivos 2027</a>
+    <a href={TRILINGUAL_ROUTES.christmas.es}>Cuenta regresiva Navidad</a>
+    <a href={TRILINGUAL_ROUTES.valentines.es}>Cuenta regresiva San Valentín</a>
+    <a href={TRILINGUAL_ROUTES.newYear.es}>Cuenta regresiva Año Nuevo</a>
+  </div>
+</BaseLayout>

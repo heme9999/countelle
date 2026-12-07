@@ -71,6 +71,7 @@ export const LLMS_SECTIONS: LlmsSection[] = [
       { path: '/es/dia-de-san-valentin/', name: 'Cuenta regresiva para San Valentín', summary: 'Hasta el 14 de febrero.' },
       { path: '/es/ano-nuevo/', name: 'Cuenta regresiva para Año Nuevo', summary: 'Hasta el 1 de enero.' },
       { path: '/es/dias-festivos-2027/', name: 'Días festivos 2027 en México y España', summary: 'Días de descanso obligatorio en México, fiestas nacionales en España y puentes.' },
+      { path: '/es/puentes-2027/', name: 'Puentes 2027 en México y España', summary: 'Cada puente de 2027, cuántos días libres da y cuántos días de vacaciones hay que pedir.' },
     ],
   },
   {

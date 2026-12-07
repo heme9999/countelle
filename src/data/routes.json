@@ -90,7 +90,8 @@
     "/es/dia-de-san-valentin/",
     "/es/navidad/",
     "/es/ano-nuevo/",
-    "/es/dias-festivos-2027/"
+    "/es/dias-festivos-2027/",
+    "/es/puentes-2027/"
   ],
   "singleLocaleRoutes": {
     "frHolidays2027": {
@@ -100,6 +101,10 @@
     "esHolidays2027": {
       "locale": "es",
       "path": "/es/dias-festivos-2027/"
+    },
+    "esPuentes2027": {
+      "locale": "es",
+      "path": "/es/puentes-2027/"
     }
   }
 }
