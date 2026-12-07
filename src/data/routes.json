@@ -26,7 +26,10 @@
     "newYearsEve": "/new-years-eve/",
     "holidays2028": "/holidays-2028/",
     "banksOpen": "/are-banks-open-on-federal-holidays/",
-    "mailDelivery": "/is-mail-delivered-on-federal-holidays/"
+    "mailDelivery": "/is-mail-delivered-on-federal-holidays/",
+    "authors": "/authors/",
+    "methodology": "/methodology/",
+    "faq": "/faq/"
   },
   "trilingualRoutes": {
     "home": {
@@ -59,6 +62,9 @@
     "/privacy/",
     "/terms/",
     "/disclaimer/",
+    "/authors/",
+    "/methodology/",
+    "/faq/",
     "/valentines-day/",
     "/christmas/",
     "/new-years-day/",

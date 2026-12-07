@@ -27,6 +27,9 @@ import {
   ABOUT_ROUTE,
   CONTACT_ROUTE,
   DISCLAIMER_ROUTE,
+  AUTHORS_ROUTE,
+  METHODOLOGY_ROUTE,
+  FAQ_ROUTE,
   EASTER_ROUTE,
   FEDERAL_OBSERVED_ROUTE,
   HOLIDAYS_2027_ROUTE,
@@ -271,7 +274,7 @@ describe('countdown date logic', () => {
 
   it('keeps sitemap paths and trilingual route definitions consistent', () => {
     const uniquePaths = new Set(SITEMAP_PATHS);
-    expect(uniquePaths.size).toBe(41);
+    expect(uniquePaths.size).toBe(44);
     for (const route of [
       HOLIDAYS_2027_ROUTE,
       ABOUT_ROUTE,
@@ -279,6 +282,9 @@ describe('countdown date logic', () => {
       PRIVACY_ROUTE,
       TERMS_ROUTE,
       DISCLAIMER_ROUTE,
+      AUTHORS_ROUTE,
+      METHODOLOGY_ROUTE,
+      FAQ_ROUTE,
       EASTER_ROUTE,
       MOTHERS_DAY_ROUTE,
       THANKSGIVING_ROUTE,

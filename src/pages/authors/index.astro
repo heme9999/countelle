@@ -1,0 +1,150 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  ABOUT_ROUTE,
+  AUTHORS_ROUTE,
+  CONTACT_ROUTE,
+  DISCLAIMER_ROUTE,
+  ES_HOLIDAYS_2027_ROUTE,
+  FAQ_ROUTE,
+  FR_HOLIDAYS_2027_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  METHODOLOGY_ROUTE,
+  SITE_ORIGIN,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
+import { buildBreadcrumbSchema } from '../../lib/schema';
+
+const title = 'Who Runs Countelle — Author and Editorial Responsibility';
+const description =
+  'Countelle is run by Peter, an independent developer. Pages are drafted with AI assistance and every fact is checked by Peter before publication.';
+
+const profileSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url: `${SITE_ORIGIN}${AUTHORS_ROUTE}`,
+  inLanguage: 'en',
+  mainEntity: {
+    '@type': 'Person',
+    name: 'Peter',
+    description: 'Independent developer who runs Countelle as a hobby project, drafting pages with AI assistance and checking every fact personally.',
+    email: 'mailto:contact@countelle.com',
+  },
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema('en', 'Who Runs Countelle', AUTHORS_ROUTE);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="authors"
+  hideLangSwitcher={true}
+  jsonLd={[profileSchema, breadcrumbSchema]}
+>
+  <h1>Who Runs Countelle</h1>
+  <p class="lead">
+    Countelle is run by <strong>Peter</strong>, an independent developer. Pages are written with the
+    help of AI tools, and I check the content myself before it is published. It is a hobby project
+    run on my own time—not a company, not an agency, and not connected to any government office.
+  </p>
+
+  <h2>What I do on this site</h2>
+  <p>
+    I am responsible for everything published on Countelle. That covers choosing which holidays get
+    a page, deciding which official rule each date must follow, reviewing the countdown code,
+    checking the English, French, and Spanish pages, and answering correction requests. There is no
+    editorial team behind the site, so when something is wrong, the responsibility is mine and so is
+    the fix.
+  </p>
+
+  <h2>How AI is used</h2>
+  <p>
+    I use AI tools to help draft page text, translations, and code. AI output is never published as
+    it comes out. Before a page goes live I check its dates against the official source cited for
+    them, read the text for accuracy, and run the automated tests that compare every computed date
+    with published calendars. Where the AI draft and the source disagree, the source wins and the
+    page is corrected.
+  </p>
+  <p>
+    The site exists to answer a narrow set of questions well: how long until a holiday, which
+    weekday it falls on, which day off is observed when it lands on a weekend, and where the official
+    rule comes from. Pages are kept short on purpose and avoid filler, so the answer is near the top.
+  </p>
+
+  <h2>What I am not</h2>
+  <p>
+    I do not hold any professional title in law, human resources, payroll, or tax, and I do not claim
+    one. Some pages summarize public rules about days off—for example the US federal holiday statute,
+    France's <em>Code du travail</em>, Mexico's <em>Ley Federal del Trabajo</em>, or Spain's
+    <em>Estatuto de los Trabajadores</em>. Those summaries are general information taken from the
+    published texts. Whether you personally get a day off depends on your employer, your contract,
+    and any collective agreement that applies to you, so treat Countelle as a starting point and
+    confirm with the official source or your employer when it matters.
+  </p>
+  <p>
+    Countelle is not a government website and is not endorsed by any of the agencies it cites. The{' '}
+    <a href={DISCLAIMER_ROUTE}>disclaimer</a> explains the limits of the information in more detail.
+  </p>
+
+  <h2>Independence</h2>
+  <p>
+    No one pays to be mentioned on Countelle. The site has no sponsors and no affiliate links, and no
+    page is written to promote a product. The way a date is calculated never depends on anything
+    other than the rule behind it. If advertising is shown on the site in the future, it will be
+    labeled as advertising, kept separate from the content, and described in the{' '}
+    <a href="/privacy/">privacy policy</a>.
+  </p>
+
+  <h2>How the pages are checked</h2>
+  <p>
+    Every date on the site comes from a written rule—a fixed calendar date, an "nth weekday of the
+    month" rule, the Gregorian Easter calculation, or a weekend observance rule—and is computed by
+    code rather than typed in by hand. Automated tests compare the results with official published
+    calendars before any change goes live. The full process, including the sources used for each
+    country, is described on the <a href={METHODOLOGY_ROUTE}>methodology page</a>, and common
+    questions are collected in the <a href={FAQ_ROUTE}>FAQ</a>.
+  </p>
+
+  <h2>How the site is built</h2>
+  <p>
+    Countelle is a static website: each page is generated ahead of time and served as plain HTML,
+    with a small script that runs the live countdown in your browser. It is hosted on Cloudflare
+    Pages and rebuilt every day so the pre-filled countdown values stay current. There are no user
+    accounts, no sign-up forms, and no comment sections, which keeps the pages fast and keeps the
+    amount of data the site handles to a minimum.
+  </p>
+
+  <h2>Corrections and contact</h2>
+  <p>
+    If you find a wrong date, a broken countdown, or a translation that reads badly, please write to{' '}
+    <a href="mailto:contact@countelle.com">contact@countelle.com</a>. It helps to include the page
+    address, what you expected to see, and the official source you are relying on. Messages come
+    directly to me. Confirmed errors are corrected on the page, and the review date shown in the
+    page's sources section is updated when the facts are checked again.
+  </p>
+  <p>
+    Messages are used only to answer you and to fix the site. The <a href={CONTACT_ROUTE}>contact
+    page</a> lists the kinds of reports that are most useful.
+  </p>
+
+  <h2>Where to start</h2>
+  <p>
+    The <a href={HOLIDAYS_2027_ROUTE}>2027 US holidays calendar</a> lists every federal and major
+    cultural holiday with its weekday and observed date. For other countries, see{' '}
+    <a href={FR_HOLIDAYS_2027_ROUTE}>jours fériés 2027 en France</a> and{' '}
+    <a href={ES_HOLIDAYS_2027_ROUTE}>días festivos 2027 en México y España</a>. Live countdowns are
+    available for <a href={TRILINGUAL_ROUTES.christmas.en}>Christmas</a>,{' '}
+    <a href={TRILINGUAL_ROUTES.valentines.en}>Valentine's Day</a>, and{' '}
+    <a href={TRILINGUAL_ROUTES.newYear.en}>New Year's Day</a> in three languages.
+  </p>
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={ABOUT_ROUTE}>About</a>
+    <a href={METHODOLOGY_ROUTE}>Methodology</a>
+    <a href={FAQ_ROUTE}>FAQ</a>
+    <a href={CONTACT_ROUTE}>Contact</a>
+    <a href={DISCLAIMER_ROUTE}>Disclaimer</a>
+  </div>
+</BaseLayout>

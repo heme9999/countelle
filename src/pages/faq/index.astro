@@ -1,0 +1,177 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import {
+  ABOUT_ROUTE,
+  AUTHORS_ROUTE,
+  CONTACT_ROUTE,
+  FAQ_ROUTE,
+  FEDERAL_OBSERVED_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  HOW_COUNTDOWNS_WORK_ROUTE,
+  METHODOLOGY_ROUTE,
+  PRIVACY_ROUTE,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
+import { buildBreadcrumbSchema } from '../../lib/schema';
+
+const title = 'Countelle FAQ — Countdowns, Time Zones, and Holiday Dates';
+const description =
+  'Short answers about Countelle: when a countdown ends, which time zone it uses, why it rolls over, where holiday dates come from, and how to report an error.';
+
+const countdownFaqs: FaqItem[] = [
+  {
+    question: 'When does a Countelle countdown reach zero?',
+    answer:
+      'At 12:00:00 AM on the holiday in your own time zone, which is the moment the holiday begins where you are. A Christmas countdown, for example, ends at midnight between December 24 and December 25 on your device clock.',
+  },
+  {
+    question: 'What happens on the holiday itself and the day after?',
+    answer:
+      'On the holiday the page shows that the day has arrived. From 12:00 AM the following day, the countdown moves to the next occurrence, so a Christmas page switches to the next December 25 on December 26. You never need to reload a different page for the new year.',
+  },
+  {
+    question: 'Why does my countdown differ from another website?',
+    answer:
+      'Some sites count to midnight in a single time zone such as UTC, round partial days differently, or show a number that was saved when the page was created. Countelle counts to local midnight on your device and compares calendar dates, so it can differ by a day from a site that uses another method.',
+  },
+  {
+    question: 'Why does the page show a number before the timer starts moving?',
+    answer:
+      'Every page is generated in advance with a countdown based on the US Eastern time zone so it is readable immediately. As soon as your browser runs the page, the live timer replaces it with the value for your own time zone. The site is rebuilt every day to keep the starting value current.',
+  },
+];
+
+const timeZoneFaqs: FaqItem[] = [
+  {
+    question: 'Which time zone does Countelle use?',
+    answer:
+      'The one your device is set to. Your browser reports it to the page; Countelle does not ask for your location and does not need GPS permission.',
+  },
+  {
+    question: 'What if my device clock or time zone is wrong?',
+    answer:
+      'The countdown will be wrong by the same amount, because it reads the time from your device. Setting the clock to update automatically usually fixes it.',
+  },
+  {
+    question: 'Does Daylight Saving Time break the countdown?',
+    answer:
+      'No. Days are counted by calendar date rather than by dividing hours, so the night the clocks change does not add or remove a day. The detailed explanation is on the how holiday countdowns work page.',
+  },
+];
+
+const dateFaqs: FaqItem[] = [
+  {
+    question: 'Where do Countelle’s holiday dates come from?',
+    answer:
+      'From the rule that defines each holiday: the law that creates it, such as 5 U.S.C. § 6103 for US federal holidays, a fixed calendar date, an nth-weekday rule, or the Gregorian Easter calculation. The results are tested against official calendars. The methodology page lists the sources for each country.',
+  },
+  {
+    question: 'Why do some US holidays show two dates?',
+    answer:
+      'One is the holiday itself and the other is the observed day off. When a federal holiday falls on a Saturday, federal employees are off the Friday before; when it falls on a Sunday, they are off the Monday after. New Year’s Day 2028 is a Saturday, so it is observed on Friday, December 31, 2027.',
+  },
+  {
+    question: 'Why does Easter move every year?',
+    answer:
+      'Easter is set as the first Sunday after the ecclesiastical full moon on or after March 21, so it can fall between March 22 and April 25. In 2027 it is Sunday, March 28. Countelle computes it with the standard Gregorian method.',
+  },
+  {
+    question: 'Are state, regional, or school holidays included?',
+    answer:
+      'Only where they change the answer, such as Alsace-Moselle in France or the autonomous communities in Spain. Countelle covers national rules; your state, employer, or school may add days of its own.',
+  },
+];
+
+const siteFaqs: FaqItem[] = [
+  {
+    question: 'Is Countelle an official or government source?',
+    answer:
+      'No. Countelle is an independent hobby project run by one developer. It cites official sources, but you should confirm with them, or with your employer, when a date affects pay, travel, or a deadline.',
+  },
+  {
+    question: 'Is Countelle written with AI?',
+    answer:
+      'Partly. Peter, the developer who runs the site, uses AI tools to help draft text, translations, and code, then checks every page against the official sources before it is published. Dates are computed from the holiday rules and tested automatically, not taken from AI output.',
+  },
+  {
+    question: 'Does Countelle cost anything or need an account?',
+    answer:
+      'No. Every page is free to read and there is nothing to sign up for.',
+  },
+  {
+    question: 'Does Countelle track me?',
+    answer:
+      'Countelle uses Cloudflare Web Analytics, which counts page views without setting tracking cookies. The privacy policy explains what is collected and how advertising cookies would work if ads are enabled.',
+  },
+  {
+    question: 'Which languages are available?',
+    answer:
+      'English, French, and Spanish. The Christmas, Valentine’s Day, and New Year’s Day countdowns exist in all three languages, along with 2027 public holiday guides for France, Mexico, and Spain.',
+  },
+  {
+    question: 'How do I report a mistake?',
+    answer:
+      'Email contact@countelle.com with the page address, what looks wrong, and the source you are relying on. Confirmed errors are fixed in the underlying rule, so the correction applies to every page that uses it.',
+  },
+];
+
+const allFaqs = [...countdownFaqs, ...timeZoneFaqs, ...dateFaqs, ...siteFaqs];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: 'en',
+  mainEntity: allFaqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema('en', 'FAQ', FAQ_ROUTE);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="faq"
+  hideLangSwitcher={true}
+  jsonLd={[faqSchema, breadcrumbSchema]}
+>
+  <h1>Frequently Asked Questions</h1>
+  <p class="lead">
+    Short answers to the questions people ask most about Countelle's countdowns and holiday dates.
+    Each answer links to a page with more detail where one exists.
+  </p>
+
+  <FaqAccordion headingId="faq-countdowns" headingText="Countdowns" items={countdownFaqs} />
+  <p>
+    The exact timing rules are explained step by step in{' '}
+    <a href={HOW_COUNTDOWNS_WORK_ROUTE}>how holiday countdowns work</a>.
+  </p>
+
+  <FaqAccordion headingId="faq-time-zones" headingText="Time zones and clocks" items={timeZoneFaqs} />
+
+  <FaqAccordion headingId="faq-dates" headingText="Holiday dates" items={dateFaqs} />
+  <p>
+    See the <a href={METHODOLOGY_ROUTE}>methodology</a> for every source, the{' '}
+    <a href={FEDERAL_OBSERVED_ROUTE}>federal observed-day rules</a> for weekend shifts, and the{' '}
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US holidays calendar</a> for this year's full list.
+  </p>
+
+  <FaqAccordion headingId="faq-site" headingText="About the site" items={siteFaqs} />
+  <p>
+    More about the person behind the site is on <a href={AUTHORS_ROUTE}>who runs Countelle</a>, and
+    data handling is described in the <a href={PRIVACY_ROUTE}>privacy policy</a>. Still have a
+    question? Write to <a href="mailto:contact@countelle.com">contact@countelle.com</a>.
+  </p>
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={TRILINGUAL_ROUTES.christmas.en}>Christmas Countdown</a>
+    <a href={TRILINGUAL_ROUTES.valentines.en}>Valentine's Day Countdown</a>
+    <a href={ABOUT_ROUTE}>About</a>
+    <a href={CONTACT_ROUTE}>Contact</a>
+  </div>
+</BaseLayout>

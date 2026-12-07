@@ -19,7 +19,12 @@ const TERMS_ROUTE = routesConfig.enOnlyRoutes.terms;
 const DISCLAIMER_ROUTE = routesConfig.enOnlyRoutes.disclaimer;
 const FEDERAL_OBSERVED_ROUTE = routesConfig.enOnlyRoutes.federalObserved;
 const HOW_COUNTDOWNS_WORK_ROUTE = routesConfig.enOnlyRoutes.howCountdownsWork;
-const INFO_PAGES = [ABOUT_ROUTE, CONTACT_ROUTE, PRIVACY_ROUTE, TERMS_ROUTE, DISCLAIMER_ROUTE];
+const TRUST_PAGES = [
+  routesConfig.enOnlyRoutes.authors,
+  routesConfig.enOnlyRoutes.methodology,
+  routesConfig.enOnlyRoutes.faq,
+];
+const INFO_PAGES = [ABOUT_ROUTE, CONTACT_ROUTE, PRIVACY_ROUTE, TERMS_ROUTE, DISCLAIMER_ROUTE, ...TRUST_PAGES];
 const GUIDE_PAGES = [
   FEDERAL_OBSERVED_ROUTE,
   HOW_COUNTDOWNS_WORK_ROUTE,
@@ -447,7 +452,7 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
 
   const footerHtml = html.match(/<footer[\s\S]*?<\/footer>/i)?.[0] ?? '';
   assertChristmasBeforeValentines(footerHtml, routeLocale, `${route} footer`);
-  for (const requiredFooterHref of [ABOUT_ROUTE, CONTACT_ROUTE, PRIVACY_ROUTE, TERMS_ROUTE, DISCLAIMER_ROUTE]) {
+  for (const requiredFooterHref of [ABOUT_ROUTE, CONTACT_ROUTE, PRIVACY_ROUTE, TERMS_ROUTE, DISCLAIMER_ROUTE, ...TRUST_PAGES]) {
     if (!footerHtml.includes(`href="${requiredFooterHref}"`)) {
       failures.push(`${route}: footer must link to ${requiredFooterHref}`);
     }
@@ -484,6 +489,12 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
     }
     if (COUNTDOWN_PAGES.includes(route) && words < 600) {
       failures.push(`${route}: <main> word count ${words} is below 600`);
+    }
+    if (TRUST_PAGES.includes(route) && words < 600) {
+      failures.push(`${route}: trust page <main> word count ${words} is below 600`);
+    }
+    if (route === routesConfig.enOnlyRoutes.faq && !/"@type":\s*"FAQPage"/.test(html)) {
+      failures.push(`${route}: FAQ page must include FAQPage JSON-LD`);
     }
     if (GUIDE_PAGES.includes(route) && words < 950) {
       failures.push(`${route}: guide <main> word count ${words} is below 950`);

@@ -1,0 +1,203 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CONTENT_REVIEWED_ISO, CONTENT_REVIEWED_TEXT } from '../../lib/editorial';
+import {
+  ABOUT_ROUTE,
+  AUTHORS_ROUTE,
+  CONTACT_ROUTE,
+  ES_HOLIDAYS_2027_ROUTE,
+  FAQ_ROUTE,
+  FEDERAL_OBSERVED_ROUTE,
+  FR_HOLIDAYS_2027_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  HOW_COUNTDOWNS_WORK_ROUTE,
+  METHODOLOGY_ROUTE,
+  SITE_ORIGIN,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+
+const title = 'Methodology: How Countelle Calculates and Checks Holiday Dates';
+const description =
+  'The rules, sources, and automated checks behind every Countelle date and countdown: fixed dates, weekday rules, Easter, observed days, and local midnight.';
+
+interface SourceRow {
+  topic: string;
+  source: string;
+}
+
+const sourceRows: SourceRow[] = [
+  { topic: 'US federal holidays', source: '5 U.S.C. § 6103 and the U.S. Office of Personnel Management holiday tables' },
+  { topic: 'US weekend observed days', source: '5 U.S.C. § 6103(b) and Executive Order 11582' },
+  { topic: "Mother's Day and Father's Day", source: '36 U.S.C. § 117 and 36 U.S.C. § 109' },
+  { topic: 'Easter and Easter-based dates', source: 'Gregorian computus, checked against the U.S. Naval Observatory Easter tables' },
+  { topic: 'Bank and market closures', source: 'Federal Reserve holiday schedule (K.8) and the NYSE holiday calendar' },
+  { topic: 'France', source: 'Article L3133-1 of the Code du travail and the Alsace-Moselle local rules' },
+  { topic: 'Mexico', source: 'Article 74 of the Ley Federal del Trabajo' },
+  { topic: 'Spain', source: 'Article 37.2 of the Estatuto de los Trabajadores and the yearly BOE list of national holidays' },
+];
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  inLanguage: 'en',
+  mainEntityOfPage: `${SITE_ORIGIN}${METHODOLOGY_ROUTE}`,
+  datePublished: '2026-12-07',
+  dateModified: '2026-12-07',
+  author: PUBLISHER_ORGANIZATION,
+  publisher: PUBLISHER_ORGANIZATION,
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema('en', 'Methodology', METHODOLOGY_ROUTE);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="methodology"
+  hideLangSwitcher={true}
+  jsonLd={[articleSchema, breadcrumbSchema]}
+>
+  <h1>How Countelle Calculates and Checks Holiday Dates</h1>
+  <p class="lead">
+    No date on Countelle is typed in by hand. Each one is computed from the written rule that defines
+    the holiday, compared against an official published calendar, and re-checked automatically every
+    time the site is built. This page explains each step and its limits.
+  </p>
+  <p>
+    Facts on the holiday pages were last reviewed on{' '}
+    <time datetime={CONTENT_REVIEWED_ISO}>{CONTENT_REVIEWED_TEXT}</time>.
+  </p>
+
+  <h2>1. Every holiday is stored as a rule</h2>
+  <p>
+    A holiday is not saved as "December 25, 2027." It is saved as the rule that produces that date, so
+    the same code gives the right answer for any year. Countelle uses four kinds of rule:
+  </p>
+  <ul>
+    <li>
+      <strong>Fixed dates.</strong> The holiday falls on the same month and day every year, such as
+      Christmas (December 25), Independence Day (July 4), or Juneteenth (June 19).
+    </li>
+    <li>
+      <strong>Weekday rules.</strong> The holiday is defined as the nth weekday of a month, such as
+      Martin Luther King Jr. Day (third Monday in January) or Thanksgiving (fourth Thursday in
+      November), or as the last weekday of a month, such as Memorial Day (last Monday in May).
+    </li>
+    <li>
+      <strong>Easter-based dates.</strong> Easter Sunday is computed with the standard Gregorian
+      computus. Dates that depend on it—Good Friday, Holy Thursday in Spain, Easter Monday, Ascension,
+      and Whit Monday in France—are counted from that result.
+    </li>
+    <li>
+      <strong>Observed-day rules.</strong> When a US federal holiday falls on a Saturday, federal
+      employees get the preceding Friday off; when it falls on a Sunday, they get the following
+      Monday. Because of this rule, New Year's Day on Saturday, January 1, 2028 is observed on Friday,
+      December 31, 2027. The details are on the{' '}
+      <a href={FEDERAL_OBSERVED_ROUTE}>federal holidays observed rules</a> page.
+    </li>
+  </ul>
+  <p>
+    Other countries do not all shift weekend holidays. France, for example, does not move a holiday
+    that falls on a Saturday or Sunday, and Spain leaves it to each autonomous community. The pages
+    for those countries say so instead of applying the US rule.
+  </p>
+
+  <h2>2. Each rule is tied to a published source</h2>
+  <p>
+    Rules come from the law or official schedule that creates the holiday, not from other calendar
+    websites. These are the main sources:
+  </p>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="sources-caption">
+    <table>
+      <caption id="sources-caption">Primary sources by topic</caption>
+      <thead>
+        <tr>
+          <th scope="col">Topic</th>
+          <th scope="col">Source</th>
+        </tr>
+      </thead>
+      <tbody>
+        {sourceRows.map((row) => (
+          <tr>
+            <th scope="row">{row.topic}</th>
+            <td data-label="Source">{row.source}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Most holiday pages end with a Sources section that links to the exact documents used for that
+    page and shows the date the facts were last reviewed.
+  </p>
+
+  <h2>3. Results are tested before they go live</h2>
+  <p>
+    Before changes are published, an automated test suite runs the rules and compares the output
+    with dates taken from official calendars. It checks, among other things, that all 18 dates on the{' '}
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US holidays calendar</a> carry the right weekday, that Easter
+    falls on March 28, 2027, that Mother's Day and Thanksgiving are correct for 2027 through 2031,
+    and that weekend observed days shift the right way. A change that fails any of these checks is
+    fixed before it goes live.
+  </p>
+  <p>
+    A second check reads every finished page. It confirms that each page has a title, a description,
+    and valid structured data, that the countdown shown before your browser takes over matches its
+    own summary sentence, and that no placeholder such as "--" is left in the page.
+  </p>
+
+  <h2>4. How a countdown is calculated</h2>
+  <p>
+    A countdown ends at <strong>12:00:00 AM on the holiday, in your own time zone</strong>—the moment
+    the holiday begins where you are. Your browser supplies the time zone; Countelle does not ask for
+    your location. The day count compares calendar dates rather than dividing a number of
+    milliseconds, which keeps the result correct on the nights when Daylight Saving Time begins or
+    ends. On the holiday itself the page says the day has arrived, and from the next day the countdown
+    moves to the following year.
+  </p>
+  <p>
+    Each page is also generated in advance with a countdown based on the US Eastern time zone, so the
+    numbers are readable before the live timer starts. The site is rebuilt every day to keep that
+    starting value fresh. The reasons behind these choices are explained in{' '}
+    <a href={HOW_COUNTDOWNS_WORK_ROUTE}>how holiday countdowns work</a>.
+  </p>
+
+  <h2>5. What the method does not cover</h2>
+  <ul>
+    <li>
+      State, provincial, regional, and city holidays are only mentioned where they change the answer,
+      such as Alsace-Moselle in France or the autonomous communities in Spain. They are not listed in
+      full.
+    </li>
+    <li>
+      Employers, schools, and private businesses can set their own closing days. A page can say what the
+      law provides, but not what a particular workplace does.
+    </li>
+    <li>
+      When a government adds or moves a holiday, Countelle updates the rule after the change is
+      published officially, not when it is first proposed.
+    </li>
+  </ul>
+
+  <h2>6. Corrections</h2>
+  <p>
+    If a date or explanation looks wrong, write to{' '}
+    <a href="mailto:contact@countelle.com">contact@countelle.com</a> with the page address and the
+    source you are using. Confirmed errors are fixed in the rule itself, so the correction applies to
+    every year and every page that uses it, and a test is added for that case.
+    You can read more about <a href={AUTHORS_ROUTE}>who runs Countelle</a> and find short answers in
+    the <a href={FAQ_ROUTE}>FAQ</a>.
+  </p>
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+    <a href={FR_HOLIDAYS_2027_ROUTE}>Jours fériés 2027</a>
+    <a href={ES_HOLIDAYS_2027_ROUTE}>Días festivos 2027</a>
+    <a href={ABOUT_ROUTE}>About</a>
+    <a href={CONTACT_ROUTE}>Contact</a>
+  </div>
+</BaseLayout>

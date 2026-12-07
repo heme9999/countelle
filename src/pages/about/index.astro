@@ -2,7 +2,10 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
   ABOUT_ROUTE,
+  AUTHORS_ROUTE,
+  FAQ_ROUTE,
   HOLIDAYS_2027_ROUTE,
+  METHODOLOGY_ROUTE,
   PRIVACY_ROUTE,
   TRILINGUAL_ROUTES,
 } from '../../lib/i18n';
@@ -27,6 +30,7 @@ const breadcrumbSchema = buildBreadcrumbSchema('en', 'About', ABOUT_ROUTE);
     Countelle publishes fast, accurate holiday countdowns in English, French, and Spanish alongside
     a verified 2027 US federal and cultural holiday reference calendar.
   </p>
+  <p>Last updated: <time datetime="2026-12-07">December 7, 2026</time></p>
 
   <h2>What Countelle Covers</h2>
   <p>
@@ -67,6 +71,13 @@ const breadcrumbSchema = buildBreadcrumbSchema('en', 'About', ABOUT_ROUTE);
       </li>
     </ul>
   </div>
+
+  <p>
+    The full process, with sources for every country, is on the{' '}
+    <a href={METHODOLOGY_ROUTE}>methodology page</a>. Countelle is run by an independent developer;
+    see <a href={AUTHORS_ROUTE}>who runs Countelle</a>, or the <a href={FAQ_ROUTE}>FAQ</a> for short
+    answers.
+  </p>
 
   <h2>Explore Countelle Pages</h2>
   <p>
@@ -114,5 +125,8 @@ const breadcrumbSchema = buildBreadcrumbSchema('en', 'About', ABOUT_ROUTE);
     <a href={PRIVACY_ROUTE}>Privacy Policy</a>
     <a href="/terms/">Terms of Use</a>
     <a href="/disclaimer/">Disclaimer</a>
+    <a href={AUTHORS_ROUTE}>Who Runs Countelle</a>
+    <a href={METHODOLOGY_ROUTE}>Methodology</a>
+    <a href={FAQ_ROUTE}>FAQ</a>
   </div>
 </BaseLayout>

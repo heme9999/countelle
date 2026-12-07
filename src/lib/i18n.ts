@@ -34,6 +34,9 @@ export const NEW_YEARS_EVE_ROUTE = routesConfig.enOnlyRoutes.newYearsEve;
 export const HOLIDAYS_2028_ROUTE = routesConfig.enOnlyRoutes.holidays2028;
 export const BANKS_OPEN_ROUTE = routesConfig.enOnlyRoutes.banksOpen;
 export const MAIL_DELIVERY_ROUTE = routesConfig.enOnlyRoutes.mailDelivery;
+export const AUTHORS_ROUTE = routesConfig.enOnlyRoutes.authors;
+export const METHODOLOGY_ROUTE = routesConfig.enOnlyRoutes.methodology;
+export const FAQ_ROUTE = routesConfig.enOnlyRoutes.faq;
 export const SINGLE_LOCALE_ROUTES: Record<SingleLocaleRouteKey, { locale: Locale; path: string }> =
   routesConfig.singleLocaleRoutes as Record<SingleLocaleRouteKey, { locale: Locale; path: string }>;
 export const FR_HOLIDAYS_2027_ROUTE = routesConfig.singleLocaleRoutes.frHolidays2027.path;
@@ -96,6 +99,9 @@ export interface LocaleCopy {
   privacyLabel: string;
   termsLabel: string;
   disclaimerLabel: string;
+  authorsLabel: string;
+  methodologyLabel: string;
+  faqLabel: string;
   navAriaLabel: string;
   langSwitcherLabel: string;
   units: {
@@ -136,6 +142,9 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
     privacyLabel: 'Privacy Policy',
     termsLabel: 'Terms',
     disclaimerLabel: 'Disclaimer',
+    authorsLabel: 'Who Runs Countelle',
+    methodologyLabel: 'Methodology',
+    faqLabel: 'FAQ',
     navAriaLabel: 'Primary navigation',
     langSwitcherLabel: 'Language selector',
     units: {
@@ -181,6 +190,9 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
     privacyLabel: 'Confidentialité (EN)',
     termsLabel: 'Conditions (EN)',
     disclaimerLabel: 'Mentions (EN)',
+    authorsLabel: 'Auteur (EN)',
+    methodologyLabel: 'Méthodologie (EN)',
+    faqLabel: 'FAQ (EN)',
     navAriaLabel: 'Navigation principale',
     langSwitcherLabel: 'Sélecteur de langue',
     units: {
@@ -228,6 +240,9 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
     privacyLabel: 'Privacidad (EN)',
     termsLabel: 'Términos (EN)',
     disclaimerLabel: 'Aviso legal (EN)',
+    authorsLabel: 'Autor (EN)',
+    methodologyLabel: 'Metodología (EN)',
+    faqLabel: 'Preguntas frecuentes (EN)',
     navAriaLabel: 'Navegación principal',
     langSwitcherLabel: 'Selector de idioma',
     units: {

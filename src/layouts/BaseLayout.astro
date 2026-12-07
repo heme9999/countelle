@@ -6,7 +6,10 @@ import { getBuildReferenceDate, resolveFeaturedHoliday } from '../lib/countdown'
 import {
   ABOUT_ROUTE,
   CONTACT_ROUTE,
+  AUTHORS_ROUTE,
   DISCLAIMER_ROUTE,
+  FAQ_ROUTE,
+  METHODOLOGY_ROUTE,
   EN_ONLY_ROUTES,
   HOLIDAYS_2027_ROUTE,
   LOCALE_COPY,
@@ -222,6 +225,9 @@ const switchTargets: { code: Locale; label: string; href: string }[] =
           <a href={PRIVACY_ROUTE}>{copy.privacyLabel}</a>
           <a href={TERMS_ROUTE}>{copy.termsLabel}</a>
           <a href={DISCLAIMER_ROUTE}>{copy.disclaimerLabel}</a>
+          <a href={AUTHORS_ROUTE}>{copy.authorsLabel}</a>
+          <a href={METHODOLOGY_ROUTE}>{copy.methodologyLabel}</a>
+          <a href={FAQ_ROUTE}>{copy.faqLabel}</a>
         </div>
       </div>
     </footer>
