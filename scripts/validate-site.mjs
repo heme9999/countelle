@@ -239,9 +239,12 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
     h1s.set(h1Text, route);
   }
 
-  // No AdSense or GA4; no navy-outline hourglass logo on dark site
-  if (/googlesyndication|adsbygoogle|gtag\(|googletagmanager/i.test(html)) {
-    failures.push(`${route}: forbidden AdSense or GA4 snippet detected`);
+  // No AdSense; require configured GA4 tag; no navy-outline hourglass logo on dark site
+  if (/googlesyndication|adsbygoogle/i.test(html)) {
+    failures.push(`${route}: forbidden AdSense snippet detected`);
+  }
+  if (!html.includes('G-NJTSWT2PRR')) {
+    failures.push(`${route}: missing GA4 measurement ID G-NJTSWT2PRR`);
   }
   if (/countelle-logo-hourglass\.svg/i.test(html)) {
     failures.push(`${route}: forbidden navy-outline countelle-logo-hourglass.svg referenced on dark site`);
