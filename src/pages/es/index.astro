@@ -45,6 +45,12 @@ const featuredDaysAway = LOCALE_COPY.es.daysAwayLabel(featuredSnap.calendarDays)
   <p class="countdown-context-note">
     Nota: el reloj superior siempre muestra la próxima fecha destacada del calendario, mientras que
     las fechas de 2027 siguen disponibles abajo.
+    {featured.target.year < 2027 && (
+      <>
+        {' '}Por ahora, esa fecha destacada todavía es de {featured.target.year}; el calendario de
+        2027 comienza el viernes 1 de enero de 2027.
+      </>
+    )}
   </p>
 
   <section aria-label="Cuentas regresivas disponibles en español">

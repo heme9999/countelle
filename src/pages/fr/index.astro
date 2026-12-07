@@ -46,6 +46,12 @@ const featuredDaysAway = LOCALE_COPY.fr.daysAwayLabel(featuredSnap.calendarDays)
   <p class="countdown-context-note">
     Remarque : le compteur ci-dessus affiche toujours la prochaine grande fête à venir, tandis que
     les dates 2027 restent accessibles ci-dessous.
+    {featured.target.year < 2027 && (
+      <>
+        {' '}Pour l’instant, cette fête tombe encore en {featured.target.year} ; le calendrier 2027
+        commence le vendredi 1er janvier 2027.
+      </>
+    )}
   </p>
 
   <section aria-label="Comptes à rebours disponibles en français">

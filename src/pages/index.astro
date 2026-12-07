@@ -51,6 +51,12 @@ const featuredDaysAway = LOCALE_COPY.en.daysAwayLabel(featuredSnap.calendarDays)
   <p class="countdown-context-note">
     Note: The live timer above always counts down to the next upcoming featured holiday, while full
     2027 calendar dates are linked below.
+    {featured.target.year < 2027 && (
+      <>
+        {' '}Right now that featured holiday is still a {featured.target.year} date; the 2027
+        calendar begins on Friday, January 1, 2027.
+      </>
+    )}
   </p>
 
   <section aria-label="Holiday countdown directory">
