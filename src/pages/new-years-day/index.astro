@@ -70,6 +70,11 @@ const faqs: FaqItem[] = [
     answer:
       "Yes. Once midnight passes on January 1, the timer automatically advances to count down to January 1 of the following year on January 2.",
   },
+  {
+    question: 'How many hours until 2027?',
+    answer:
+      "The live New Year's countdown clock at the top of this page shows the exact days, hours, minutes, and seconds left until 12:00:00 AM on January 1, 2027 in your local time zone. To convert the display into total hours, multiply the remaining days by 24 and add the hours shown.",
+  },
 ];
 
 const webAppSchema = {
@@ -120,9 +125,9 @@ const faqSchema = {
     initialTargetText={nextDateText}
   />
 
-  <h2>New Year's Day Countdown and Local Midnight</h2>
+  <h2>New Year's Countdown 2027 — Live to Midnight</h2>
   <p>
-    This rolling New Year's Day countdown measures the exact time remaining between your device's
+    This rolling New Year's countdown measures the exact time remaining between your device's
     current clock and 12:00:00 AM on the next January 1. Unlike static calendar counters that freeze
     or fall behind across international time zones, every calculation executes live in your browser
     against your own local midnight.

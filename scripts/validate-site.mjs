@@ -28,6 +28,8 @@ const INFO_PAGES = [ABOUT_ROUTE, CONTACT_ROUTE, PRIVACY_ROUTE, TERMS_ROUTE, DISC
 const GUIDE_PAGES = [
   FEDERAL_OBSERVED_ROUTE,
   HOW_COUNTDOWNS_WORK_ROUTE,
+  routesConfig.enOnlyRoutes.federalHolidays2027,
+  routesConfig.enOnlyRoutes.usLongWeekends2027,
   routesConfig.enOnlyRoutes.holidays2028,
   routesConfig.enOnlyRoutes.banksOpen,
   routesConfig.enOnlyRoutes.mailDelivery,
@@ -455,13 +457,13 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
 
   const footerHtml = html.match(/<footer[\s\S]*?<\/footer>/i)?.[0] ?? '';
   assertChristmasBeforeValentines(footerHtml, routeLocale, `${route} footer`);
-  for (const requiredFooterHref of [ABOUT_ROUTE, CONTACT_ROUTE, PRIVACY_ROUTE, TERMS_ROUTE, DISCLAIMER_ROUTE, ...TRUST_PAGES]) {
+  for (const requiredFooterHref of EXPECTED_SITEMAP_PATHS) {
     if (!footerHtml.includes(`href="${requiredFooterHref}"`)) {
       failures.push(`${route}: footer must link to ${requiredFooterHref}`);
     }
   }
-  if (/sets no cookies|n’utilise aucun cookie|n'utilise aucun cookie|no utiliza cookies/i.test(footerHtml)) {
-    failures.push(`${route}: footer contains outdated "no cookies" statement`);
+  if (/sets no cookies|cookieless|sans cookie|sin cookies|n’utilise aucun cookie|n'utilise aucun cookie|no utiliza cookies/i.test(footerHtml)) {
+    failures.push(`${route}: footer contains outdated "no cookies" or "cookieless" statement`);
   }
 
   const mainHtml = html.match(/<main[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? '';

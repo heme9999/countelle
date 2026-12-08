@@ -35,7 +35,7 @@ const breadcrumbSchema = buildBreadcrumbSchema('en', 'Privacy Policy', PRIVACY_R
   <div class="fact-box">
     <ul class="fact-list">
       <li><strong>Effective date:</strong> December 6, 2026</li>
-      <li><strong>Last updated:</strong> December 6, 2026</li>
+      <li><strong>Last updated:</strong> December 8, 2026</li>
       <li>
         <strong>Privacy contact:</strong>{' '}
         <a href="mailto:contact@countelle.com">contact@countelle.com</a>
@@ -149,6 +149,57 @@ const breadcrumbSchema = buildBreadcrumbSchema('en', 'Privacy Policy', PRIVACY_R
     </a>{' '}
     or by blocking analytics cookies in your browser settings.
   </p>
+
+  <h2>8. Summary of Cookies and Opt-Out Controls</h2>
+  <p>
+    Because Countelle uses both cookie-based and cookieless services, the table below summarizes
+    what each third-party service sets, why it is used, and how you can opt out:
+  </p>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cookies-summary-caption">
+    <table>
+      <caption id="cookies-summary-caption">Analytics and advertising cookies on Countelle</caption>
+      <thead>
+        <tr>
+          <th scope="col">Service</th>
+          <th scope="col">Cookies / Identifiers</th>
+          <th scope="col">Purpose</th>
+          <th scope="col">How to Opt Out</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Google Analytics 4 (GA4)</th>
+          <td data-label="Cookies / Identifiers">First-party cookies (<code>_ga</code>, <code>_ga_*</code>)</td>
+          <td data-label="Purpose">Measure aggregate page visits, traffic sources, and regional usage</td>
+          <td data-label="How to Opt Out">
+            <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener noreferrer" target="_blank">
+              Google Analytics Opt-out Add-on
+            </a>{' '}
+            or browser cookie controls
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Google AdSense (when enabled)</th>
+          <td data-label="Cookies / Identifiers">Advertising and DoubleClick cookies (e.g., <code>__gads</code>, <code>IDE</code>)</td>
+          <td data-label="Purpose">Serve, cap, and measure advertisements (personalized only where permitted)</td>
+          <td data-label="How to Opt Out">
+            <a href="https://adssettings.google.com/" rel="noopener noreferrer" target="_blank">
+              Google Ads Settings
+            </a>,{' '}
+            <a href="https://www.aboutads.info/choices/" rel="noopener noreferrer" target="_blank">
+              aboutads.info/choices
+            </a>, or CMP consent banner (EEA/UK)
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Cloudflare Web Analytics</th>
+          <td data-label="Cookies / Identifiers">None (no cookies or local storage)</td>
+          <td data-label="Purpose">Aggregate page-load performance and basic visit counts</td>
+          <td data-label="How to Opt Out">No tracking cookies are set</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 
   <div class="inline-links">
     <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>

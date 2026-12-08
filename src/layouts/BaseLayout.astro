@@ -5,19 +5,45 @@ import FestiveChrome from '../components/FestiveChrome.astro';
 import { getBuildReferenceDate, resolveFeaturedHoliday } from '../lib/countdown';
 import {
   ABOUT_ROUTE,
-  CONTACT_ROUTE,
   AUTHORS_ROUTE,
+  BANKS_OPEN_ROUTE,
+  COLUMBUS_DAY_ROUTE,
+  CONTACT_ROUTE,
   DISCLAIMER_ROUTE,
-  FAQ_ROUTE,
-  METHODOLOGY_ROUTE,
+  EASTER_ROUTE,
   EN_ONLY_ROUTES,
+  FAQ_ROUTE,
+  FATHERS_DAY_ROUTE,
+  FEDERAL_HOLIDAYS_2027_ROUTE,
+  FEDERAL_OBSERVED_ROUTE,
+  FR_HOLIDAYS_2027_ROUTE,
+  FR_PONTS_2027_ROUTE,
+  ES_HOLIDAYS_2027_ROUTE,
+  ES_PUENTES_2027_ROUTE,
+  HALLOWEEN_ROUTE,
   HOLIDAYS_2027_ROUTE,
+  HOLIDAYS_2028_ROUTE,
+  HOW_COUNTDOWNS_WORK_ROUTE,
+  INDEPENDENCE_DAY_ROUTE,
+  JUNETEENTH_ROUTE,
+  LABOR_DAY_ROUTE,
   LOCALE_COPY,
+  MAIL_DELIVERY_ROUTE,
+  MEMORIAL_DAY_ROUTE,
+  METHODOLOGY_ROUTE,
+  MLK_DAY_ROUTE,
+  MOTHERS_DAY_ROUTE,
+  NEW_YEARS_EVE_ROUTE,
+  PRESIDENTS_DAY_ROUTE,
   PRIVACY_ROUTE,
   SINGLE_LOCALE_ROUTES,
   SITE_ORIGIN,
+  ST_PATRICKS_DAY_ROUTE,
   TERMS_ROUTE,
+  THANKSGIVING_ROUTE,
   TRILINGUAL_ROUTES,
+  US_LONG_WEEKENDS_2027_ROUTE,
+  VETERANS_DAY_ROUTE,
   getHreflangLinks,
   type Locale,
   type RouteGroup,
@@ -94,6 +120,30 @@ const switchTargets: { code: Locale; label: string; href: string }[] =
         { code: 'fr', label: 'FR', href: TRILINGUAL_ROUTES.home.fr },
         { code: 'es', label: 'ES', href: TRILINGUAL_ROUTES.home.es },
       ];
+const footerHeadings: Record<Locale, { aria: string; countdowns: string; guides: string; languages: string; trust: string }> = {
+  en: {
+    aria: 'Site directory',
+    countdowns: 'Holiday Countdowns',
+    guides: 'Calendars & Guides',
+    languages: 'Français & Español',
+    trust: 'About & Policies',
+  },
+  fr: {
+    aria: 'Plan du site',
+    countdowns: 'Comptes à rebours (EN)',
+    guides: 'Calendriers & guides (EN)',
+    languages: 'Français & Español',
+    trust: 'À propos & mentions (EN)',
+  },
+  es: {
+    aria: 'Directorio del sitio',
+    countdowns: 'Cuentas regresivas (EN)',
+    guides: 'Calendarios y guías (EN)',
+    languages: 'Français & Español',
+    trust: 'Acerca de y políticas (EN)',
+  },
+};
+const fh = footerHeadings[locale];
 ---
 <!doctype html>
 <html lang={copy.langAttr} data-festive={festiveTheme} data-festive-page={festivePage}>
@@ -220,23 +270,83 @@ const switchTargets: { code: Locale; label: string; href: string }[] =
     </main>
     {festiveTheme !== 'none' && <FestiveChrome position="scenery" />}
     <footer class="site-footer">
-      <div class="shell footer-inner">
-        <div>
+      <div class="shell footer-stack">
+        <nav class="footer-directory" aria-label={fh.aria}>
+          <div class="footer-col">
+            <p class="footer-heading">{fh.countdowns}</p>
+            <ul class="footer-list">
+              <li><a href={TRILINGUAL_ROUTES.christmas.en}>Christmas</a></li>
+              <li><a href={TRILINGUAL_ROUTES.valentines.en}>Valentine's Day</a></li>
+              <li><a href={TRILINGUAL_ROUTES.newYear.en}>New Year's Day</a></li>
+              <li><a href={NEW_YEARS_EVE_ROUTE}>New Year's Eve</a></li>
+              <li><a href={MLK_DAY_ROUTE}>MLK Jr. Day</a></li>
+              <li><a href={PRESIDENTS_DAY_ROUTE}>Presidents' Day</a></li>
+              <li><a href={ST_PATRICKS_DAY_ROUTE}>St. Patrick's Day</a></li>
+              <li><a href={EASTER_ROUTE}>Easter</a></li>
+              <li><a href={MOTHERS_DAY_ROUTE}>Mother's Day</a></li>
+              <li><a href={MEMORIAL_DAY_ROUTE}>Memorial Day</a></li>
+              <li><a href={FATHERS_DAY_ROUTE}>Father's Day</a></li>
+              <li><a href={JUNETEENTH_ROUTE}>Juneteenth</a></li>
+              <li><a href={INDEPENDENCE_DAY_ROUTE}>Fourth of July</a></li>
+              <li><a href={LABOR_DAY_ROUTE}>Labor Day</a></li>
+              <li><a href={COLUMBUS_DAY_ROUTE}>Columbus Day</a></li>
+              <li><a href={HALLOWEEN_ROUTE}>Halloween</a></li>
+              <li><a href={VETERANS_DAY_ROUTE}>Veterans Day</a></li>
+              <li><a href={THANKSGIVING_ROUTE}>Thanksgiving</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <p class="footer-heading">{fh.guides}</p>
+            <ul class="footer-list">
+              <li><a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a></li>
+              <li><a href={FEDERAL_HOLIDAYS_2027_ROUTE}>Federal Holidays 2027</a></li>
+              <li><a href={US_LONG_WEEKENDS_2027_ROUTE}>2027 US Long Weekends</a></li>
+              <li><a href={HOLIDAYS_2028_ROUTE}>2028 US Holidays</a></li>
+              <li><a href={FEDERAL_OBSERVED_ROUTE}>Federal Observed Rules</a></li>
+              <li><a href={BANKS_OPEN_ROUTE}>Are Banks Open?</a></li>
+              <li><a href={MAIL_DELIVERY_ROUTE}>Is Mail Delivered?</a></li>
+              <li><a href={HOW_COUNTDOWNS_WORK_ROUTE}>How Countdowns Work</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <p class="footer-heading">{fh.languages}</p>
+            <ul class="footer-list">
+              <li><a href={TRILINGUAL_ROUTES.home.fr}>Accueil (FR)</a></li>
+              <li><a href={TRILINGUAL_ROUTES.christmas.fr}>Noël</a></li>
+              <li><a href={TRILINGUAL_ROUTES.valentines.fr}>Saint-Valentin</a></li>
+              <li><a href={TRILINGUAL_ROUTES.newYear.fr}>Jour de l’An</a></li>
+              <li><a href={FR_HOLIDAYS_2027_ROUTE}>Jours fériés 2027 (FR)</a></li>
+              <li><a href={FR_PONTS_2027_ROUTE}>Ponts 2027 (FR)</a></li>
+              <li><a href={TRILINGUAL_ROUTES.home.es}>Inicio (ES)</a></li>
+              <li><a href={TRILINGUAL_ROUTES.christmas.es}>Navidad</a></li>
+              <li><a href={TRILINGUAL_ROUTES.valentines.es}>San Valentín</a></li>
+              <li><a href={TRILINGUAL_ROUTES.newYear.es}>Año Nuevo</a></li>
+              <li><a href={ES_HOLIDAYS_2027_ROUTE}>Días festivos 2027 (ES)</a></li>
+              <li><a href={ES_PUENTES_2027_ROUTE}>Puentes 2027 (ES)</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <p class="footer-heading">{fh.trust}</p>
+            <ul class="footer-list">
+              <li><a href={TRILINGUAL_ROUTES.home.en}>{LOCALE_COPY.en.homeLabel}</a></li>
+              <li><a href={ABOUT_ROUTE}>{copy.aboutLabel}</a></li>
+              <li><a href={AUTHORS_ROUTE}>{copy.authorsLabel}</a></li>
+              <li><a href={METHODOLOGY_ROUTE}>{copy.methodologyLabel}</a></li>
+              <li><a href={FAQ_ROUTE}>{copy.faqLabel}</a></li>
+              <li><a href={CONTACT_ROUTE}>{copy.contactLabel}</a></li>
+              <li><a href={PRIVACY_ROUTE}>{copy.privacyLabel}</a></li>
+              <li><a href={TERMS_ROUTE}>{copy.termsLabel}</a></li>
+              <li><a href={DISCLAIMER_ROUTE}>{copy.disclaimerLabel}</a></li>
+            </ul>
+          </div>
+        </nav>
+
+        <div class="footer-meta">
           <span>© <span data-copyright-year>{currentYear}</span> {copy.copyright}. </span>
           <span>{copy.privacyNote}</span>
-        </div>
-        <div class="footer-links">
-          <a href={TRILINGUAL_ROUTES.christmas[locale]}>{copy.christmasLabel}</a>
-          <a href={TRILINGUAL_ROUTES.valentines[locale]}>{copy.valentinesLabel}</a>
-          <a href={HOLIDAYS_2027_ROUTE}>{copy.holidays2027Label}</a>
-          <a href={ABOUT_ROUTE}>{copy.aboutLabel}</a>
-          <a href={CONTACT_ROUTE}>{copy.contactLabel}</a>
-          <a href={PRIVACY_ROUTE}>{copy.privacyLabel}</a>
-          <a href={TERMS_ROUTE}>{copy.termsLabel}</a>
-          <a href={DISCLAIMER_ROUTE}>{copy.disclaimerLabel}</a>
-          <a href={AUTHORS_ROUTE}>{copy.authorsLabel}</a>
-          <a href={METHODOLOGY_ROUTE}>{copy.methodologyLabel}</a>
-          <a href={FAQ_ROUTE}>{copy.faqLabel}</a>
         </div>
       </div>
     </footer>

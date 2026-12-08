@@ -9,6 +9,8 @@ export type RouteGroup = TrilingualRouteKey | EnOnlyRouteKey | SingleLocaleRoute
 export const SITE_ORIGIN = routesConfig.siteOrigin;
 export const EN_ONLY_ROUTES = routesConfig.enOnlyRoutes;
 export const HOLIDAYS_2027_ROUTE = routesConfig.enOnlyRoutes.holidays2027;
+export const FEDERAL_HOLIDAYS_2027_ROUTE = routesConfig.enOnlyRoutes.federalHolidays2027;
+export const US_LONG_WEEKENDS_2027_ROUTE = routesConfig.enOnlyRoutes.usLongWeekends2027;
 export const ABOUT_ROUTE = routesConfig.enOnlyRoutes.about;
 export const CONTACT_ROUTE = routesConfig.enOnlyRoutes.contact;
 export const PRIVACY_ROUTE = routesConfig.enOnlyRoutes.privacy;
@@ -155,7 +157,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
       seconds: 'Seconds',
     },
     privacyNote:
-      'Countelle requires no account and uses cookieless Cloudflare Web Analytics. Third-party advertising partners may use cookies; see our Privacy Policy for details.',
+      'Countelle requires no account. We use Google Analytics (first-party cookies) and Cloudflare Web Analytics to measure aggregate traffic, and third-party advertising partners may use cookies; see our Privacy Policy for details.',
     copyright: 'Countelle',
     ogImageAlt: 'Countelle holiday countdown',
     todayLine: (date) => `Today is ${date}!`,
@@ -203,7 +205,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
       seconds: 'Secondes',
     },
     privacyNote:
-      'Countelle ne demande aucun compte et utilise Cloudflare Web Analytics sans cookie. Des partenaires publicitaires tiers peuvent utiliser des cookies ; consultez notre politique de confidentialité (EN).',
+      'Countelle ne demande aucun compte. Nous utilisons Google Analytics (cookies propriétaires) et Cloudflare Web Analytics pour mesurer le trafic global, et des partenaires publicitaires tiers peuvent utiliser des cookies ; consultez notre politique de confidentialité (EN).',
     copyright: 'Countelle',
     ogImageAlt: 'Countelle — compte à rebours des fêtes',
     todayLine: (date) => `Aujourd'hui, c'est le ${date}\u00A0!`,
@@ -253,7 +255,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
       seconds: 'Segundos',
     },
     privacyNote:
-      'Countelle no requiere cuenta y usa Cloudflare Web Analytics sin cookies. Terceros socios publicitarios pueden usar cookies; consulta nuestra política de privacidad (EN).',
+      'Countelle no requiere cuenta. Usamos Google Analytics (cookies propias) y Cloudflare Web Analytics para medir el tráfico agregado, y terceros socios publicitarios pueden usar cookies; consulta nuestra política de privacidad (EN).',
     copyright: 'Countelle',
     ogImageAlt: 'Countelle — cuenta regresiva de fiestas',
     todayLine: (date) => `¡Hoy es ${date}!`,

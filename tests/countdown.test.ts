@@ -33,6 +33,8 @@ import {
   EASTER_ROUTE,
   FEDERAL_OBSERVED_ROUTE,
   HOLIDAYS_2027_ROUTE,
+  FEDERAL_HOLIDAYS_2027_ROUTE,
+  US_LONG_WEEKENDS_2027_ROUTE,
   HOW_COUNTDOWNS_WORK_ROUTE,
   LOCALE_COPY,
   FATHERS_DAY_ROUTE,
@@ -275,9 +277,11 @@ describe('countdown date logic', () => {
 
   it('keeps sitemap paths and trilingual route definitions consistent', () => {
     const uniquePaths = new Set(SITEMAP_PATHS);
-    expect(uniquePaths.size).toBe(45);
+    expect(uniquePaths.size).toBe(47);
     for (const route of [
       HOLIDAYS_2027_ROUTE,
+      FEDERAL_HOLIDAYS_2027_ROUTE,
+      US_LONG_WEEKENDS_2027_ROUTE,
       ABOUT_ROUTE,
       CONTACT_ROUTE,
       PRIVACY_ROUTE,

@@ -18,6 +18,8 @@ export const LLMS_SECTIONS: LlmsSection[] = [
     heading: 'Holiday calendars and reference guides',
     entries: [
       { path: '/holidays-2027/', name: '2027 US Holidays Calendar', summary: 'Dates, weekdays, and federal observed days off for every 2027 US federal holiday and major observance.' },
+      { path: '/federal-holidays-2027/', name: 'Federal Holidays 2027', summary: 'Official 2027 schedule of all 11 US federal holidays under 5 U.S.C. § 6103, observed dates, and federal office, bank, and USPS closures.' },
+      { path: '/us-long-weekends-2027/', name: '2027 US Long Weekends and PTO Guide', summary: 'Holiday-by-holiday guide to 2027 US three-day weekends and PTO strategies, including bridging Christmas and New Year for 10 days off with 4 PTO days.' },
       { path: '/holidays-2028/', name: '2028 US Holidays Calendar', summary: '2028 federal holidays and observances, long weekends, the leap day, Election Day 2028, and weekend observed shifts for 2026–2032.' },
       { path: '/federal-holidays-observed-rules/', name: 'US Federal Holidays Observed Rules', summary: 'How 5 U.S.C. § 6103 and Executive Order 11582 move Saturday holidays to Friday and Sunday holidays to Monday.' },
       { path: '/are-banks-open-on-federal-holidays/', name: 'Are Banks Open on Federal Holidays?', summary: '2027 Federal Reserve and stock market holiday schedules, including why banks stay open on the Friday before a Saturday holiday.' },

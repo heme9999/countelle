@@ -1,0 +1,324 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import SourcesNote from '../../components/SourcesNote.astro';
+import {
+  COLUMBUS_DAY_ROUTE,
+  FEDERAL_HOLIDAYS_2027_ROUTE,
+  FEDERAL_OBSERVED_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  HOLIDAYS_2028_ROUTE,
+  INDEPENDENCE_DAY_ROUTE,
+  JUNETEENTH_ROUTE,
+  LABOR_DAY_ROUTE,
+  MEMORIAL_DAY_ROUTE,
+  MLK_DAY_ROUTE,
+  NEW_YEARS_EVE_ROUTE,
+  PRESIDENTS_DAY_ROUTE,
+  SITE_ORIGIN,
+  THANKSGIVING_ROUTE,
+  TRILINGUAL_ROUTES,
+  US_LONG_WEEKENDS_2027_ROUTE,
+  VETERANS_DAY_ROUTE,
+} from '../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+
+const title = '2027 US Long Weekends: How to Maximize Your PTO Days';
+const description =
+  'Every 2027 US federal holiday long weekend and PTO plan: built-in 3-day breaks, 4-day bridges with 1 day off, and a 10-day December break for 4 PTO days.';
+
+interface LongWeekendRow {
+  holiday: string;
+  href: string;
+  builtIn: string;
+  ptoPlan: string;
+  total: string;
+}
+
+const rows: LongWeekendRow[] = [
+  {
+    holiday: "New Year's Day (Fri, Jan 1)",
+    href: TRILINGUAL_ROUTES.newYear.en,
+    builtIn: 'Fri, Jan 1 – Sun, Jan 3 (3 days)',
+    ptoPlan: 'No PTO needed',
+    total: '3 days · 0 PTO',
+  },
+  {
+    holiday: 'MLK Jr. Day (Mon, Jan 18)',
+    href: MLK_DAY_ROUTE,
+    builtIn: 'Sat, Jan 16 – Mon, Jan 18 (3 days)',
+    ptoPlan: 'Take Tue, Jan 19 – Fri, Jan 22 (4 PTO)',
+    total: '3 days (0) · 9 days (4 PTO)',
+  },
+  {
+    holiday: "Presidents' Day (Mon, Feb 15)",
+    href: PRESIDENTS_DAY_ROUTE,
+    builtIn: 'Sat, Feb 13 – Mon, Feb 15 (3 days)',
+    ptoPlan: 'Take Tue, Feb 16 – Fri, Feb 19 (4 PTO)',
+    total: '3 days (0) · 9 days (4 PTO)',
+  },
+  {
+    holiday: 'Memorial Day (Mon, May 31)',
+    href: MEMORIAL_DAY_ROUTE,
+    builtIn: 'Sat, May 29 – Mon, May 31 (3 days)',
+    ptoPlan: 'Take Tue, Jun 1 – Fri, Jun 4 (4 PTO)',
+    total: '3 days (0) · 9 days (4 PTO)',
+  },
+  {
+    holiday: 'Juneteenth (obs. Fri, Jun 18)',
+    href: JUNETEENTH_ROUTE,
+    builtIn: 'Fri, Jun 18 – Sun, Jun 20 (3 days)',
+    ptoPlan: 'Take Mon, Jun 14 – Thu, Jun 17 (4 PTO)',
+    total: '3 days (0) · 9 days (4 PTO)',
+  },
+  {
+    holiday: 'Independence Day (obs. Mon, Jul 5)',
+    href: INDEPENDENCE_DAY_ROUTE,
+    builtIn: 'Sat, Jul 3 – Mon, Jul 5 (3 days)',
+    ptoPlan: 'Take Tue, Jul 6 – Fri, Jul 9 (4 PTO)',
+    total: '3 days (0) · 9 days (4 PTO)',
+  },
+  {
+    holiday: 'Labor Day (Mon, Sep 6)',
+    href: LABOR_DAY_ROUTE,
+    builtIn: 'Sat, Sep 4 – Mon, Sep 6 (3 days)',
+    ptoPlan: 'Take Tue, Sep 7 – Fri, Sep 10 (4 PTO)',
+    total: '3 days (0) · 9 days (4 PTO)',
+  },
+  {
+    holiday: 'Columbus Day (Mon, Oct 11)',
+    href: COLUMBUS_DAY_ROUTE,
+    builtIn: 'Sat, Oct 9 – Mon, Oct 11 (3 days)',
+    ptoPlan: 'Take Tue, Oct 12 – Fri, Oct 15 (4 PTO)',
+    total: '3 days (0) · 9 days (4 PTO)',
+  },
+  {
+    holiday: 'Veterans Day (Thu, Nov 11)',
+    href: VETERANS_DAY_ROUTE,
+    builtIn: 'Thursday, Nov 11 only',
+    ptoPlan: 'Take Fri, Nov 12 (1 PTO), or Mon 8–Wed 10 + Fri 12 (4 PTO)',
+    total: '4 days (1) · 9 days (4 PTO)',
+  },
+  {
+    holiday: 'Thanksgiving Day (Thu, Nov 25)',
+    href: THANKSGIVING_ROUTE,
+    builtIn: 'Thursday, Nov 25 only',
+    ptoPlan: 'Take Fri, Nov 26 (1 PTO), or Mon 22–Wed 24 + Fri 26 (4 PTO)',
+    total: '4 days (1) · 9 days (4 PTO)',
+  },
+  {
+    holiday: 'Christmas Day (obs. Fri, Dec 24)',
+    href: TRILINGUAL_ROUTES.christmas.en,
+    builtIn: 'Fri, Dec 24 – Sun, Dec 26 (3 days)',
+    ptoPlan: 'Pair with Dec 31 observed: take Mon 27 – Thu 30 (4 PTO)',
+    total: '10 days · 4 PTO',
+  },
+  {
+    holiday: "New Year's Day 2028 (obs. Fri, Dec 31)",
+    href: NEW_YEARS_EVE_ROUTE,
+    builtIn: 'Fri, Dec 31, 2027 – Sun, Jan 2, 2028 (3 days)',
+    ptoPlan: 'Included in the Dec 24 – Jan 2 bridge above',
+    total: '3 days (0) · 10 days (4 PTO)',
+  },
+];
+
+const faqs: FaqItem[] = [
+  {
+    question: 'What is the best PTO bridge in the US in 2027?',
+    answer:
+      "The final week of December 2027 offers the strongest return of the year: because Christmas Day (Saturday, December 25) is observed on Friday, December 24 and New Year's Day 2028 (Saturday, January 1) is observed on Friday, December 31, taking just four PTO days (Monday, December 27 through Thursday, December 30) gives you 10 consecutive days off, from December 24 through Sunday, January 2, 2028.",
+  },
+  {
+    question: 'How many built-in three-day weekends are in 2027?',
+    answer:
+      "Employees who receive all 11 federal holidays with standard Friday/Monday weekend observance get 10 built-in three-day weekends inside 2027: New Year's Day (Jan 1–3), MLK Day (Jan 16–18), Presidents' Day (Feb 13–15), Memorial Day (May 29–31), Juneteenth observed (Jun 18–20), Independence Day observed (Jul 3–5), Labor Day (Sep 4–6), Columbus Day (Oct 9–11), Christmas observed (Dec 24–26), and New Year's Day 2028 observed (Dec 31–Jan 2).",
+  },
+  {
+    question: 'Which 2027 holidays need only 1 PTO day for a four-day weekend?',
+    answer:
+      'Veterans Day (Thursday, November 11) and Thanksgiving Day (Thursday, November 25). Requesting Friday, November 12 turns Veterans Day into a four-day break (November 11–14), and requesting Friday, November 26 turns Thanksgiving into a four-day break (November 25–28)—or 0 PTO if your employer already grants the day after Thanksgiving.',
+  },
+  {
+    question: 'What if my employer does not observe Saturday federal holidays on Friday?',
+    answer:
+      'Private employers are not legally required to follow federal observed dates. If your workplace skips the Friday observed days for Juneteenth (June 18), Christmas (December 24), or New Year’s Day 2028 (December 31), you would need to use PTO on those Fridays to create the same long weekends. Check your company holiday schedule early in the year.',
+  },
+  {
+    question: 'Do school breaks match these 2027 long weekends?',
+    answer:
+      'Not always. Public school districts set their own academic calendars, including winter break, spring break, and teacher workdays, which often differ from the federal employee holiday schedule.',
+  },
+];
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  inLanguage: 'en',
+  mainEntityOfPage: `${SITE_ORIGIN}${US_LONG_WEEKENDS_2027_ROUTE}`,
+  datePublished: '2026-12-08',
+  dateModified: '2026-12-08',
+  author: PUBLISHER_ORGANIZATION,
+  publisher: PUBLISHER_ORGANIZATION,
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: 'en',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema(
+  'en',
+  '2027 US Long Weekends',
+  US_LONG_WEEKENDS_2027_ROUTE,
+);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="usLongWeekends2027"
+  hideLangSwitcher={true}
+  jsonLd={[articleSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>2027 US Long Weekends and PTO Guide</h1>
+  <p class="lead">
+    Because 2027 packs ten Friday or Monday federal observed days off into one calendar year—including
+    two back-to-back Fridays at the end of December—it is an unusually strong year for stretching
+    paid time off (PTO). Below is every 2027 US federal holiday with the consecutive days off you get
+    automatically and the exact PTO days needed to extend each break.
+  </p>
+
+  <h2>How Days Off Are Counted</h2>
+  <p>
+    All counts assume a standard <strong>Monday–Friday</strong> work week and full federal holiday
+    observance under <a href={FEDERAL_OBSERVED_ROUTE}>5 U.S.C. § 6103 and Executive Order 11582</a>.
+    "Total days off" includes the federal holiday (or its observed weekday) plus Saturdays and
+    Sundays; "PTO days" counts only regular workdays you would request off.
+  </p>
+  <p>
+    Every date matches our <a href={FEDERAL_HOLIDAYS_2027_ROUTE}>Federal Holidays 2027</a> schedule.
+    If you work weekends, rotating shifts, or for a private employer that observes a smaller list of
+    company holidays, adjust the table against your own HR calendar.
+  </p>
+
+  <h2>2027 US Federal Holidays and PTO Plans</h2>
+  <p>
+    Ten of the twelve federal observed days off in 2027 already touch a weekend (six Mondays and four
+    Fridays), leaving only two mid-week holidays—both Thursdays in November.
+  </p>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="us-lw-2027-caption">
+    <table>
+      <caption id="us-lw-2027-caption">2027 US Federal Holiday Long Weekends and PTO Options</caption>
+      <thead>
+        <tr>
+          <th scope="col">Holiday (2027)</th>
+          <th scope="col">Built-in Break (0 PTO)</th>
+          <th scope="col">To Extend (PTO Plan)</th>
+          <th scope="col">Total Days Off</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr>
+            <th scope="row">
+              <a href={row.href}>{row.holiday}</a>
+            </th>
+            <td data-label="Built-in Break (0 PTO)">{row.builtIn}</td>
+            <td data-label="To Extend (PTO Plan)">{row.ptoPlan}</td>
+            <td data-label="Total Days Off">{row.total}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>December 2027: 10 Consecutive Days Off for 4 PTO Days</h2>
+  <p>
+    The standout calendar alignment of 2027 happens in late December. Because{' '}
+    <strong>Christmas Day (Saturday, December 25, 2027)</strong> is observed on{' '}
+    <strong>Friday, December 24</strong>, and{' '}
+    <strong>New Year's Day 2028 (Saturday, January 1, 2028)</strong> is observed on{' '}
+    <strong>Friday, December 31, 2027</strong>, only four regular workdays sit between the two
+    three-day weekends: Monday, December 27 through Thursday, December 30.
+  </p>
+  <p>
+    Taking those <strong>4 PTO days</strong> connects both holiday weekends into a{' '}
+    <strong>10-day stretch</strong> from Friday, December 24, 2027 through Sunday, January 2, 2028.
+    That alignment only occurs when December 25 falls on a Saturday—and it will not repeat for
+    several years because leap years push December 25 ahead by two weekdays after February 29.
+  </p>
+
+  <h2>Best-Value 2027 PTO Strategies Ranked</h2>
+  <p>
+    If your annual PTO balance is limited, these combinations return the most consecutive days away
+    from work per day of leave spent:
+  </p>
+  <ul>
+    <li>
+      <strong>1. Christmas to New Year's (Dec 24 – Jan 2):</strong> 4 PTO days (Dec 27–30) for{' '}
+      <strong>10 consecutive days off</strong> (2.5× return, assuming both Friday observed days).
+    </li>
+    <li>
+      <strong>2. Veterans Day (Nov 11 – Nov 14):</strong> 1 PTO day (Friday, Nov 12) for{' '}
+      <strong>4 consecutive days off</strong> (4× return). Adding Monday–Wednesday (Nov 8–10) turns 4
+      PTO days into 9 days off (Nov 6–14).
+    </li>
+    <li>
+      <strong>3. Thanksgiving (Nov 25 – Nov 28):</strong> 1 PTO day (Friday, Nov 26) for{' '}
+      <strong>4 consecutive days off</strong>—or 0 PTO if your employer already grants the Friday
+      after Thanksgiving. Taking Monday–Wednesday (Nov 22–24) plus Friday yields 9 days off (Nov
+      20–28) for 4 PTO days (or 3 PTO days if Friday is a company holiday).
+    </li>
+    <li>
+      <strong>4. Summer July 4 Week (Jul 3 – Jul 11):</strong> Independence Day is observed on Monday,
+      July 5, so taking Tuesday, July 6 through Friday, July 9 (4 PTO days) gives{' '}
+      <strong>9 consecutive days off</strong> right in peak summer.
+    </li>
+    <li>
+      <strong>5. Memorial Day or Labor Day Week:</strong> Taking four days after Memorial Day (Jun
+      1–4) or Labor Day (Sep 7–10) produces 9-day breaks for 4 PTO days each.
+    </li>
+  </ul>
+  <p>
+    Even without spending a single PTO day, a full federal schedule delivers{' '}
+    <strong>10 built-in three-day weekends</strong> across 2027: January 1–3, January 16–18,
+    February 13–15, May 29–31, June 18–20, July 3–5, September 4–6, October 9–11, December 24–26,
+    and December 31–January 2.
+  </p>
+
+  <h2>Private-Sector Employers vs. Federal Holiday Schedules</h2>
+  <p>
+    Federal holiday law applies directly to federal civil servants, not private companies. Most
+    large private US employers observe a core set of six to eight paid holidays—typically New Year's
+    Day, Memorial Day, Independence Day, Labor Day, Thanksgiving (often with the Friday after), and
+    Christmas—while observance of MLK Jr. Day, Presidents' Day, Juneteenth, Columbus Day, and
+    Veterans Day varies by industry and employer.
+  </p>
+  <p>
+    If your company does not grant the Friday observed day for a Saturday holiday, check whether your
+    employer offers a floating holiday instead. Looking ahead to the next year? Compare weekday
+    shifts on our <a href={HOLIDAYS_2028_ROUTE}>2028 US Holidays calendar</a>.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="2027 Long Weekends FAQ" items={faqs} />
+
+  <SourcesNote sources={['opm', 'usc6103', 'eo11582']} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={FEDERAL_HOLIDAYS_2027_ROUTE}>Federal Holidays 2027</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays Calendar</a>
+    <a href={FEDERAL_OBSERVED_ROUTE}>Federal Observed Rules</a>
+    <a href={HOLIDAYS_2028_ROUTE}>2028 US Holidays</a>
+    <a href={TRILINGUAL_ROUTES.christmas.en}>Christmas Countdown</a>
+    <a href={TRILINGUAL_ROUTES.newYear.en}>New Year's Day Countdown</a>
+  </div>
+</BaseLayout>

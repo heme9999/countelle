@@ -2,6 +2,8 @@
   "siteOrigin": "https://countelle.com",
   "enOnlyRoutes": {
     "holidays2027": "/holidays-2027/",
+    "federalHolidays2027": "/federal-holidays-2027/",
+    "usLongWeekends2027": "/us-long-weekends-2027/",
     "about": "/about/",
     "contact": "/contact/",
     "privacy": "/privacy/",
@@ -56,6 +58,8 @@
   "sitemapPaths": [
     "/",
     "/holidays-2027/",
+    "/federal-holidays-2027/",
+    "/us-long-weekends-2027/",
     "/holidays-2028/",
     "/about/",
     "/contact/",

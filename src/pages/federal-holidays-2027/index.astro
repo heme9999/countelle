@@ -1,0 +1,331 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import SourcesNote from '../../components/SourcesNote.astro';
+import {
+  BANKS_OPEN_ROUTE,
+  COLUMBUS_DAY_ROUTE,
+  FEDERAL_HOLIDAYS_2027_ROUTE,
+  FEDERAL_OBSERVED_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  HOLIDAYS_2028_ROUTE,
+  INDEPENDENCE_DAY_ROUTE,
+  JUNETEENTH_ROUTE,
+  LABOR_DAY_ROUTE,
+  MAIL_DELIVERY_ROUTE,
+  MEMORIAL_DAY_ROUTE,
+  MLK_DAY_ROUTE,
+  NEW_YEARS_EVE_ROUTE,
+  PRESIDENTS_DAY_ROUTE,
+  SITE_ORIGIN,
+  THANKSGIVING_ROUTE,
+  TRILINGUAL_ROUTES,
+  US_LONG_WEEKENDS_2027_ROUTE,
+  VETERANS_DAY_ROUTE,
+} from '../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+
+const title = 'Federal Holidays 2027: Official Dates & Observed Days Off';
+const description =
+  'Official 2027 US federal holidays under 5 U.S.C. § 6103: all 11 dates, weekend observed shifts including Dec 31, 2027, plus bank, mail, and office closures.';
+
+interface FederalRow {
+  name: string;
+  href: string;
+  actualDate: string;
+  observedDate: string;
+  rule: string;
+}
+
+const federalRows: FederalRow[] = [
+  {
+    name: "New Year's Day",
+    href: TRILINGUAL_ROUTES.newYear.en,
+    actualDate: 'Friday, January 1, 2027',
+    observedDate: 'Friday, January 1, 2027',
+    rule: 'Fixed: January 1',
+  },
+  {
+    name: 'Martin Luther King Jr. Day',
+    href: MLK_DAY_ROUTE,
+    actualDate: 'Monday, January 18, 2027',
+    observedDate: 'Monday, January 18, 2027',
+    rule: 'Third Monday in January',
+  },
+  {
+    name: "Washington's Birthday (Presidents' Day)",
+    href: PRESIDENTS_DAY_ROUTE,
+    actualDate: 'Monday, February 15, 2027',
+    observedDate: 'Monday, February 15, 2027',
+    rule: 'Third Monday in February',
+  },
+  {
+    name: 'Memorial Day',
+    href: MEMORIAL_DAY_ROUTE,
+    actualDate: 'Monday, May 31, 2027',
+    observedDate: 'Monday, May 31, 2027',
+    rule: 'Last Monday in May',
+  },
+  {
+    name: 'Juneteenth National Independence Day',
+    href: JUNETEENTH_ROUTE,
+    actualDate: 'Saturday, June 19, 2027',
+    observedDate: 'Friday, June 18, 2027',
+    rule: 'Fixed: June 19 (Saturday shift)',
+  },
+  {
+    name: 'Independence Day',
+    href: INDEPENDENCE_DAY_ROUTE,
+    actualDate: 'Sunday, July 4, 2027',
+    observedDate: 'Monday, July 5, 2027',
+    rule: 'Fixed: July 4 (Sunday shift)',
+  },
+  {
+    name: 'Labor Day',
+    href: LABOR_DAY_ROUTE,
+    actualDate: 'Monday, September 6, 2027',
+    observedDate: 'Monday, September 6, 2027',
+    rule: 'First Monday in September',
+  },
+  {
+    name: 'Columbus Day',
+    href: COLUMBUS_DAY_ROUTE,
+    actualDate: 'Monday, October 11, 2027',
+    observedDate: 'Monday, October 11, 2027',
+    rule: 'Second Monday in October',
+  },
+  {
+    name: 'Veterans Day',
+    href: VETERANS_DAY_ROUTE,
+    actualDate: 'Thursday, November 11, 2027',
+    observedDate: 'Thursday, November 11, 2027',
+    rule: 'Fixed: November 11',
+  },
+  {
+    name: 'Thanksgiving Day',
+    href: THANKSGIVING_ROUTE,
+    actualDate: 'Thursday, November 25, 2027',
+    observedDate: 'Thursday, November 25, 2027',
+    rule: 'Fourth Thursday in November',
+  },
+  {
+    name: 'Christmas Day',
+    href: TRILINGUAL_ROUTES.christmas.en,
+    actualDate: 'Saturday, December 25, 2027',
+    observedDate: 'Friday, December 24, 2027',
+    rule: 'Fixed: December 25 (Saturday shift)',
+  },
+  {
+    name: "New Year's Day 2028 (observed in 2027)",
+    href: NEW_YEARS_EVE_ROUTE,
+    actualDate: 'Saturday, January 1, 2028',
+    observedDate: 'Friday, December 31, 2027',
+    rule: '2028 Saturday shift lands in 2027',
+  },
+];
+
+const faqs: FaqItem[] = [
+  {
+    question: 'How many US federal holidays are there in 2027?',
+    answer:
+      "United States federal law (5 U.S.C. § 6103) establishes 11 permanent federal holidays each year. In 2027, federal employees actually receive 12 observed days off within the calendar year because New Year's Day 2028 falls on Saturday, January 1, 2028 and is observed on Friday, December 31, 2027.",
+  },
+  {
+    question: 'Which 2027 federal holidays have a different observed date?',
+    answer:
+      "Three 2027 federal holidays fall on a weekend: Juneteenth (Saturday, June 19, observed Friday, June 18), Independence Day (Sunday, July 4, observed Monday, July 5), and Christmas Day (Saturday, December 25, observed Friday, December 24). In addition, New Year's Day 2028 (Saturday) is observed on Friday, December 31, 2027.",
+  },
+  {
+    question: 'Are banks closed on Friday, June 18 and Friday, December 24, 2027?',
+    answer:
+      'No for Federal Reserve branches and most commercial banks. Under Federal Reserve holiday policy, when a federal holiday falls on a Saturday, the Federal Reserve remains open on the preceding Friday—even though federal agencies and US stock markets close.',
+  },
+  {
+    question: 'Is USPS mail delivered on federal observed Fridays in 2027?',
+    answer:
+      'Yes. When a federal holiday falls on a Saturday (such as June 19 or December 25, 2027), the United States Postal Service normally operates and delivers mail on the preceding Friday and suspends regular delivery on the Saturday holiday itself. On Monday, July 5, 2027 (observed Independence Day), USPS closes and suspends regular mail delivery.',
+  },
+  {
+    question: 'Is the day after Thanksgiving a 2027 federal holiday?',
+    answer:
+      'No. Friday, November 26, 2027 is not a statutory federal holiday under 5 U.S.C. § 6103. Many state governments, school districts, and private employers close on that Friday, and US stock markets close early, but federal offices remain open unless granted administrative leave.',
+  },
+  {
+    question: 'Do private employers have to give employees federal holidays off?',
+    answer:
+      'No. Federal holiday statutes apply directly to federal government employees. Private employers set their own holiday calendars under company policy or collective bargaining agreements, and state holidays vary by jurisdiction.',
+  },
+];
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  inLanguage: 'en',
+  mainEntityOfPage: `${SITE_ORIGIN}${FEDERAL_HOLIDAYS_2027_ROUTE}`,
+  datePublished: '2026-12-08',
+  dateModified: '2026-12-08',
+  author: PUBLISHER_ORGANIZATION,
+  publisher: PUBLISHER_ORGANIZATION,
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: 'en',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema('en', 'Federal Holidays 2027', FEDERAL_HOLIDAYS_2027_ROUTE);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="federalHolidays2027"
+  hideLangSwitcher={true}
+  jsonLd={[articleSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>Federal Holidays 2027</h1>
+  <p class="lead">
+    The United States recognizes <strong>11 statutory federal holidays</strong> each year under{' '}
+    <strong>5 U.S.C. § 6103</strong>. In 2027, three of those holidays fall on a weekend—and because
+    January 1, 2028 is a Saturday, federal employees receive a <strong>12th observed day off</strong>{' '}
+    inside 2027 on Friday, December 31.
+  </p>
+
+  <h2>Complete 2027 US Federal Holidays Schedule</h2>
+  <p>
+    Every date below is computed from federal statute and checked against U.S. Office of Personnel
+    Management (OPM) observance rules. Notice the distinction between the <em>actual calendar date</em>{' '}
+    of the holiday and the <em>federal observed date</em> on which non-essential federal offices close
+    for employees on a standard Monday–Friday schedule.
+  </p>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="fed-2027-caption">
+    <table>
+      <caption id="fed-2027-caption">Official 2027 US Federal Holidays and Observed Dates</caption>
+      <thead>
+        <tr>
+          <th scope="col">Federal Holiday</th>
+          <th scope="col">Actual Date</th>
+          <th scope="col">Federal Observed Date</th>
+          <th scope="col">Statutory Rule</th>
+        </tr>
+      </thead>
+      <tbody>
+        {federalRows.map((row) => (
+          <tr>
+            <th scope="row">
+              <a href={row.href}>{row.name}</a>
+            </th>
+            <td data-label="Actual Date">{row.actualDate}</td>
+            <td data-label="Federal Observed Date">{row.observedDate}</td>
+            <td data-label="Statutory Rule">{row.rule}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>How 2027 Weekend Observed Rules Work</h2>
+  <p>
+    Under <a href={FEDERAL_OBSERVED_ROUTE}>5 U.S.C. § 6103(b) and Executive Order 11582</a>, most
+    federal employees work Monday through Friday and receive a substitute weekday off whenever a
+    fixed-date holiday lands on a weekend:
+  </p>
+  <ul>
+    <li>
+      <strong>Saturday holidays shift backward to Friday:</strong> Juneteenth (Saturday, June 19) is
+      observed on <strong>Friday, June 18, 2027</strong>; Christmas Day (Saturday, December 25) is
+      observed on <strong>Friday, December 24, 2027</strong>; and New Year's Day 2028 (Saturday,
+      January 1, 2028) is observed on <strong>Friday, December 31, 2027</strong>.
+    </li>
+    <li>
+      <strong>Sunday holidays shift forward to Monday:</strong> Independence Day (Sunday, July 4) is
+      observed on <strong>Monday, July 5, 2027</strong>.
+    </li>
+    <li>
+      <strong>Uniform Monday holidays never need shifting:</strong> Martin Luther King Jr. Day,
+      Washington's Birthday, Memorial Day, Labor Day, and Columbus Day are set by law on Mondays, and
+      Thanksgiving is always on a Thursday.
+    </li>
+  </ul>
+  <p>
+    Because 2027 absorbs the observed day for New Year's Day 2028, the{' '}
+    <a href={HOLIDAYS_2028_ROUTE}>2028 calendar</a> ends up with only 10 federal observed days off
+    for standard Monday–Friday federal employees (its January 1 day off already occurred on December
+    31, 2027).
+  </p>
+
+  <h2>What Closes on 2027 Federal Holidays</h2>
+  <p>
+    "Federal holiday" does not mean every institution follows the exact same closure date—especially
+    in a year like 2027 with three Saturday holidays (counting January 1, 2028):
+  </p>
+  <ul>
+    <li>
+      <strong>Federal government agencies and courts:</strong> Non-essential federal executive
+      agencies follow the OPM observed dates listed in the table above, closing on June 18, July 5,
+      December 24, and December 31, 2027.
+    </li>
+    <li>
+      <strong>Federal Reserve and commercial banks:</strong> The Federal Reserve closes on Monday
+      observed holidays (such as Monday, July 5, 2027) but stays <strong>open</strong> on the Friday
+      preceding a Saturday holiday. That means Federal Reserve payment systems operate normally on
+      Friday, June 18, Friday, December 24, and Friday, December 31, 2027. See{' '}
+      <a href={BANKS_OPEN_ROUTE}>Are Banks Open on Federal Holidays?</a> for the full schedule.
+    </li>
+    <li>
+      <strong>United States Postal Service (USPS):</strong> Post offices close and regular mail
+      delivery pauses on the actual Saturday holidays (June 19 and December 25) and on observed
+      Monday, July 5, while running normal service on observed Fridays (June 18, December 24, and
+      December 31). See <a href={MAIL_DELIVERY_ROUTE}>Is Mail Delivered on Federal Holidays?</a> for
+      details.
+    </li>
+    <li>
+      <strong>US stock markets (NYSE and Nasdaq):</strong> Exchanges follow most federal holidays
+      except Columbus Day and Veterans Day, close on observed Fridays for Saturday holidays (June 18
+      and December 24, 2027), and also close on Good Friday (March 26, 2027), which is not a federal
+      holiday.
+    </li>
+    <li>
+      <strong>Private employers and schools:</strong> Private businesses are not required by federal
+      law to close or provide paid leave on federal holidays. Policies vary widely by employer and
+      state.
+    </li>
+  </ul>
+
+  <h2>Federal Holidays vs. Cultural Observances in 2027</h2>
+  <p>
+    Several widely celebrated dates—including Valentine's Day (February 14), St. Patrick's Day
+    (March 17), Easter Sunday (March 28), Mother's Day (May 9), Father's Day (June 20), Halloween
+    (October 31), and the Friday after Thanksgiving (November 26)—are cultural or religious
+    observances rather than federal holidays. Federal offices, banks, and postal routes operate on
+    their normal weekday schedules on those dates.
+  </p>
+  <p>
+    If you want both the 11 federal holidays and major cultural observances in one view, open our{' '}
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays calendar</a>. If you are planning time off around
+    these 12 federal days off, see our{' '}
+    <a href={US_LONG_WEEKENDS_2027_ROUTE}>2027 US Long Weekends and PTO guide</a>.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Federal Holidays 2027 FAQ" items={faqs} />
+
+  <SourcesNote sources={['opm', 'usc6103', 'eo11582', 'fedK8', 'nyse']} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays Calendar</a>
+    <a href={US_LONG_WEEKENDS_2027_ROUTE}>2027 US Long Weekends</a>
+    <a href={FEDERAL_OBSERVED_ROUTE}>Federal Observed Rules</a>
+    <a href={BANKS_OPEN_ROUTE}>Are Banks Open?</a>
+    <a href={MAIL_DELIVERY_ROUTE}>Is Mail Delivered?</a>
+    <a href={HOLIDAYS_2028_ROUTE}>2028 US Holidays</a>
+  </div>
+</BaseLayout>

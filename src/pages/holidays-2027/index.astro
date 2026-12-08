@@ -4,7 +4,17 @@ import Countdown from '../../components/Countdown.astro';
 import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
 import { HOLIDAYS_2027 } from '../../data/holidays2027';
 import { formatPlainDate, getBuildReferenceDate, resolveNextHoliday2027 } from '../../lib/countdown';
-import { HOLIDAYS_2027_ROUTE, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../lib/i18n';
+import {
+  BANKS_OPEN_ROUTE,
+  FEDERAL_HOLIDAYS_2027_ROUTE,
+  FEDERAL_OBSERVED_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  HOLIDAYS_2028_ROUTE,
+  MAIL_DELIVERY_ROUTE,
+  SITE_ORIGIN,
+  TRILINGUAL_ROUTES,
+  US_LONG_WEEKENDS_2027_ROUTE,
+} from '../../lib/i18n';
 import {
   PUBLISHER_ORGANIZATION,
   buildBreadcrumbSchema,
@@ -42,6 +52,21 @@ const faqs: FaqItem[] = [
   {
     question: 'When is Thanksgiving 2027?',
     answer: 'Thanksgiving Day 2027 is Thursday, November 25, 2027, the fourth Thursday in November.',
+  },
+  {
+    question: 'Are banks and post offices closed on all 18 holidays listed above?',
+    answer:
+      "No. Only statutory US federal holidays trigger Federal Reserve bank closures and USPS mail suspension. Cultural observances such as Valentine's Day, Easter Sunday, Mother's Day, Father's Day, and Halloween are normal business days for federal agencies and banks—and when a federal holiday falls on a Saturday (such as Juneteenth or Christmas in 2027), the Federal Reserve stays open on the preceding Friday.",
+  },
+  {
+    question: 'How many three-day weekends are there in 2027?',
+    answer:
+      "For workers who receive all 11 US federal holidays with standard Friday/Monday weekend observance, 2027 includes 10 built-in three-day weekends—counting the Friday, December 31, 2027 observed day off for New Year's Day 2028. Two additional Thursday holidays (Veterans Day and Thanksgiving) become four-day breaks with a single Friday off.",
+  },
+  {
+    question: 'Where can I see only the 11 official US federal holidays for 2027?',
+    answer:
+      'Use our dedicated Federal Holidays 2027 page for the statutory 5 U.S.C. § 6103 list, official OPM observed dates, and federal office, bank, stock market, and postal closure rules.',
   },
 ];
 
@@ -151,6 +176,42 @@ const itemListSchema = buildHolidayItemListSchema(
     <a href={TRILINGUAL_ROUTES.valentines.en}>Valentine's Day 2027 (Sunday, February 14, 2027)</a>.
   </p>
 
+  <h2>2027 Federal Observed Shifts, Long Weekends, and Closures</h2>
+  <p>
+    Because 2027 places three fixed-date federal holidays on weekends—plus Saturday, January 1, 2028
+    right after December 31—federal observed days off play a larger role than usual. Under{' '}
+    <a href={FEDERAL_OBSERVED_ROUTE}>5 U.S.C. § 6103 and Executive Order 11582</a>, Saturday
+    holidays shift to the preceding Friday for federal employees (June 18 for Juneteenth, December
+    24 for Christmas, and December 31 for New Year's Day 2028), while Sunday Independence Day shifts
+    to Monday, July 5.
+  </p>
+  <p>
+    Not every institution follows the federal employee calendar on Saturday holidays. The Federal
+    Reserve does not close on a Friday preceding a Saturday holiday, whereas the New York Stock
+    Exchange and Nasdaq do close on Friday, December 24, 2027 and Friday, June 18, 2027. Before
+    scheduling transfers, deliveries, or time off, see our companion 2027 guides:
+  </p>
+  <ul>
+    <li>
+      <a href={FEDERAL_HOLIDAYS_2027_ROUTE}>Federal Holidays 2027</a> — the 11 statutory federal
+      holidays only, with OPM observed dates and agency closure rules.
+    </li>
+    <li>
+      <a href={US_LONG_WEEKENDS_2027_ROUTE}>2027 US Long Weekends and PTO Guide</a> — how to pair
+      2027 holidays with paid time off, including turning 4 PTO days into 10 days off from December
+      24 to January 2.
+    </li>
+    <li>
+      <a href={BANKS_OPEN_ROUTE}>Are Banks Open on Federal Holidays?</a> and{' '}
+      <a href={MAIL_DELIVERY_ROUTE}>Is Mail Delivered on Federal Holidays?</a> — 2027 Federal
+      Reserve, stock market, and USPS closure schedules.
+    </li>
+    <li>
+      <a href={HOLIDAYS_2028_ROUTE}>2028 US Holidays Calendar</a> — look ahead to the 2028 leap
+      year, weekday shifts, and Election Day.
+    </li>
+  </ul>
+
   <FaqAccordion
     headingId="faq-heading"
     headingText="2027 US Holidays FAQ"
@@ -162,6 +223,8 @@ const itemListSchema = buildHolidayItemListSchema(
     <a href={TRILINGUAL_ROUTES.christmas.en}>How Many Days Until Christmas?</a>
     <a href={TRILINGUAL_ROUTES.valentines.en}>How Many Days Until Valentine's Day?</a>
     <a href={TRILINGUAL_ROUTES.newYear.en}>New Year's Day</a>
+    <a href={FEDERAL_HOLIDAYS_2027_ROUTE}>Federal Holidays 2027</a>
+    <a href={US_LONG_WEEKENDS_2027_ROUTE}>2027 US Long Weekends</a>
     <a href="/easter/">Easter 2027</a>
     <a href="/mothers-day/">Mother's Day</a>
     <a href="/thanksgiving/">Thanksgiving</a>
