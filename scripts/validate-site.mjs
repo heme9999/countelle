@@ -10,7 +10,13 @@ const TRILINGUAL_GROUPS = Object.values(routesConfig.trilingualRoutes);
 const HOME_PAGES = Object.values(routesConfig.trilingualRoutes.home);
 const EN_ONLY_ROUTES = Object.values(routesConfig.enOnlyRoutes);
 const SINGLE_LOCALE_ROUTES = Object.values(routesConfig.singleLocaleRoutes);
-const SINGLE_LOCALE_PATHS = SINGLE_LOCALE_ROUTES.map((r) => r.path);
+const LOCALIZED_PRIVACY_PATHS = [
+  routesConfig.singleLocaleRoutes.frPrivacy.path,
+  routesConfig.singleLocaleRoutes.esPrivacy.path,
+];
+const SINGLE_LOCALE_PATHS = SINGLE_LOCALE_ROUTES.map((r) => r.path).filter(
+  (path) => !LOCALIZED_PRIVACY_PATHS.includes(path),
+);
 const HOLIDAYS_2027_ROUTE = routesConfig.enOnlyRoutes.holidays2027;
 const ABOUT_ROUTE = routesConfig.enOnlyRoutes.about;
 const CONTACT_ROUTE = routesConfig.enOnlyRoutes.contact;
@@ -24,7 +30,15 @@ const TRUST_PAGES = [
   routesConfig.enOnlyRoutes.methodology,
   routesConfig.enOnlyRoutes.faq,
 ];
-const INFO_PAGES = [ABOUT_ROUTE, CONTACT_ROUTE, PRIVACY_ROUTE, TERMS_ROUTE, DISCLAIMER_ROUTE, ...TRUST_PAGES];
+const INFO_PAGES = [
+  ABOUT_ROUTE,
+  CONTACT_ROUTE,
+  PRIVACY_ROUTE,
+  TERMS_ROUTE,
+  DISCLAIMER_ROUTE,
+  ...TRUST_PAGES,
+  ...LOCALIZED_PRIVACY_PATHS,
+];
 const GUIDE_PAGES = [
   FEDERAL_OBSERVED_ROUTE,
   HOW_COUNTDOWNS_WORK_ROUTE,
@@ -484,8 +498,8 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
     if (HOME_PAGES.includes(route)) {
       const cardGridHtml = mainHtml.match(/<div class="card-grid"[\s\S]*?<\/div>/i)?.[0] ?? '';
       assertChristmasBeforeValentines(cardGridHtml, routeLocale, `${route} card-grid`);
-      if (words < 220 || words > 480) {
-        failures.push(`${route}: home <main> word count ${words} must be within 220-480`);
+      if (words < 220 || words > 650) {
+        failures.push(`${route}: home <main> word count ${words} must be within 220-650`);
       }
       const h2Count = [...mainHtml.matchAll(/<h2\b/gi)].length;
       if (h2Count < 2) {

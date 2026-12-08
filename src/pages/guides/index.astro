@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  BANKS_OPEN_ROUTE,
+  ES_HOLIDAYS_2027_ROUTE,
+  ES_PUENTES_2027_ROUTE,
+  FAQ_ROUTE,
+  FEDERAL_HOLIDAYS_2027_ROUTE,
+  FEDERAL_OBSERVED_ROUTE,
+  FR_HOLIDAYS_2027_ROUTE,
+  FR_PONTS_2027_ROUTE,
+  GUIDES_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  HOLIDAYS_2028_ROUTE,
+  HOW_COUNTDOWNS_WORK_ROUTE,
+  MAIL_DELIVERY_ROUTE,
+  METHODOLOGY_ROUTE,
+  TRILINGUAL_ROUTES,
+  US_LONG_WEEKENDS_2027_ROUTE,
+} from '../../lib/i18n';
+import { buildBreadcrumbSchema } from '../../lib/schema';
+
+const title = 'Holiday Guides & Calendars — All Countelle Reference Pages';
+const description =
+  'Every Countelle holiday guide in one place: 2027 and 2028 US calendars, observed-day rules, bank and mail closures, long weekends, and France, Mexico and Spain.';
+
+interface GuideLink {
+  href: string;
+  name: string;
+  summary: string;
+  lang?: string;
+}
+
+const usCalendars: GuideLink[] = [
+  { href: HOLIDAYS_2027_ROUTE, name: '2027 US Holidays', summary: 'All 18 federal and major cultural holidays of 2027 with weekdays and observed-date notes.' },
+  { href: FEDERAL_HOLIDAYS_2027_ROUTE, name: 'Federal Holidays 2027', summary: 'The eleven federal holidays set by 5 U.S.C. § 6103 and the days federal offices actually close.' },
+  { href: US_LONG_WEEKENDS_2027_ROUTE, name: '2027 US Long Weekends', summary: 'The three-day weekends of 2027 and how to plan time off around them.' },
+  { href: HOLIDAYS_2028_ROUTE, name: '2028 US Holidays', summary: 'Next year’s calendar computed from the same rules, with a table of weekend observed shifts.' },
+];
+
+const rules: GuideLink[] = [
+  { href: FEDERAL_OBSERVED_ROUTE, name: 'Federal Holidays Observed Rules', summary: 'Why a Saturday holiday is observed on Friday and a Sunday holiday on Monday.' },
+  { href: BANKS_OPEN_ROUTE, name: 'Are Banks Open on Federal Holidays?', summary: 'Federal Reserve closures and how they affect branches, transfers, and deposits.' },
+  { href: MAIL_DELIVERY_ROUTE, name: 'Is Mail Delivered on Federal Holidays?', summary: 'USPS holiday schedule and what happens to regular delivery.' },
+];
+
+const howItWorks: GuideLink[] = [
+  { href: HOW_COUNTDOWNS_WORK_ROUTE, name: 'How Holiday Countdowns Work', summary: 'Local midnight, time zones, and why Daylight Saving Time never shifts the day count.' },
+  { href: METHODOLOGY_ROUTE, name: 'Methodology', summary: 'The rules, primary sources, and automated checks behind every date on the site.' },
+  { href: FAQ_ROUTE, name: 'Frequently Asked Questions', summary: 'Short answers on timing, rollovers, data sources, and the site itself.' },
+];
+
+const international: GuideLink[] = [
+  { href: FR_HOLIDAYS_2027_ROUTE, name: 'Jours fériés 2027 en France', summary: 'The 11 French public holidays of 2027, Alsace-Moselle, and overseas departments (in French).', lang: 'fr' },
+  { href: FR_PONTS_2027_ROUTE, name: 'Ponts 2027', summary: 'Every French long weekend of 2027 and how many days of leave each one needs (in French).', lang: 'fr' },
+  { href: ES_HOLIDAYS_2027_ROUTE, name: 'Días festivos 2027 en México y España', summary: 'Mexico’s mandatory rest days and Spain’s national holidays for 2027 (in Spanish).', lang: 'es' },
+  { href: ES_PUENTES_2027_ROUTE, name: 'Puentes 2027 en México y España', summary: 'Long weekends in Mexico and Spain and the vacation days needed to extend them (in Spanish).', lang: 'es' },
+];
+
+const sections = [
+  { id: 'us-calendars', heading: 'US holiday calendars', intro: 'Year-by-year reference calendars. Each date is computed from the rule that defines the holiday and checked against the official federal schedule.', links: usCalendars },
+  { id: 'rules', heading: 'Rules and closures', intro: 'What a holiday means in practice: which day is actually off, and which services keep running.', links: rules },
+  { id: 'how-it-works', heading: 'How Countelle works', intro: 'How countdowns are timed and how every date is sourced and verified.', links: howItWorks },
+  { id: 'international', heading: 'France, Mexico, and Spain', intro: 'Local public holiday guides written for readers in each country, with their own legal sources.', links: international },
+];
+
+const breadcrumbSchema = buildBreadcrumbSchema('en', 'Holiday Guides', GUIDES_ROUTE);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="guides"
+  hideLangSwitcher={true}
+  jsonLd={[breadcrumbSchema]}
+>
+  <h1>Holiday Guides &amp; Calendars</h1>
+  <p class="lead">
+    Countelle's live timers answer "how long until?". These guides answer the questions that come
+    next: which day is actually off, whether banks and mail are open, how to turn a holiday into a
+    long weekend, and how the dates are verified.
+  </p>
+
+  {sections.map((section) => (
+    <section aria-labelledby={section.id}>
+      <h2 id={section.id}>{section.heading}</h2>
+      <p>{section.intro}</p>
+      <ul>
+        {section.links.map((link) => (
+          <li>
+            <a href={link.href} hreflang={link.lang}><strong>{link.name}</strong></a> — {link.summary}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  <h2>Live countdowns</h2>
+  <p>
+    For the timers themselves, start with the{' '}
+    <a href={TRILINGUAL_ROUTES.christmas.en}>Christmas countdown</a>, the{' '}
+    <a href={TRILINGUAL_ROUTES.newYear.en}>New Year's Day countdown</a>, or the{' '}
+    <a href={TRILINGUAL_ROUTES.valentines.en}>Valentine's Day countdown</a>. Every other holiday
+    countdown is listed in the footer of each page.
+  </p>
+</BaseLayout>

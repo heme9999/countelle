@@ -3,11 +3,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Countdown from '../components/Countdown.astro';
 import FestiveOrnament from '../components/FestiveOrnament.astro';
 import {
-  ABOUT_ROUTE,
-  HOLIDAYS_2027_ROUTE,
+  FAQ_ROUTE,
+  FEDERAL_HOLIDAYS_2027_ROUTE,
+  FEDERAL_OBSERVED_ROUTE,
+  GUIDES_ROUTE,
   HOW_COUNTDOWNS_WORK_ROUTE,
   LOCALE_COPY,
   METHODOLOGY_ROUTE,
+  THANKSGIVING_ROUTE,
   TRILINGUAL_ROUTES,
 } from '../lib/i18n';
 import {
@@ -41,9 +44,10 @@ const featuredDaysAway = LOCALE_COPY.en.daysAwayLabel(featuredSnap.calendarDays)
   routeGroup="home"
   jsonLd={[websiteSchema, organizationSchema]}
 >
-  <h1>Holiday Countdown 2027 — Christmas, Valentine's Day &amp; US Holidays</h1>
+  <h1>Holiday Countdowns &amp; 2027 Calendar Guides</h1>
   <p class="lead">
-    Countelle tracks verified holiday dates with real-time browser countdowns. Next up:{' '}
+    Live countdowns calculated to your local midnight, paired with verified federal holiday
+    schedules, observed-day rules, and long-weekend planning guides. Next up:{' '}
     <a href={featuredHref} data-next-link><strong data-next-name>{featuredName}</strong></a> on{' '}
     <span data-live-next-date>{featuredDate}</span> (<span data-live-days-away>{featuredDaysAway}</span>).
   </p>
@@ -51,76 +55,126 @@ const featuredDaysAway = LOCALE_COPY.en.daysAwayLabel(featuredSnap.calendarDays)
   <FestiveOrnament variant="auto" />
   <Countdown mode="next" locale="en" />
   <p class="countdown-context-note">
-    Note: The live timer above always counts down to the next upcoming featured holiday, while full
-    2027 calendar dates are linked below.
+    Automatically synced to your device's local time zone. The timer always shows the next upcoming
+    holiday and rolls over to the following one at midnight after each holiday ends.
     {featured.target.year < 2027 && (
       <>
-        {' '}Right now that featured holiday is still a {featured.target.year} date; the 2027
-        calendar begins on Friday, January 1, 2027.
+        {' '}Right now that holiday is still a {featured.target.year} date; the 2027 calendar begins
+        on Friday, January 1, 2027.
       </>
     )}
   </p>
 
+  <h2>Popular Holiday Countdowns</h2>
+  <p>
+    Track the exact days, hours, minutes, and seconds remaining until major upcoming holidays, along
+    with date rules and weekday patterns.
+  </p>
   <section aria-label="Holiday countdown directory">
     <div class="card-grid">
       <a class="nav-card" data-card="christmas" href={TRILINGUAL_ROUTES.christmas.en}>
         <span class="nav-card-title">Christmas Day</span>
         <span class="nav-card-desc">
-          Rolling live countdown to December 25 that automatically advances each year.
+          Live countdown to December 25, weekday shifts, and holiday closure notes.
         </span>
         <span class="nav-card-cta">Open Christmas countdown →</span>
       </a>
 
-      <a class="nav-card" data-card="valentines" href={TRILINGUAL_ROUTES.valentines.en}>
-        <span class="nav-card-title">Valentine's Day 2027</span>
+      <a class="nav-card" href={TRILINGUAL_ROUTES.newYear.en}>
+        <span class="nav-card-title">New Year's Day</span>
         <span class="nav-card-desc">
-          Live countdown to Sunday, February 14, 2027, plus weekday and week breakdowns.
+          Countdown to January 1 and the observed federal holiday rules when it falls on a weekend.
+        </span>
+        <span class="nav-card-cta">Open New Year's countdown →</span>
+      </a>
+
+      <a class="nav-card" data-card="valentines" href={TRILINGUAL_ROUTES.valentines.en}>
+        <span class="nav-card-title">Valentine's Day</span>
+        <span class="nav-card-desc">
+          Days until February 14, calendar patterns, and planning reminders.
         </span>
         <span class="nav-card-cta">Open Valentine's Day countdown →</span>
       </a>
 
-      <a class="nav-card" href={HOLIDAYS_2027_ROUTE}>
-        <span class="nav-card-title">2027 US Holidays</span>
+      <a class="nav-card" href={THANKSGIVING_ROUTE}>
+        <span class="nav-card-title">Thanksgiving Day</span>
         <span class="nav-card-desc">
-          Verified calendar of 2027 US federal and cultural holidays with a live next-holiday timer.
+          The fourth-Thursday-of-November rule, upcoming dates, and travel context.
         </span>
-        <span class="nav-card-cta">View 2027 holiday calendar →</span>
+        <span class="nav-card-cta">Open Thanksgiving countdown →</span>
+      </a>
+
+      <a class="nav-card" href={FEDERAL_HOLIDAYS_2027_ROUTE}>
+        <span class="nav-card-title">2027 US Federal Holidays</span>
+        <span class="nav-card-desc">
+          Complete schedule of official and observed dates under 5 U.S.C. § 6103.
+        </span>
+        <span class="nav-card-cta">View 2027 federal holidays →</span>
+      </a>
+
+      <a class="nav-card" href={GUIDES_ROUTE}>
+        <span class="nav-card-title">All Holiday Guides</span>
+        <span class="nav-card-desc">
+          Browse observed-day rules, bank closures, and long-weekend planning calendars.
+        </span>
+        <span class="nav-card-cta">Browse all guides →</span>
       </a>
     </div>
   </section>
 
-  <h2>Automatic Holiday Rollover and Local Midnight Timing</h2>
+  <h2>Calendar Rules &amp; Planning Guides</h2>
   <p>
-    The featured timer above switches automatically to whichever major date comes next on your
-    calendar, moving smoothly from December 25 to February 14 at midnight on December 26. Every
-    countdown measures days, hours, minutes, and seconds to 12:00:00 AM in your device's local
-    time zone and stays accurate across Daylight Saving Time shifts. Read more on our{' '}
-    <a href={ABOUT_ROUTE}>About Countelle</a> page.
+    Beyond live timers, Countelle documents how public holidays are scheduled, observed, and applied
+    across federal offices, banks, and markets.
+  </p>
+  <ul>
+    <li>
+      <a href={FEDERAL_OBSERVED_ROUTE}><strong>Federal Holidays &amp; Observed Rules</strong></a> —
+      how weekend holidays shift to Friday or Monday under U.S. federal law.
+    </li>
+    <li>
+      <a href={HOW_COUNTDOWNS_WORK_ROUTE}><strong>How Holiday Countdowns Work</strong></a> — why
+      countdowns differ across time zones and how Daylight Saving Time affects day counts.
+    </li>
+    <li>
+      <a href={METHODOLOGY_ROUTE}><strong>Date Verification Methodology</strong></a> — our
+      primary-source verification process using OPM, Federal Reserve, and NYSE schedules.
+    </li>
+    <li>
+      <a href={FAQ_ROUTE}><strong>Frequently Asked Questions</strong></a> — answers on date
+      accuracy, automatic year rollovers, and international calendars.
+    </li>
+  </ul>
+
+  <h2>Accurate Countdowns Without the Clutter</h2>
+  <p>
+    Planning around public holidays often requires more than a single date. A fixed holiday like
+    Independence Day or Christmas can fall on a weekend, triggering an observed day off for federal
+    employees, banks, and financial markets. Floating holidays such as Thanksgiving, Memorial Day,
+    and Easter shift every year based on weekday rules or the Easter calculation.
+  </p>
+  <p>
+    Countelle combines lightweight, browser-based countdowns with clear reference guides. Every timer
+    runs locally in your browser using your device's clock, automatically moving to the following
+    year once the holiday has passed. All federal holiday schedules and observed-day notes are
+    cross-checked against official sources, including the U.S. Office of Personnel Management
+    (OPM), Title 5 of the U.S. Code (§ 6103), the Federal Reserve, and the New York Stock Exchange.
   </p>
 
-  <h2>Dedicated Pages for Christmas, Valentine's Day, and 2027</h2>
+  <h2>International Holiday Calendars</h2>
   <p>
-    Open the <a href={TRILINGUAL_ROUTES.christmas.en}>Christmas countdown</a> for a rolling
-    five-year December 25 weekday table, check{' '}
-    <a href={TRILINGUAL_ROUTES.valentines.en}>Valentine's Day 2027</a> for week-by-week calendar
-    breakdowns, or browse all 18 federal and cultural dates in the{' '}
-    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays calendar</a>. Every date on Countelle is verified
-    against Gregorian calendar rules and US federal holiday statutes (5 U.S.C. § 6103), so observed
-    weekend shifts and leap-year weekday jumps are always accurate.
+    Planning holidays in Europe or Latin America? Explore our dedicated regional editions with local
+    public holiday schedules and bridge-day (<em lang="fr">ponts</em> /
+    <em lang="es">puentes</em>) references:
   </p>
-
-  <h2>How the countdown is calculated</h2>
-  <p>
-    Each timer counts down to 12:00 AM local time on the holiday itself, using the clock and time
-    zone already set on your device. Countelle never asks for GPS or location permission, so two
-    visitors in different time zones each see the exact time left until midnight where they are.
-  </p>
-  <p>
-    Days are counted by calendar date rather than by dividing milliseconds into fixed 24-hour
-    blocks, so 23-hour and 25-hour Daylight Saving Time transitions never shift the day total. On
-    the holiday itself, the page displays "today" instead of zero, and at midnight the next day it
-    automatically rolls over to the following year. For the technical details and sources behind
-    every date, see <a href={HOW_COUNTDOWNS_WORK_ROUTE}>how holiday countdowns work</a> and our{' '}
-    <a href={METHODOLOGY_ROUTE}>methodology</a>.
-  </p>
+  <ul>
+    <li>
+      <strong>Français (France):</strong>{' '}
+      <a href={TRILINGUAL_ROUTES.home.fr} hreflang="fr">Calendrier et comptes à rebours des fêtes →</a>
+    </li>
+    <li>
+      <strong>Español (España / Latinoamérica):</strong>{' '}
+      <a href={TRILINGUAL_ROUTES.home.es} hreflang="es">Calendario y cuentas regresivas de festivos →</a>
+    </li>
+  </ul>
 </BaseLayout>

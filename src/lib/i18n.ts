@@ -43,6 +43,9 @@ export const SINGLE_LOCALE_ROUTES: Record<SingleLocaleRouteKey, { locale: Locale
   routesConfig.singleLocaleRoutes as Record<SingleLocaleRouteKey, { locale: Locale; path: string }>;
 export const FR_HOLIDAYS_2027_ROUTE = routesConfig.singleLocaleRoutes.frHolidays2027.path;
 export const FR_PONTS_2027_ROUTE = routesConfig.singleLocaleRoutes.frPonts2027.path;
+export const FR_PRIVACY_ROUTE = routesConfig.singleLocaleRoutes.frPrivacy.path;
+export const ES_PRIVACY_ROUTE = routesConfig.singleLocaleRoutes.esPrivacy.path;
+export const GUIDES_ROUTE = routesConfig.enOnlyRoutes.guides;
 export const ES_HOLIDAYS_2027_ROUTE = routesConfig.singleLocaleRoutes.esHolidays2027.path;
 export const ES_PUENTES_2027_ROUTE = routesConfig.singleLocaleRoutes.esPuentes2027.path;
 
@@ -157,8 +160,8 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
       seconds: 'Seconds',
     },
     privacyNote:
-      'Countelle requires no account. We use Google Analytics (first-party cookies) and Cloudflare Web Analytics to measure aggregate traffic, and third-party advertising partners may use cookies; see our Privacy Policy for details.',
-    copyright: 'Countelle',
+      'Countelle is an independent calendar and holiday reference website and is not affiliated with any government agency. We use Google Analytics (first-party cookies) and Cloudflare Web Analytics to measure aggregate traffic. We may display third-party advertisements (such as Google AdSense), which may use cookies to serve relevant ads. See our Privacy Policy for details and opt-out options.',
+    copyright: 'Countelle. All rights reserved',
     ogImageAlt: 'Countelle holiday countdown',
     todayLine: (date) => `Today is ${date}!`,
     daysAwayLabel: (n) => (n === 0 ? 'today' : n === 1 ? '1 day away' : `${n} days away`),
@@ -205,8 +208,8 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
       seconds: 'Secondes',
     },
     privacyNote:
-      'Countelle ne demande aucun compte. Nous utilisons Google Analytics (cookies propriétaires) et Cloudflare Web Analytics pour mesurer le trafic global, et des partenaires publicitaires tiers peuvent utiliser des cookies ; consultez notre politique de confidentialité (EN).',
-    copyright: 'Countelle',
+      'Countelle est un site indépendant de référence sur les calendriers et les fêtes, sans lien avec aucune administration. Nous utilisons Google Analytics (cookies propriétaires) et Cloudflare Web Analytics pour mesurer le trafic global. Nous pouvons afficher des publicités tierces (comme Google AdSense), susceptibles d’utiliser des cookies. Consultez notre politique de confidentialité pour les détails et les options de refus.',
+    copyright: 'Countelle. Tous droits réservés',
     ogImageAlt: 'Countelle — compte à rebours des fêtes',
     todayLine: (date) => `Aujourd'hui, c'est le ${date}\u00A0!`,
     daysAwayLabel: (n) => (n === 0 ? "aujourd'hui" : n === 1 ? 'dans 1 jour' : `dans ${n} jours`),
@@ -255,8 +258,8 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
       seconds: 'Segundos',
     },
     privacyNote:
-      'Countelle no requiere cuenta. Usamos Google Analytics (cookies propias) y Cloudflare Web Analytics para medir el tráfico agregado, y terceros socios publicitarios pueden usar cookies; consulta nuestra política de privacidad (EN).',
-    copyright: 'Countelle',
+      'Countelle es un sitio independiente de referencia sobre calendarios y días festivos, sin vínculo con ningún organismo público. Usamos Google Analytics (cookies propias) y Cloudflare Web Analytics para medir el tráfico agregado. Podemos mostrar anuncios de terceros (como Google AdSense), que pueden usar cookies. Consulta nuestra política de privacidad para más detalles y opciones de exclusión.',
+    copyright: 'Countelle. Todos los derechos reservados',
     ogImageAlt: 'Countelle — cuenta regresiva de fiestas',
     todayLine: (date) => `¡Hoy es ${date}!`,
     daysAwayLabel: (n) => (n === 0 ? 'hoy' : n === 1 ? 'falta 1 día' : `faltan ${n} días`),

@@ -1,0 +1,160 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { FR_PRIVACY_ROUTE, PRIVACY_ROUTE, TRILINGUAL_ROUTES } from '../../../lib/i18n';
+import { buildBreadcrumbSchema } from '../../../lib/schema';
+
+const title = 'Politique de confidentialité | Countelle';
+const description =
+  'Confidentialité chez Countelle : aucun compte, mesure d’audience (Google Analytics, Cloudflare), cookies publicitaires tiers, refus et contact.';
+
+const breadcrumbSchema = buildBreadcrumbSchema('fr', 'Politique de confidentialité', FR_PRIVACY_ROUTE);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="fr"
+  routeGroup="frPrivacy"
+  hideLangSwitcher={true}
+  jsonLd={[breadcrumbSchema]}
+>
+  <h1>Politique de confidentialité</h1>
+  <p class="lead">
+    Countelle propose des comptes à rebours des fêtes sans compte ni formulaire d’inscription. Cette
+    page explique quelles données techniques limitées sont traitées lors de votre visite et comment
+    fonctionnent les cookies publicitaires tiers lorsque des annonces sont affichées. Elle traduit la{' '}
+    <a href={PRIVACY_ROUTE} hreflang="en">version anglaise</a>, qui fait foi en cas de divergence.
+  </p>
+  <div class="fact-box">
+    <ul class="fact-list">
+      <li><strong>Date d’entrée en vigueur :</strong> 6 décembre 2026</li>
+      <li><strong>Dernière mise à jour :</strong> 8 décembre 2026</li>
+      <li>
+        <strong>Contact confidentialité :</strong>{' '}
+        <a href="mailto:contact@countelle.com">contact@countelle.com</a>
+      </li>
+    </ul>
+  </div>
+
+  <h2>1. Les informations que nous ne collectons pas</h2>
+  <p>
+    Countelle ne demande ni inscription, ni compte utilisateur, ni adresse e-mail, et ne collecte pas
+    activement de données personnelles comme votre nom, votre adresse postale ou votre numéro de
+    téléphone. Chaque compte à rebours calcule les jours, heures, minutes et secondes restants
+    directement dans votre navigateur, à partir de l’horloge et du fuseau horaire de votre appareil,
+    sans envoyer ces informations à nos serveurs.
+  </p>
+
+  <h2>2. Mesure d’audience sans cookie : Cloudflare Web Analytics</h2>
+  <p>
+    Countelle utilise <strong>Cloudflare Web Analytics</strong> pour mesurer de façon agrégée les
+    pages vues, les sites référents, les familles de navigateurs et les performances de chargement.
+    Ce service ne dépose pas de cookie de suivi, n’utilise pas le stockage local du navigateur pour
+    un suivi entre sites et ne constitue pas de profil individuel.
+  </p>
+
+  <h2>3. Publicité tierce et cookies</h2>
+  <p>
+    Pour financer l’hébergement et la maintenance, Countelle peut afficher des publicités tierces,
+    notamment via <strong>Google AdSense</strong>. Lorsque la publicité est active, Google et d’autres
+    partenaires peuvent utiliser des cookies ou des identifiants similaires pour diffuser et mesurer
+    des annonces en fonction de vos visites précédentes sur Countelle ou sur d’autres sites.
+  </p>
+  <p>
+    Vous pouvez gérer vos préférences de publicité personnalisée ou refuser les cookies publicitaires
+    tiers grâce aux outils ci-dessous, ou bloquer les cookies dans les réglages de votre navigateur :
+  </p>
+  <div class="fact-box">
+    <ul class="fact-list">
+      <li>
+        <a href="https://adssettings.google.com/" rel="noopener noreferrer" target="_blank">
+          Paramètres des annonces Google (adssettings.google.com)
+        </a>{' '}
+        — personnaliser ou désactiver la publicité personnalisée de Google.
+      </li>
+      <li>
+        <a href="https://www.youronlinechoices.com/fr/" rel="noopener noreferrer" target="_blank">
+          Your Online Choices (youronlinechoices.com)
+        </a>{' '}
+        — refuser la publicité ciblée des réseaux participants en Europe.
+      </li>
+    </ul>
+  </div>
+
+  <h2>4. Vos droits (EEE, Royaume-Uni et Suisse)</h2>
+  <p>
+    Si vous consultez Countelle depuis l’Espace économique européen, le Royaume-Uni ou la Suisse, les
+    cookies publicitaires non essentiels et la mesure personnalisée des annonces dépendent de votre
+    consentement. Vous pouvez retirer ou modifier vos choix à tout moment via les outils de
+    consentement affichés ou les réglages de votre navigateur. Lorsque des cookies publicitaires sont
+    actifs, Countelle utilise une plateforme de gestion du consentement (CMP) certifiée par Google et
+    conforme au cadre IAB Transparency and Consent Framework (TCF).
+  </p>
+  <p>
+    Comme Countelle ne gère ni comptes ni listes de contacts, nous ne détenons aucun fichier de
+    données personnelles susceptible d’être cédé ou partagé avec des tiers. Pour toute question sur
+    vos droits, vous pouvez nous écrire ; vous pouvez aussi saisir l’autorité de protection des
+    données de votre pays, en France la CNIL.
+  </p>
+
+  <h2>5. Google Analytics 4 (GA4)</h2>
+  <p>
+    Countelle utilise également <strong>Google Analytics 4</strong> pour comprendre les tendances
+    globales de fréquentation, les pages de fêtes les plus consultées et la répartition régionale des
+    visites. Google Analytics peut déposer des cookies propriétaires de mesure (comme{' '}
+    <code>_ga</code>) pour distinguer les sessions, sans collecter de nom, d’adresse e-mail ni
+    d’identifiants de compte. Vous pouvez désactiver cette mesure avec le{' '}
+    <a href="https://tools.google.com/dlpage/gaoptout?hl=fr" rel="noopener noreferrer" target="_blank">
+      module complémentaire de désactivation de Google Analytics
+    </a>{' '}
+    ou en bloquant ces cookies dans votre navigateur.
+  </p>
+
+  <h2>6. Récapitulatif des cookies</h2>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cookies-fr-caption">
+    <table>
+      <caption id="cookies-fr-caption">Cookies de mesure et de publicité sur Countelle</caption>
+      <thead>
+        <tr>
+          <th scope="col">Service</th>
+          <th scope="col">Cookies / identifiants</th>
+          <th scope="col">Finalité</th>
+          <th scope="col">Comment refuser</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Google Analytics 4</th>
+          <td data-label="Cookies / identifiants">Cookies propriétaires (<code>_ga</code>, <code>_ga_*</code>)</td>
+          <td data-label="Finalité">Mesurer la fréquentation globale et les sources de trafic</td>
+          <td data-label="Comment refuser">Module de désactivation Google Analytics ou réglages du navigateur</td>
+        </tr>
+        <tr>
+          <th scope="row">Google AdSense (si activé)</th>
+          <td data-label="Cookies / identifiants">Cookies publicitaires et DoubleClick (par ex. <code>__gads</code>, <code>IDE</code>)</td>
+          <td data-label="Finalité">Diffuser, plafonner et mesurer les annonces (personnalisées seulement si autorisé)</td>
+          <td data-label="Comment refuser">Paramètres des annonces Google, Your Online Choices ou bandeau de consentement</td>
+        </tr>
+        <tr>
+          <th scope="row">Cloudflare Web Analytics</th>
+          <td data-label="Cookies / identifiants">Aucun</td>
+          <td data-label="Finalité">Performances de chargement et nombre de visites agrégé</td>
+          <td data-label="Comment refuser">Aucun cookie de suivi n’est déposé</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>7. Nous contacter</h2>
+  <p>
+    Pour toute question sur cette politique, sur vos données ou pour signaler une erreur sur le site,
+    écrivez à <a href="mailto:contact@countelle.com">contact@countelle.com</a>. Si nos pratiques changent, par exemple lors de l’activation d’un
+    nouveau partenaire publicitaire, nous mettrons à jour cette page et sa date de mise à jour.
+  </p>
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.fr}>Accueil Countelle</a>
+    <a href={TRILINGUAL_ROUTES.christmas.fr}>Compte à rebours de Noël</a>
+    <a href={TRILINGUAL_ROUTES.valentines.fr}>Compte à rebours de la Saint-Valentin</a>
+    <a href={PRIVACY_ROUTE} hreflang="en">Privacy Policy (EN)</a>
+  </div>
+</BaseLayout>

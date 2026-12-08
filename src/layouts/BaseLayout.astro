@@ -12,14 +12,17 @@ import {
   DISCLAIMER_ROUTE,
   EASTER_ROUTE,
   EN_ONLY_ROUTES,
+  ES_HOLIDAYS_2027_ROUTE,
+  ES_PRIVACY_ROUTE,
+  ES_PUENTES_2027_ROUTE,
   FAQ_ROUTE,
   FATHERS_DAY_ROUTE,
   FEDERAL_HOLIDAYS_2027_ROUTE,
   FEDERAL_OBSERVED_ROUTE,
   FR_HOLIDAYS_2027_ROUTE,
   FR_PONTS_2027_ROUTE,
-  ES_HOLIDAYS_2027_ROUTE,
-  ES_PUENTES_2027_ROUTE,
+  FR_PRIVACY_ROUTE,
+  GUIDES_ROUTE,
   HALLOWEEN_ROUTE,
   HOLIDAYS_2027_ROUTE,
   HOLIDAYS_2028_ROUTE,
@@ -102,7 +105,13 @@ const navLinks = [
   { href: TRILINGUAL_ROUTES.home[locale], label: copy.homeLabel },
   { href: TRILINGUAL_ROUTES.christmas[locale], label: copy.christmasLabel },
   { href: TRILINGUAL_ROUTES.valentines[locale], label: copy.valentinesLabel },
-  ...(locale === 'en' ? [{ href: HOLIDAYS_2027_ROUTE, label: copy.holidays2027Label }] : []),
+  ...(locale === 'en'
+    ? [
+        { href: HOLIDAYS_2027_ROUTE, label: copy.holidays2027Label },
+        { href: GUIDES_ROUTE, label: 'Guides' },
+        { href: METHODOLOGY_ROUTE, label: copy.methodologyLabel },
+      ]
+    : []),
 ];
 
 const switchTargets: { code: Locale; label: string; href: string }[] =
@@ -307,6 +316,7 @@ const fh = footerHeadings[locale];
               <li><a href={BANKS_OPEN_ROUTE}>Are Banks Open?</a></li>
               <li><a href={MAIL_DELIVERY_ROUTE}>Is Mail Delivered?</a></li>
               <li><a href={HOW_COUNTDOWNS_WORK_ROUTE}>How Countdowns Work</a></li>
+              <li><a href={GUIDES_ROUTE}>All Guides</a></li>
             </ul>
           </div>
 
@@ -319,12 +329,14 @@ const fh = footerHeadings[locale];
               <li><a href={TRILINGUAL_ROUTES.newYear.fr}>Jour de l’An</a></li>
               <li><a href={FR_HOLIDAYS_2027_ROUTE}>Jours fériés 2027 (FR)</a></li>
               <li><a href={FR_PONTS_2027_ROUTE}>Ponts 2027 (FR)</a></li>
+              <li><a href={FR_PRIVACY_ROUTE}>Confidentialité (FR)</a></li>
               <li><a href={TRILINGUAL_ROUTES.home.es}>Inicio (ES)</a></li>
               <li><a href={TRILINGUAL_ROUTES.christmas.es}>Navidad</a></li>
               <li><a href={TRILINGUAL_ROUTES.valentines.es}>San Valentín</a></li>
               <li><a href={TRILINGUAL_ROUTES.newYear.es}>Año Nuevo</a></li>
               <li><a href={ES_HOLIDAYS_2027_ROUTE}>Días festivos 2027 (ES)</a></li>
               <li><a href={ES_PUENTES_2027_ROUTE}>Puentes 2027 (ES)</a></li>
+              <li><a href={ES_PRIVACY_ROUTE}>Privacidad (ES)</a></li>
             </ul>
           </div>
 

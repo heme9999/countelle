@@ -31,7 +31,8 @@
     "mailDelivery": "/is-mail-delivered-on-federal-holidays/",
     "authors": "/authors/",
     "methodology": "/methodology/",
-    "faq": "/faq/"
+    "faq": "/faq/",
+    "guides": "/guides/"
   },
   "trilingualRoutes": {
     "home": {
@@ -58,6 +59,7 @@
   "sitemapPaths": [
     "/",
     "/holidays-2027/",
+    "/guides/",
     "/federal-holidays-2027/",
     "/us-long-weekends-2027/",
     "/holidays-2028/",
@@ -102,7 +104,9 @@
     "/es/navidad/",
     "/es/ano-nuevo/",
     "/es/dias-festivos-2027/",
-    "/es/puentes-2027/"
+    "/es/puentes-2027/",
+    "/fr/confidentialite/",
+    "/es/privacidad/"
   ],
   "singleLocaleRoutes": {
     "frHolidays2027": {
@@ -120,6 +124,14 @@
     "esPuentes2027": {
       "locale": "es",
       "path": "/es/puentes-2027/"
+    },
+    "frPrivacy": {
+      "locale": "fr",
+      "path": "/fr/confidentialite/"
+    },
+    "esPrivacy": {
+      "locale": "es",
+      "path": "/es/privacidad/"
     }
   }
 }

@@ -5,19 +5,20 @@
  * Update a route's date here whenever its main content changes meaningfully.
  */
 export const SITEMAP_LASTMOD: Record<string, string> = {
-  '/': '2026-12-08',
+  '/': '2026-12-09',
+  '/guides/': '2026-12-09',
   '/holidays-2027/': '2026-12-08',
   '/federal-holidays-2027/': '2026-12-08',
   '/us-long-weekends-2027/': '2026-12-08',
   '/holidays-2028/': '2026-12-06',
-  '/about/': '2026-12-07',
+  '/about/': '2026-12-09',
   '/contact/': '2026-12-06',
   '/privacy/': '2026-12-08',
   '/terms/': '2026-12-06',
   '/disclaimer/': '2026-12-06',
   '/authors/': '2026-12-07',
   '/methodology/': '2026-12-07',
-  '/faq/': '2026-12-07',
+  '/faq/': '2026-12-09',
   '/valentines-day/': '2026-12-06',
   '/christmas/': '2026-12-08',
   '/new-years-day/': '2026-12-08',
@@ -52,4 +53,6 @@ export const SITEMAP_LASTMOD: Record<string, string> = {
   '/es/ano-nuevo/': '2026-12-06',
   '/es/dias-festivos-2027/': '2026-12-07',
   '/es/puentes-2027/': '2026-12-07',
+  '/fr/confidentialite/': '2026-12-09',
+  '/es/privacidad/': '2026-12-09',
 };
