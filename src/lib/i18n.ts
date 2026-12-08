@@ -40,6 +40,7 @@ export const FAQ_ROUTE = routesConfig.enOnlyRoutes.faq;
 export const SINGLE_LOCALE_ROUTES: Record<SingleLocaleRouteKey, { locale: Locale; path: string }> =
   routesConfig.singleLocaleRoutes as Record<SingleLocaleRouteKey, { locale: Locale; path: string }>;
 export const FR_HOLIDAYS_2027_ROUTE = routesConfig.singleLocaleRoutes.frHolidays2027.path;
+export const FR_PONTS_2027_ROUTE = routesConfig.singleLocaleRoutes.frPonts2027.path;
 export const ES_HOLIDAYS_2027_ROUTE = routesConfig.singleLocaleRoutes.esHolidays2027.path;
 export const ES_PUENTES_2027_ROUTE = routesConfig.singleLocaleRoutes.esPuentes2027.path;
 

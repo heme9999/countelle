@@ -43,6 +43,7 @@ import {
   BANKS_OPEN_ROUTE,
   MAIL_DELIVERY_ROUTE,
   FR_HOLIDAYS_2027_ROUTE,
+  FR_PONTS_2027_ROUTE,
   ES_HOLIDAYS_2027_ROUTE,
   ES_PUENTES_2027_ROUTE,
 
@@ -274,7 +275,7 @@ describe('countdown date logic', () => {
 
   it('keeps sitemap paths and trilingual route definitions consistent', () => {
     const uniquePaths = new Set(SITEMAP_PATHS);
-    expect(uniquePaths.size).toBe(44);
+    expect(uniquePaths.size).toBe(45);
     for (const route of [
       HOLIDAYS_2027_ROUTE,
       ABOUT_ROUTE,
@@ -306,6 +307,7 @@ describe('countdown date logic', () => {
       BANKS_OPEN_ROUTE,
       MAIL_DELIVERY_ROUTE,
       FR_HOLIDAYS_2027_ROUTE,
+      FR_PONTS_2027_ROUTE,
       ES_HOLIDAYS_2027_ROUTE,
       ES_PUENTES_2027_ROUTE,
     ]) {
@@ -507,6 +509,7 @@ describe('countdown date logic', () => {
 
   it('emits a single self hreflang for single-locale pages', () => {
     expect(getHreflangLinks('frHolidays2027')).toEqual([{ hreflang: 'fr', href: `${SITE_ORIGIN}/fr/jours-feries-2027/` }]);
+    expect(getHreflangLinks('frPonts2027')).toEqual([{ hreflang: 'fr', href: `${SITE_ORIGIN}/fr/ponts-2027/` }]);
     expect(getHreflangLinks('esHolidays2027')).toEqual([{ hreflang: 'es', href: `${SITE_ORIGIN}/es/dias-festivos-2027/` }]);
     expect(getHreflangLinks('esPuentes2027')).toEqual([{ hreflang: 'es', href: `${SITE_ORIGIN}/es/puentes-2027/` }]);
   });

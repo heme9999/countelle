@@ -1,0 +1,327 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
+import { FR_HOLIDAYS_2027_ROUTE, FR_PONTS_2027_ROUTE, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
+
+const title = 'Ponts 2027 en France : combien de jours de congé poser';
+const description =
+  'Tous les ponts de 2027 en France, jour férié par jour férié : week-ends prolongés sans poser de jour, congés ou RTT à poser et total de jours de repos.';
+
+interface PontRow {
+  holiday: string;
+  free: string;
+  plan: string;
+  total: string;
+}
+
+const metroRows: PontRow[] = [
+  {
+    holiday: 'Jour de l’An (ven. 1er janv.)',
+    free: '1er au 3 janv. : 3 jours',
+    plan: 'Aucun jour à poser',
+    total: '3 jours · 0 posé',
+  },
+  {
+    holiday: 'Lundi de Pâques (lun. 29 mars)',
+    free: '27 au 29 mars : 3 jours',
+    plan: 'Poser du 30 mars au 2 avril (4 jours)',
+    total: '3 jours (0) · 9 jours (4)',
+  },
+  {
+    holiday: 'Fête du Travail (sam. 1er mai)',
+    free: 'Samedi : pas de pont',
+    plan: 'Non reporté en France',
+    total: '—',
+  },
+  {
+    holiday: 'Ascension (jeu. 6 mai)',
+    free: 'Jeudi 6 mai seul',
+    plan: 'Ven. 7 mai (1 j.), ou 3, 4, 5 et 7 mai (4 j.)',
+    total: '4 jours (1) · 9 jours (4)',
+  },
+  {
+    holiday: 'Victoire 1945 (sam. 8 mai)',
+    free: 'Samedi : pas de pont',
+    plan: 'Non reporté en France',
+    total: '—',
+  },
+  {
+    holiday: 'Lundi de Pentecôte (lun. 17 mai)',
+    free: '15 au 17 mai : 3 jours (si chômé)',
+    plan: 'Aucun (hors journée de solidarité)',
+    total: '3 jours · 0 posé',
+  },
+  {
+    holiday: 'Fête nationale (mer. 14 juil.)',
+    free: 'Mercredi 14 juillet seul',
+    plan: '12–13 juil. ou 15–16 juil. (2 jours)',
+    total: '5 jours · 2 posés',
+  },
+  {
+    holiday: 'Assomption (dim. 15 août)',
+    free: 'Dimanche : pas de pont',
+    plan: 'Non reporté en France',
+    total: '—',
+  },
+  {
+    holiday: 'Toussaint (lun. 1er nov.)',
+    free: '30 oct. au 1er nov. : 3 jours',
+    plan: 'Poser du 2 au 5 nov. (4 jours)',
+    total: '3 jours (0) · 9 jours (4)',
+  },
+  {
+    holiday: 'Armistice 1918 (jeu. 11 nov.)',
+    free: 'Jeudi 11 novembre seul',
+    plan: 'Poser le ven. 12 novembre (1 jour)',
+    total: '4 jours · 1 posé',
+  },
+  {
+    holiday: 'Noël (sam. 25 déc.)',
+    free: 'Samedi : pas de pont',
+    plan: 'Non reporté en France',
+    total: '—',
+  },
+];
+
+const alsaceMoselleRows: PontRow[] = [
+  {
+    holiday: 'Vendredi saint (ven. 26 mars)',
+    free: '26 au 29 mars avec Pâques : 4 jours',
+    plan: '22–25 mars ou 30 mars–2 avril (4 jours)',
+    total: '4 jours (0) · 10 jours (4)',
+  },
+  {
+    holiday: 'Saint-Étienne (dim. 26 déc.)',
+    free: 'Dimanche : pas de pont',
+    plan: 'Non reporté en France',
+    total: '—',
+  },
+];
+
+const faqs: FaqItem[] = [
+  {
+    question: 'Quels sont les meilleurs ponts en France en 2027 ?',
+    answer:
+      'L’Ascension (poser le vendredi 7 mai pour 4 jours, du 6 au 9 mai) et l’Armistice (poser le vendredi 12 novembre pour 4 jours, du 11 au 14 novembre) offrent le meilleur rendement. Le 14 juillet, un mercredi, donne 5 jours de repos pour 2 jours posés.',
+  },
+  {
+    question: 'Un jour férié qui tombe un samedi ou un dimanche est-il reporté ?',
+    answer:
+      'Non. En France, le Code du travail ne déplace pas les jours fériés tombés un week-end. En 2027, le 1er mai, le 8 mai, le 15 août et le 25 décembre ne créent pas de pont, sauf compensation prévue par une convention collective ou un accord d’entreprise.',
+  },
+  {
+    question: 'Le lundi de Pentecôte 2027 est-il un vrai week-end prolongé ?',
+    answer:
+      'Cela dépend de l’employeur. Le lundi 17 mai 2027 est férié, mais de nombreuses entreprises le conservent comme journée de solidarité : il peut être travaillé, posé en RTT ou congé, ou offert selon votre accord interne.',
+  },
+  {
+    question: 'Combien de jours de congés payés et de RTT ai-je pour faire des ponts ?',
+    answer:
+      'L’article L3141-3 du Code du travail accorde 2,5 jours ouvrables de congés payés par mois travaillé, soit 30 jours ouvrables (cinq semaines) par an. Les RTT dépendent uniquement de l’accord d’entreprise ou de branche. Dans tous les cas, la pose d’un pont requiert l’accord de l’employeur.',
+  },
+  {
+    question: 'Les ponts de 2027 coïncident-ils avec les vacances scolaires ?',
+    answer:
+      'Pas nécessairement. Cette page couvre les jours fériés du calendrier professionnel ; les vacances et ponts scolaires suivent un calendrier distinct par zone académique.',
+  },
+];
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  inLanguage: 'fr-FR',
+  mainEntityOfPage: `${SITE_ORIGIN}${FR_PONTS_2027_ROUTE}`,
+  datePublished: '2026-12-08',
+  dateModified: '2026-12-08',
+  author: PUBLISHER_ORGANIZATION,
+  publisher: PUBLISHER_ORGANIZATION,
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: 'fr-FR',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema('fr', 'Ponts 2027', FR_PONTS_2027_ROUTE);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="fr"
+  routeGroup="frPonts2027"
+  hideLangSwitcher={true}
+  jsonLd={[articleSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>Ponts 2027 en France</h1>
+  <p class="lead">
+    Un pont relie un jour férié au week-end grâce à un ou deux jours de congé ou de RTT. Voici, pour
+    chacun des <strong>11 jours fériés de 2027 en métropole</strong> (et les deux jours
+    supplémentaires d’<strong>Alsace-Moselle</strong>), les jours de repos obtenus sans rien poser et
+    les jours à poser pour prolonger la pause.
+  </p>
+
+  <h2>Comment les jours sont comptés</h2>
+  <p>
+    Les calculs reposent sur une semaine du <strong>lundi au vendredi</strong>. Les « jours de repos »
+    incluent le jour férié, le samedi et le dimanche ; les « jours posés » ne comptent que les jours
+    ouvrés (congés payés ou RTT). En cas de travail le samedi ou par roulement, le calcul dépend de
+    votre contrat ou convention collective.
+  </p>
+  <p>
+    Les dates proviennent des mêmes sources que notre{' '}
+    <a href={FR_HOLIDAYS_2027_ROUTE}>calendrier des jours fériés 2027 en France</a> (Code du travail,
+    article L3133-1, avec Pâques le <strong>dimanche 28 mars 2027</strong>). En France, un jour férié
+    tombant un week-end n’est jamais reporté, et faire le pont nécessite toujours l’accord de
+    l’employeur.
+  </p>
+
+  <h2>Les ponts de 2027 en France métropolitaine</h2>
+  <p>
+    Quatre jours fériés tombent un week-end en 2027 (1er mai, 8 mai, 15 août et 25 décembre). Sur les
+    sept jours fériés en semaine, quatre offrent un week-end de trois jours sans rien poser, deux
+    jeudis ouvrent un pont d’un jour, et le 14 juillet tombe un mercredi.
+  </p>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="fr-ponts-caption">
+    <table>
+      <caption id="fr-ponts-caption">Ponts de 2027 en France métropolitaine</caption>
+      <thead>
+        <tr>
+          <th scope="col">Jour férié</th>
+          <th scope="col">Sans poser de jour</th>
+          <th scope="col">Pour prolonger</th>
+          <th scope="col">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {metroRows.map((row) => (
+          <tr>
+            <th scope="row">{row.holiday}</th>
+            <td data-label="Sans poser de jour">{row.free}</td>
+            <td data-label="Pour prolonger">{row.plan}</td>
+            <td data-label="Total">{row.total}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Mai 2027 : Ascension et lundi de Pentecôte</h3>
+  <p>
+    Le <strong>1er mai</strong> et le <strong>8 mai</strong> tombent tous deux un samedi, sans pont
+    possible. L’<strong>Ascension</strong> (jeudi 6 mai) reste le meilleur levier du printemps :
+    poser le vendredi 7 mai donne <strong>4 jours</strong> (du jeudi 6 au dimanche 9 mai). Pour une
+    coupure plus longue, poser les lundi 3, mardi 4, mercredi 5 et vendredi 7 mai offre{' '}
+    <strong>9 jours consécutifs</strong>, du samedi 1er au dimanche 9 mai.
+  </p>
+  <p>
+    Le <strong>lundi de Pentecôte</strong> (17 mai) forme un week-end de trois jours (du samedi 15 au
+    lundi 17 mai) uniquement s’il est chômé dans votre entreprise : il correspond souvent à la{' '}
+    <strong>journée de solidarité</strong>.
+  </p>
+
+  <h3>14 juillet et novembre : viaduc d’été et Armistice</h3>
+  <p>
+    Le <strong>mercredi 14 juillet</strong> demande deux jours de congé pour obtenir{' '}
+    <strong>5 jours consécutifs</strong> : lundi 12 et mardi 13 juillet (repos du samedi 10 au
+    mercredi 14), ou jeudi 15 et vendredi 16 juillet (repos du mercredi 14 au dimanche 18). Poser les
+    quatre jours ouvrés de la semaine donne 9 jours, du samedi 10 au dimanche 18 juillet.
+  </p>
+  <p>
+    En novembre, la <strong>Toussaint</strong> (lundi 1er novembre) assure trois jours libres du
+    samedi 30 octobre au lundi 1er novembre. L’<strong>Armistice</strong> (jeudi 11 novembre) offre le
+    second pont d’un jour de l’année : poser le vendredi 12 novembre donne <strong>4 jours</strong>,
+    du jeudi 11 au dimanche 14 novembre.
+  </p>
+
+  <h2>Alsace-Moselle et Outre-mer</h2>
+  <p>
+    Dans le Bas-Rhin, le Haut-Rhin et la Moselle, le droit local ajoute deux jours fériés. En 2027, le
+    <strong>Vendredi saint</strong> (26 mars) transforme Pâques en week-end de quatre jours sans rien
+    poser, tandis que la <strong>Saint-Étienne</strong> (26 décembre) tombe un dimanche.
+  </p>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="am-ponts-caption">
+    <table>
+      <caption id="am-ponts-caption">Jours fériés supplémentaires 2027 en Alsace-Moselle</caption>
+      <thead>
+        <tr>
+          <th scope="col">Jour férié</th>
+          <th scope="col">Sans poser de jour</th>
+          <th scope="col">Pour prolonger</th>
+          <th scope="col">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {alsaceMoselleRows.map((row) => (
+          <tr>
+            <th scope="row">{row.holiday}</th>
+            <td data-label="Sans poser de jour">{row.free}</td>
+            <td data-label="Pour prolonger">{row.plan}</td>
+            <td data-label="Total">{row.total}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Les départements et régions d’Outre-mer comptent chacun un jour férié supplémentaire pour
+    l’abolition de l’esclavage ; retrouvez les cinq dates sur notre{' '}
+    <a href={FR_HOLIDAYS_2027_ROUTE}>calendrier des jours fériés 2027</a>.
+  </p>
+
+  <h2>Les ponts les plus rentables de 2027</h2>
+  <p>Voici les meilleures combinaisons selon le nombre de jours posés :</p>
+  <ul>
+    <li>
+      <strong>Ascension (mai) :</strong> 1 jour posé (vendredi 7 mai) pour 4 jours de repos (6 au 9
+      mai).
+    </li>
+    <li>
+      <strong>Armistice (novembre) :</strong> 1 jour posé (vendredi 12 novembre) pour 4 jours de
+      repos (11 au 14 novembre).
+    </li>
+    <li>
+      <strong>Fête nationale (juillet) :</strong> 2 jours posés (12–13 ou 15–16 juillet) pour 5 jours
+      de repos (10–14 ou 14–18 juillet).
+    </li>
+    <li>
+      <strong>Semaine de l’Ascension (mai) :</strong> 4 jours posés (3, 4, 5 et 7 mai) pour 9 jours
+      de repos (1er au 9 mai).
+    </li>
+    <li>
+      <strong>Alsace-Moselle, Pâques (mars) :</strong> 4 jours posés (22–25 mars ou 30 mars–2 avril)
+      pour 10 jours de repos (20–29 mars ou 26 mars–4 avril).
+    </li>
+  </ul>
+  <p>
+    Sans poser de jour, 2027 offre quatre week-ends prolongés : Jour de l’An (1er–3 janvier), Pâques
+    (27–29 mars, ou 26–29 mars en Alsace-Moselle), Pentecôte (15–17 mai, hors journée de solidarité)
+    et Toussaint (30 octobre–1er novembre).
+  </p>
+
+  <h2>Compter les jours jusqu’aux prochaines fêtes</h2>
+  <p>
+    Pour suivre l’approche des grandes dates jusqu’à minuit dans votre fuseau horaire, consultez nos
+    comptes à rebours : <a href={TRILINGUAL_ROUTES.newYear.fr}>Jour de l’An</a>,{' '}
+    <a href={TRILINGUAL_ROUTES.valentines.fr}>Saint-Valentin</a> et{' '}
+    <a href={TRILINGUAL_ROUTES.christmas.fr}>Noël</a>.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Questions fréquentes" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.fr}>Accueil Countelle</a>
+    <a href={FR_HOLIDAYS_2027_ROUTE}>Jours fériés 2027</a>
+    <a href={TRILINGUAL_ROUTES.christmas.fr}>Compte à rebours Noël</a>
+    <a href={TRILINGUAL_ROUTES.valentines.fr}>Compte à rebours Saint-Valentin</a>
+    <a href={TRILINGUAL_ROUTES.newYear.fr}>Compte à rebours Jour de l’An</a>
+  </div>
+</BaseLayout>

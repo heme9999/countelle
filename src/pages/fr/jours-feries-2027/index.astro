@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
-import { FR_HOLIDAYS_2027_ROUTE, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
+import { FR_HOLIDAYS_2027_ROUTE, FR_PONTS_2027_ROUTE, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
 
 const title = 'Jours fériés 2027 en France : dates, ponts et calendrier';
@@ -70,7 +70,7 @@ const articleSchema = {
   inLanguage: 'fr-FR',
   mainEntityOfPage: `${SITE_ORIGIN}${FR_HOLIDAYS_2027_ROUTE}`,
   datePublished: '2026-12-06',
-  dateModified: '2026-12-06',
+  dateModified: '2026-12-08',
   author: PUBLISHER_ORGANIZATION,
   publisher: PUBLISHER_ORGANIZATION,
 };
@@ -244,6 +244,10 @@ const breadcrumbSchema = buildBreadcrumbSchema('fr', 'Jours fériés 2027', FR_H
     de jours avant le Jour de l’An</a>, <a href={TRILINGUAL_ROUTES.valentines.fr}>la Saint-Valentin</a>{' '}
     et <a href={TRILINGUAL_ROUTES.christmas.fr}>Noël</a>.
   </p>
+  <p>
+    Pour savoir combien de jours de congé ou de RTT poser afin d’allonger chaque jour férié,
+    consultez notre guide des <a href={FR_PONTS_2027_ROUTE}>ponts 2027 en France</a>.
+  </p>
 
   <FaqAccordion headingId="faq-heading" headingText="Questions fréquentes" items={faqs} />
 
@@ -252,5 +256,6 @@ const breadcrumbSchema = buildBreadcrumbSchema('fr', 'Jours fériés 2027', FR_H
     <a href={TRILINGUAL_ROUTES.christmas.fr}>Compte à rebours Noël</a>
     <a href={TRILINGUAL_ROUTES.valentines.fr}>Compte à rebours Saint-Valentin</a>
     <a href={TRILINGUAL_ROUTES.newYear.fr}>Compte à rebours Jour de l’An</a>
+    <a href={FR_PONTS_2027_ROUTE}>Ponts 2027</a>
   </div>
 </BaseLayout>

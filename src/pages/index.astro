@@ -5,7 +5,9 @@ import FestiveOrnament from '../components/FestiveOrnament.astro';
 import {
   ABOUT_ROUTE,
   HOLIDAYS_2027_ROUTE,
+  HOW_COUNTDOWNS_WORK_ROUTE,
   LOCALE_COPY,
+  METHODOLOGY_ROUTE,
   TRILINGUAL_ROUTES,
 } from '../lib/i18n';
 import {
@@ -105,5 +107,20 @@ const featuredDaysAway = LOCALE_COPY.en.daysAwayLabel(featuredSnap.calendarDays)
     <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays calendar</a>. Every date on Countelle is verified
     against Gregorian calendar rules and US federal holiday statutes (5 U.S.C. § 6103), so observed
     weekend shifts and leap-year weekday jumps are always accurate.
+  </p>
+
+  <h2>How the countdown is calculated</h2>
+  <p>
+    Each timer counts down to 12:00 AM local time on the holiday itself, using the clock and time
+    zone already set on your device. Countelle never asks for GPS or location permission, so two
+    visitors in different time zones each see the exact time left until midnight where they are.
+  </p>
+  <p>
+    Days are counted by calendar date rather than by dividing milliseconds into fixed 24-hour
+    blocks, so 23-hour and 25-hour Daylight Saving Time transitions never shift the day total. On
+    the holiday itself, the page displays "today" instead of zero, and at midnight the next day it
+    automatically rolls over to the following year. For the technical details and sources behind
+    every date, see <a href={HOW_COUNTDOWNS_WORK_ROUTE}>how holiday countdowns work</a> and our{' '}
+    <a href={METHODOLOGY_ROUTE}>methodology</a>.
   </p>
 </BaseLayout>

@@ -61,6 +61,7 @@ export const LLMS_SECTIONS: LlmsSection[] = [
       { path: '/fr/saint-valentin/', name: 'Compte à rebours de la Saint-Valentin', summary: 'Jusqu’au 14 février.' },
       { path: '/fr/jour-de-lan/', name: 'Compte à rebours du Jour de l’An', summary: 'Jusqu’au 1er janvier.' },
       { path: '/fr/jours-feries-2027/', name: 'Jours fériés 2027 en France', summary: 'Les 11 jours fériés de 2027, les ponts, l’Alsace-Moselle et les Outre-mer.' },
+      { path: '/fr/ponts-2027/', name: 'Ponts 2027 en France', summary: 'Chaque jour férié de 2027 en France, les week-ends prolongés sans poser de jour et les congés ou RTT à poser.' },
     ],
   },
   {

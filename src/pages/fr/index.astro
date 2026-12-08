@@ -2,7 +2,14 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Countdown from '../../components/Countdown.astro';
 import FestiveOrnament from '../../components/FestiveOrnament.astro';
-import { FR_HOLIDAYS_2027_ROUTE, HOLIDAYS_2027_ROUTE, LOCALE_COPY, TRILINGUAL_ROUTES } from '../../lib/i18n';
+import {
+  FR_HOLIDAYS_2027_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  HOW_COUNTDOWNS_WORK_ROUTE,
+  LOCALE_COPY,
+  METHODOLOGY_ROUTE,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
 import {
   computeCountdown,
   formatPlainDate,
@@ -97,5 +104,21 @@ const featuredDaysAway = LOCALE_COPY.fr.daysAwayLabel(featuredSnap.calendarDays)
     Pour organiser vos congés, consultez aussi les{' '}
     <a href={FR_HOLIDAYS_2027_ROUTE}>jours fériés 2027 en France</a>, avec les ponts et les dates
     propres à l'Alsace-Moselle.
+  </p>
+
+  <h2>Comment le compte à rebours est calculé</h2>
+  <p>
+    Chaque compteur s'arrête à minuit (00 h 00), heure locale du jour de la fête, en utilisant
+    directement l'horloge et le fuseau horaire configurés sur votre appareil. Aucune autorisation
+    de géolocalisation n'est demandée : deux personnes situées dans des fuseaux horaires différents
+    voient chacune le temps exact restant jusqu'à minuit chez elles.
+  </p>
+  <p>
+    Les jours sont comptés par date calendaire plutôt que par simples tranches de 24 heures, afin
+    que les passages à l'heure d'été ou d'hiver ne décalent jamais le nombre de jours. Le jour de
+    la fête, la page affiche « aujourd'hui », puis bascule automatiquement vers l'année suivante dès
+    le lendemain. Pour le détail technique et les sources utilisées, consultez{' '}
+    <a href={HOW_COUNTDOWNS_WORK_ROUTE}>le fonctionnement des comptes à rebours (EN)</a> et notre{' '}
+    <a href={METHODOLOGY_ROUTE}>méthodologie (EN)</a>.
   </p>
 </BaseLayout>

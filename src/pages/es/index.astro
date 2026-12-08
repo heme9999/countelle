@@ -2,7 +2,14 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Countdown from '../../components/Countdown.astro';
 import FestiveOrnament from '../../components/FestiveOrnament.astro';
-import { ES_HOLIDAYS_2027_ROUTE, HOLIDAYS_2027_ROUTE, LOCALE_COPY, TRILINGUAL_ROUTES } from '../../lib/i18n';
+import {
+  ES_HOLIDAYS_2027_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  HOW_COUNTDOWNS_WORK_ROUTE,
+  LOCALE_COPY,
+  METHODOLOGY_ROUTE,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
 import {
   computeCountdown,
   formatPlainDate,
@@ -96,5 +103,21 @@ const featuredDaysAway = LOCALE_COPY.es.daysAwayLabel(featuredSnap.calendarDays)
     Para planificar tus vacaciones, consulta también los{' '}
     <a href={ES_HOLIDAYS_2027_ROUTE}>días festivos 2027 en México y España</a>, con los puentes de
     cada país.
+  </p>
+
+  <h2>Cómo se calcula la cuenta regresiva</h2>
+  <p>
+    Cada reloj llega a cero a las 00:00 (medianoche), hora local del día festivo, usando el reloj y
+    la zona horaria configurados en tu dispositivo. Countelle nunca solicita permiso de ubicación:
+    dos personas en zonas horarias distintas ven siempre el tiempo exacto que falta hasta su propia
+    medianoche.
+  </p>
+  <p>
+    Los días se calculan por fecha del calendario y no dividiendo milisegundos en bloques fijos de
+    24 horas, para que los cambios de horario de verano o invierno nunca desplacen el total. El día
+    del festivo la página muestra «hoy», y al día siguiente pasa automáticamente al próximo año.
+    Para conocer las reglas técnicas y fuentes de cada fecha, consulta{' '}
+    <a href={HOW_COUNTDOWNS_WORK_ROUTE}>cómo funcionan las cuentas regresivas (EN)</a> y nuestra{' '}
+    <a href={METHODOLOGY_ROUTE}>metodología (EN)</a>.
   </p>
 </BaseLayout>

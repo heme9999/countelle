@@ -478,8 +478,8 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
     if (HOME_PAGES.includes(route)) {
       const cardGridHtml = mainHtml.match(/<div class="card-grid"[\s\S]*?<\/div>/i)?.[0] ?? '';
       assertChristmasBeforeValentines(cardGridHtml, routeLocale, `${route} card-grid`);
-      if (words < 220 || words > 360) {
-        failures.push(`${route}: home <main> word count ${words} must be within 220-360`);
+      if (words < 220 || words > 480) {
+        failures.push(`${route}: home <main> word count ${words} must be within 220-480`);
       }
       const h2Count = [...mainHtml.matchAll(/<h2\b/gi)].length;
       if (h2Count < 2) {

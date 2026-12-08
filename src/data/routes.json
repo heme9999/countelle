@@ -92,6 +92,7 @@
     "/fr/noel/",
     "/fr/jour-de-lan/",
     "/fr/jours-feries-2027/",
+    "/fr/ponts-2027/",
     "/es/",
     "/es/dia-de-san-valentin/",
     "/es/navidad/",
@@ -103,6 +104,10 @@
     "frHolidays2027": {
       "locale": "fr",
       "path": "/fr/jours-feries-2027/"
+    },
+    "frPonts2027": {
+      "locale": "fr",
+      "path": "/fr/ponts-2027/"
     },
     "esHolidays2027": {
       "locale": "es",
