@@ -56,7 +56,7 @@ const page = buildRuleHolidayPage({
   faqs,
 });
 
-const title = 'How Many Days Until Veterans Day?';
+const title = "Veterans Day 2027: Date, Observed Day & What's Closed";
 const description = `Live countdown to Veterans Day on November 11 (next: ${page.nextDateShort}). Days left, weekend observed dates through ${page.lastTableYear}, closures, and Armistice Day history.`;
 ---
 <BaseLayout
@@ -67,7 +67,7 @@ const description = `Live countdown to Veterans Day on November 11 (next: ${page
   hideLangSwitcher={true}
   jsonLd={page.jsonLd}
 >
-  <h1>How Many Days Until Veterans Day?</h1>
+  <h1>Veterans Day 2027: Date, Observed Day &amp; What's Closed</h1>
   <p class="lead">
     Veterans Day is observed every year on <strong>November 11</strong>, arriving next on{' '}
     <strong><span data-live-next-date>{page.nextDateText}</span></strong>. In your local time zone,{' '}
@@ -189,6 +189,13 @@ const description = `Live countdown to Veterans Day on November 11 (next: ${page
     From today's local date, there are <strong><span data-live-weeks>{page.weeksText}</span></strong>{' '}
     left until the next Veterans Day. It falls eleven to seventeen days before{' '}
     <a href={THANKSGIVING_ROUTE}>Thanksgiving</a>, the next federal holiday on the calendar.
+  </p>
+
+  <h2>When Is Veterans Day 2027?</h2>
+  <p>
+    Veterans Day 2027 is on <strong>Thursday, November 11, 2027</strong>. Because November 11 falls
+    on a Thursday in 2027, there is no weekend observed shift: federal agencies, Federal Reserve
+    banks, and USPS close on Thursday, while US stock markets remain open.
   </p>
 
   <FaqAccordion headingId="faq-heading" headingText="Frequently Asked Questions" items={faqs} />

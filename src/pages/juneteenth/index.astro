@@ -21,6 +21,11 @@ const faqs: FaqItem[] = [
       'Juneteenth is June 19. In 2027, June 19 falls on a Saturday, so the federal holiday is observed on Friday, June 18, 2027.',
   },
   {
+    question: 'How many days until Juneteenth?',
+    answer:
+      'The live countdown timer at the top of this page calculates the exact days, hours, minutes, and seconds remaining until 12:00:00 AM on June 19 in your local time zone.',
+  },
+  {
     question: 'Why is Juneteenth observed on June 18 in 2027?',
     answer:
       'Under 5 U.S.C. § 6103(b) and Executive Order 11582, when a federal holiday falls on a Saturday, federal employees observe it on the preceding Friday. June 19, 2027 is a Saturday, so the observed federal holiday is Friday, June 18.',
@@ -55,7 +60,7 @@ const page = buildRuleHolidayPage({
   faqs,
 });
 
-const title = 'How Many Days Until Juneteenth?';
+const title = "Juneteenth 2027: Date, Observed Day & What's Closed";
 const description = `Live countdown to Juneteenth on June 19 (next: ${page.nextDateShort}). See days left, when the federal holiday is observed, ${page.firstTableYear}–${page.lastTableYear} dates, and history.`;
 ---
 <BaseLayout
@@ -66,7 +71,7 @@ const description = `Live countdown to Juneteenth on June 19 (next: ${page.nextD
   hideLangSwitcher={true}
   jsonLd={page.jsonLd}
 >
-  <h1>How Many Days Until Juneteenth?</h1>
+  <h1>Juneteenth 2027: Date, Observed Day &amp; What's Closed</h1>
   <p class="lead">
     Juneteenth National Independence Day is celebrated on <strong>June 19</strong>, arriving next on{' '}
     <strong><span data-live-next-date>{page.nextDateText}</span></strong>. In your local time zone,{' '}
@@ -179,6 +184,13 @@ const description = `Live countdown to Juneteenth on June 19 (next: ${page.nextD
     June 19, measured from today's local date. Juneteenth arrives about three weeks after{' '}
     <a href={MEMORIAL_DAY_ROUTE}>Memorial Day</a> and about two weeks before{' '}
     <a href={INDEPENDENCE_DAY_ROUTE}>Independence Day</a> on July 4.
+  </p>
+
+  <h2>When Is Juneteenth 2027?</h2>
+  <p>
+    Juneteenth 2027 is on <strong>Saturday, June 19, 2027</strong>. Because it falls on a Saturday,
+    the US federal observed day off is <strong>Friday, June 18, 2027</strong>—when non-essential
+    federal agencies and US stock markets close, while Federal Reserve banks remain open.
   </p>
 
   <FaqAccordion headingId="faq-heading" headingText="Frequently Asked Questions" items={faqs} />
