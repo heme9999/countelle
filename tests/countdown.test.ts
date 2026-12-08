@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LLMS_SECTIONS } from '../src/data/llmsDirectory';
+import { SITEMAP_LASTMOD } from '../src/data/sitemapLastmod';
 import {
   computeCountdown,
   computeFederalObservedDate,
@@ -273,6 +274,13 @@ describe('countdown date logic', () => {
     const llmsPaths = LLMS_SECTIONS.flatMap((section) => section.entries.map((e) => e.path));
     expect(new Set(llmsPaths).size).toBe(llmsPaths.length);
     expect([...llmsPaths].sort()).toEqual([...SITEMAP_PATHS].sort());
+  });
+
+  it('provides a valid YYYY-MM-DD lastmod entry for every sitemap path', () => {
+    expect(Object.keys(SITEMAP_LASTMOD).sort()).toEqual([...SITEMAP_PATHS].sort());
+    for (const date of Object.values(SITEMAP_LASTMOD)) {
+      expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
   });
 
   it('keeps sitemap paths and trilingual route definitions consistent', () => {

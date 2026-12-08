@@ -141,9 +141,13 @@ if (!existsSync(sitemapPath)) {
 } else {
   const sitemapXml = readFileSync(sitemapPath, 'utf8');
   const locs = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
+  const lastmods = [...sitemapXml.matchAll(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/g)].map((m) => m[1]);
   const expectedLocs = EXPECTED_SITEMAP_PATHS.map((p) => `${SITE_ORIGIN}${p}`);
   if (locs.length !== expectedLocs.length) {
     failures.push(`sitemap.xml must contain exactly ${expectedLocs.length} URLs, found ${locs.length}`);
+  }
+  if (lastmods.length !== expectedLocs.length) {
+    failures.push(`sitemap.xml must contain exactly ${expectedLocs.length} YYYY-MM-DD <lastmod> tags, found ${lastmods.length}`);
   }
   for (const expected of expectedLocs) {
     if (!locs.includes(expected)) {
