@@ -5,7 +5,7 @@ import { buildBreadcrumbSchema } from '../../../lib/schema';
 
 const title = 'Politique de confidentialité | Countelle';
 const description =
-  'Confidentialité chez Countelle : aucun compte, mesure d’audience (Google Analytics, Cloudflare), cookies publicitaires tiers, refus et contact.';
+  'Confidentialité chez Countelle : aucun compte, mesure d’audience sans cookie (Cloudflare), cookies publicitaires tiers, refus et contact.';
 
 const breadcrumbSchema = buildBreadcrumbSchema('fr', 'Politique de confidentialité', FR_PRIVACY_ROUTE);
 ---
@@ -27,7 +27,7 @@ const breadcrumbSchema = buildBreadcrumbSchema('fr', 'Politique de confidentiali
   <div class="fact-box">
     <ul class="fact-list">
       <li><strong>Date d’entrée en vigueur :</strong> 6 décembre 2026</li>
-      <li><strong>Dernière mise à jour :</strong> 8 décembre 2026</li>
+      <li><strong>Dernière mise à jour :</strong> 9 décembre 2026</li>
       <li>
         <strong>Contact confidentialité :</strong>{' '}
         <a href="mailto:contact@countelle.com">contact@countelle.com</a>
@@ -96,23 +96,10 @@ const breadcrumbSchema = buildBreadcrumbSchema('fr', 'Politique de confidentiali
     données de votre pays, en France la CNIL.
   </p>
 
-  <h2>5. Google Analytics 4 (GA4)</h2>
-  <p>
-    Countelle utilise également <strong>Google Analytics 4</strong> pour comprendre les tendances
-    globales de fréquentation, les pages de fêtes les plus consultées et la répartition régionale des
-    visites. Google Analytics peut déposer des cookies propriétaires de mesure (comme{' '}
-    <code>_ga</code>) pour distinguer les sessions, sans collecter de nom, d’adresse e-mail ni
-    d’identifiants de compte. Vous pouvez désactiver cette mesure avec le{' '}
-    <a href="https://tools.google.com/dlpage/gaoptout?hl=fr" rel="noopener noreferrer" target="_blank">
-      module complémentaire de désactivation de Google Analytics
-    </a>{' '}
-    ou en bloquant ces cookies dans votre navigateur.
-  </p>
-
-  <h2>6. Récapitulatif des cookies</h2>
+  <h2>5. Récapitulatif des cookies</h2>
   <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cookies-fr-caption">
     <table>
-      <caption id="cookies-fr-caption">Cookies de mesure et de publicité sur Countelle</caption>
+      <caption id="cookies-fr-caption">Cookies et services tiers sur Countelle</caption>
       <thead>
         <tr>
           <th scope="col">Service</th>
@@ -122,12 +109,6 @@ const breadcrumbSchema = buildBreadcrumbSchema('fr', 'Politique de confidentiali
         </tr>
       </thead>
       <tbody>
-        <tr>
-          <th scope="row">Google Analytics 4</th>
-          <td data-label="Cookies / identifiants">Cookies propriétaires (<code>_ga</code>, <code>_ga_*</code>)</td>
-          <td data-label="Finalité">Mesurer la fréquentation globale et les sources de trafic</td>
-          <td data-label="Comment refuser">Module de désactivation Google Analytics ou réglages du navigateur</td>
-        </tr>
         <tr>
           <th scope="row">Google AdSense (si activé)</th>
           <td data-label="Cookies / identifiants">Cookies publicitaires et DoubleClick (par ex. <code>__gads</code>, <code>IDE</code>)</td>
@@ -144,7 +125,7 @@ const breadcrumbSchema = buildBreadcrumbSchema('fr', 'Politique de confidentiali
     </table>
   </div>
 
-  <h2>7. Nous contacter</h2>
+  <h2>6. Nous contacter</h2>
   <p>
     Pour toute question sur cette politique, sur vos données ou pour signaler une erreur sur le site,
     écrivez à <a href="mailto:contact@countelle.com">contact@countelle.com</a>. Si nos pratiques changent, par exemple lors de l’activation d’un

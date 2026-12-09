@@ -160,7 +160,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
       seconds: 'Seconds',
     },
     privacyNote:
-      'Countelle is an independent calendar and holiday reference website and is not affiliated with any government agency. We use Google Analytics (first-party cookies) and Cloudflare Web Analytics to measure aggregate traffic. We may display third-party advertisements (such as Google AdSense), which may use cookies to serve relevant ads. See our Privacy Policy for details and opt-out options.',
+      'Countelle is an independent calendar and holiday reference website and is not affiliated with any government agency. We measure aggregate traffic with Cloudflare Web Analytics. We may display third-party advertisements (such as Google AdSense), which may use cookies to serve relevant ads. See our Privacy Policy for details and opt-out options.',
     copyright: 'Countelle. All rights reserved',
     ogImageAlt: 'Countelle holiday countdown',
     todayLine: (date) => `Today is ${date}!`,
@@ -208,7 +208,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
       seconds: 'Secondes',
     },
     privacyNote:
-      'Countelle est un site indépendant de référence sur les calendriers et les fêtes, sans lien avec aucune administration. Nous utilisons Google Analytics (cookies propriétaires) et Cloudflare Web Analytics pour mesurer le trafic global. Nous pouvons afficher des publicités tierces (comme Google AdSense), susceptibles d’utiliser des cookies. Consultez notre politique de confidentialité pour les détails et les options de refus.',
+      'Countelle est un site indépendant de référence sur les calendriers et les fêtes, sans lien avec aucune administration. Nous mesurons le trafic global avec Cloudflare Web Analytics. Nous pouvons afficher des publicités tierces (comme Google AdSense), susceptibles d’utiliser des cookies. Consultez notre politique de confidentialité pour les détails et les options de refus.',
     copyright: 'Countelle. Tous droits réservés',
     ogImageAlt: 'Countelle — compte à rebours des fêtes',
     todayLine: (date) => `Aujourd'hui, c'est le ${date}\u00A0!`,
@@ -258,7 +258,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
       seconds: 'Segundos',
     },
     privacyNote:
-      'Countelle es un sitio independiente de referencia sobre calendarios y días festivos, sin vínculo con ningún organismo público. Usamos Google Analytics (cookies propias) y Cloudflare Web Analytics para medir el tráfico agregado. Podemos mostrar anuncios de terceros (como Google AdSense), que pueden usar cookies. Consulta nuestra política de privacidad para más detalles y opciones de exclusión.',
+      'Countelle es un sitio independiente de referencia sobre calendarios y días festivos, sin vínculo con ningún organismo público. Medimos el tráfico agregado con Cloudflare Web Analytics. Podemos mostrar anuncios de terceros (como Google AdSense), que pueden usar cookies. Consulta nuestra política de privacidad para más detalles y opciones de exclusión.',
     copyright: 'Countelle. Todos los derechos reservados',
     ogImageAlt: 'Countelle — cuenta regresiva de fiestas',
     todayLine: (date) => `¡Hoy es ${date}!`,

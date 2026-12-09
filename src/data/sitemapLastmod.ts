@@ -13,7 +13,7 @@ export const SITEMAP_LASTMOD: Record<string, string> = {
   '/holidays-2028/': '2026-12-06',
   '/about/': '2026-12-09',
   '/contact/': '2026-12-06',
-  '/privacy/': '2026-12-08',
+  '/privacy/': '2026-12-09',
   '/terms/': '2026-12-06',
   '/disclaimer/': '2026-12-06',
   '/authors/': '2026-12-07',

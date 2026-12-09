@@ -198,15 +198,6 @@ const fh = footerHeadings[locale];
     {jsonLd.map((schema) => (
       <script type="application/ld+json" set:html={JSON.stringify(schema)} />
     ))}
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-NJTSWT2PRR"></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        window.dataLayer.push(arguments);
-      }
-      gtag('js', new Date());
-      gtag('config', 'G-NJTSWT2PRR');
-    </script>
   </head>
   <body>
     {festiveTheme !== 'none' && <FestiveChrome position="particles" />}
