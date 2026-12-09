@@ -115,6 +115,18 @@ const navLinks = [
         { href: METHODOLOGY_ROUTE, label: copy.methodologyLabel },
       ]
     : []),
+  ...(locale === 'fr'
+    ? [
+        { href: FR_HOLIDAYS_2027_ROUTE, label: 'Jours fériés 2027' },
+        { href: FR_PONTS_2027_ROUTE, label: 'Ponts 2027' },
+      ]
+    : []),
+  ...(locale === 'es'
+    ? [
+        { href: ES_HOLIDAYS_2027_ROUTE, label: 'Festivos 2027' },
+        { href: ES_PUENTES_2027_ROUTE, label: 'Puentes 2027' },
+      ]
+    : []),
 ];
 
 const switchTargets: { code: Locale; label: string; href: string }[] =
