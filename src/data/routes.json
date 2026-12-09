@@ -32,7 +32,8 @@
     "authors": "/authors/",
     "methodology": "/methodology/",
     "faq": "/faq/",
-    "guides": "/guides/"
+    "guides": "/guides/",
+    "closures2027": "/2027-bank-mail-stock-market-holidays/"
   },
   "trilingualRoutes": {
     "home": {
@@ -91,6 +92,7 @@
     "/new-years-eve/",
     "/federal-holidays-observed-rules/",
     "/how-holiday-countdowns-work/",
+    "/2027-bank-mail-stock-market-holidays/",
     "/are-banks-open-on-federal-holidays/",
     "/is-mail-delivered-on-federal-holidays/",
     "/fr/",

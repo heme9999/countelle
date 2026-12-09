@@ -1,0 +1,216 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import SourcesNote from '../../components/SourcesNote.astro';
+import {
+  BANKS_OPEN_ROUTE,
+  CLOSURES_2027_ROUTE,
+  FEDERAL_HOLIDAYS_2027_ROUTE,
+  FEDERAL_OBSERVED_ROUTE,
+  GUIDES_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  MAIL_DELIVERY_ROUTE,
+  SITE_ORIGIN,
+  TRILINGUAL_ROUTES,
+  US_LONG_WEEKENDS_2027_ROUTE,
+} from '../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+
+const title = '2027 Holiday Closures: Banks, Mail, Stock Market & Federal Offices';
+const description =
+  'Which 2027 holidays close Federal Reserve banks, USPS post offices, the NYSE and Nasdaq, and federal offices, including the Saturday and Sunday exceptions.';
+
+interface ClosureRow {
+  holiday: string;
+  date: string;
+  federal: string;
+  banks: string;
+  mail: string;
+  stocks: string;
+}
+
+const rows: ClosureRow[] = [
+  { holiday: "New Year's Day", date: 'Fri, Jan 1', federal: 'Closed', banks: 'Closed', mail: 'Closed', stocks: 'Closed' },
+  { holiday: 'Martin Luther King Jr. Day', date: 'Mon, Jan 18', federal: 'Closed', banks: 'Closed', mail: 'Closed', stocks: 'Closed' },
+  { holiday: "Washington's Birthday (Presidents' Day)", date: 'Mon, Feb 15', federal: 'Closed', banks: 'Closed', mail: 'Closed', stocks: 'Closed' },
+  { holiday: 'Good Friday (not a federal holiday)', date: 'Fri, Mar 26', federal: 'Open', banks: 'Open', mail: 'Open', stocks: 'Closed' },
+  { holiday: 'Memorial Day', date: 'Mon, May 31', federal: 'Closed', banks: 'Closed', mail: 'Closed', stocks: 'Closed' },
+  { holiday: 'Juneteenth (falls Sat, Jun 19)', date: 'Fri, Jun 18', federal: 'Closed (observed day)', banks: 'Open (Fed rule for Saturday holidays)', mail: 'Post offices typically open; no regular delivery Sat, Jun 19', stocks: 'Closed' },
+  { holiday: 'Independence Day (falls Sun, Jul 4)', date: 'Mon, Jul 5', federal: 'Closed (observed day)', banks: 'Closed', mail: 'Closed', stocks: 'Closed' },
+  { holiday: 'Labor Day', date: 'Mon, Sep 6', federal: 'Closed', banks: 'Closed', mail: 'Closed', stocks: 'Closed' },
+  { holiday: 'Columbus Day', date: 'Mon, Oct 11', federal: 'Closed', banks: 'Closed', mail: 'Closed', stocks: 'Open (bond market usually closed)' },
+  { holiday: 'Veterans Day', date: 'Thu, Nov 11', federal: 'Closed', banks: 'Closed', mail: 'Closed', stocks: 'Open (bond market usually closed)' },
+  { holiday: 'Thanksgiving Day', date: 'Thu, Nov 25', federal: 'Closed', banks: 'Closed', mail: 'Closed', stocks: 'Closed' },
+  { holiday: 'Day after Thanksgiving (not a federal holiday)', date: 'Fri, Nov 26', federal: 'Open', banks: 'Open', mail: 'Open', stocks: 'Early close, 1:00 p.m. ET' },
+  { holiday: 'Christmas Day (falls Sat, Dec 25)', date: 'Fri, Dec 24', federal: 'Closed (observed day)', banks: 'Open (Fed rule for Saturday holidays)', mail: 'Post offices typically open; no regular delivery Sat, Dec 25', stocks: 'Closed' },
+  { holiday: "New Year's Day 2028 (falls Sat, Jan 1)", date: 'Fri, Dec 31', federal: 'Closed (observed day)', banks: 'Open', mail: 'Post offices typically open', stocks: 'Open' },
+];
+
+const faqs: FaqItem[] = [
+  {
+    question: 'Are banks open on Friday, December 24, 2027?',
+    answer:
+      'Federal Reserve Banks are open. Christmas 2027 falls on a Saturday, and the Federal Reserve keeps its Banks open on the Friday before a Saturday holiday. Federal offices and the stock market are closed that day, and many commercial banks shorten branch hours on Christmas Eve, so check with your own bank.',
+  },
+  {
+    question: 'Is the stock market open on New Year’s Eve 2027?',
+    answer:
+      'Yes, under NYSE’s standing holiday rule. When New Year’s Day falls on a Saturday, the exchange does not close on the preceding Friday because that Friday is the last trading day of the year. Federal offices are closed on Friday, December 31, 2027 for the observed holiday.',
+  },
+  {
+    question: 'Is the stock market open on Columbus Day and Veterans Day 2027?',
+    answer:
+      'Yes. The NYSE and Nasdaq trade normally on Monday, October 11 and Thursday, November 11, 2027. Federal offices, Federal Reserve Banks, and USPS are closed, and the U.S. bond market usually closes on both days.',
+  },
+  {
+    question: 'Why is the stock market closed on Good Friday but banks are open?',
+    answer:
+      'Good Friday is not a federal holiday, so federal offices, the Federal Reserve, and the Postal Service work normally. The NYSE and Nasdaq set their own holiday list, and Good Friday has long been on it. In 2027 Good Friday is March 26.',
+  },
+  {
+    question: 'Will my stock trade settle on time around a bank holiday?',
+    answer:
+      'U.S. stock trades settle one business day after the trade. A day when the stock market is open but the Federal Reserve is closed, such as Columbus Day or Veterans Day, does not count as a settlement day, so settlement and the transfer of cash can move back by a day.',
+  },
+];
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  inLanguage: 'en',
+  mainEntityOfPage: `${SITE_ORIGIN}${CLOSURES_2027_ROUTE}`,
+  datePublished: '2026-12-09',
+  dateModified: '2026-12-09',
+  author: PUBLISHER_ORGANIZATION,
+  publisher: PUBLISHER_ORGANIZATION,
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: 'en',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema('en', '2027 Holiday Closures', CLOSURES_2027_ROUTE);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="closures2027"
+  hideLangSwitcher={true}
+  jsonLd={[articleSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>2027 Holiday Closures: Banks, USPS Mail, Stock Market &amp; Federal Offices</h1>
+  <p class="lead">
+    A common calendar mistake in the United States is assuming that banks, the Postal Service,
+    federal agencies, and the stock market all close on the same days. In 2027 three federal holidays
+    fall on a weekend, which creates several days when federal offices or the stock market are closed
+    while banks and post offices stay open.
+  </p>
+  <p>
+    The table compares 2027 closures for <strong>federal offices</strong> (set by the U.S. Office of
+    Personnel Management), <strong>Federal Reserve Banks</strong>, which most commercial banks follow,
+    <strong>USPS</strong> post offices and mail delivery, and the <strong>NYSE and Nasdaq</strong>.
+  </p>
+
+  <h2>2027 closure comparison table</h2>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="closures-caption">
+    <table>
+      <caption id="closures-caption">2027 holiday closures by institution (date shown is the day affected)</caption>
+      <thead>
+        <tr>
+          <th scope="col">Holiday</th>
+          <th scope="col">Date</th>
+          <th scope="col">Federal offices</th>
+          <th scope="col">Federal Reserve &amp; most banks</th>
+          <th scope="col">USPS</th>
+          <th scope="col">NYSE &amp; Nasdaq</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr>
+            <th scope="row">{row.holiday}</th>
+            <td data-label="Date">{row.date}</td>
+            <td data-label="Federal offices">{row.federal}</td>
+            <td data-label="Federal Reserve & most banks">{row.banks}</td>
+            <td data-label="USPS">{row.mail}</td>
+            <td data-label="NYSE & Nasdaq">{row.stocks}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Stock market rows follow the NYSE's standing holiday rules; confirm against the exchange's
+    published 2027 calendar before trading around these dates. Individual bank branches can set
+    shorter hours even on days the Federal Reserve is open.
+  </p>
+
+  <h2>Four 2027 exceptions worth knowing</h2>
+
+  <h3>1. Banks stay open on Friday, June 18 and Friday, December 24</h3>
+  <p>
+    Federal employees get the Friday before a Saturday holiday off, but the Federal Reserve Banks do
+    not follow that shift: when a holiday falls on a Saturday, they remain open on the preceding
+    Friday. In 2027 this applies to Juneteenth (Saturday, June 19) and Christmas Day (Saturday,
+    December 25). Wire transfers and ACH payments keep moving on June 18 and December 24, although
+    many branches close early on Christmas Eve. The full explanation is on{' '}
+    <a href={BANKS_OPEN_ROUTE}>are banks open on federal holidays</a>.
+  </p>
+
+  <h3>2. Stock market open, banks and mail closed: Columbus Day and Veterans Day</h3>
+  <p>
+    The NYSE and Nasdaq trade normally on Columbus Day (Monday, October 11) and Veterans Day
+    (Thursday, November 11). Federal Reserve Banks, most banks, and USPS are closed, and the U.S. bond
+    market usually closes too. Because those days are not settlement days, cash from a stock trade can
+    arrive a day later than usual.
+  </p>
+
+  <h3>3. Good Friday: stock market closed, everything else open</h3>
+  <p>
+    Good Friday (March 26, 2027) is not a federal holiday. Federal offices, the Postal Service, and
+    the Federal Reserve operate normally, but the NYSE and Nasdaq are closed all day.
+  </p>
+
+  <h3>4. Only one early stock market close in 2027</h3>
+  <p>
+    U.S. exchanges usually close at 1:00 p.m. ET on the day after Thanksgiving and on Christmas Eve.
+    In 2027 Christmas Eve is the observed Christmas holiday and the market is closed all day, so
+    Friday, November 26 is the only scheduled early close. On Friday, December 31, 2027 the market is
+    open for a full session even though federal offices are closed for the observed New Year's Day.
+  </p>
+
+  <h2>How to read the Saturday and Sunday rules</h2>
+  <p>
+    Two rules explain almost every difference in the table. For <strong>federal offices</strong>, a
+    holiday on Saturday is observed on Friday and a holiday on Sunday on Monday, under 5 U.S.C. § 6103
+    and Executive Order 11582; the <a href={FEDERAL_OBSERVED_ROUTE}>observed rules guide</a> walks
+    through every case. The <strong>Federal Reserve</strong> follows the Sunday-to-Monday shift but
+    not the Saturday-to-Friday one. The <strong>Postal Service</strong> closes on Monday for a Sunday
+    holiday and suspends regular delivery on a Saturday holiday itself; see{' '}
+    <a href={MAIL_DELIVERY_ROUTE}>is mail delivered on federal holidays</a> for details. The
+    <strong> stock exchanges</strong> keep their own list, which adds Good Friday and leaves out
+    Columbus Day and Veterans Day.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Frequently asked questions" items={faqs} />
+
+  <SourcesNote sources={['opm', 'usc6103', 'eo11582', 'fedK8', 'nyse']} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={FEDERAL_HOLIDAYS_2027_ROUTE}>Federal Holidays 2027</a>
+    <a href={US_LONG_WEEKENDS_2027_ROUTE}>2027 Long Weekends &amp; PTO</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+    <a href={GUIDES_ROUTE}>All Guides</a>
+  </div>
+</BaseLayout>

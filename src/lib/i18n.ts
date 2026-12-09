@@ -46,6 +46,7 @@ export const FR_PONTS_2027_ROUTE = routesConfig.singleLocaleRoutes.frPonts2027.p
 export const FR_PRIVACY_ROUTE = routesConfig.singleLocaleRoutes.frPrivacy.path;
 export const ES_PRIVACY_ROUTE = routesConfig.singleLocaleRoutes.esPrivacy.path;
 export const GUIDES_ROUTE = routesConfig.enOnlyRoutes.guides;
+export const CLOSURES_2027_ROUTE = routesConfig.enOnlyRoutes.closures2027;
 export const ES_HOLIDAYS_2027_ROUTE = routesConfig.singleLocaleRoutes.esHolidays2027.path;
 export const ES_PUENTES_2027_ROUTE = routesConfig.singleLocaleRoutes.esPuentes2027.path;
 

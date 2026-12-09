@@ -47,6 +47,7 @@ const GUIDE_PAGES = [
   routesConfig.enOnlyRoutes.holidays2028,
   routesConfig.enOnlyRoutes.banksOpen,
   routesConfig.enOnlyRoutes.mailDelivery,
+  routesConfig.enOnlyRoutes.closures2027,
   ...SINGLE_LOCALE_PATHS,
 ];
 const COUNTDOWN_PAGES = [

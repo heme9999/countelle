@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Countdown from '../components/Countdown.astro';
 import FestiveOrnament from '../components/FestiveOrnament.astro';
 import {
+  CLOSURES_2027_ROUTE,
   FAQ_ROUTE,
   FEDERAL_HOLIDAYS_2027_ROUTE,
   FEDERAL_OBSERVED_ROUTE,
@@ -12,6 +13,7 @@ import {
   METHODOLOGY_ROUTE,
   THANKSGIVING_ROUTE,
   TRILINGUAL_ROUTES,
+  US_LONG_WEEKENDS_2027_ROUTE,
 } from '../lib/i18n';
 import {
   computeCountdown,
@@ -112,12 +114,12 @@ const featuredDaysAway = LOCALE_COPY.en.daysAwayLabel(featuredSnap.calendarDays)
         <span class="nav-card-cta">View 2027 federal holidays →</span>
       </a>
 
-      <a class="nav-card" href={GUIDES_ROUTE}>
-        <span class="nav-card-title">All Holiday Guides</span>
+      <a class="nav-card" href={US_LONG_WEEKENDS_2027_ROUTE}>
+        <span class="nav-card-title">2027 PTO &amp; Long Weekends</span>
         <span class="nav-card-desc">
-          Browse observed-day rules, bank closures, and long-weekend planning calendars.
+          Turn 2027 federal holidays into extended breaks using minimal leave.
         </span>
-        <span class="nav-card-cta">Browse all guides →</span>
+        <span class="nav-card-cta">Plan your 2027 days off →</span>
       </a>
     </div>
   </section>
@@ -125,9 +127,18 @@ const featuredDaysAway = LOCALE_COPY.en.daysAwayLabel(featuredSnap.calendarDays)
   <h2>Calendar Rules &amp; Planning Guides</h2>
   <p>
     Beyond live timers, Countelle documents how public holidays are scheduled, observed, and applied
-    across federal offices, banks, and markets.
+    across federal offices, banks, and financial markets. Browse every guide in the{' '}
+    <a href={GUIDES_ROUTE}>guides directory</a>.
   </p>
   <ul>
+    <li>
+      <a href={CLOSURES_2027_ROUTE}><strong>2027 Bank, USPS &amp; Stock Market Closures</strong></a> —
+      see which dates close Federal Reserve Banks, post offices, and the NYSE and Nasdaq.
+    </li>
+    <li>
+      <a href={US_LONG_WEEKENDS_2027_ROUTE}><strong>2027 US Holiday &amp; PTO Guide</strong></a> —
+      strategic vacation dates to maximize long weekends in 2027.
+    </li>
     <li>
       <a href={FEDERAL_OBSERVED_ROUTE}><strong>Federal Holidays &amp; Observed Rules</strong></a> —
       how weekend holidays shift to Friday or Monday under U.S. federal law.
