@@ -33,7 +33,9 @@
     "methodology": "/methodology/",
     "faq": "/faq/",
     "guides": "/guides/",
-    "closures2027": "/2027-bank-mail-stock-market-holidays/"
+    "closures2027": "/2027-bank-mail-stock-market-holidays/",
+    "fixedVsFloating": "/fixed-vs-floating-holidays-explained/",
+    "federalVsState": "/us-federal-vs-state-holidays/"
   },
   "trilingualRoutes": {
     "home": {
@@ -91,6 +93,8 @@
     "/veterans-day/",
     "/new-years-eve/",
     "/federal-holidays-observed-rules/",
+    "/fixed-vs-floating-holidays-explained/",
+    "/us-federal-vs-state-holidays/",
     "/how-holiday-countdowns-work/",
     "/2027-bank-mail-stock-market-holidays/",
     "/are-banks-open-on-federal-holidays/",

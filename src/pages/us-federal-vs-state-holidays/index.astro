@@ -1,0 +1,236 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import SourcesNote from '../../components/SourcesNote.astro';
+import {
+  BANKS_OPEN_ROUTE,
+  CLOSURES_2027_ROUTE,
+  FEDERAL_HOLIDAYS_2027_ROUTE,
+  FEDERAL_OBSERVED_ROUTE,
+  FEDERAL_VS_STATE_ROUTE,
+  GUIDES_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  MAIL_DELIVERY_ROUTE,
+  SITE_ORIGIN,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+
+const title = 'US Federal Holidays vs. State Holidays: Key Differences';
+const description =
+  'Who a federal holiday actually covers, how states set their own holidays, and examples such as Patriots’ Day, Cesar Chavez Day, and Alaska Day with 2027 dates.';
+
+interface StateRow {
+  holiday: string;
+  where: string;
+  rule: string;
+  date2027: string;
+}
+
+const stateRows: StateRow[] = [
+  { holiday: 'Lincoln’s Birthday', where: 'Several states, including Illinois', rule: 'February 12', date2027: 'Fri, Feb 12' },
+  { holiday: 'Town Meeting Day', where: 'Vermont', rule: 'First Tuesday in March', date2027: 'Tue, Mar 2' },
+  { holiday: 'Prince Jonah Kūhiō Kalanianaʻole Day', where: 'Hawaii', rule: 'March 26', date2027: 'Fri, Mar 26' },
+  { holiday: 'Seward’s Day', where: 'Alaska', rule: 'Last Monday in March', date2027: 'Mon, Mar 29' },
+  { holiday: 'Cesar Chavez Day', where: 'California', rule: 'March 31', date2027: 'Wed, Mar 31' },
+  { holiday: 'DC Emancipation Day', where: 'District of Columbia', rule: 'April 16', date2027: 'Fri, Apr 16' },
+  { holiday: 'Patriots’ Day', where: 'Massachusetts and Maine', rule: 'Third Monday in April', date2027: 'Mon, Apr 19' },
+  { holiday: 'King Kamehameha I Day', where: 'Hawaii', rule: 'June 11', date2027: 'Fri, Jun 11' },
+  { holiday: 'Pioneer Day', where: 'Utah', rule: 'July 24', date2027: 'Sat, Jul 24' },
+  { holiday: 'Statehood Day', where: 'Hawaii', rule: 'Third Friday in August', date2027: 'Fri, Aug 20' },
+  { holiday: 'Alaska Day', where: 'Alaska', rule: 'October 18', date2027: 'Mon, Oct 18' },
+  { holiday: 'Nevada Day', where: 'Nevada', rule: 'Last Friday in October', date2027: 'Fri, Oct 29' },
+  { holiday: 'Day after Thanksgiving', where: 'Many states, for state employees', rule: 'Friday after the fourth Thursday in November', date2027: 'Fri, Nov 26' },
+];
+
+const faqs: FaqItem[] = [
+  {
+    question: 'Do private employers have to give federal holidays off?',
+    answer:
+      'No. Federal holidays set the schedule for federal employees and federal offices. Private employers decide their own paid holidays, usually through company policy or a union contract, and many do not close on every federal holiday.',
+  },
+  {
+    question: 'Are banks closed on state holidays?',
+    answer:
+      'Usually not. Most banks follow the Federal Reserve schedule, which is built on the federal holidays. A bank may close for a state holiday in its own state, so a local branch can be shut on a day when payments elsewhere keep moving.',
+  },
+  {
+    question: 'Is mail delivered on a state holiday?',
+    answer:
+      'Yes. The Postal Service is a federal operation and follows the federal holiday schedule, so mail is delivered normally on state-only holidays such as Patriots’ Day or Cesar Chavez Day.',
+  },
+  {
+    question: 'Do all states observe Columbus Day?',
+    answer:
+      'No. Columbus Day is a federal holiday under 5 U.S.C. § 6103, but states decide whether their own offices close. Some states keep it, some do not close at all, and some observe Indigenous Peoples’ Day or a similar day instead.',
+  },
+  {
+    question: 'How many paid holidays do federal employees get?',
+    answer:
+      'Eleven in a normal year—the holidays listed in 5 U.S.C. § 6103—plus Inauguration Day every four years for employees in and around Washington, D.C. Extra days are sometimes granted by executive order, usually around Christmas.',
+  },
+];
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  inLanguage: 'en',
+  mainEntityOfPage: `${SITE_ORIGIN}${FEDERAL_VS_STATE_ROUTE}`,
+  datePublished: '2026-12-09',
+  dateModified: '2026-12-09',
+  author: PUBLISHER_ORGANIZATION,
+  publisher: PUBLISHER_ORGANIZATION,
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: 'en',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema('en', 'Federal vs. State Holidays', FEDERAL_VS_STATE_ROUTE);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="federalVsState"
+  hideLangSwitcher={true}
+  jsonLd={[articleSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>US Federal Holidays vs. State Holidays: Key Differences Across States</h1>
+  <p class="lead">
+    "Federal holiday" sounds like a day off for everyone, but it is narrower than that. Congress sets
+    holidays for the federal workforce; each state sets its own holidays for state and local
+    government; and private employers decide for themselves. That is why a day can close the post
+    office in one place and the state courthouse in another, while most offices stay open.
+  </p>
+
+  <h2>Who a federal holiday covers</h2>
+  <p>
+    The eleven federal holidays are listed in <strong>5 U.S.C. § 6103</strong>. The law applies to
+    federal employees and to the District of Columbia, and its effects spread from there: federal
+    offices close, the <strong>Postal Service</strong> suspends regular delivery, and the
+    <strong> Federal Reserve</strong> closes, so most banks do too. The stock market keeps its own
+    list. Nothing in the statute requires a private company to close or to give paid time off. The
+    full 2027 schedule is on the <a href={FEDERAL_HOLIDAYS_2027_ROUTE}>federal holidays 2027</a>{' '}
+    page, and a side-by-side comparison of who closes is in the{' '}
+    <a href={CLOSURES_2027_ROUTE}>2027 holiday closures table</a>.
+  </p>
+
+  <h2>How states set their own holidays</h2>
+  <p>
+    Every state has its own law listing legal holidays for state employees, state courts, and often
+    public schools and local governments. Most states adopt the federal list as a starting point and
+    then change it in three ways:
+  </p>
+  <ul>
+    <li>
+      <strong>Adding days.</strong> Many states give state employees the day after Thanksgiving, and
+      several add holidays tied to their own history, such as Patriots' Day in Massachusetts and Maine
+      or Alaska Day in Alaska.
+    </li>
+    <li>
+      <strong>Leaving days out.</strong> A state can keep offices open on a federal holiday. Columbus
+      Day is the federal holiday most often left off state lists.
+    </li>
+    <li>
+      <strong>Renaming or replacing days.</strong> Some states observe Indigenous Peoples' Day or a
+      similar day on the second Monday in October, and several use their own name for the February
+      holiday that federal law calls Washington's Birthday.
+    </li>
+  </ul>
+  <p>
+    States also set their own rules for weekends. Many follow the federal pattern of a Friday off for a
+    Saturday holiday and a Monday off for a Sunday holiday, but not all do; the federal version is
+    explained in the <a href={FEDERAL_OBSERVED_ROUTE}>observed-day rules guide</a>.
+  </p>
+
+  <h2>Examples of state holidays in 2027</h2>
+  <p>
+    The table lists well-known state holidays that are not federal holidays, with their 2027 dates.
+    State lists change through legislation, so treat this as a sample rather than a complete list.
+  </p>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="state-caption">
+    <table>
+      <caption id="state-caption">Selected state holidays and their 2027 dates</caption>
+      <thead>
+        <tr>
+          <th scope="col">Holiday</th>
+          <th scope="col">Where</th>
+          <th scope="col">Rule</th>
+          <th scope="col">2027 date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {stateRows.map((row) => (
+          <tr>
+            <th scope="row">{row.holiday}</th>
+            <td data-label="Where">{row.where}</td>
+            <td data-label="Rule">{row.rule}</td>
+            <td data-label="2027 date">{row.date2027}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    On these days state offices in the listed state usually close, but federal offices, post offices,
+    and most banks there stay open. Mail is delivered on Patriots' Day in Boston and on Cesar Chavez
+    Day in Los Angeles.
+  </p>
+
+  <h2>Juneteenth: from state holiday to federal holiday</h2>
+  <p>
+    Juneteenth shows how the two systems interact. Texas made June 19 a state holiday in 1980, and
+    other states followed over the next four decades. Congress added it to the federal list in 2021,
+    which made it a day off for federal employees nationwide—but states still decide whether their
+    own offices close, so state observance remains uneven. In 2027 Juneteenth falls on a Saturday;
+    federal employees get Friday, June 18 off, while banks stay open that Friday under the Federal
+    Reserve's rule for Saturday holidays.
+  </p>
+
+  <h2>What this means for planning</h2>
+  <ul>
+    <li>
+      <strong>Government services:</strong> a federal holiday closes federal offices; a state holiday
+      closes state offices such as motor vehicle departments and state courts. Check which level runs
+      the service you need.
+    </li>
+    <li>
+      <strong>Banks and payments:</strong> follow the Federal Reserve calendar, described on{' '}
+      <a href={BANKS_OPEN_ROUTE}>are banks open on federal holidays</a>.
+    </li>
+    <li>
+      <strong>Mail:</strong> follows the federal list only; see{' '}
+      <a href={MAIL_DELIVERY_ROUTE}>is mail delivered on federal holidays</a>.
+    </li>
+    <li>
+      <strong>Your own day off:</strong> depends on your employer's policy, not on either list. If
+      you work for a state or city, your employer's holiday calendar is the state or local one.
+    </li>
+  </ul>
+  <p>
+    For any state-specific question, the official source is the state's own statute or the state
+    personnel office's published holiday calendar for the year.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Frequently asked questions" items={faqs} />
+
+  <SourcesNote sources={['usc6103', 'opm', 'eo11582', 'fedK8']} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+    <a href={FEDERAL_HOLIDAYS_2027_ROUTE}>Federal Holidays 2027</a>
+    <a href={CLOSURES_2027_ROUTE}>2027 Holiday Closures</a>
+    <a href={GUIDES_ROUTE}>All Guides</a>
+  </div>
+</BaseLayout>

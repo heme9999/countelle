@@ -48,6 +48,8 @@ const GUIDE_PAGES = [
   routesConfig.enOnlyRoutes.banksOpen,
   routesConfig.enOnlyRoutes.mailDelivery,
   routesConfig.enOnlyRoutes.closures2027,
+  routesConfig.enOnlyRoutes.fixedVsFloating,
+  routesConfig.enOnlyRoutes.federalVsState,
   ...SINGLE_LOCALE_PATHS,
 ];
 const COUNTDOWN_PAGES = [

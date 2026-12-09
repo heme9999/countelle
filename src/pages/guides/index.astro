@@ -3,6 +3,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
   BANKS_OPEN_ROUTE,
   CLOSURES_2027_ROUTE,
+  FEDERAL_VS_STATE_ROUTE,
+  FIXED_VS_FLOATING_ROUTE,
   ES_HOLIDAYS_2027_ROUTE,
   ES_PUENTES_2027_ROUTE,
   FAQ_ROUTE,
@@ -42,6 +44,8 @@ const usCalendars: GuideLink[] = [
 const rules: GuideLink[] = [
   { href: CLOSURES_2027_ROUTE, name: '2027 Holiday Closures', summary: 'One table comparing federal offices, Federal Reserve Banks, USPS, and the NYSE/Nasdaq for every 2027 holiday.' },
   { href: FEDERAL_OBSERVED_ROUTE, name: 'Federal Holidays Observed Rules', summary: 'Why a Saturday holiday is observed on Friday and a Sunday holiday on Monday.' },
+  { href: FEDERAL_VS_STATE_ROUTE, name: 'Federal vs. State Holidays', summary: 'Who a federal holiday actually covers, and how states add, drop, or rename holidays.' },
+  { href: FIXED_VS_FLOATING_ROUTE, name: 'Fixed vs. Floating Holidays', summary: 'Why Christmas never moves but Easter, Thanksgiving, and Memorial Day do, with a 2027–2031 table.' },
   { href: BANKS_OPEN_ROUTE, name: 'Are Banks Open on Federal Holidays?', summary: 'Federal Reserve closures and how they affect branches, transfers, and deposits.' },
   { href: MAIL_DELIVERY_ROUTE, name: 'Is Mail Delivered on Federal Holidays?', summary: 'USPS holiday schedule and what happens to regular delivery.' },
 ];

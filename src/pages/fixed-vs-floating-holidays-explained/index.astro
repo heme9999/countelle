@@ -1,0 +1,257 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import SourcesNote from '../../components/SourcesNote.astro';
+import {
+  EASTER_ROUTE,
+  FEDERAL_OBSERVED_ROUTE,
+  FIXED_VS_FLOATING_ROUTE,
+  GUIDES_ROUTE,
+  HOLIDAYS_2027_ROUTE,
+  MEMORIAL_DAY_ROUTE,
+  METHODOLOGY_ROUTE,
+  SITE_ORIGIN,
+  THANKSGIVING_ROUTE,
+  TRILINGUAL_ROUTES,
+} from '../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+
+const title = 'Fixed vs. Floating Holidays: How Holiday Dates Are Calculated';
+const description =
+  'Why Christmas never moves but Easter, Thanksgiving, and Memorial Day do: the three kinds of holiday rules, their date ranges, and a 2027–2031 date table.';
+
+interface RuleRow {
+  holiday: string;
+  rule: string;
+  range: string;
+}
+
+const weekdayRules: RuleRow[] = [
+  { holiday: 'Martin Luther King Jr. Day', rule: 'Third Monday in January', range: 'January 15–21' },
+  { holiday: "Washington's Birthday (Presidents' Day)", rule: 'Third Monday in February', range: 'February 15–21' },
+  { holiday: "Mother's Day", rule: 'Second Sunday in May', range: 'May 8–14' },
+  { holiday: 'Memorial Day', rule: 'Last Monday in May', range: 'May 25–31' },
+  { holiday: "Father's Day", rule: 'Third Sunday in June', range: 'June 15–21' },
+  { holiday: 'Labor Day', rule: 'First Monday in September', range: 'September 1–7' },
+  { holiday: 'Columbus Day', rule: 'Second Monday in October', range: 'October 8–14' },
+  { holiday: 'Thanksgiving Day', rule: 'Fourth Thursday in November', range: 'November 22–28' },
+];
+
+interface YearRow {
+  year: number;
+  mlk: string;
+  easter: string;
+  orthodox: string;
+  memorial: string;
+  labor: string;
+  thanksgiving: string;
+}
+
+const years: YearRow[] = [
+  { year: 2027, mlk: 'Jan 18', easter: 'Mar 28', orthodox: 'May 2', memorial: 'May 31', labor: 'Sep 6', thanksgiving: 'Nov 25' },
+  { year: 2028, mlk: 'Jan 17', easter: 'Apr 16', orthodox: 'Apr 16', memorial: 'May 29', labor: 'Sep 4', thanksgiving: 'Nov 23' },
+  { year: 2029, mlk: 'Jan 15', easter: 'Apr 1', orthodox: 'Apr 8', memorial: 'May 28', labor: 'Sep 3', thanksgiving: 'Nov 22' },
+  { year: 2030, mlk: 'Jan 21', easter: 'Apr 21', orthodox: 'Apr 28', memorial: 'May 27', labor: 'Sep 2', thanksgiving: 'Nov 28' },
+  { year: 2031, mlk: 'Jan 20', easter: 'Apr 13', orthodox: 'Apr 13', memorial: 'May 26', labor: 'Sep 1', thanksgiving: 'Nov 27' },
+];
+
+const faqs: FaqItem[] = [
+  {
+    question: 'What is the difference between a fixed and a floating holiday?',
+    answer:
+      'A fixed holiday falls on the same calendar date every year, such as Christmas on December 25, so its weekday changes. A floating holiday is defined by a weekday rule, such as the fourth Thursday in November, so its date changes but its weekday never does.',
+  },
+  {
+    question: 'Why do so many US holidays fall on a Monday?',
+    answer:
+      "The Uniform Monday Holiday Act of 1968, which took effect in 1971, moved Washington's Birthday, Memorial Day, and Columbus Day to Mondays to create three-day weekends. Martin Luther King Jr. Day was created later with the same kind of Monday rule. Veterans Day was also moved to a Monday, but returned to November 11 in 1978.",
+  },
+  {
+    question: 'What is the earliest and latest date for Easter?',
+    answer:
+      'In the Gregorian calendar used by Western churches, Easter Sunday can fall between March 22 and April 25. In 2027 it is March 28; Orthodox Easter, calculated with the Julian calendar, is May 2, 2027.',
+  },
+  {
+    question: 'Can a floating holiday fall on a weekend?',
+    answer:
+      'Not the federal ones. Every floating federal holiday is tied to a Monday or a Thursday, so it never needs an observed day. Only fixed-date holidays such as Juneteenth, Independence Day, Veterans Day, Christmas, and New Year’s Day can land on a Saturday or Sunday.',
+  },
+  {
+    question: 'In business, what does "floating holiday" mean?',
+    answer:
+      'Many employers use "floating holiday" for a paid day off that the employee chooses, often to mark a personal or religious occasion. That is an employment policy and is separate from the calendar meaning used on this page.',
+  },
+];
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  inLanguage: 'en',
+  mainEntityOfPage: `${SITE_ORIGIN}${FIXED_VS_FLOATING_ROUTE}`,
+  datePublished: '2026-12-09',
+  dateModified: '2026-12-09',
+  author: PUBLISHER_ORGANIZATION,
+  publisher: PUBLISHER_ORGANIZATION,
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: 'en',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema('en', 'Fixed vs. Floating Holidays', FIXED_VS_FLOATING_ROUTE);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="fixedVsFloating"
+  hideLangSwitcher={true}
+  jsonLd={[articleSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>Fixed vs. Floating Holidays: How Easter, Thanksgiving, and Memorial Day Dates Are Calculated</h1>
+  <p class="lead">
+    Christmas is always December 25, but Thanksgiving, Memorial Day, and Easter land on a different
+    date every year. The difference comes down to how each holiday is defined: by a calendar date, by
+    a weekday rule, or by the Easter calculation. Once you know which kind of rule a holiday uses, you
+    can work out its date for any year.
+  </p>
+
+  <h2>1. Fixed-date holidays</h2>
+  <p>
+    A fixed holiday is tied to a month and day. New Year's Day (January 1), Juneteenth (June 19),
+    Independence Day (July 4), Veterans Day (November 11), and Christmas (December 25) are the fixed
+    federal holidays; Valentine's Day, St. Patrick's Day, and Halloween are fixed cultural dates.
+  </p>
+  <p>
+    The date stays put, so the <strong>weekday moves</strong>. Each year a fixed date usually shifts
+    forward by one weekday, and by two after February 29 in a leap year. That is why Christmas falls
+    on a Friday in 2026 and on a Saturday in 2027. When a fixed federal holiday lands on a weekend,
+    federal employees get an observed day off: the Friday before a Saturday holiday or the Monday
+    after a Sunday holiday. In 2027 that happens three times—Juneteenth, Independence Day, and
+    Christmas—as explained in the <a href={FEDERAL_OBSERVED_ROUTE}>observed-day rules guide</a>.
+  </p>
+
+  <h2>2. Floating holidays: the nth-weekday rule</h2>
+  <p>
+    A floating holiday is defined by a weekday and its position in the month: the third Monday, the
+    last Monday, the fourth Thursday. The weekday never changes, so the date moves within a fixed
+    seven-day window.
+  </p>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="weekday-rules-caption">
+    <table>
+      <caption id="weekday-rules-caption">US floating holidays and their possible dates</caption>
+      <thead>
+        <tr>
+          <th scope="col">Holiday</th>
+          <th scope="col">Rule</th>
+          <th scope="col">Possible dates</th>
+        </tr>
+      </thead>
+      <tbody>
+        {weekdayRules.map((row) => (
+          <tr>
+            <th scope="row">{row.holiday}</th>
+            <td data-label="Rule">{row.rule}</td>
+            <td data-label="Possible dates">{row.range}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Most of these Monday holidays come from the <strong>Uniform Monday Holiday Act</strong> of 1968,
+    which took effect in 1971 and moved Washington's Birthday, Memorial Day, and Columbus Day to
+    Mondays so that federal workers would get more three-day weekends. Veterans Day was moved too, but
+    public objection brought it back to November 11 from 1978. Thanksgiving's "fourth Thursday" was
+    fixed by Congress in 1941, after a brief period when the date was proclaimed a week earlier in
+    some years.
+  </p>
+  <p>
+    The "last Monday" rule for Memorial Day works slightly differently from the "nth Monday" rules:
+    it counts back from May 31 instead of forward from May 1, which is why its window is May 25–31.
+  </p>
+
+  <h2>3. Easter: a lunar-solar calculation</h2>
+  <p>
+    Easter is neither a fixed date nor a simple weekday rule. Western churches celebrate it on the
+    first Sunday after the ecclesiastical full moon that falls on or after March 21. The
+    "ecclesiastical" moon comes from fixed tables rather than astronomical observation, so the result
+    is predictable and identical everywhere. The calculation, known as the <em>computus</em>, puts
+    Easter between <strong>March 22 and April 25</strong>.
+  </p>
+  <p>
+    Orthodox churches apply the same idea to the older Julian calendar, so Orthodox Easter usually
+    falls one to five weeks later and sometimes on the same day. Good Friday, Easter Monday, Ascension,
+    and Pentecost are counted from Easter, which is why they move with it. Countelle's{' '}
+    <a href={EASTER_ROUTE}>Easter countdown</a> explains the computus step by step.
+  </p>
+
+  <h2>4. Dates for 2027 to 2031</h2>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="years-caption">
+    <table>
+      <caption id="years-caption">Floating holiday dates, 2027–2031</caption>
+      <thead>
+        <tr>
+          <th scope="col">Year</th>
+          <th scope="col">MLK Jr. Day</th>
+          <th scope="col">Easter</th>
+          <th scope="col">Orthodox Easter</th>
+          <th scope="col">Memorial Day</th>
+          <th scope="col">Labor Day</th>
+          <th scope="col">Thanksgiving</th>
+        </tr>
+      </thead>
+      <tbody>
+        {years.map((row) => (
+          <tr>
+            <th scope="row">{row.year}</th>
+            <td data-label="MLK Jr. Day">{row.mlk}</td>
+            <td data-label="Easter">{row.easter}</td>
+            <td data-label="Orthodox Easter">{row.orthodox}</td>
+            <td data-label="Memorial Day">{row.memorial}</td>
+            <td data-label="Labor Day">{row.labor}</td>
+            <td data-label="Thanksgiving">{row.thanksgiving}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Notice that 2028 and 2031 are years when Western and Orthodox Easter coincide, and that
+    Thanksgiving swings from its latest possible date in 2030 (November 28) back toward the earliest
+    in 2029 (November 22). Live countdowns for <a href={THANKSGIVING_ROUTE}>Thanksgiving</a> and{' '}
+    <a href={MEMORIAL_DAY_ROUTE}>Memorial Day</a> always point to the next occurrence.
+  </p>
+
+  <h2>5. How to work out a floating date yourself</h2>
+  <p>
+    For an nth-weekday rule, find the weekday of the first day of the month, move forward to the
+    first occurrence of the target weekday, then add seven days for each step after the first. For
+    Thanksgiving 2027: November 1 is a Monday, so the first Thursday is November 4 and the fourth is
+    November 25. For a "last weekday" rule, start from the last day of the month and count back. For
+    Easter, use a published table or a tested algorithm—the arithmetic is long enough that mistakes
+    are common. Countelle computes every date in code and tests the results against official
+    calendars, as described in the <a href={METHODOLOGY_ROUTE}>methodology</a>.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Frequently asked questions" items={faqs} />
+
+  <SourcesNote sources={['usc6103', 'opm', 'usnoEaster', 'usc36-117', 'usc36-109']} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+    <a href={EASTER_ROUTE}>Easter Countdown</a>
+    <a href={THANKSGIVING_ROUTE}>Thanksgiving Countdown</a>
+    <a href={GUIDES_ROUTE}>All Guides</a>
+  </div>
+</BaseLayout>

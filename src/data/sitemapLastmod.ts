@@ -7,6 +7,8 @@
 export const SITEMAP_LASTMOD: Record<string, string> = {
   '/': '2026-12-09',
   '/2027-bank-mail-stock-market-holidays/': '2026-12-09',
+  '/fixed-vs-floating-holidays-explained/': '2026-12-09',
+  '/us-federal-vs-state-holidays/': '2026-12-09',
   '/guides/': '2026-12-09',
   '/holidays-2027/': '2026-12-08',
   '/federal-holidays-2027/': '2026-12-08',

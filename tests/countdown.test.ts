@@ -51,6 +51,8 @@ import {
   ES_PRIVACY_ROUTE,
   GUIDES_ROUTE,
   CLOSURES_2027_ROUTE,
+  FIXED_VS_FLOATING_ROUTE,
+  FEDERAL_VS_STATE_ROUTE,
   ES_HOLIDAYS_2027_ROUTE,
   ES_PUENTES_2027_ROUTE,
 
@@ -289,7 +291,7 @@ describe('countdown date logic', () => {
 
   it('keeps sitemap paths and trilingual route definitions consistent', () => {
     const uniquePaths = new Set(SITEMAP_PATHS);
-    expect(uniquePaths.size).toBe(51);
+    expect(uniquePaths.size).toBe(53);
     for (const route of [
       HOLIDAYS_2027_ROUTE,
       FEDERAL_HOLIDAYS_2027_ROUTE,
@@ -328,6 +330,8 @@ describe('countdown date logic', () => {
       ES_PRIVACY_ROUTE,
       GUIDES_ROUTE,
       CLOSURES_2027_ROUTE,
+      FIXED_VS_FLOATING_ROUTE,
+      FEDERAL_VS_STATE_ROUTE,
       ES_HOLIDAYS_2027_ROUTE,
       ES_PUENTES_2027_ROUTE,
     ]) {
