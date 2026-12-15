@@ -2,13 +2,13 @@ import { jsonResponse, type PagesHandler } from '../_shared/types';
 import {
   badRequest,
   displayPrice,
-  editTokenMatches,
   handleError,
   loadCapsule,
   notFound,
   readJsonObject,
   siteOrigin,
 } from '../_shared/capsule';
+import { guardEditToken } from '../_shared/throttle';
 import { createCreemCheckout, resolveCreemMode } from '../../src/lib/capsule/creem';
 
 const EMAIL_RE = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,}$/i;
@@ -49,9 +49,8 @@ export const onRequestPost: PagesHandler = async ({ request, env }) => {
     }
     const row = await loadCapsule(env.DB, body.slug);
     if (!row) return notFound();
-    if (!(await editTokenMatches(row, token))) {
-      return jsonResponse({ error: 'Invalid edit passcode', code: 'invalid_edit_token' }, 403);
-    }
+    const denied = await guardEditToken(env.DB, request, row, token, 403);
+    if (denied) return denied;
     if (row.is_paid === 1) {
       return jsonResponse({ error: 'This capsule is already unlocked.', code: 'already_paid' }, 409);
     }

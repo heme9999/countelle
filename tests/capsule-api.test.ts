@@ -40,8 +40,8 @@ async function create(body: unknown = freeBody(), headers: Record<string, string
   return { res, data: (await res.json()) as Record<string, any> };
 }
 
-async function get(slug: string, opts: { tz?: string; token?: string; pin?: string } = {}) {
-  const headers: Record<string, string> = {};
+async function get(slug: string, opts: { tz?: string; token?: string; pin?: string; ip?: string } = {}) {
+  const headers: Record<string, string> = { 'CF-Connecting-IP': opts.ip ?? '203.0.113.7' };
   if (opts.token !== undefined) headers['X-Edit-Token'] = opts.token;
   if (opts.pin !== undefined) headers['X-Capsule-Pin'] = opts.pin;
   const q = opts.tz !== undefined ? `?tzOffset=${encodeURIComponent(opts.tz)}` : '';
@@ -347,6 +347,83 @@ describe('PIN lock', () => {
     const cleared = await patch('our-secret', { pin: null }, c.editToken);
     expect(cleared.data.hasPin).toBe(false);
     expect((await get('our-secret')).res.status).toBe(200);
+  });
+});
+
+describe('PIN brute-force throttle (CWE-307)', () => {
+  async function pinnedCapsule() {
+    const { data: c } = await create();
+    markPaid(c.slug);
+    await patch(c.slug, { pin: '0420' }, c.editToken);
+    return c;
+  }
+
+  it('applies every migration, including pin_attempts', () => {
+    expect(db.raw.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'pin_attempts'").get()).toBeTruthy();
+  });
+
+  it('returns 429 + Retry-After on the 6th attempt after 5 wrong PINs, and blocks even the correct PIN', async () => {
+    const c = await pinnedCapsule();
+    for (let i = 0; i < 5; i++) {
+      const r = await get(c.slug, { pin: '1111' });
+      expect(r.res.status).toBe(401);
+      expect(r.data.pinRequired).toBe(true);
+    }
+    const sixth = await get(c.slug, { pin: '2222' });
+    expect(sixth.res.status).toBe(429);
+    expect(sixth.res.headers.get('Retry-After')).toBe('900');
+    expect(sixth.data).toMatchObject({ pinRequired: true, code: 'pin_rate_limited' });
+    expect(typeof sixth.data.error).toBe('string');
+
+    const correct = await get(c.slug, { pin: '0420' });
+    expect(correct.res.status).toBe(429);
+    expect(correct.text).not.toContain('MSG_ONE');
+    expect(Number(correct.res.headers.get('Retry-After'))).toBeGreaterThan(0);
+
+    // Other IPs and the owner's manage view are unaffected.
+    expect((await get(c.slug, { pin: '0420', ip: '198.51.100.9' })).res.status).toBe(200);
+    expect((await get(c.slug, { token: c.editToken })).res.status).toBe(200);
+
+    // Lockout expires after 15 minutes; the correct PIN then works.
+    vi.setSystemTime(new Date(NOW.getTime() + 14 * 60 * 1000));
+    expect((await get(c.slug, { pin: '0420' })).res.status).toBe(429);
+    vi.setSystemTime(new Date(NOW.getTime() + 15 * 60 * 1000 + 1000));
+    expect((await get(c.slug, { pin: '0420' })).res.status).toBe(200);
+  });
+
+  it('resets the failure counter after a correct PIN', async () => {
+    const c = await pinnedCapsule();
+    for (let i = 0; i < 4; i++) expect((await get(c.slug, { pin: '1111' })).res.status).toBe(401);
+    expect((await get(c.slug, { pin: '0420' })).res.status).toBe(200);
+    expect(db.raw.prepare('SELECT COUNT(*) AS n FROM pin_attempts').get()).toMatchObject({ n: 0 });
+    for (let i = 0; i < 4; i++) expect((await get(c.slug, { pin: '1111' })).res.status).toBe(401);
+    expect((await get(c.slug, { pin: '0420' })).res.status).toBe(200);
+  });
+
+  it('starts a fresh window when failures are more than 15 minutes apart', async () => {
+    const c = await pinnedCapsule();
+    for (let i = 0; i < 4; i++) await get(c.slug, { pin: '1111' });
+    vi.setSystemTime(new Date(NOW.getTime() + 16 * 60 * 1000));
+    for (let i = 0; i < 4; i++) expect((await get(c.slug, { pin: '1111' })).res.status).toBe(401);
+    expect((await get(c.slug, { pin: '0420' })).res.status).toBe(200);
+  });
+
+  it('throttles wrong X-Edit-Token attempts on GET, PATCH and checkout the same way', async () => {
+    const { data: c } = await create();
+    for (let i = 0; i < 3; i++) expect((await get(c.slug, { token: 'wrong-pass-00' })).res.status).toBe(401);
+    for (let i = 0; i < 2; i++) expect((await patch(c.slug, { senderName: 'X' }, 'wrong-pass-00')).res.status).toBe(403);
+    const locked = await get(c.slug, { token: c.editToken });
+    expect(locked.res.status).toBe(429);
+    expect(locked.res.headers.get('Retry-After')).toBe('900');
+    expect(locked.data.code).toBe('edit_rate_limited');
+    expect((await patch(c.slug, { senderName: 'X' }, c.editToken)).res.status).toBe(429);
+    const co = await postCheckout(
+      makeContext(jsonRequest('/api/checkout', 'POST', { slug: c.slug }, { 'X-Edit-Token': c.editToken }), env),
+    );
+    expect(co.status).toBe(429);
+    expect(row(c.slug)!.sender_name).toBe('Alex');
+    vi.setSystemTime(new Date(NOW.getTime() + 15 * 60 * 1000 + 1000));
+    expect((await get(c.slug, { token: c.editToken })).res.status).toBe(200);
   });
 });
 

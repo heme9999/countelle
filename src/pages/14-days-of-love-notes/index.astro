@@ -8,7 +8,7 @@ import {
   VALENTINE_LOVE_NOTES_ROUTE,
 } from '../../lib/i18n';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
-import { PRESET_CATEGORIES } from '../../lib/capsule/presets';
+import { PRESET_CATEGORIES, presetLinkQuery } from '../../lib/capsule/presets';
 
 const title = "14 Days of Love Notes for Valentine's Day 2027 (Ready Templates)";
 const description =
@@ -115,7 +115,7 @@ const breadcrumbSchema = buildBreadcrumbSchema('en', '14 Days of Love Notes', LO
       <h2 id={`${c.key}-heading`}><span id={c.key}>{c.label} Love Notes</span></h2>
       <p>{c.blurb}</p>
       <p class="ln-load">
-        <a href={`${VALENTINE_LOVE_NOTES_ROUTE}?preset=${c.key}`}>Load all 14 {c.label} notes into the online capsule →</a>
+        <a href={`${VALENTINE_LOVE_NOTES_ROUTE}${presetLinkQuery(c.key)}`}>Load all 14 {c.label} notes into the online capsule →</a>
       </p>
       <ol class="ln-list">
         {c.notes.map((n, i) => (

@@ -1,8 +1,8 @@
 /**
- * In-memory D1 stand-in backed by node:sqlite, loaded with the real migration so
+ * In-memory D1 stand-in backed by node:sqlite, loaded with every real migration (in order) so
  * constraints (PRIMARY KEY, CHECK) behave like Cloudflare D1/SQLite.
  */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { CapsuleEnv, D1Database, D1PreparedStatement, PagesContext } from '../../functions/_shared/types';
@@ -14,7 +14,9 @@ export interface TestDb extends D1Database {
 
 export function createTestDb(): TestDb {
   const raw = new DatabaseSync(':memory:');
-  raw.exec(readFileSync(resolve('migrations/0001_create_capsules.sql'), 'utf8'));
+  for (const file of readdirSync(resolve('migrations')).filter((f) => f.endsWith('.sql')).sort()) {
+    raw.exec(readFileSync(resolve('migrations', file), 'utf8'));
+  }
   const queries: string[] = [];
   const makeStmt = (query: string, params: unknown[]): D1PreparedStatement => ({
     bind: (...values: unknown[]) => makeStmt(query, values),

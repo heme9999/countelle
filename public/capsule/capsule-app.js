@@ -220,6 +220,15 @@ async function loadRecipient() {
     $('cap-pin-input').focus();
     return;
   }
+  if (status === 429) {
+    setStatus('');
+    $('cap-pin').hidden = false;
+    const mins = Math.max(1, Math.ceil((Number(data.retryAfter) || 900) / 60));
+    $('cap-pin-error').textContent =
+      data.error || `Too many incorrect PINs. Please wait about ${mins} minute${mins === 1 ? '' : 's'} and try again.`;
+    recipientPin = '';
+    return;
+  }
   if (status === 403) {
     setStatus('This capsule is still being prepared. Check back soon!', true);
     return;
@@ -361,7 +370,8 @@ function renderManage() {
   document.querySelectorAll('[data-price]').forEach((n) => (n.textContent = price));
   renderNotes();
   const params = new URLSearchParams(window.location.search);
-  if (params.get('paid') === '1') {
+  $('m-paid-banner').hidden = true;
+  if (params.get('paid') === '1' && capsule.isPaid) {
     $('m-paid-banner').hidden = false;
     $('m-banner-manage').textContent = manage;
     $('m-banner-pass').textContent = editToken;
@@ -397,7 +407,16 @@ async function unlockWith(token) {
     if (new URLSearchParams(window.location.search).get('paid') === '1' && !capsule.isPaid) confirmPaidWithPolling();
     return true;
   }
-  setStatus(status === 404 ? 'We could not find this capsule.' : status === 401 ? 'That passcode did not match this capsule.' : 'Could not load the capsule. Please try again.', true);
+  setStatus(
+    status === 404
+      ? 'We could not find this capsule.'
+      : status === 401
+        ? 'That passcode did not match this capsule.'
+        : status === 429
+          ? data.error || 'Too many incorrect passcodes. Please wait 15 minutes and try again.'
+          : 'Could not load the capsule. Please try again.',
+    true,
+  );
   $('m-auth').hidden = status === 404;
   return false;
 }

@@ -171,7 +171,7 @@ describe('client helpers (.ics, countdown)', () => {
       slug: 'x8k2p9',
       url: 'https://countelle.com/c/x8k2p9',
       dates: ['2027-02-12', '2027-02-13', '2027-02-14'],
-      recipientName: 'Sam, my love',
+      recipientName: 'Sam, my love; always',
       now: new Date('2026-12-15T00:00:00Z'),
     });
     expect(ics.startsWith('BEGIN:VCALENDAR\r\n')).toBe(true);
@@ -180,7 +180,7 @@ describe('client helpers (.ics, countdown)', () => {
     expect(ics).toContain('DTSTART:20270212T090000');
     expect(ics).toContain('DTSTART:20270214T090000');
     expect(ics).toContain('URL:https://countelle.com/c/x8k2p9');
-    expect(ics).toContain('Sam\\, my love');
+    expect(ics).toContain('Sam\\, my love\\; always');
     expect(ics.split('\r\n').every((l) => l.length <= 75)).toBe(true);
   });
 

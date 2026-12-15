@@ -8,7 +8,7 @@ import {
   stripLockedDays,
 } from '../src/lib/capsule/dates';
 import type { CapsuleDayStored } from '../src/lib/capsule/types';
-import { PRESET_CATEGORIES, presetNotesForDuration } from '../src/lib/capsule/presets';
+import { PRESET_CATEGORIES, presetLinkQuery, presetNotesForDuration, resolvePresetLink } from '../src/lib/capsule/presets';
 
 const weekday = (iso: string) => new Date(`${iso}T00:00:00Z`).getUTCDay(); // 0 = Sun, 1 = Mon, 5 = Fri
 
@@ -141,5 +141,26 @@ describe('presets', () => {
     expect(presetNotesForDuration('sweet', 3)).toEqual(sweet.slice(11));
     expect(presetNotesForDuration('sweet', 7)).toEqual(sweet.slice(7));
     expect(presetNotesForDuration('sweet', 14)).toEqual(sweet);
+  });
+
+  it('"Load all 14" links resolve to a 14-day capsule holding every note on Day 1..14 (incl. coupons)', () => {
+    for (const c of PRESET_CATEGORIES) {
+      const link = resolvePresetLink(presetLinkQuery(c.key));
+      expect(link).toEqual({ key: c.key, duration: 14 });
+      const notes = presetNotesForDuration(link!.key, link!.duration);
+      expect(notes).toHaveLength(14);
+      expect(notes[0]).toEqual(c.notes[0]);
+      expect(notes[13]).toEqual(c.notes[13]);
+      expect(buildUnlockSchedule(link!.duration)).toHaveLength(14);
+    }
+  });
+
+  it('?preset= defaults to 14 days, honors a valid ?days=, and ignores unknown presets', () => {
+    expect(resolvePresetLink('?preset=coupons')).toEqual({ key: 'coupons', duration: 14 });
+    expect(resolvePresetLink('?preset=funny&days=7')).toEqual({ key: 'funny', duration: 7 });
+    expect(resolvePresetLink('?preset=sweet&days=3')).toEqual({ key: 'sweet', duration: 3 });
+    expect(resolvePresetLink('?preset=sweet&days=5')).toEqual({ key: 'sweet', duration: 14 });
+    expect(resolvePresetLink('?preset=nope&days=14')).toBeNull();
+    expect(resolvePresetLink('')).toBeNull();
   });
 });

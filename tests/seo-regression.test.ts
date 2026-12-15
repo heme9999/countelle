@@ -93,9 +93,10 @@ describe('new capsule pages', () => {
   it('library page links every category into the generator', () => {
     const html = readFileSync(fileFor('/14-days-of-love-notes/'), 'utf8');
     for (const key of ['sweet', 'funny', 'long-distance', 'coupons']) {
-      expect(html).toContain(`href="/valentine-love-notes/?preset=${key}"`);
+      expect(html).toContain(`href="/valentine-love-notes/?preset=${key}&amp;days=14"`);
     }
     expect(html.match(/class="ln-note"/g)).toHaveLength(56);
+    expect(html).not.toMatch(/href="\/valentine-love-notes\/\?preset=[a-z-]+"/);
   });
 });
 

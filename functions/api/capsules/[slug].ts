@@ -3,7 +3,7 @@ import {
   HttpError,
   badRequest,
   capsuleUrls,
-  editTokenMatches,
+  getClientIp,
   handleError,
   isCapsuleTheme,
   loadCapsule,
@@ -32,7 +32,8 @@ import {
   stripLockedDays,
 } from '../../../src/lib/capsule/dates';
 import { validateCustomSlug } from '../../../src/lib/capsule/escaping';
-import { hashCapsulePin, isValidPin, timingSafeEqual } from '../../../src/lib/capsule/hashing';
+import { hashCapsulePin, hashClientIp, isValidPin, timingSafeEqual } from '../../../src/lib/capsule/hashing';
+import { guardEditToken, lockoutSeconds, rateLimitedResponse, recordFailure, resetAttempts } from '../../_shared/throttle';
 
 type SlugParams = { slug: string };
 
@@ -62,6 +63,10 @@ function baseView(row: CapsuleRow, mode: 'recipient' | 'manage', recipientLocalD
  *   1. Unpaid 7/14-day drafts -> 403 payment_required.
  *   2. PIN-protected -> 401 { pinRequired: true } until X-Capsule-Pin matches.
  *   3. Locked days stripped server-side to { day, unlockDate, locked: true }.
+ *
+ * Brute-force throttle (functions/_shared/throttle.ts): after 5 failed PINs (or edit passcodes) from one
+ * IP for one capsule within 15 minutes, further attempts get 429 + Retry-After — even with the correct
+ * secret — until the 15-minute lockout ends. A successful check resets the counter.
  */
 export const onRequestGet: PagesHandler<SlugParams> = async ({ request, env, params }) => {
   try {
@@ -80,9 +85,8 @@ export const onRequestGet: PagesHandler<SlugParams> = async ({ request, env, par
 
     const token = request.headers.get('X-Edit-Token');
     if (token !== null) {
-      if (!(await editTokenMatches(row, token))) {
-        return jsonResponse({ error: 'Invalid edit passcode', code: 'invalid_edit_token' }, 401);
-      }
+      const denied = await guardEditToken(env.DB, request, row, token, 401, now);
+      if (denied) return denied;
       const body: GetCapsuleResponse = {
         ...baseView(row, 'manage', recipientLocalDate),
         days: days.map((d) => ({ ...d, locked: false as const })),
@@ -97,8 +101,15 @@ export const onRequestGet: PagesHandler<SlugParams> = async ({ request, env, par
     if (row.pin_hash !== null) {
       const pin = request.headers.get('X-Capsule-Pin');
       if (!pin) return jsonResponse({ pinRequired: true, error: 'PIN required' }, 401);
+      const ipHash = await hashClientIp(getClientIp(request));
+      const wait = await lockoutSeconds(env.DB, row.slug, ipHash, 'pin', now);
+      if (wait > 0) return rateLimitedResponse('pin', wait);
       const ok = isValidPin(pin) && timingSafeEqual(await hashCapsulePin(row.edit_token_hash, pin), row.pin_hash);
-      if (!ok) return jsonResponse({ pinRequired: true, error: 'Incorrect PIN' }, 401);
+      if (!ok) {
+        await recordFailure(env.DB, row.slug, ipHash, 'pin', now);
+        return jsonResponse({ pinRequired: true, error: 'Incorrect PIN' }, 401);
+      }
+      await resetAttempts(env.DB, row.slug, ipHash, 'pin');
     }
     const body: GetCapsuleResponse = {
       ...baseView(row, 'recipient', recipientLocalDate),
@@ -128,11 +139,11 @@ export const onRequestPatch: PagesHandler<SlugParams> = async ({ request, env, p
   try {
     const token = request.headers.get('X-Edit-Token');
     if (!token) return jsonResponse({ error: 'Edit passcode required', code: 'missing_edit_token' }, 401);
-    const row = await loadCapsule(env.DB, params.slug);
+    const now = new Date();
+    const row = await loadCapsule(env.DB, params.slug, now);
     if (!row) return notFound();
-    if (!(await editTokenMatches(row, token))) {
-      return jsonResponse({ error: 'Invalid edit passcode', code: 'invalid_edit_token' }, 403);
-    }
+    const denied = await guardEditToken(env.DB, request, row, token, 403, now);
+    if (denied) return denied;
     const body = await readJsonObject(request);
     const isPaid = row.is_paid === 1;
 
@@ -181,7 +192,7 @@ export const onRequestPatch: PagesHandler<SlugParams> = async ({ request, env, p
     const days =
       body.days !== undefined ? parseDays(body.days, duration, isPaid) : remapDays(parseStoredDays(row), duration);
     const startDate = getStartDateForDuration(duration);
-    const updatedAt = new Date().toISOString();
+    const updatedAt = now.toISOString();
 
     let changes = 0;
     try {

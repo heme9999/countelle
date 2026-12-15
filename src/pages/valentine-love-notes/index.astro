@@ -463,7 +463,7 @@ const autoFillPresets = PRESET_CATEGORIES.filter((c) => c.key !== 'coupons');
 </style>
 
 <script>
-  import { getPresetCategory, presetNotesForDuration, type PresetKey } from '../../lib/capsule/presets';
+  import { getPresetCategory, presetNotesForDuration, resolvePresetLink, type PresetKey } from '../../lib/capsule/presets';
 
   type Duration = 3 | 7 | 14;
   const START: Record<Duration, string> = { 3: '2027-02-12', 7: '2027-02-08', 14: '2027-02-01' };
@@ -729,8 +729,13 @@ const autoFillPresets = PRESET_CATEGORIES.filter((c) => c.key !== 'coupons');
     })
     .catch(() => {});
 
+  const presetLink = resolvePresetLink(window.location.search);
+  if (presetLink) {
+    // Select the requested length (default 14) first so the whole preset lands on Day 1..N.
+    const radio = document.querySelector<HTMLInputElement>(`input[name="lc-duration"][value="${presetLink.duration}"]`);
+    if (radio) radio.checked = true;
+  }
   renderNotes();
   updateButtons();
-  const preset = new URLSearchParams(window.location.search).get('preset');
-  if (preset && getPresetCategory(preset)) applyPreset(preset);
+  if (presetLink) applyPreset(presetLink.key);
 </script>

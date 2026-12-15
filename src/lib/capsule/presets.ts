@@ -116,3 +116,21 @@ export function presetNotesForDuration(key: PresetKey, duration: CapsuleDuration
   if (!category) return [];
   return category.notes.slice(category.notes.length - duration);
 }
+
+/** Query string for a "load this preset into the generator" link (always all 14 notes). */
+export function presetLinkQuery(key: PresetKey): string {
+  return `?preset=${key}&days=14`;
+}
+
+/**
+ * Reads `?preset=<key>[&days=3|7|14]` for /valentine-love-notes/. A valid preset without a valid
+ * `days` defaults to 14 so every note in the library (Feb 1–14) is loaded. Returns null otherwise.
+ */
+export function resolvePresetLink(search: string): { key: PresetKey; duration: CapsuleDuration } | null {
+  const params = new URLSearchParams(search);
+  const category = getPresetCategory(params.get('preset'));
+  if (!category) return null;
+  const days = Number(params.get('days'));
+  const duration: CapsuleDuration = days === 3 || days === 7 || days === 14 ? days : 14;
+  return { key: category.key, duration };
+}
