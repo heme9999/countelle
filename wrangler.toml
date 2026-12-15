@@ -20,6 +20,5 @@ CREEM_MODE = "live"
 [[d1_databases]]
 binding = "DB"
 database_name = "countelle-capsules"
-# PLACEHOLDER: replace with the real UUID after running `npx wrangler d1 create countelle-capsules` in Phase 4.
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "66e3d966-bf2a-4c65-986c-8038b057059c"
 migrations_dir = "migrations"
