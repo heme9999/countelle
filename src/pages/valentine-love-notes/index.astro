@@ -504,6 +504,11 @@ const autoFillPresets = PRESET_CATEGORIES.filter((c) => c.key !== 'coupons');
     color: var(--env-ink, #3b2a20);
     font-family: Georgia, serif;
   }
+  /* global.css colours p/h1-h3/a with the site palette (--text, --accent); every text element inside a
+     preview envelope must inherit --env-ink instead, or light-theme envelopes drop to ~1:1 contrast. */
+  .lc-preview :global(.lc-env :is(p, h1, h2, h3, h4, h5, h6, small, span, strong, em, b, i, li, a)) {
+    color: inherit;
+  }
   .lc-preview :global(.lc-env p) {
     margin: 0.3rem 0;
     white-space: pre-wrap;
