@@ -100,6 +100,7 @@ const autoFillPresets = PRESET_CATEGORIES.filter((c) => c.key !== 'coupons');
     Write a short love note for each day before February 14, 2027. Your partner gets one private link and opens a
     new digital envelope every day — no printing, no app, and no sign-up. The 3-day capsule is free.
   </p>
+  <p id="lc-countdown" class="lc-countdown" hidden></p>
 
   <div class="lc-tool" id="love-notes-tool" data-default-price={DEFAULT_PRICE}>
     <section class="lc-step" aria-labelledby="lc-step1">
@@ -109,16 +110,19 @@ const autoFillPresets = PRESET_CATEGORIES.filter((c) => c.key !== 'coupons');
           <input type="radio" name="lc-duration" value="3" checked />
           <span class="lc-option-title">3 Days · Free</span>
           <span class="lc-option-sub">Fri, Feb 12 – Sun, Feb 14, 2027 (Valentine's weekend)</span>
+          <span class="lc-option-past" hidden>Past its start date</span>
         </label>
         <label class="lc-option">
           <input type="radio" name="lc-duration" value="7" />
           <span class="lc-option-title">7 Days · Full Unlock ($<span data-price>{DEFAULT_PRICE}</span>)</span>
           <span class="lc-option-sub">Mon, Feb 8 – Sun, Feb 14, 2027</span>
+          <span class="lc-option-past" hidden>Past its start date</span>
         </label>
         <label class="lc-option">
           <input type="radio" name="lc-duration" value="14" />
           <span class="lc-option-title">14 Days · Full Unlock ($<span data-price>{DEFAULT_PRICE}</span>)</span>
           <span class="lc-option-sub">Mon, Feb 1 – Sun, Feb 14, 2027</span>
+          <span class="lc-option-past" hidden>Past its start date</span>
         </label>
       </div>
     </section>
@@ -203,6 +207,7 @@ const autoFillPresets = PRESET_CATEGORIES.filter((c) => c.key !== 'coupons');
           <li>Custom link (/c/your-names) and 4-Digit PIN</li>
           <li>Printable 300-DPI Keepsake Cards (A4, print or save as PDF)</li>
         </ul>
+        <p class="lc-hint" id="lc-keepsake-note">Printable A4 keepsake cards are unlocked on your manage/edit page right after checkout—print or save as PDF anytime.</p>
         <p class="lc-hint">No subscription. Payments by Creem; 14-day refund policy in the <a href={TERMS_ROUTE}>terms</a>.</p>
       </div>
       <figure class="lc-keepsake" aria-label="Thumbnail of a printable keepsake card">
@@ -220,6 +225,8 @@ const autoFillPresets = PRESET_CATEGORIES.filter((c) => c.key !== 'coupons');
     <section id="lc-result" class="lc-result" hidden aria-labelledby="lc-result-title">
       <h2 id="lc-result-title">Your capsule is ready</h2>
       <p><strong>Save these three things now.</strong> There are no accounts, so the manage link and recovery code are the only way to edit later.</p>
+      <p class="lc-notice" id="lc-send-notice">Send this link to your partner yourself — Countelle does not email or text it.</p>
+      <p class="lc-notice" id="lc-pass-notice">Save your edit passcode somewhere safe; it cannot be recovered.</p>
       <p class="lc-label">Share Link <span class="lc-hint">— send this to your partner</span></p>
       <p class="lc-copy"><code id="lc-share"></code></p>
       <div class="lc-share-row">
@@ -385,6 +392,36 @@ const autoFillPresets = PRESET_CATEGORIES.filter((c) => c.key !== 'coupons');
     color: var(--text-muted);
     font-size: 0.9rem;
   }
+  /* Small text on the dark option cards: explicit light slate at full opacity (≥ 4.5:1 on --surface-muted). */
+  .lc-option .lc-option-sub {
+    color: #cbd5e1;
+    opacity: 1;
+  }
+  .lc-option-past {
+    color: #fecaca;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .lc-option:has(input:disabled) {
+    cursor: not-allowed;
+    border-style: dashed;
+  }
+  .lc-option:has(input:disabled) .lc-option-title {
+    text-decoration: line-through;
+  }
+  .lc-countdown {
+    margin-top: -0.25rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .lc-notice {
+    margin: 0.4rem 0;
+    padding: 0.45rem 0.7rem;
+    border-left: 3px solid var(--accent);
+    background: var(--surface-muted);
+    color: var(--text);
+    font-weight: 600;
+  }
   .lc-swatch {
     display: block;
     width: 100%;
@@ -425,6 +462,12 @@ const autoFillPresets = PRESET_CATEGORIES.filter((c) => c.key !== 'coupons');
     border: 1px solid var(--border-strong);
     background: var(--bg);
     color: var(--text);
+  }
+  /* Browser-default placeholders are ~#757575 (≈ 4:1 on --bg); use slate-400 at full opacity for AA. */
+  .lc-tool :global(input::placeholder),
+  .lc-tool :global(textarea::placeholder) {
+    color: #94a3b8;
+    opacity: 1;
   }
   .lc-tool :global(textarea) {
     min-height: 92px;
@@ -651,8 +694,8 @@ const autoFillPresets = PRESET_CATEGORIES.filter((c) => c.key !== 'coupons');
 <script>
   import { getPresetCategory, presetNotesForDuration, resolvePresetLink, type PresetKey } from '../../lib/capsule/presets';
   import { sanitizeSongUrl, validateCustomSlug } from '../../lib/capsule/escaping';
+  import { START, countdownText, isPastStart, pickDuration, shouldApplyPreset, type Duration } from './_creator';
 
-  type Duration = 3 | 7 | 14;
   type Note = { title: string; message: string; songUrl: string; couponText: string };
   type CapsuleLib = {
     buildIcs(o: { slug: string; url: string; dates: string[]; recipientName?: string }): string;
@@ -667,7 +710,6 @@ const autoFillPresets = PRESET_CATEGORIES.filter((c) => c.key !== 'coupons');
   const CAPSULE_LIB_URL = '/capsule/capsule-lib.js';
   const loadLib = () => import(/* @vite-ignore */ CAPSULE_LIB_URL) as Promise<CapsuleLib>;
 
-  const START: Record<Duration, string> = { 3: '2027-02-12', 7: '2027-02-08', 14: '2027-02-01' };
   const THEME_COLORS: Record<string, { bg: string; ink: string; accent: string }> = {
     'classic-cream': { bg: '#fbf5ea', ink: '#3b2a20', accent: '#b8324b' },
     'midnight-gold': { bg: '#182039', ink: '#f4ead2', accent: '#d8b45a' },
@@ -798,10 +840,12 @@ const autoFillPresets = PRESET_CATEGORIES.filter((c) => c.key !== 'coupons');
     updateKeepsake();
     if (!$('lc-preview-wrap').hidden) renderPreview(true);
   }
-  function applyPreset(key: string) {
+  function applyPreset(key: string, ask = true) {
     const cat = getPresetCategory(key);
     if (!cat) return;
     syncFromInputs();
+    const visible = [...notes].filter(([day]) => day <= duration()).map(([, n]) => n);
+    if (ask && !shouldApplyPreset(visible, (m) => window.confirm(m))) return;
     const kept = new Map(notes);
     notes.clear();
     presetNotesForDuration(cat.key as PresetKey, duration()).forEach((n, i) =>
@@ -1101,12 +1145,43 @@ const autoFillPresets = PRESET_CATEGORIES.filter((c) => c.key !== 'coupons');
     const presetLink = resolvePresetLink(window.location.hash, window.location.search);
     if (!presetLink) return false;
     // Select the requested length (default 14) first so the whole preset lands on Day 1..N.
-    const radio = document.querySelector<HTMLInputElement>(`input[name="lc-duration"][value="${presetLink.duration}"]`);
+    const wanted = pickDuration(presetLink.duration as Duration, new Date());
+    const radio = wanted ? document.querySelector<HTMLInputElement>(`input[name="lc-duration"][value="${wanted}"]`) : null;
     if (radio) radio.checked = true;
     renderNotes();
     applyPreset(presetLink.key);
     return true;
   }
+  /** Disable any length whose first note day is already past in the visitor's local time zone. */
+  function applyDateLimits(now = new Date()) {
+    const cd = $('lc-countdown');
+    cd.textContent = countdownText(now);
+    cd.hidden = false;
+    let checkedDisabled = false;
+    document.querySelectorAll<HTMLInputElement>('input[name="lc-duration"]').forEach((r) => {
+      const past = isPastStart(Number(r.value) as Duration, now);
+      r.disabled = past;
+      const pastLabel = r.closest('label')?.querySelector<HTMLElement>('.lc-option-past');
+      if (pastLabel) pastLabel.hidden = !past;
+      if (past && r.checked) {
+        r.checked = false;
+        checkedDisabled = true;
+      }
+    });
+    const open = document.querySelectorAll<HTMLInputElement>('input[name="lc-duration"]:not(:disabled)');
+    if (checkedDisabled && open.length) {
+      // Default (3-day) is the last to close, so this only runs if a longer one was checked; keep the longest open one.
+      const longest = pickDuration(14, now);
+      const pick = document.querySelector<HTMLInputElement>(`input[name="lc-duration"][value="${longest}"]`);
+      if (pick) pick.checked = true;
+    }
+    if (!open.length) {
+      ($('lc-free-btn') as HTMLButtonElement).disabled = true;
+      ($('lc-unlock-btn') as HTMLButtonElement).disabled = true;
+      setStatus("Every 2027 capsule has already started, so new capsules can't be created.");
+    }
+  }
+  applyDateLimits();
   renderNotes();
   updateButtons();
   applyPresetLink();
