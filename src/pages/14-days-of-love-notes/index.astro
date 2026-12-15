@@ -1,0 +1,240 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import {
+  LOVE_NOTES_LIBRARY_ROUTE,
+  SITE_ORIGIN,
+  TRILINGUAL_ROUTES,
+  VALENTINE_LOVE_NOTES_ROUTE,
+} from '../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+import { PRESET_CATEGORIES } from '../../lib/capsule/presets';
+
+const title = "14 Days of Love Notes for Valentine's Day 2027 (Ready Templates)";
+const description =
+  '56 ready-to-use Valentine’s Day love note templates across Sweet, Funny, Long-Distance, and Date Night Coupons. Copy any note or load all 14 online.';
+
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+function dayLabel(n: number): string {
+  const date = new Date(Date.UTC(2027, 1, n));
+  return `${WEEKDAYS[date.getUTCDay()]}, February ${n}`;
+}
+
+const faqs: FaqItem[] = [
+  {
+    question: 'When should I start 14 days of love notes for Valentine’s Day 2027?',
+    answer:
+      'Start on Monday, February 1, 2027. Fourteen notes, one per day, end exactly on Sunday, February 14, 2027. For a one-week version start on Monday, February 8, and for a weekend version start on Friday, February 12.',
+  },
+  {
+    question: 'Can I mix notes from different categories?',
+    answer:
+      'Yes. Many people alternate sweet and funny notes, or save the date-night coupons for the weekends. Load one set into the online capsule, then replace individual notes with ones you copy from the other lists.',
+  },
+  {
+    question: 'Do I have to use the notes exactly as written?',
+    answer:
+      'No. The templates are starting points. Adding one real detail — a place, a song, an inside joke — makes a note feel personal. Everything stays editable in the online capsule before you share it.',
+  },
+  {
+    question: 'Is there a version I do not have to print?',
+    answer:
+      'Yes. The Countelle Love Notes Capsule delivers the notes online: your partner opens one private link and a new digital envelope unlocks each day. The 3-day capsule is free.',
+  },
+  {
+    question: 'Are these templates free to use?',
+    answer:
+      'Yes. You can copy any of the 56 notes for personal use, write them in cards, or load a full set into the online capsule.',
+  },
+];
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  inLanguage: 'en',
+  mainEntityOfPage: `${SITE_ORIGIN}${LOVE_NOTES_LIBRARY_ROUTE}`,
+  datePublished: '2026-12-15',
+  dateModified: '2026-12-15',
+  author: PUBLISHER_ORGANIZATION,
+  publisher: PUBLISHER_ORGANIZATION,
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: 'en',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema('en', '14 Days of Love Notes', LOVE_NOTES_LIBRARY_ROUTE);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="loveNotesLibrary"
+  hideLangSwitcher={true}
+  ogImage="/og/og-valentines.png"
+  jsonLd={[articleSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>14 Days of Love Notes for Valentine's Day 2027</h1>
+  <p class="lead">
+    Fifty-six ready-to-use love notes in four styles — Sweet, Funny, Long-Distance, and Date Night Coupons — each
+    written as a full 14-day countdown from Monday, February 1 to Sunday, February 14, 2027. Copy a single note, or
+    load a whole set into the <a href={VALENTINE_LOVE_NOTES_ROUTE}>online Love Notes Capsule</a> so your partner
+    opens one each day without anything to print.
+  </p>
+
+  <nav class="ln-toc" aria-label="Love note categories">
+    {PRESET_CATEGORIES.map((c) => <a href={`#${c.key}`}>{c.label}</a>)}
+  </nav>
+
+  <h2>How a 14-Day Love Notes Countdown Works</h2>
+  <p>
+    The idea is simple: one short note for every day in the two weeks before Valentine's Day. Instead of a single
+    card on February 14, your partner gets a small surprise every morning, and the anticipation builds toward the
+    day itself. In 2027 the timing is especially tidy. February 1 is a Monday and Valentine's Day is a Sunday, so
+    fourteen notes cover exactly two full weeks.
+  </p>
+  <p>
+    Each set below follows the same arc. The first few notes open the countdown, the middle notes mark the halfway
+    point, and the last two build up to Valentine's Day, so the final note always lands on February 14. If you want a
+    shorter countdown, use the last seven notes of any set for a Monday-to-Sunday week starting February 8, or the
+    last three for a Friday-to-Sunday weekend starting February 12. The online capsule does this for you
+    automatically when you choose 3 or 7 days.
+  </p>
+
+  {PRESET_CATEGORIES.map((c) => (
+    <section class="ln-category" aria-labelledby={`${c.key}-heading`}>
+      <h2 id={`${c.key}-heading`}><span id={c.key}>{c.label} Love Notes</span></h2>
+      <p>{c.blurb}</p>
+      <p class="ln-load">
+        <a href={`${VALENTINE_LOVE_NOTES_ROUTE}?preset=${c.key}`}>Load all 14 {c.label} notes into the online capsule →</a>
+      </p>
+      <ol class="ln-list">
+        {c.notes.map((n, i) => (
+          <li class="ln-note">
+            <p class="ln-date">Day {i + 1} · {dayLabel(i + 1)}</p>
+            <h3>{n.title}</h3>
+            <p class="ln-msg" id={`${c.key}-${i + 1}`}>{n.message}</p>
+            <button type="button" class="ln-copy" data-copy-target={`${c.key}-${i + 1}`}>Copy note</button>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+
+  <h2>Tips for Writing Your Own Love Notes</h2>
+  <p>
+    Templates are a fast start, but the notes people keep for years usually contain one detail only the two of you
+    would understand. Here are a few ways to make any note your own:
+  </p>
+  <ul>
+    <li><strong>Name a real moment.</strong> Replace a general line with a specific memory: the trip where the car broke down, the first meal you cooked together, the song that was playing.</li>
+    <li><strong>Keep it short.</strong> Two to four sentences is plenty. A short note read every morning feels lighter and more personal than a long letter.</li>
+    <li><strong>Vary the tone.</strong> Alternate sincere notes with playful ones. A joke on a Tuesday makes the heartfelt note on Wednesday land even better.</li>
+    <li><strong>Plan for the weekends.</strong> February 6–7 and 13–14, 2027 are weekends, which makes them good days for a date-night coupon you can actually redeem together.</li>
+    <li><strong>Finish strong.</strong> Save your most personal note for February 14. It is the one your partner will reread.</li>
+  </ul>
+
+  <h2>Paper Envelopes or an Online Capsule?</h2>
+  <p>
+    A traditional love notes countdown uses fourteen paper envelopes, numbered and left somewhere your partner will
+    find them. That works beautifully if you live together and have time to write and print everything. If you are
+    short on time, live apart, or simply want the notes to stay safe on a phone, the online capsule does the same job
+    without printing. You write the notes once, share one link, and each envelope stays sealed until its day arrives
+    in your partner's time zone. The free version covers the final weekend; a one-time full unlock adds the 7- and
+    14-day versions, themes, song links, and coupon cards.
+  </p>
+  <p>
+    Whichever format you choose, the important part is the same: a small, steady reminder, every day for two weeks,
+    that someone is thinking about them.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Frequently Asked Questions" items={faqs} />
+
+  <div class="inline-links">
+    <a href={VALENTINE_LOVE_NOTES_ROUTE}>Create an Online Love Notes Capsule</a>
+    <a href={TRILINGUAL_ROUTES.valentines.en}>Valentine's Day Countdown</a>
+    <a href={TRILINGUAL_ROUTES.home.en}>Countelle Home</a>
+  </div>
+</BaseLayout>
+
+<style>
+  .ln-toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0 1.5rem;
+  }
+  .ln-toc a {
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    text-decoration: none;
+  }
+  .ln-category {
+    margin: 2rem 0;
+  }
+  .ln-load a {
+    font-weight: 700;
+  }
+  .ln-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 0.75rem;
+  }
+  .ln-note {
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+  .ln-note h3 {
+    margin: 0.2rem 0 0.4rem;
+    font-size: 1.05rem;
+  }
+  .ln-date {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+  .ln-msg {
+    margin: 0 0 0.6rem;
+  }
+  .ln-copy {
+    font: inherit;
+    font-size: 0.88rem;
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-target]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const text = document.getElementById(btn.dataset.copyTarget ?? '')?.textContent ?? '';
+      try {
+        await navigator.clipboard.writeText(text.trim());
+        btn.textContent = 'Copied!';
+      } catch {
+        window.prompt('Copy this note:', text.trim());
+        btn.textContent = 'Copy note';
+        return;
+      }
+      setTimeout(() => (btn.textContent = 'Copy note'), 1500);
+    });
+  });
+</script>

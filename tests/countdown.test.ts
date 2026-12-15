@@ -291,7 +291,7 @@ describe('countdown date logic', () => {
 
   it('keeps sitemap paths and trilingual route definitions consistent', () => {
     const uniquePaths = new Set(SITEMAP_PATHS);
-    expect(uniquePaths.size).toBe(53);
+    expect(uniquePaths.size).toBe(55);
     for (const route of [
       HOLIDAYS_2027_ROUTE,
       FEDERAL_HOLIDAYS_2027_ROUTE,

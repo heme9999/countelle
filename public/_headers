@@ -11,3 +11,7 @@ https://countelle.pages.dev/*
 
 https://*.countelle.pages.dev/*
   X-Robots-Tag: noindex, nofollow
+
+/c/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store

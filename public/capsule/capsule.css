@@ -1,0 +1,106 @@
+/* Countelle Love Notes Capsule — /c/:slug and /c/:slug/manage (no ads, noindex) */
+:root {
+  --cap-bg: #fbf5ea;
+  --cap-paper: #fffdf8;
+  --cap-ink: #3b2a20;
+  --cap-muted: #7a6455;
+  --cap-accent: #b8324b;
+  --cap-accent-ink: #ffffff;
+  --cap-seal: #b8324b;
+  --cap-border: rgba(59, 42, 32, 0.16);
+  --cap-radius: 18px;
+  --cap-font: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --cap-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+[data-theme="midnight-gold"] {
+  --cap-bg: #0f1424;
+  --cap-paper: #182039;
+  --cap-ink: #f4ead2;
+  --cap-muted: #c9b98f;
+  --cap-accent: #d8b45a;
+  --cap-accent-ink: #141a2e;
+  --cap-seal: #d8b45a;
+  --cap-border: rgba(216, 180, 90, 0.3);
+}
+[data-theme="blush-wax"] {
+  --cap-bg: #fbe9ec;
+  --cap-paper: #fff7f8;
+  --cap-ink: #4a2330;
+  --cap-muted: #8a5a68;
+  --cap-accent: #c2185b;
+  --cap-accent-ink: #ffffff;
+  --cap-seal: #a3123f;
+  --cap-border: rgba(194, 24, 91, 0.2);
+}
+[data-theme="vintage-rose"] {
+  --cap-bg: #efe4dc;
+  --cap-paper: #f8f1ea;
+  --cap-ink: #3f2d2a;
+  --cap-muted: #7f665e;
+  --cap-accent: #8e4b55;
+  --cap-accent-ink: #ffffff;
+  --cap-seal: #7a3442;
+  --cap-border: rgba(126, 75, 85, 0.25);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--cap-bg);
+  color: var(--cap-ink);
+  font-family: var(--cap-ui);
+  line-height: 1.55;
+  padding-bottom: 88px;
+}
+a { color: var(--cap-accent); }
+.cap-skip { position: absolute; left: -9999px; }
+.cap-skip:focus { left: 12px; top: 12px; background: var(--cap-paper); padding: 8px 12px; z-index: 10; }
+.cap-header { max-width: 960px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; }
+.cap-brand { font-weight: 700; text-decoration: none; color: var(--cap-ink); letter-spacing: 0.02em; }
+.cap-main { max-width: 960px; margin: 0 auto; padding: 0 20px 40px; }
+.cap-eyebrow { text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.78rem; color: var(--cap-muted); margin: 8px 0 4px; }
+h1 { font-family: var(--cap-font); font-weight: 600; font-size: clamp(1.8rem, 5vw, 2.8rem); margin: 0 0 8px; line-height: 1.15; }
+h2 { font-family: var(--cap-font); font-weight: 600; }
+.cap-sub { color: var(--cap-muted); margin: 0 0 24px; }
+.cap-card { background: var(--cap-paper); border: 1px solid var(--cap-border); border-radius: var(--cap-radius); padding: 20px; margin: 16px 0; box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.35); }
+.cap-status { padding: 16px 0; color: var(--cap-muted); }
+.cap-error { color: var(--cap-accent); font-weight: 600; }
+.cap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.cap-note { position: relative; background: var(--cap-paper); border: 1px solid var(--cap-border); border-radius: var(--cap-radius); padding: 18px; min-height: 180px; display: flex; flex-direction: column; gap: 8px; }
+.cap-note-date { font-size: 0.8rem; color: var(--cap-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.cap-note-title { font-family: var(--cap-font); font-size: 1.2rem; margin: 0; }
+.cap-note-msg { white-space: pre-wrap; margin: 0; font-family: var(--cap-font); font-size: 1.05rem; }
+.cap-note.is-locked { align-items: center; justify-content: center; text-align: center; background: linear-gradient(160deg, var(--cap-paper), var(--cap-bg)); }
+.cap-seal { width: 54px; height: 54px; border-radius: 50%; background: var(--cap-seal); color: var(--cap-accent-ink); display: grid; place-items: center; font-size: 1.4rem; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.18); }
+.cap-countdown { font-variant-numeric: tabular-nums; font-weight: 600; }
+.cap-coupon { border: 2px dashed var(--cap-accent); border-radius: 12px; padding: 10px 12px; font-weight: 600; }
+.cap-song { align-self: flex-start; }
+.cap-btn, button.cap-btn { appearance: none; border: 0; border-radius: 999px; background: var(--cap-accent); color: var(--cap-accent-ink); font: 600 0.98rem var(--cap-ui); padding: 11px 18px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.cap-btn.secondary { background: transparent; color: var(--cap-ink); border: 1px solid var(--cap-border); }
+.cap-btn[disabled] { opacity: 0.55; cursor: not-allowed; }
+.cap-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0; }
+.cap-badge { font-size: 0.85rem; color: var(--cap-muted); }
+.cap-sticky { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 5; box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5); }
+.cap-field { display: grid; gap: 6px; margin: 12px 0; }
+.cap-field label, .cap-label { font-weight: 600; font-size: 0.92rem; }
+.cap-field input, .cap-field textarea, .cap-field select { font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--cap-border); background: var(--cap-paper); color: var(--cap-ink); width: 100%; }
+.cap-field textarea { min-height: 110px; resize: vertical; }
+.cap-hint { font-size: 0.85rem; color: var(--cap-muted); margin: 0; }
+.cap-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.cap-banner { border: 2px solid var(--cap-accent); }
+.cap-copy { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.cap-copy code { background: var(--cap-bg); padding: 6px 10px; border-radius: 8px; word-break: break-all; }
+.cap-themes { display: flex; flex-wrap: wrap; gap: 10px; }
+.cap-themes label { display: flex; gap: 6px; align-items: center; border: 1px solid var(--cap-border); border-radius: 999px; padding: 6px 12px; }
+.cap-pin input { max-width: 160px; letter-spacing: 0.4em; font-size: 1.4rem; text-align: center; }
+.print-sheet { display: none; }
+[hidden] { display: none !important; }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body { background: #fff; padding: 0; }
+  .cap-header, .cap-main > :not(.print-sheet), .cap-sticky, .cap-skip { display: none !important; }
+  .print-sheet { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8mm; }
+  .print-card { break-inside: avoid; border: 0.4mm solid #b8324b; border-radius: 4mm; padding: 8mm; min-height: 120mm; font-family: Georgia, serif; color: #2b1d16; background: #fffdf8; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .print-card h3 { margin: 0 0 3mm; font-size: 14pt; }
+  .print-card p { white-space: pre-wrap; font-size: 11.5pt; line-height: 1.5; }
+  .print-card .print-date { font-size: 9pt; text-transform: uppercase; letter-spacing: 0.1em; color: #7a6455; }
+}

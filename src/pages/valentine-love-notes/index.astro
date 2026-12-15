@@ -1,0 +1,736 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import {
+  LOVE_NOTES_LIBRARY_ROUTE,
+  PRIVACY_ROUTE,
+  SITE_ORIGIN,
+  TERMS_ROUTE,
+  TRILINGUAL_ROUTES,
+  VALENTINE_LOVE_NOTES_ROUTE,
+} from '../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+import { PRESET_CATEGORIES } from '../../lib/capsule/presets';
+
+const title = "Valentine's Day Love Notes Capsule — Online, No Print Needed";
+const description =
+  "Create a 3-, 7-, or 14-day Valentine's Day 2027 love notes countdown online — no printing needed. Unlock one daily digital envelope through February 14.";
+const DEFAULT_PRICE = '9.99';
+
+const themes = [
+  { value: 'classic-cream', label: 'Classic Cream', note: 'Free', bg: '#fbf5ea', accent: '#b8324b' },
+  { value: 'midnight-gold', label: 'Midnight Gold', note: 'Full unlock', bg: '#0f1424', accent: '#d8b45a' },
+  { value: 'blush-wax', label: 'Blush Wax', note: 'Full unlock', bg: '#fbe9ec', accent: '#c2185b' },
+  { value: 'vintage-rose', label: 'Vintage Rose', note: 'Full unlock', bg: '#efe4dc', accent: '#8e4b55' },
+];
+
+const faqs: FaqItem[] = [
+  {
+    question: 'Do I need to print anything?',
+    answer:
+      'No. The whole capsule lives online. Your partner opens a private link on any phone or computer, and one new digital envelope unlocks each day. Full-unlock capsules can also be printed as keepsake cards if you want a paper copy afterward.',
+  },
+  {
+    question: 'When does each love note unlock?',
+    answer:
+      "Every capsule ends on Sunday, February 14, 2027. A 14-day capsule starts on Monday, February 1; a 7-day capsule starts on Monday, February 8; and the free 3-day capsule starts on Friday, February 12. Each note opens at midnight in your partner's own time zone.",
+  },
+  {
+    question: 'Can my partner peek at future notes?',
+    answer:
+      "No. Locked notes are removed on the server before the page is sent, so the words simply are not in the page until their day arrives. Your partner only sees a sealed envelope and a countdown.",
+  },
+  {
+    question: 'Do I need an account?',
+    answer:
+      'No sign-up is needed. When you create a capsule you get a three-word passcode such as rose-moon-42. Your browser remembers it, and you can type it on another device to edit your notes. Save it somewhere safe, because Countelle cannot recover it.',
+  },
+  {
+    question: 'What does the full unlock include?',
+    answer:
+      'A one-time payment unlocks 7- or 14-day capsules, all four themes without the Countelle badge, a Spotify or YouTube link and a date-night coupon on each note, a custom link, an optional 4-digit PIN, and a printable keepsake. There is no subscription.',
+  },
+  {
+    question: 'How long is my capsule kept?',
+    answer:
+      'Capsules are stored until May 15, 2027 and then deleted automatically, so your partner can reread the notes for a few months after Valentine’s Day.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: "Countelle Valentine's Day Love Notes Capsule",
+  url: `${SITE_ORIGIN}${VALENTINE_LOVE_NOTES_ROUTE}`,
+  applicationCategory: 'LifestyleApplication',
+  operatingSystem: 'All',
+  publisher: PUBLISHER_ORGANIZATION,
+  dateModified: '2026-12-15',
+  offers: [
+    { '@type': 'Offer', name: 'Free 3-day capsule', price: '0', priceCurrency: 'USD' },
+    { '@type': 'Offer', name: 'Full unlock (one-time)', price: DEFAULT_PRICE, priceCurrency: 'USD' },
+  ],
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: 'en',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema('en', 'Valentine Love Notes Capsule', VALENTINE_LOVE_NOTES_ROUTE);
+const autoFillPresets = PRESET_CATEGORIES.filter((c) => c.key !== 'coupons');
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="valentineLoveNotes"
+  hideLangSwitcher={true}
+  ogImage="/og/og-valentines.png"
+  jsonLd={[webAppSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>Valentine's Day Love Notes Capsule — Online, No Print Needed</h1>
+  <p class="lead">
+    Write a short love note for each day before February 14, 2027. Your partner gets one private link and opens a
+    new digital envelope every day — no printing, no app, and no sign-up. The 3-day capsule is free.
+  </p>
+
+  <div class="lc-tool" id="love-notes-tool" data-default-price={DEFAULT_PRICE}>
+    <section class="lc-step" aria-labelledby="lc-step1">
+      <h2 id="lc-step1">Step 1 — Choose how many days</h2>
+      <div class="lc-options" role="radiogroup" aria-labelledby="lc-step1">
+        <label class="lc-option">
+          <input type="radio" name="lc-duration" value="3" />
+          <span class="lc-option-title">3 days · Free</span>
+          <span class="lc-option-sub">Fri, Feb 12 – Sun, Feb 14, 2027</span>
+        </label>
+        <label class="lc-option">
+          <input type="radio" name="lc-duration" value="7" checked />
+          <span class="lc-option-title">7 days · Most popular</span>
+          <span class="lc-option-sub">Mon, Feb 8 – Sun, Feb 14, 2027</span>
+        </label>
+        <label class="lc-option">
+          <input type="radio" name="lc-duration" value="14" />
+          <span class="lc-option-title">14 days</span>
+          <span class="lc-option-sub">Mon, Feb 1 – Sun, Feb 14, 2027</span>
+        </label>
+      </div>
+    </section>
+
+    <section class="lc-step" aria-labelledby="lc-step2">
+      <h2 id="lc-step2">Step 2 — Pick a theme</h2>
+      <div class="lc-options lc-themes" role="radiogroup" aria-labelledby="lc-step2">
+        {themes.map((t, i) => (
+          <label class="lc-option">
+            <input type="radio" name="lc-theme" value={t.value} checked={i === 0} />
+            <span class="lc-swatch" style={`background:${t.bg};border-color:${t.accent}`} aria-hidden="true"><span style={`background:${t.accent}`}></span></span>
+            <span class="lc-option-title">{t.label}</span>
+            <span class="lc-option-sub">{t.note}</span>
+          </label>
+        ))}
+      </div>
+    </section>
+
+    <section class="lc-step" aria-labelledby="lc-step3">
+      <h2 id="lc-step3">Step 3 — Names and notes</h2>
+      <div class="lc-names">
+        <div class="lc-field">
+          <label for="lc-sender">Your name</label>
+          <input id="lc-sender" type="text" maxlength="60" autocomplete="given-name" />
+        </div>
+        <div class="lc-field">
+          <label for="lc-recipient">Your partner's name</label>
+          <input id="lc-recipient" type="text" maxlength="60" autocomplete="off" />
+        </div>
+      </div>
+      <p class="lc-label" id="lc-autofill-label">One-click Auto-Fill</p>
+      <div class="lc-autofill" role="group" aria-labelledby="lc-autofill-label">
+        {autoFillPresets.map((c) => (
+          <button type="button" class="lc-chip" data-preset={c.key}>{c.label}</button>
+        ))}
+      </div>
+      <p class="lc-hint">Auto-Fill writes every note for you. Edit any word before you save.</p>
+      <div id="lc-notes" class="lc-notes"></div>
+    </section>
+
+    <div class="lc-actions">
+      <button type="button" id="lc-preview-btn" class="lc-btn lc-btn-secondary">Preview envelopes</button>
+      <button type="button" id="lc-free-btn" class="lc-btn">Generate Free Capsule Link</button>
+      <button type="button" id="lc-unlock-btn" class="lc-btn" hidden>
+        Preview &amp; Unlock Full Capsule — $<span data-price>{DEFAULT_PRICE}</span>
+      </button>
+    </div>
+    <p id="lc-status" class="lc-status" role="status" aria-live="polite"></p>
+    <div id="lc-preview" class="lc-preview" hidden></div>
+    <section id="lc-result" class="lc-result" hidden aria-labelledby="lc-result-title">
+      <h2 id="lc-result-title">Your capsule is ready</h2>
+      <p><strong>Screenshot or save this now.</strong> There are no accounts, so this passcode is the only way to edit on another device.</p>
+      <p class="lc-label">Share link for your partner</p>
+      <p class="lc-copy"><code id="lc-share"></code> <button type="button" class="lc-btn lc-btn-secondary" data-copy="lc-share">Copy</button></p>
+      <p class="lc-label">Your private manage link</p>
+      <p class="lc-copy"><code id="lc-manage"></code> <button type="button" class="lc-btn lc-btn-secondary" data-copy="lc-manage">Copy</button></p>
+      <p class="lc-label">Your three-word passcode</p>
+      <p class="lc-copy"><code id="lc-pass"></code> <button type="button" class="lc-btn lc-btn-secondary" data-copy="lc-pass">Copy</button></p>
+    </section>
+  </div>
+
+  <h2>How the Love Notes Capsule Works</h2>
+  <p>
+    A love notes countdown is an old idea: a stack of small envelopes, one to open each morning until Valentine's
+    Day. The Countelle capsule keeps the ritual and drops the paper. You write the notes once, on this page, and
+    your partner receives a single private link. Each day at midnight in their time zone, the next envelope opens.
+    Until then it stays sealed, with a small countdown showing exactly when it will unlock.
+  </p>
+  <p>
+    Because every note unlocks by your partner's local calendar date, the capsule works even if you live in
+    different cities or countries. A note set for Friday, February 12 opens at the start of February 12 wherever
+    they are, so nobody has to do time-zone math. The link works on phones, tablets, and computers, and your
+    partner does not need to install anything or create an account.
+  </p>
+  <p>
+    Your partner can also add a daily reminder to their calendar with one tap, save a vertical share image for
+    their story, and — once Valentine's Day arrives — make a capsule back for you.
+  </p>
+
+  <h2>The 2027 Love Notes Schedule</h2>
+  <p>
+    Valentine's Day 2027 falls on a Sunday, so every capsule ends on Sunday, February 14. The start date depends on
+    the length you choose:
+  </p>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="lc-schedule-caption">
+    <table>
+      <caption id="lc-schedule-caption">Love notes capsule dates for Valentine's Day 2027</caption>
+      <thead>
+        <tr><th scope="col">Capsule</th><th scope="col">First note</th><th scope="col">Last note</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">14-day</th><td>Monday, February 1, 2027</td><td>Sunday, February 14, 2027</td><td>14</td></tr>
+        <tr><th scope="row">7-day</th><td>Monday, February 8, 2027</td><td>Sunday, February 14, 2027</td><td>7</td></tr>
+        <tr><th scope="row">3-day (free)</th><td>Friday, February 12, 2027</td><td>Sunday, February 14, 2027</td><td>3</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    The 7-day capsule lines up with the full week before Valentine's Day, Monday to Sunday. The 14-day capsule covers
+    two full weeks, which gives you room for a mix of sweet notes, jokes, and small date ideas. The 3-day version is
+    a short weekend countdown from Friday to Sunday.
+  </p>
+
+  <h2>Free vs. Full Unlock</h2>
+  <p>
+    You can start writing without paying anything. The free capsule is complete on its own; the full unlock is a
+    single one-time payment of $<span data-price>{DEFAULT_PRICE}</span> for people who want a longer countdown and
+    extra touches.
+  </p>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="lc-compare-caption">
+    <table>
+      <caption id="lc-compare-caption">What the free capsule and the full unlock include</caption>
+      <thead>
+        <tr><th scope="col">Feature</th><th scope="col">Free</th><th scope="col">Full unlock</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Capsule length</th><td>3 days</td><td>3, 7, or 14 days</td></tr>
+        <tr><th scope="row">Themes</th><td>Classic Cream with a small Countelle badge</td><td>All 4 themes, no badge</td></tr>
+        <tr><th scope="row">Auto-Fill presets</th><td>Yes</td><td>Yes</td></tr>
+        <tr><th scope="row">Spotify or YouTube link per note</th><td>—</td><td>Yes</td></tr>
+        <tr><th scope="row">Date-night coupon per note</th><td>—</td><td>Yes</td></tr>
+        <tr><th scope="row">Link</th><td>Random short link (for example /c/x8k2p9)</td><td>Custom link you choose</td></tr>
+        <tr><th scope="row">4-digit PIN</th><td>—</td><td>Optional</td></tr>
+        <tr><th scope="row">Printable keepsake cards</th><td>—</td><td>Yes (A4, print or save as PDF)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    If you pick 7 or 14 days, you can still write everything first. Your first three notes are saved right away, and
+    the rest stay in your browser until checkout finishes. Payments are processed by Creem, our merchant of record.
+    It is a one-time payment with no subscription and no renewal, and the <a href={TERMS_ROUTE}>terms of use</a>
+    explain the 14-day refund policy.
+  </p>
+
+  <h2>Writing Notes Your Partner Will Keep</h2>
+  <p>
+    The best love notes are specific. Instead of "you are amazing," name the moment: the way they hummed while
+    cooking last Sunday, or the time they drove across town with soup when you were sick. Short is fine — most of
+    the notes people remember are only two or three sentences. Mix the tone across the days: something sincere,
+    something silly, a memory, a small promise. If you are stuck, the <a href={LOVE_NOTES_LIBRARY_ROUTE}>14 Days of
+    Love Notes template library</a> has 56 ready-made notes in four styles that you can copy or load straight into
+    this page.
+  </p>
+
+  <h2>Privacy</h2>
+  <p>
+    Your notes are stored in a private database and are only shown to someone who has the capsule link, and only
+    on or after each note's day. You can add a PIN for extra privacy. Capsules are deleted automatically after
+    May 15, 2027. Your edit passcode is saved only in your own browser. The full details are in the
+    <a href={PRIVACY_ROUTE}>privacy policy</a>.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Frequently Asked Questions" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.valentines.en}>Valentine's Day Countdown</a>
+    <a href={LOVE_NOTES_LIBRARY_ROUTE}>14 Days of Love Notes Templates</a>
+    <a href={PRIVACY_ROUTE}>Privacy Policy</a>
+    <a href={TERMS_ROUTE}>Terms of Use</a>
+  </div>
+</BaseLayout>
+
+<style>
+  .lc-tool {
+    margin: 1.5rem 0 2.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+  .lc-step + .lc-step {
+    margin-top: 1.5rem;
+  }
+  .lc-step h2 {
+    margin-top: 0;
+    font-size: 1.2rem;
+  }
+  .lc-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.75rem;
+  }
+  .lc-option {
+    display: grid;
+    gap: 0.2rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    background: var(--surface-muted);
+  }
+  .lc-option:has(input:checked) {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+  .lc-option input {
+    accent-color: var(--accent);
+  }
+  .lc-option-title {
+    font-weight: 700;
+  }
+  .lc-option-sub,
+  .lc-hint {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+  .lc-swatch {
+    display: block;
+    width: 100%;
+    height: 34px;
+    border: 2px solid;
+    border-radius: 10px;
+    position: relative;
+  }
+  .lc-swatch span {
+    position: absolute;
+    right: 8px;
+    top: 7px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+  }
+  .lc-names {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.75rem;
+  }
+  .lc-field {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0.5rem 0;
+  }
+  .lc-field label,
+  .lc-label {
+    font-weight: 600;
+    margin: 0.75rem 0 0.35rem;
+  }
+  .lc-tool :global(input:not([type='radio'])),
+  .lc-tool :global(textarea) {
+    font: inherit;
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+  }
+  .lc-tool :global(textarea) {
+    min-height: 92px;
+    resize: vertical;
+  }
+  .lc-autofill {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .lc-chip,
+  .lc-btn {
+    font: inherit;
+    font-weight: 700;
+    border: 0;
+    border-radius: 999px;
+    padding: 0.6rem 1.1rem;
+    cursor: pointer;
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+  .lc-chip,
+  .lc-btn-secondary {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+  }
+  .lc-btn[disabled] {
+    opacity: 0.6;
+    cursor: wait;
+  }
+  .lc-notes {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+  .lc-notes :global(.lc-note) {
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-muted);
+  }
+  .lc-notes :global(.lc-note-head) {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-weight: 600;
+    margin: 0 0 0.4rem;
+  }
+  .lc-notes :global(.lc-note-later) {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 400;
+  }
+  .lc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+  .lc-status {
+    min-height: 1.4em;
+    margin: 0.75rem 0 0;
+    color: var(--text-muted);
+  }
+  .lc-preview {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+  .lc-preview :global(.lc-env) {
+    padding: 0.9rem;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--env-accent, #b8324b);
+    background: var(--env-bg, #fbf5ea);
+    color: var(--env-ink, #3b2a20);
+    font-family: Georgia, serif;
+  }
+  .lc-preview :global(.lc-env p) {
+    margin: 0.3rem 0;
+    white-space: pre-wrap;
+  }
+  .lc-result {
+    margin-top: 1.25rem;
+    padding: 1rem 1.25rem;
+    border: 2px solid var(--accent);
+    border-radius: var(--radius-md);
+  }
+  .lc-copy code {
+    word-break: break-all;
+    background: var(--bg);
+    padding: 0.3rem 0.5rem;
+    border-radius: 6px;
+  }
+</style>
+
+<script>
+  import { getPresetCategory, presetNotesForDuration, type PresetKey } from '../../lib/capsule/presets';
+
+  type Duration = 3 | 7 | 14;
+  const START: Record<Duration, string> = { 3: '2027-02-12', 7: '2027-02-08', 14: '2027-02-01' };
+  const THEME_COLORS: Record<string, { bg: string; ink: string; accent: string }> = {
+    'classic-cream': { bg: '#fbf5ea', ink: '#3b2a20', accent: '#b8324b' },
+    'midnight-gold': { bg: '#182039', ink: '#f4ead2', accent: '#d8b45a' },
+    'blush-wax': { bg: '#fff7f8', ink: '#4a2330', accent: '#c2185b' },
+    'vintage-rose': { bg: '#f8f1ea', ink: '#3f2d2a', accent: '#8e4b55' },
+  };
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const notesBox = $('lc-notes');
+  const status = $('lc-status');
+  const notes = new Map<number, { title: string; message: string }>();
+
+  function dates(d: Duration): string[] {
+    const [y, m, day] = START[d].split('-').map(Number) as [number, number, number];
+    return Array.from({ length: d }, (_, i) => new Date(Date.UTC(y, m - 1, day + i)).toISOString().slice(0, 10));
+  }
+  function display(iso: string): string {
+    const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    return `${WEEKDAYS[dt.getUTCDay()]}, ${MONTHS[m - 1]} ${d}`;
+  }
+  function duration(): Duration {
+    const v = Number((document.querySelector('input[name="lc-duration"]:checked') as HTMLInputElement | null)?.value);
+    return v === 3 || v === 14 ? v : 7;
+  }
+  function theme(): string {
+    return (document.querySelector('input[name="lc-theme"]:checked') as HTMLInputElement | null)?.value ?? 'classic-cream';
+  }
+  function isFree(): boolean {
+    return duration() === 3 && theme() === 'classic-cream';
+  }
+  function setStatus(text: string) {
+    status.textContent = text;
+  }
+  function syncFromInputs() {
+    notesBox.querySelectorAll<HTMLElement>('[data-day]').forEach((box) => {
+      const day = Number(box.dataset.day);
+      const t = box.querySelector<HTMLInputElement>('input')?.value ?? '';
+      const m = box.querySelector<HTMLTextAreaElement>('textarea')?.value ?? '';
+      notes.set(day, { title: t, message: m });
+    });
+  }
+  function renderNotes() {
+    const d = duration();
+    const list = dates(d);
+    const nodes = list.map((iso, i) => {
+      const day = i + 1;
+      const wrap = document.createElement('div');
+      wrap.className = 'lc-note';
+      wrap.dataset.day = String(day);
+      const head = document.createElement('p');
+      head.className = 'lc-note-head';
+      const label = document.createElement('span');
+      label.textContent = `Day ${day} · ${display(iso)}`;
+      head.append(label);
+      if (day > 3) {
+        const later = document.createElement('span');
+        later.className = 'lc-note-later';
+        later.textContent = 'Saved after unlock';
+        head.append(later);
+      }
+      const titleLabel = document.createElement('label');
+      titleLabel.htmlFor = `lc-t${day}`;
+      titleLabel.textContent = 'Title (optional)';
+      const title = document.createElement('input');
+      title.id = `lc-t${day}`;
+      title.maxLength = 80;
+      const msgLabel = document.createElement('label');
+      msgLabel.htmlFor = `lc-m${day}`;
+      msgLabel.textContent = 'Note';
+      const msg = document.createElement('textarea');
+      msg.id = `lc-m${day}`;
+      msg.maxLength = 500;
+      const counter = document.createElement('span');
+      counter.className = 'lc-hint';
+      const existing = notes.get(day);
+      title.value = existing?.title ?? '';
+      msg.value = existing?.message ?? '';
+      const update = () => (counter.textContent = `${msg.value.length}/500`);
+      msg.addEventListener('input', update);
+      update();
+      wrap.append(head, titleLabel, title, msgLabel, msg, counter);
+      return wrap;
+    });
+    notesBox.replaceChildren(...nodes);
+  }
+  function updateButtons() {
+    const free = isFree();
+    $('lc-free-btn').hidden = !free;
+    $('lc-unlock-btn').hidden = free;
+  }
+  function applyPreset(key: string) {
+    const cat = getPresetCategory(key);
+    if (!cat) return;
+    syncFromInputs();
+    notes.clear();
+    presetNotesForDuration(cat.key as PresetKey, duration()).forEach((n, i) => notes.set(i + 1, { ...n }));
+    renderNotes();
+    setStatus(`${cat.label} notes added. Edit anything you like.`);
+  }
+  function collect(limit?: number) {
+    syncFromInputs();
+    const out: { day: number; title: string; message: string }[] = [];
+    for (let day = 1; day <= duration(); day++) {
+      const n = notes.get(day);
+      if (n && n.message.trim()) out.push({ day, title: n.title, message: n.message });
+    }
+    return limit ? out.filter((n) => n.day <= limit) : out;
+  }
+  function renderPreview() {
+    const box = $('lc-preview');
+    const c = THEME_COLORS[theme()] ?? THEME_COLORS['classic-cream']!;
+    const list = dates(duration());
+    const items = collect();
+    if (!items.length) {
+      setStatus('Write a note or use Auto-Fill to see a preview.');
+      return;
+    }
+    box.replaceChildren(
+      ...items.map((n) => {
+        const env = document.createElement('article');
+        env.className = 'lc-env';
+        env.style.setProperty('--env-bg', c.bg);
+        env.style.setProperty('--env-ink', c.ink);
+        env.style.setProperty('--env-accent', c.accent);
+        const d = document.createElement('p');
+        d.textContent = `Day ${n.day} · ${display(list[n.day - 1]!)}`;
+        const t = document.createElement('p');
+        t.textContent = n.title;
+        t.style.fontWeight = '700';
+        const m = document.createElement('p');
+        m.textContent = n.message;
+        env.append(d, t, m);
+        return env;
+      }),
+    );
+    box.hidden = false;
+  }
+  async function postJson(url: string, body: unknown, headers: Record<string, string> = {}) {
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+    let data: Record<string, unknown> = {};
+    try {
+      data = await res.json();
+    } catch {
+      /* ignore */
+    }
+    return { status: res.status, data };
+  }
+  function names() {
+    const senderName = ($('lc-sender') as HTMLInputElement).value.trim();
+    const recipientName = ($('lc-recipient') as HTMLInputElement).value.trim();
+    if (!senderName || !recipientName) {
+      setStatus('Add both names in step 3 first.');
+      return null;
+    }
+    return { senderName, recipientName };
+  }
+  async function createCapsule(): Promise<Record<string, unknown> | null> {
+    const who = names();
+    if (!who) return null;
+    const firstThree = collect(3);
+    if (!firstThree.length) {
+      setStatus('Write at least one of the first three notes (or use Auto-Fill).');
+      return null;
+    }
+    const d = duration();
+    const t = theme();
+    const { status: code, data } = await postJson('/api/capsules', {
+      ...who,
+      duration: d,
+      theme: d === 3 ? 'classic-cream' : t,
+      days: firstThree,
+    });
+    if (code !== 201) {
+      setStatus(typeof data.error === 'string' ? data.error : 'Could not create the capsule. Please try again.');
+      return null;
+    }
+    const slug = String(data.slug);
+    try {
+      localStorage.setItem(`countelle_capsule_${slug}`, JSON.stringify({ editToken: data.editToken, savedAt: new Date().toISOString() }));
+      localStorage.setItem(`countelle_draft_${slug}`, JSON.stringify({ duration: d, theme: t, days: collect() }));
+    } catch {
+      /* storage disabled */
+    }
+    return data;
+  }
+  function showResult(data: Record<string, unknown>) {
+    $('lc-share').textContent = String(data.shareUrl);
+    $('lc-manage').textContent = String(data.manageUrl);
+    $('lc-pass').textContent = String(data.editToken);
+    $('lc-result').hidden = false;
+    $('lc-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  document.querySelectorAll<HTMLInputElement>('input[name="lc-duration"]').forEach((r) =>
+    r.addEventListener('change', () => {
+      syncFromInputs();
+      renderNotes();
+      updateButtons();
+    }),
+  );
+  document.querySelectorAll<HTMLInputElement>('input[name="lc-theme"]').forEach((r) => r.addEventListener('change', updateButtons));
+  document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) => b.addEventListener('click', () => applyPreset(b.dataset.preset ?? '')));
+  $('lc-preview-btn').addEventListener('click', renderPreview);
+  $('lc-free-btn').addEventListener('click', async (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    btn.disabled = true;
+    setStatus('Creating your capsule…');
+    const data = await createCapsule();
+    btn.disabled = false;
+    if (data) {
+      setStatus('');
+      showResult(data);
+    }
+  });
+  $('lc-unlock-btn').addEventListener('click', async (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    renderPreview();
+    btn.disabled = true;
+    setStatus('Saving your draft and opening secure checkout…');
+    const data = await createCapsule();
+    if (!data) {
+      btn.disabled = false;
+      return;
+    }
+    const { status: code, data: checkout } = await postJson('/api/checkout', { slug: data.slug }, { 'X-Edit-Token': String(data.editToken) });
+    btn.disabled = false;
+    if (code === 200 && typeof checkout.checkoutUrl === 'string') {
+      window.location.assign(checkout.checkoutUrl);
+      return;
+    }
+    showResult(data);
+    setStatus(
+      code === 503
+        ? 'Checkout is temporarily unavailable. Your draft is saved — open your manage link later to unlock it.'
+        : 'Checkout could not start. Your draft is saved — open your manage link to try again.',
+    );
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      const text = $(b.dataset.copy ?? '').textContent ?? '';
+      try {
+        await navigator.clipboard.writeText(text);
+        b.textContent = 'Copied!';
+        setTimeout(() => (b.textContent = 'Copy'), 1500);
+      } catch {
+        window.prompt('Copy this:', text);
+      }
+    }),
+  );
+
+  fetch('/api/checkout')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((cfg) => {
+      if (cfg && typeof cfg.price === 'string') {
+        document.querySelectorAll('[data-price]').forEach((n) => (n.textContent = cfg.price));
+      }
+    })
+    .catch(() => {});
+
+  renderNotes();
+  updateButtons();
+  const preset = new URLSearchParams(window.location.search).get('preset');
+  if (preset && getPresetCategory(preset)) applyPreset(preset);
+</script>

@@ -35,7 +35,9 @@
     "guides": "/guides/",
     "closures2027": "/2027-bank-mail-stock-market-holidays/",
     "fixedVsFloating": "/fixed-vs-floating-holidays-explained/",
-    "federalVsState": "/us-federal-vs-state-holidays/"
+    "federalVsState": "/us-federal-vs-state-holidays/",
+    "valentineLoveNotes": "/valentine-love-notes/",
+    "loveNotesLibrary": "/14-days-of-love-notes/"
   },
   "trilingualRoutes": {
     "home": {
@@ -75,6 +77,8 @@
     "/methodology/",
     "/faq/",
     "/valentines-day/",
+    "/valentine-love-notes/",
+    "/14-days-of-love-notes/",
     "/christmas/",
     "/new-years-day/",
     "/easter/",

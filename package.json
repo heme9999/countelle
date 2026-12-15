@@ -12,7 +12,7 @@
     "test:watch": "vitest",
     "validate:site": "node scripts/validate-site.mjs",
     "validate:a11y": "html-validate \"dist/**/*.html\"",
-    "verify": "npm run check && npm run test && npm run build && npm run validate:site && npm run validate:a11y"
+    "verify": "npm run check && npm run build && npm run test && npm run validate:site && npm run validate:a11y"
   },
   "dependencies": {
     "astro": "7.3.7"

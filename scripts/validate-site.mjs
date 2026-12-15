@@ -73,6 +73,12 @@ const COUNTDOWN_PAGES = [
   routesConfig.enOnlyRoutes.newYearsEve,
 ];
 const APP_PAGES = [...COUNTDOWN_PAGES, HOLIDAYS_2027_ROUTE];
+// Love Notes Capsule pages (2026-12-15): the only routes allowed to use commercial words
+// (free vs. paid table, "Date Night Coupons" templates). /c/* capsule pages are dynamic
+// Pages Functions, never in the sitemap, and always noindex.
+const LOVE_NOTES_ROUTE = routesConfig.enOnlyRoutes.valentineLoveNotes;
+const LOVE_NOTES_LIBRARY_ROUTE = routesConfig.enOnlyRoutes.loveNotesLibrary;
+const COMMERCIAL_EXEMPT_PAGES = [LOVE_NOTES_ROUTE, LOVE_NOTES_LIBRARY_ROUTE];
 const CHRISTMAS_PAGES = Object.values(routesConfig.trilingualRoutes.christmas);
 const PRE_RENDERED_TIMER_PAGES = [...HOME_PAGES, ...COUNTDOWN_PAGES, HOLIDAYS_2027_ROUTE];
 
@@ -170,6 +176,9 @@ if (!existsSync(sitemapPath)) {
     if (!locs.includes(expected)) {
       failures.push(`sitemap.xml missing expected URL: ${expected}`);
     }
+  }
+  if (locs.some((loc) => loc.includes('/c/'))) {
+    failures.push('sitemap.xml must never include dynamic /c/* capsule URLs');
   }
 }
 
@@ -468,6 +477,23 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
     }
   }
 
+  if (route === LOVE_NOTES_ROUTE || route === LOVE_NOTES_LIBRARY_ROUTE) {
+    const primaryType = route === LOVE_NOTES_ROUTE ? 'WebApplication' : 'Article';
+    const primary = schemas.find((s) => s['@type'] === primaryType);
+    if (!primary || primary.publisher?.logo?.url !== expectedLogoUrl) {
+      failures.push(`${route}: missing ${primaryType} JSON-LD with Organization publisher`);
+    }
+    const breadcrumb = schemas.find((s) => s['@type'] === 'BreadcrumbList');
+    if (breadcrumb?.itemListElement?.[1]?.item !== `${SITE_ORIGIN}${route}`) {
+      failures.push(`${route}: missing or invalid BreadcrumbList JSON-LD`);
+    }
+    const faqSchema = schemas.find((s) => s['@type'] === 'FAQPage');
+    const detailsCount = [...html.matchAll(/<details\b/gi)].length;
+    if (!faqSchema || !Array.isArray(faqSchema.mainEntity) || faqSchema.mainEntity.length !== detailsCount) {
+      failures.push(`${route}: FAQPage JSON-LD mismatch`);
+    }
+  }
+
   // Footer & nav ordering + main content integrity across all routes
   const routeLocale = getRouteLocale(route);
   const navHtml = html.match(/<nav class="site-nav"[\s\S]*?<\/nav>/i)?.[0] ?? '';
@@ -489,7 +515,7 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
     failures.push(`${route}: missing <main>`);
   } else {
     const mainText = stripTags(mainHtml);
-    const commercialMatch = mainText.match(COMMERCIAL_WORD_RE);
+    const commercialMatch = COMMERCIAL_EXEMPT_PAGES.includes(route) ? null : mainText.match(COMMERCIAL_WORD_RE);
     if (commercialMatch) {
       failures.push(`${route}: forbidden commercial word "${commercialMatch[0]}" in <main>`);
     }
@@ -521,6 +547,12 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
     }
     if (GUIDE_PAGES.includes(route) && words < 950) {
       failures.push(`${route}: guide <main> word count ${words} is below 950`);
+    }
+    if (route === LOVE_NOTES_ROUTE && words < 600) {
+      failures.push(`${route}: <main> word count ${words} is below 600`);
+    }
+    if (route === LOVE_NOTES_LIBRARY_ROUTE && words < 1000) {
+      failures.push(`${route}: <main> word count ${words} is below 1000`);
     }
   }
 
@@ -580,6 +612,36 @@ for (const srcPath of COUNTDOWN_SOURCE_FILES) {
   const src = readFileSync(resolve(srcPath), 'utf8');
   if (/\b(70|19)\s+(days|jours|días)\b/i.test(src)) {
     failures.push(`${srcPath}: hardcoded day count found in countdown source file`);
+  }
+}
+
+// 3c. Dynamic /c/* capsule pages (Pages Functions): must be noindex and must never load ads
+for (const srcPath of [
+  'functions/_shared/types.ts',
+  'functions/_shared/capsulePage.ts',
+  'functions/c/[slug]/index.ts',
+  'functions/c/[slug]/manage.ts',
+  'public/capsule/capsule-app.js',
+  'public/capsule/capsule-lib.js',
+]) {
+  const fullPath = resolve(srcPath);
+  if (!existsSync(fullPath)) {
+    failures.push(`Missing capsule source file: ${srcPath}`);
+    continue;
+  }
+  const src = readFileSync(fullPath, 'utf8');
+  if (/adsbygoogle|googlesyndication|googletagmanager|gtag\(/i.test(src)) {
+    failures.push(`${srcPath}: /c/* capsule sources must never reference ad or tag scripts`);
+  }
+}
+{
+  const typesSrc = readFileSync(resolve('functions/_shared/types.ts'), 'utf8');
+  const pageSrc = readFileSync(resolve('functions/_shared/capsulePage.ts'), 'utf8');
+  if (!/'X-Robots-Tag': 'noindex, nofollow'/.test(typesSrc)) {
+    failures.push('functions/_shared/types.ts: capsuleHtmlResponse must set X-Robots-Tag: noindex, nofollow');
+  }
+  if (!pageSrc.includes('<meta name="robots" content="noindex, nofollow">')) {
+    failures.push('functions/_shared/capsulePage.ts: /c/* pages must include robots noindex, nofollow meta');
   }
 }
 

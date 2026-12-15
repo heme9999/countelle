@@ -49,6 +49,8 @@ import {
   THANKSGIVING_ROUTE,
   TRILINGUAL_ROUTES,
   US_LONG_WEEKENDS_2027_ROUTE,
+  LOVE_NOTES_LIBRARY_ROUTE,
+  VALENTINE_LOVE_NOTES_ROUTE,
   VETERANS_DAY_ROUTE,
   getHreflangLinks,
   type Locale,
@@ -67,6 +69,12 @@ interface Props {
   ogImage?: string;
   /** Optional localized alt text override for og:image. */
   ogImageAlt?: string;
+  /**
+   * Route-level ad control. No page loads ad scripts today (enforced by scripts/validate-site.mjs);
+   * if ads are ever added they must check this flag. Dynamic /c/* capsule pages are rendered by
+   * Pages Functions and never use this layout or any ad script.
+   */
+  disableAds?: boolean;
 }
 
 const {
@@ -325,6 +333,8 @@ const fh = footerHeadings[locale];
               <li><a href={BANKS_OPEN_ROUTE}>Are Banks Open?</a></li>
               <li><a href={MAIL_DELIVERY_ROUTE}>Is Mail Delivered?</a></li>
               <li><a href={HOW_COUNTDOWNS_WORK_ROUTE}>How Countdowns Work</a></li>
+              <li><a href={VALENTINE_LOVE_NOTES_ROUTE}>Valentine Love Notes Capsule</a></li>
+              <li><a href={LOVE_NOTES_LIBRARY_ROUTE}>14 Days of Love Notes</a></li>
               <li><a href={GUIDES_ROUTE}>All Guides</a></li>
             </ul>
           </div>

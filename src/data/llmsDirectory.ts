@@ -50,6 +50,8 @@ export const LLMS_SECTIONS: LlmsSection[] = [
     heading: 'Observance countdowns',
     entries: [
       { path: '/valentines-day/', name: "Valentine's Day countdown", summary: 'Live countdown to February 14.' },
+      { path: '/valentine-love-notes/', name: "Valentine's Day Love Notes Capsule", summary: 'Online 3-, 7-, or 14-day love notes countdown that unlocks one digital note per day through February 14, 2027; 3-day version free, no printing or sign-up.' },
+      { path: '/14-days-of-love-notes/', name: '14 Days of Love Notes templates', summary: '56 love note templates in Sweet, Funny, Long-Distance, and Date Night Coupons sets, aligned to February 1–14, 2027.' },
       { path: '/st-patricks-day/', name: "St. Patrick's Day countdown", summary: 'March 17: upcoming weekdays, parades, and Lent rules.' },
       { path: '/easter/', name: 'Easter countdown', summary: 'Easter Sunday dates calculated with the Gregorian computus.' },
       { path: '/mothers-day/', name: "Mother's Day countdown", summary: 'Second Sunday in May, with international date differences.' },

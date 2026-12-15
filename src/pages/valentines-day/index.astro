@@ -112,6 +112,16 @@ const faqSchema = {
     initialTargetText={targetDateText}
   />
 
+  <section class="capsule-promo-card" aria-label="Valentine Love Notes Capsule">
+    <p class="capsule-promo-eyebrow">New for Valentine's Day 2027</p>
+    <p class="capsule-promo-copy">
+      Turn this countdown into a 3-, 7-, or 14-day Love Notes Capsule for your partner — online, no print needed.
+    </p>
+    <p class="capsule-promo-cta">
+      <a href="/valentine-love-notes/">Create a Love Notes Capsule →</a>
+    </p>
+  </section>
+
   <h2>Valentine's Day Countdown</h2>
   <p>
     This live Valentine's Day countdown computes the exact time left between your device's current local clock
@@ -201,3 +211,41 @@ const faqSchema = {
     <a href="/how-holiday-countdowns-work/">How Time Zones &amp; DST Work</a>
   </div>
 </BaseLayout>
+
+<style>
+  .capsule-promo-card {
+    margin: 1.5rem 0 2rem;
+    padding: 1.25rem 1.4rem;
+    border: 1px solid rgba(251, 113, 133, 0.45);
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, rgba(251, 113, 133, 0.16), rgba(11, 17, 32, 0.6));
+  }
+  .capsule-promo-eyebrow {
+    margin: 0 0 0.35rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .capsule-promo-copy {
+    margin: 0 0 0.9rem;
+    font-size: 1.08rem;
+    color: var(--text);
+  }
+  .capsule-promo-cta {
+    margin: 0;
+  }
+  .capsule-promo-cta a {
+    display: inline-block;
+    padding: 0.6rem 1.1rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .capsule-promo-cta a:hover,
+  .capsule-promo-cta a:focus-visible {
+    filter: brightness(1.08);
+  }
+</style>

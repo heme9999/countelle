@@ -1,0 +1,118 @@
+/**
+ * Love note preset libraries (14 notes each), shared by /valentine-love-notes/ (Auto-Fill)
+ * and /14-days-of-love-notes/ (template library). Note N of 14 is written for Feb N, 2027;
+ * shorter capsules use the LAST 3 or 7 notes so the final note always lands on Feb 14.
+ */
+import type { CapsuleDuration } from './types';
+
+export type PresetKey = 'sweet' | 'funny' | 'long-distance' | 'coupons';
+
+export interface PresetNote {
+  title: string;
+  message: string;
+}
+
+export interface PresetCategory {
+  key: PresetKey;
+  label: string;
+  blurb: string;
+  notes: PresetNote[];
+}
+
+export const PRESET_CATEGORIES: PresetCategory[] = [
+  {
+    key: 'sweet',
+    label: 'Sweet',
+    blurb: 'Warm, sincere notes that remember small moments and say the things that are easy to leave unsaid.',
+    notes: [
+      { title: 'The first envelope', message: 'Fourteen days, fourteen little reasons. This is the first one: you make ordinary days feel like something worth remembering.' },
+      { title: 'Your laugh', message: 'I could pick your laugh out of a crowded room. It is still my favorite sound, and I still try to cause it on purpose.' },
+      { title: 'Small things', message: 'Thank you for the small things you think nobody notices — the refilled glass, the saved last bite, the text that says "home safe?" I notice. Every time.' },
+      { title: 'The day we met', message: 'I still think about the first time we talked. I had no idea that conversation was the beginning of my favorite story.' },
+      { title: 'Safe place', message: 'When the world gets loud, you are the quiet I come back to. Thank you for being my safe place.' },
+      { title: 'Proud of you', message: 'I do not say it enough: I am proud of you. The way you keep going, keep trying, and keep being kind is something I admire every day.' },
+      { title: 'Mornings', message: 'Some of my favorite memories are not big moments at all. They are sleepy mornings, coffee going cold, and you telling me about your dreams.' },
+      { title: 'Halfway', message: 'Halfway to Valentine\'s Day, and I already know I will run out of envelopes before I run out of things I love about you.' },
+      { title: 'Your hands', message: 'I love the way you hold my hand without thinking about it, like it is the most natural thing in the world. It is.' },
+      { title: 'Growing together', message: 'We are not the same people we were when we started, and I love that. I love who we are becoming together.' },
+      { title: 'A promise', message: 'Here is a promise for this year: I will listen better, hug longer, and remind you more often how much you matter to me.' },
+      { title: 'Home', message: 'Home used to be a place. Now it is wherever you are sitting, talking too fast about something you love.' },
+      { title: 'Almost there', message: 'One more sleep. Tomorrow is our day, but honestly, every day with you already feels a little like Valentine\'s Day.' },
+      { title: 'Happy Valentine\'s Day', message: 'Happy Valentine\'s Day, my love. Fourteen notes could never hold all of it, so here is the short version: it is you. It has always been you.' },
+    ],
+  },
+  {
+    key: 'funny',
+    label: 'Funny',
+    blurb: 'Playful notes for partners who show love through teasing, inside jokes, and stealing the blanket.',
+    notes: [
+      { title: 'Warning', message: 'Warning: for the next fourteen days you will receive mandatory compliments. Resistance is futile. Please hydrate.' },
+      { title: 'Blanket report', message: 'Official blanket report: you stole it 4 times last night. I have decided to love you anyway. This note is legally binding.' },
+      { title: 'Snack sharing', message: 'I would share my last fry with you. I would complain about it, loudly, but I would share it. That is how you know it is real.' },
+      { title: 'Top ranking', message: 'Breaking news: you have once again been ranked #1 on my list of people I would like to be stuck in an elevator with.' },
+      { title: 'Snooze button', message: 'I love you more than you love pressing snooze. And that is a LOT of love.' },
+      { title: 'Group chat', message: 'If our love were a group chat, it would be just you and me sending memes at 1 a.m. and calling it quality time.' },
+      { title: 'Weird together', message: 'Thank you for being exactly the right amount of weird. Normal people would not understand our jokes, and that is their loss.' },
+      { title: 'Halfway mark', message: 'Halfway mark! You have survived seven notes of affection. Only seven more to go. Stay strong, champ.' },
+      { title: 'Remote control', message: 'You are the only person I would hand the remote to without a fight. Do not make me regret this public statement.' },
+      { title: 'Plant parent', message: 'I would trust you with my houseplants, my phone password, and the last slice of pizza. In that order of difficulty.' },
+      { title: 'Dance moves', message: 'Your dance moves are questionable, and I would not change a single one. Kitchen dance party later? Bring the bad moves.' },
+      { title: 'Snoring', message: 'I love you even when you snore like a tiny tractor. Especially then, actually. It means you are right here.' },
+      { title: 'Countdown', message: 'One day left. I have been practicing my surprised face for tomorrow. It still needs work. Please act impressed.' },
+      { title: 'Happy Valentine\'s Day', message: 'Happy Valentine\'s Day to my favorite human, my snack-sharing partner, and the one person who laughs at all my jokes. Mostly.' },
+    ],
+  },
+  {
+    key: 'long-distance',
+    label: 'Long-Distance',
+    blurb: 'Notes for couples separated by miles or time zones — about missing each other and counting down to the next visit.',
+    notes: [
+      { title: 'Across the miles', message: 'The miles between us are real, but so is this: every day starts with me wondering what you are doing right now.' },
+      { title: 'Time zones', message: 'Somewhere in your time zone it is a different hour, but I am thinking about you in all of them.' },
+      { title: 'Our calls', message: 'Thank you for every late-night call, every "one more minute," and every time you fell asleep mid-sentence. I treasure all of it.' },
+      { title: 'Same moon', message: 'Tonight, look up. We are under the same sky, and that makes the distance feel a little smaller.' },
+      { title: 'Little rituals', message: 'Good-morning texts, good-night voice notes, sending each other songs — our little rituals are how I know we are a team.' },
+      { title: 'Worth it', message: 'People ask if the distance is hard. It is. And you are worth every single mile of it.' },
+      { title: 'Next visit', message: 'I keep a list of things we will do when we are together again. It is getting long. We are going to need a bigger visit.' },
+      { title: 'Halfway', message: 'Halfway to Valentine\'s Day. Halfway closer to the next hug. I am counting both.' },
+      { title: 'Your voice', message: 'Some days your voice on the phone is the best part of my day. Thank you for always picking up.' },
+      { title: 'Patience', message: 'Thank you for being patient with spotty Wi-Fi, missed calls, and my terrible time-zone math. You make the hard parts easier.' },
+      { title: 'Packed with love', message: 'If I could fit in an envelope, I would have mailed myself to you weeks ago. This note will have to do for now.' },
+      { title: 'One day', message: 'One day we will not need countdowns or calendars to see each other. Until then, I will keep counting.' },
+      { title: 'Almost', message: 'Tomorrow is Valentine\'s Day. The distance does not change how much I love you — it only shows me how strong we are.' },
+      { title: 'Happy Valentine\'s Day', message: 'Happy Valentine\'s Day from far away and very close at the same time. You have my whole heart, no matter the miles.' },
+    ],
+  },
+  {
+    key: 'coupons',
+    label: 'Date Night Coupons',
+    blurb: 'Each note is a small, redeemable promise — a date idea, a favor, or a cozy night in — to enjoy together.',
+    notes: [
+      { title: 'Breakfast in bed', message: 'Redeem this note for breakfast in bed on the morning of your choice. Pancakes, coffee, and zero dishes for you.' },
+      { title: 'Movie night', message: 'Good for one movie night where you pick the film, I make the popcorn, and I do not check my phone once.' },
+      { title: 'Stargazing', message: 'Good for one evening of stargazing: blankets, hot drinks, and a sky full of things to wish on.' },
+      { title: 'Cook-off', message: 'Good for one home cook-off. We each make a dish, we both judge, and we both win because we eat it all.' },
+      { title: 'Massage', message: 'Good for one 20-minute shoulder rub, no questions asked and no time limit arguments.' },
+      { title: 'Walk and talk', message: 'Good for one long walk anywhere you like. Phones in pockets, just us and whatever we feel like talking about.' },
+      { title: 'Chore pass', message: 'Good for one chore of your choice, done by me, cheerfully. Well, mostly cheerfully.' },
+      { title: 'Recreate a date', message: 'Good for one recreated first date. Same place if we can, same nerves if we can manage, much better ending.' },
+      { title: 'Board games', message: 'Good for one board game night. Loser makes dessert. I am warning you now: I plan to win.' },
+      { title: 'Picnic', message: 'Good for one picnic — in a park if it is warm, on the living room floor if it is not.' },
+      { title: 'Yes day', message: 'Good for one small "yes" afternoon: you suggest the plan, I say yes (within reason and budget).' },
+      { title: 'Playlist', message: 'Good for one playlist made just for you, plus a slow dance to the last song in the kitchen.' },
+      { title: 'Sleep in', message: 'Good for one morning of sleeping in while I handle everything else. Snooze as long as you like.' },
+      { title: 'Valentine\'s date', message: 'Happy Valentine\'s Day! This last note is good for one date night planned entirely by me. Dress code: you, smiling.' },
+    ],
+  },
+];
+
+export function getPresetCategory(key: string | null | undefined): PresetCategory | undefined {
+  return PRESET_CATEGORIES.find((c) => c.key === key);
+}
+
+/** Returns the last `duration` notes of a 14-note preset so the final note lands on Feb 14. */
+export function presetNotesForDuration(key: PresetKey, duration: CapsuleDuration): PresetNote[] {
+  const category = getPresetCategory(key);
+  if (!category) return [];
+  return category.notes.slice(category.notes.length - duration);
+}
