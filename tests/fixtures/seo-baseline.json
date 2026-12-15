@@ -1,0 +1,271 @@
+{
+  "generatedAt": "2026-12-15",
+  "routeCount": 53,
+  "pages": {
+    "/": {
+      "title": "Holiday Countdown 2027 — Christmas, Valentine's Day & US Holidays",
+      "description": "Live holiday countdowns with verified dates. Track Christmas, Valentine's Day 2027, and major 2027 US holidays down to the second.",
+      "h1": "Holiday Countdowns & 2027 Calendar Guides"
+    },
+    "/holidays-2027/": {
+      "title": "2027 Holidays Calendar and Countdowns | Countelle",
+      "description": "Verified dates and weekdays for major 2027 US federal and cultural holidays, with a live countdown to the next upcoming 2027 holiday.",
+      "h1": "2027 US Holidays"
+    },
+    "/guides/": {
+      "title": "Holiday Guides & Calendars — All Countelle Reference Pages",
+      "description": "Every Countelle holiday guide in one place: 2027 and 2028 US calendars, observed-day rules, bank and mail closures, long weekends, and France, Mexico and Spain.",
+      "h1": "Holiday Guides & Calendars"
+    },
+    "/federal-holidays-2027/": {
+      "title": "Federal Holidays 2027: Official Dates & Observed Days Off",
+      "description": "Official 2027 US federal holidays under 5 U.S.C. § 6103: all 11 dates, weekend observed shifts including Dec 31, 2027, plus bank, mail, and office closures.",
+      "h1": "Federal Holidays 2027"
+    },
+    "/us-long-weekends-2027/": {
+      "title": "2027 US Long Weekends: How to Maximize Your PTO Days",
+      "description": "Every 2027 US federal holiday long weekend and PTO plan: built-in 3-day breaks, 4-day bridges with 1 day off, and a 10-day December break for 4 PTO days.",
+      "h1": "2027 US Long Weekends and PTO Guide"
+    },
+    "/holidays-2028/": {
+      "title": "2028 US Holidays Calendar: Federal Holidays & Observed Dates",
+      "description": "Every 2028 US federal holiday and major observance with weekdays, observed days off, long weekends, the leap day, and Election Day 2028.",
+      "h1": "2028 US Holidays Calendar"
+    },
+    "/about/": {
+      "title": "About Countelle — Verified Holiday Countdowns & Calendars",
+      "description": "Learn how Countelle verifies EN, FR, and ES holiday countdowns and US federal dates using 5 U.S.C. § 6103, Gregorian Easter rules, and local clocks.",
+      "h1": "About Countelle"
+    },
+    "/contact/": {
+      "title": "Contact Countelle | Editorial & Calendar Support",
+      "description": "Contact Countelle at contact@countelle.com for calendar date questions, French or Spanish localization feedback, or technical countdown reports.",
+      "h1": "Contact Countelle"
+    },
+    "/privacy/": {
+      "title": "Privacy Policy | Countelle",
+      "description": "Countelle privacy policy: no registration, cookieless Cloudflare Web Analytics, third-party advertising cookies (Google AdSense), opt-out links, and contact.",
+      "h1": "Privacy Policy"
+    },
+    "/terms/": {
+      "title": "Terms of Use | Countelle",
+      "description": "Terms of Use for Countelle: informational calendar reference rules, acceptable use, intellectual property, service availability, and contact details.",
+      "h1": "Terms of Use"
+    },
+    "/disclaimer/": {
+      "title": "Disclaimer | Countelle",
+      "description": "Countelle calendar disclaimer: independent verification from Gregorian rules and 5 U.S.C. § 6103, non-government status, and local device clock notes.",
+      "h1": "Calendar & Editorial Disclaimer"
+    },
+    "/authors/": {
+      "title": "Who Runs Countelle — Author and Editorial Responsibility",
+      "description": "Countelle is run by Peter, an independent developer. Pages are drafted with AI assistance and every fact is checked by Peter before publication.",
+      "h1": "Who Runs Countelle"
+    },
+    "/methodology/": {
+      "title": "Methodology: How Countelle Calculates and Checks Holiday Dates",
+      "description": "The rules, sources, and automated checks behind every Countelle date and countdown: fixed dates, weekday rules, Easter, observed days, and local midnight.",
+      "h1": "How Countelle Calculates and Checks Holiday Dates"
+    },
+    "/faq/": {
+      "title": "Countelle FAQ — Countdowns, Time Zones, and Holiday Dates",
+      "description": "Short answers about Countelle: when a countdown ends, which time zone it uses, why it rolls over, where holiday dates come from, and how to report an error.",
+      "h1": "Frequently Asked Questions"
+    },
+    "/valentines-day/": {
+      "title": "How Many Days Until Valentine's Day 2027",
+      "description": "Live countdown to Valentine's Day, Sunday, February 14, 2027. See exactly how many days, hours, minutes and seconds are left.",
+      "h1": "How Many Days Until Valentine's Day?"
+    },
+    "/christmas/": {
+      "title": "How Many Days Until Christmas?",
+      "description": "Live countdown to Christmas Day, December 25. See exactly how many days, hours, minutes and seconds are left.",
+      "h1": "How Many Days Until Christmas?"
+    },
+    "/new-years-day/": {
+      "title": "How Many Days Until New Year's Day?",
+      "description": "Live countdown to New Year's Day, January 1. See exact days, hours, minutes, and seconds left, plus five-year weekdays and US federal observed rules.",
+      "h1": "How Many Days Until New Year's Day?"
+    },
+    "/easter/": {
+      "title": "How Many Days Until Easter Sunday 2027?",
+      "description": "Live countdown to Easter Sunday, March 28, 2027. Learn how the Paschal full moon sets Easter dates, view 2027–2031 dates, and track weeks left.",
+      "h1": "How Many Days Until Easter?"
+    },
+    "/mothers-day/": {
+      "title": "When Is Mother's Day 2027? Date & Live Countdown",
+      "description": "Live countdown to Mother's Day (second Sunday in May, next on May 9, 2027). See exact days left, 2027–2031 dates, and international date differences.",
+      "h1": "How Many Days Until Mother's Day?"
+    },
+    "/thanksgiving/": {
+      "title": "How Many Days Until Thanksgiving?",
+      "description": "Live countdown to US Thanksgiving Day (fourth Thursday in November, next on November 25, 2027). See days left, 2027–2031 dates, and calendar history.",
+      "h1": "How Many Days Until Thanksgiving?"
+    },
+    "/martin-luther-king-jr-day/": {
+      "title": "Martin Luther King Jr. Day 2027: Date, Observed Day & What's Closed",
+      "description": "Live countdown to Martin Luther King Jr. Day, the third Monday in January (next: January 18, 2027). Days left, 2027–2031 dates, closures, and history.",
+      "h1": "Martin Luther King Jr. Day 2027: Date, Observed Day & What's Closed"
+    },
+    "/presidents-day/": {
+      "title": "Presidents' Day 2027: Date, Observed Day & What's Closed",
+      "description": "Live countdown to Presidents' Day (Washington's Birthday), the third Monday in February—next on February 15, 2027. Days left, 2027–2031 dates, and history.",
+      "h1": "Presidents' Day 2027: Date, Observed Day & What's Closed"
+    },
+    "/st-patricks-day/": {
+      "title": "How Many Days Until St. Patrick's Day?",
+      "description": "Live countdown to St. Patrick's Day on March 17 (next: Wednesday, March 17, 2027). Days left, 2027–2031 weekdays, parades, and Lent rules.",
+      "h1": "How Many Days Until St. Patrick's Day?"
+    },
+    "/memorial-day/": {
+      "title": "Memorial Day 2027: Date, Observed Day & What's Closed",
+      "description": "Live countdown to Memorial Day, the last Monday in May (next: May 31, 2027). Days left, 2027–2031 dates, the 3 p.m. moment, and history.",
+      "h1": "Memorial Day 2027: Date, Observed Day & What's Closed"
+    },
+    "/juneteenth/": {
+      "title": "Juneteenth 2027: Date, Observed Day & What's Closed",
+      "description": "Live countdown to Juneteenth on June 19 (next: June 19, 2027). See days left, when the federal holiday is observed, 2027–2031 dates, and history.",
+      "h1": "Juneteenth 2027: Date, Observed Day & What's Closed"
+    },
+    "/independence-day/": {
+      "title": "Independence Day 2027: Date, Observed Day & What's Closed",
+      "description": "Live countdown to Independence Day, July 4 (next: July 4, 2027). Days left, the federal observed day off, 2027–2031 dates, and history.",
+      "h1": "Independence Day 2027: Date, Observed Day & What's Closed"
+    },
+    "/labor-day/": {
+      "title": "Labor Day 2027: Date, Observed Day & What's Closed",
+      "description": "Live countdown to Labor Day, the first Monday in September (next: September 6, 2027). Days left, 2027–2031 dates, closures, and how the holiday began.",
+      "h1": "Labor Day 2027: Date, Observed Day & What's Closed"
+    },
+    "/halloween/": {
+      "title": "How Many Days Until Halloween?",
+      "description": "Live countdown to Halloween on October 31 (next: Sunday, October 31, 2027). Days left, 2027–2031 weekdays, trick-or-treat timing, and history.",
+      "h1": "How Many Days Until Halloween?"
+    },
+    "/fathers-day/": {
+      "title": "How Many Days Until Father's Day?",
+      "description": "Live countdown to Father's Day, the third Sunday in June (next: June 20, 2027). Days left, 2027–2031 dates, history, and dates around the world.",
+      "h1": "How Many Days Until Father's Day?"
+    },
+    "/columbus-day/": {
+      "title": "Columbus Day 2027: Date, Observed Day & What's Closed",
+      "description": "Countdown to the second Monday in October (next: October 11, 2027), observed as Columbus Day and Indigenous Peoples' Day. Dates through 2031 and closures.",
+      "h1": "Columbus Day 2027: Date, Observed Day & What's Closed"
+    },
+    "/veterans-day/": {
+      "title": "Veterans Day 2027: Date, Observed Day & What's Closed",
+      "description": "Live countdown to Veterans Day on November 11 (next: November 11, 2027). Days left, weekend observed dates through 2031, closures, and Armistice Day history.",
+      "h1": "Veterans Day 2027: Date, Observed Day & What's Closed"
+    },
+    "/new-years-eve/": {
+      "title": "How Many Days Until New Year's Eve?",
+      "description": "Countdown to New Year's Eve on December 31 (next: December 31, 2026). Days left, when Dec 31 is a federal day off, and who celebrates first.",
+      "h1": "How Many Days Until New Year's Eve?"
+    },
+    "/federal-holidays-observed-rules/": {
+      "title": "US Federal Holidays Observed Rules (5 U.S.C. § 6103 Guide)",
+      "description": "Complete guide to 5 U.S.C. § 6103: fixed vs Monday federal holidays, Saturday-to-Friday and Sunday-to-Monday observed rules, and 2027–2028 examples.",
+      "h1": "US Federal Holidays Observed Rules: How 5 U.S.C. § 6103 Works"
+    },
+    "/fixed-vs-floating-holidays-explained/": {
+      "title": "Fixed vs. Floating Holidays: How Holiday Dates Are Calculated",
+      "description": "Why Christmas never moves but Easter, Thanksgiving, and Memorial Day do: the three kinds of holiday rules, their date ranges, and a 2027–2031 date table.",
+      "h1": "Fixed vs. Floating Holidays: How Easter, Thanksgiving, and Memorial Day Dates Are Calculated"
+    },
+    "/us-federal-vs-state-holidays/": {
+      "title": "US Federal Holidays vs. State Holidays: Key Differences",
+      "description": "Who a federal holiday actually covers, how states set their own holidays, and examples such as Patriots’ Day, Cesar Chavez Day, and Alaska Day with 2027 dates.",
+      "h1": "US Federal Holidays vs. State Holidays: Key Differences Across States"
+    },
+    "/how-holiday-countdowns-work/": {
+      "title": "How Time Zones & DST Affect Holiday Countdowns | Countelle",
+      "description": "Technical guide to holiday countdown math: calendar days vs remaining hours, 23-hour and 25-hour DST days, and global time zone differences.",
+      "h1": "How Time Zones, Local Midnight, and Daylight Saving Time Affect Holiday Countdowns"
+    },
+    "/2027-bank-mail-stock-market-holidays/": {
+      "title": "2027 Holiday Closures: Banks, Mail, Stock Market & Federal Offices",
+      "description": "Which 2027 holidays close Federal Reserve banks, USPS post offices, the NYSE and Nasdaq, and federal offices, including the Saturday and Sunday exceptions.",
+      "h1": "2027 Holiday Closures: Banks, USPS Mail, Stock Market & Federal Offices"
+    },
+    "/are-banks-open-on-federal-holidays/": {
+      "title": "Are Banks Open on Federal Holidays? 2027 Bank Holiday Schedule",
+      "description": "Which holidays banks close for in 2027, why Saturday holidays leave banks open on Friday, and how the Federal Reserve and stock market schedules differ.",
+      "h1": "Are Banks Open on Federal Holidays?"
+    },
+    "/is-mail-delivered-on-federal-holidays/": {
+      "title": "Is Mail Delivered on Federal Holidays? 2027 Postal Holidays",
+      "description": "The 2027 USPS holiday schedule: when post offices close and mail stops, how Saturday and Sunday holidays are handled, and what still gets delivered.",
+      "h1": "Is Mail Delivered on Federal Holidays?"
+    },
+    "/fr/": {
+      "title": "Compte à rebours des fêtes 2027 — Noël, Saint-Valentin & jours fériés",
+      "description": "Comptes à rebours en direct pour Noël, la Saint-Valentin 2027 et les grandes fêtes. Consultez les dates vérifiées à la seconde près.",
+      "h1": "Compte à rebours des fêtes 2027 — Noël et Saint-Valentin"
+    },
+    "/fr/saint-valentin/": {
+      "title": "Combien de jours avant la Saint-Valentin 2027 ?",
+      "description": "Compte à rebours en direct jusqu’à la Saint-Valentin, le dimanche 14 février 2027. Découvrez le nombre exact de jours, heures, minutes et secondes restants.",
+      "h1": "Combien de jours avant la Saint-Valentin ?"
+    },
+    "/fr/noel/": {
+      "title": "Combien de jours avant Noël ?",
+      "description": "Compte à rebours en direct jusqu’au jour de Noël, le 25 décembre. Voyez en temps réel combien de jours, d’heures, de minutes et de secondes il reste.",
+      "h1": "Combien de jours avant Noël ?"
+    },
+    "/fr/jour-de-lan/": {
+      "title": "Combien de jours avant le Jour de l'An ?",
+      "description": "Compte à rebours en direct jusqu'au 1er janvier (Jour de l'An). Découvrez les jours, heures, minutes, secondes et le calendrier des cinq prochaines années.",
+      "h1": "Combien de jours avant le Jour de l'An ?"
+    },
+    "/fr/jours-feries-2027/": {
+      "title": "Jours fériés 2027 en France : dates, ponts et calendrier",
+      "description": "Les 11 jours fériés de 2027 en France avec leur jour de la semaine, les ponts possibles, les dates propres à l’Alsace-Moselle et aux Outre-mer, et les règles.",
+      "h1": "Jours fériés 2027 en France"
+    },
+    "/fr/ponts-2027/": {
+      "title": "Ponts 2027 en France : combien de jours de congé poser",
+      "description": "Tous les ponts de 2027 en France, jour férié par jour férié : week-ends prolongés sans poser de jour, congés ou RTT à poser et total de jours de repos.",
+      "h1": "Ponts 2027 en France"
+    },
+    "/es/": {
+      "title": "Cuenta regresiva de fiestas 2027 — Navidad, San Valentín y festivos",
+      "description": "Cuentas regresivas en vivo para Navidad, el Día de San Valentín 2027 y los próximos festivos con fechas verificadas al segundo.",
+      "h1": "Cuenta regresiva de fiestas 2027 — Navidad y San Valentín"
+    },
+    "/es/dia-de-san-valentin/": {
+      "title": "¿Cuántos días faltan para el Día de San Valentín 2027?",
+      "description": "Cuenta regresiva en vivo para el Día de San Valentín, domingo 14 de febrero de 2027. Consulta los días, horas, minutos y segundos exactos que faltan.",
+      "h1": "¿Cuántos días faltan para el Día de San Valentín?"
+    },
+    "/es/navidad/": {
+      "title": "¿Cuántos días faltan para Navidad?",
+      "description": "Cuenta regresiva en vivo para Navidad, el 25 de diciembre. Mira en tiempo real cuántos días, horas, minutos y segundos faltan.",
+      "h1": "¿Cuántos días faltan para Navidad?"
+    },
+    "/es/ano-nuevo/": {
+      "title": "¿Cuántos días faltan para Año Nuevo?",
+      "description": "Cuenta regresiva en vivo para Año Nuevo (1 de enero). Consulta los días, horas, minutos, segundos restantes y la tabla de los próximos cinco años.",
+      "h1": "¿Cuántos días faltan para Año Nuevo?"
+    },
+    "/es/dias-festivos-2027/": {
+      "title": "Días festivos 2027 en México y España: calendario y puentes",
+      "description": "Calendario de días festivos 2027: días de descanso obligatorio en México, fiestas nacionales en España, puentes y qué hacer si un festivo cae en domingo.",
+      "h1": "Días festivos 2027 en México y España"
+    },
+    "/es/puentes-2027/": {
+      "title": "Puentes 2027 en México y España: cuántos días de vacaciones pedir",
+      "description": "Los puentes de 2027 en México y España, festivo por festivo: cuántos días libres seguidos tendrás y cuántos días de vacaciones hay que pedir para alargarlos.",
+      "h1": "Puentes 2027 en México y España"
+    },
+    "/fr/confidentialite/": {
+      "title": "Politique de confidentialité | Countelle",
+      "description": "Confidentialité chez Countelle : aucun compte, mesure d’audience sans cookie (Cloudflare), cookies publicitaires tiers, refus et contact.",
+      "h1": "Politique de confidentialité"
+    },
+    "/es/privacidad/": {
+      "title": "Política de privacidad | Countelle",
+      "description": "Política de privacidad de Countelle: sin cuentas, medición de audiencia sin cookies (Cloudflare), cookies publicitarias de terceros, exclusión y contacto.",
+      "h1": "Política de privacidad"
+    }
+  }
+}

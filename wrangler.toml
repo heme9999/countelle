@@ -1,0 +1,25 @@
+# Cloudflare Pages configuration for Countelle (static Astro site + Pages Functions + D1)
+# Account: Hemingen@gmail.com's Account (CLOUDFLARE_ACCOUNT_ID = f3058e60c84ec0cbd9c7c8bf8965069a)
+#
+# Phase 4 deploy checklist:
+#   1. Create D1: CLOUDFLARE_ACCOUNT_ID=f3058e60c84ec0cbd9c7c8bf8965069a npx wrangler d1 create countelle-capsules
+#   2. Replace database_id below with the real UUID returned by step 1.
+#   3. Apply migrations: CLOUDFLARE_ACCOUNT_ID=f3058e60c84ec0cbd9c7c8bf8965069a npx wrangler d1 migrations apply countelle-capsules --remote
+#   4. Set Pages secrets via stdin (never commit secrets):
+#        CREEM_API_KEY, CREEM_PRODUCT_ID, CREEM_WEBHOOK_SECRET (optional: RESEND_API_KEY)
+#        npx wrangler pages secret put <NAME> --project-name countelle
+
+name = "countelle"
+compatibility_date = "2026-12-15"
+pages_build_output_dir = "dist"
+
+[vars]
+PUBLIC_CAPSULE_PRICE = "9.99"
+CREEM_MODE = "live"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "countelle-capsules"
+# PLACEHOLDER: replace with the real UUID after running `npx wrangler d1 create countelle-capsules` in Phase 4.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

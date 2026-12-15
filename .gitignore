@@ -4,3 +4,5 @@ dist/
 .DS_Store
 .wrangler/
 .env*
+.dev.vars
+.orca-handoff.md
