@@ -451,9 +451,12 @@ describe('/c/:slug and /c/:slug/manage pages', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
     expect(res.headers.get('Cache-Control')).toBe('no-store');
+    expect(res.headers.get('Referrer-Policy')).toBe('no-referrer');
     expect(res.headers.get('Content-Security-Policy')).toContain("script-src 'self'");
     const html = await res.text();
     expect(html).toContain('<meta name="robots" content="noindex, nofollow">');
+    expect(html).toContain('<meta name="referrer" content="no-referrer">');
+    expect(html).toContain('© 2026 Countelle');
     expect(html).not.toMatch(/adsbygoogle|googlesyndication|pagead2|ad-slot|ins class="adsbygoogle"/i);
     expect(html).not.toContain('MSG_ONE');
     expect(html).toContain('href="/valentine-love-notes/"');
@@ -464,6 +467,7 @@ describe('/c/:slug and /c/:slug/manage pages', () => {
       const res = await handler(makeContext(new Request('https://countelle.com/c/zzzzzz'), env, { slug: 'zzzzzz' }));
       expect(res.status).toBe(404);
       expect(res.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
+      expect(res.headers.get('Referrer-Policy')).toBe('no-referrer');
       const html = await res.text();
       expect(html).toContain('noindex, nofollow');
       expect(html).not.toMatch(/adsbygoogle/i);

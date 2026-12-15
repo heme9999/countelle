@@ -8,7 +8,13 @@ import {
   stripLockedDays,
 } from '../src/lib/capsule/dates';
 import type { CapsuleDayStored } from '../src/lib/capsule/types';
-import { PRESET_CATEGORIES, presetLinkQuery, presetNotesForDuration, resolvePresetLink } from '../src/lib/capsule/presets';
+import {
+  FOURTEEN_DAY_WORDING,
+  PRESET_CATEGORIES,
+  presetLinkHash,
+  presetNotesForDuration,
+  resolvePresetLink,
+} from '../src/lib/capsule/presets';
 
 const weekday = (iso: string) => new Date(`${iso}T00:00:00Z`).getUTCDay(); // 0 = Sun, 1 = Mon, 5 = Fri
 
@@ -136,16 +142,38 @@ describe('presets', () => {
     }
   });
 
-  it('shorter capsules use the final notes so the last lands on Feb 14', () => {
+  it('shorter capsules end on the Feb 14 note and reuse the final notes of each list', () => {
     const sweet = PRESET_CATEGORIES[0]!.notes;
-    expect(presetNotesForDuration('sweet', 3)).toEqual(sweet.slice(11));
-    expect(presetNotesForDuration('sweet', 7)).toEqual(sweet.slice(7));
     expect(presetNotesForDuration('sweet', 14)).toEqual(sweet);
+    expect(presetNotesForDuration('sweet', 7).slice(1, 6)).toEqual(sweet.slice(8, 13));
+    expect(presetNotesForDuration('sweet', 3)[1]).toEqual(sweet[12]);
+    for (const c of PRESET_CATEGORIES) {
+      expect(presetNotesForDuration(c.key, 3)).toHaveLength(3);
+      expect(presetNotesForDuration(c.key, 7)).toHaveLength(7);
+      expect(presetNotesForDuration(c.key, 3)[2]!.message).toMatch(/Valentine's Day|Valentine's date/);
+    }
   });
 
-  it('"Load all 14" links resolve to a 14-day capsule holding every note on Day 1..14 (incl. coupons)', () => {
+  it('3-day and 7-day presets contain no 14-day wording (e.g. "Fourteen notes could never hold all of it")', () => {
+    expect(FOURTEEN_DAY_WORDING.test('Fourteen notes could never hold all of it')).toBe(true);
     for (const c of PRESET_CATEGORIES) {
-      const link = resolvePresetLink(presetLinkQuery(c.key));
+      for (const d of [3, 7] as const) {
+        for (const n of presetNotesForDuration(c.key, d)) {
+          expect(`${n.title} ${n.message}`, `${c.key}/${d}: ${n.title}`).not.toMatch(FOURTEEN_DAY_WORDING);
+          expect(n.message.length).toBeLessThanOrEqual(500);
+        }
+      }
+    }
+    const weekend = presetNotesForDuration('sweet', 3).map((n) => n.message).join(' ');
+    expect(weekend).not.toContain('Fourteen notes could never hold all of it');
+    expect(weekend).toMatch(/Valentine's weekend/);
+  });
+
+  it('"Load all 14" hash links resolve to a 14-day capsule holding every note on Day 1..14 (incl. coupons)', () => {
+    for (const c of PRESET_CATEGORIES) {
+      const hash = presetLinkHash(c.key);
+      expect(hash).toBe(`#preset=${c.key}&days=14`);
+      const link = resolvePresetLink(hash);
       expect(link).toEqual({ key: c.key, duration: 14 });
       const notes = presetNotesForDuration(link!.key, link!.duration);
       expect(notes).toHaveLength(14);
@@ -155,12 +183,22 @@ describe('presets', () => {
     }
   });
 
-  it('?preset= defaults to 14 days, honors a valid ?days=, and ignores unknown presets', () => {
-    expect(resolvePresetLink('?preset=coupons')).toEqual({ key: 'coupons', duration: 14 });
-    expect(resolvePresetLink('?preset=funny&days=7')).toEqual({ key: 'funny', duration: 7 });
-    expect(resolvePresetLink('?preset=sweet&days=3')).toEqual({ key: 'sweet', duration: 3 });
-    expect(resolvePresetLink('?preset=sweet&days=5')).toEqual({ key: 'sweet', duration: 14 });
-    expect(resolvePresetLink('?preset=nope&days=14')).toBeNull();
+  it('#preset= hash: defaults to 14 days, honors a valid days=, ignores unknown presets', () => {
+    expect(resolvePresetLink('#preset=coupons')).toEqual({ key: 'coupons', duration: 14 });
+    expect(resolvePresetLink('#preset=funny&days=7')).toEqual({ key: 'funny', duration: 7 });
+    expect(resolvePresetLink('#preset=sweet&days=3')).toEqual({ key: 'sweet', duration: 3 });
+    expect(resolvePresetLink('#preset=sweet&days=5')).toEqual({ key: 'sweet', duration: 14 });
+    expect(resolvePresetLink('#preset=nope&days=14')).toBeNull();
     expect(resolvePresetLink('')).toBeNull();
+    expect(resolvePresetLink('', '')).toBeNull();
+  });
+
+  it('still accepts the older ?preset= query links; the hash wins when both exist', () => {
+    expect(resolvePresetLink('', '?preset=coupons')).toEqual({ key: 'coupons', duration: 14 });
+    expect(resolvePresetLink('', '?preset=funny&days=7')).toEqual({ key: 'funny', duration: 7 });
+    expect(resolvePresetLink('', '?preset=sweet&days=3')).toEqual({ key: 'sweet', duration: 3 });
+    expect(resolvePresetLink('', '?preset=nope&days=14')).toBeNull();
+    expect(resolvePresetLink('#preset=long-distance&days=14', '?preset=funny&days=3')).toEqual({ key: 'long-distance', duration: 14 });
+    expect(resolvePresetLink('#nope', '?preset=funny&days=3')).toEqual({ key: 'funny', duration: 3 });
   });
 });

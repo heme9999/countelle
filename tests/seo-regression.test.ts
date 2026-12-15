@@ -1,6 +1,7 @@
 /**
  * SEO regression gate. Runs against the built site in dist/ (npm run verify builds before testing).
- * - All 53 pre-capsule routes keep their exact <title>, meta description, and <h1> (tests/fixtures/seo-baseline.json).
+ * - All 53 pre-capsule routes keep their exact <title>, meta description, <h1>, and every <h2> (tests/fixtures/seo-baseline.json;
+ *   h2s captured from origin/main 12ee6bd before the round-2 capsule fixes).
  * - sitemap.xml has exactly 55 URLs (53 + 2 capsule pages) and never any /c/* URL.
  * - No built page loads AdSense; /valentines-day/ keeps its countdown and gains the capsule card.
  * - Legal pages carry the capsule data, payment, and refund terms.
@@ -10,6 +11,7 @@ import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import baseline from './fixtures/seo-baseline.json';
 import routes from '../src/data/routes.json';
+import { PRESET_CATEGORIES } from '../src/lib/capsule/presets';
 
 const dist = resolve('dist');
 const fileFor = (route: string) => (route === '/' ? join(dist, 'index.html') : join(dist, route, 'index.html'));
@@ -33,12 +35,20 @@ function tdh(html: string) {
   const h1s = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/gi)].map((m) =>
     decode(m[1]!.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()),
   );
-  return { title, description, h1s };
+  const h2s = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/gi)].map((m) =>
+    decode(m[1]!.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()),
+  );
+  return { title, description, h1s, h2s };
 }
 
-const pages = baseline.pages as Record<string, { title: string; description: string; h1: string }>;
+/** Visible text with tags removed (no extra spaces), for label checks like "Full Unlock ($9.99)". */
+function flatText(html: string): string {
+  return decode(html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' '));
+}
 
-describe('53 existing pages: zero title / description / h1 regression', () => {
+const pages = baseline.pages as Record<string, { title: string; description: string; h1: string; h2s: string[] }>;
+
+describe('53 existing pages: zero title / description / h1 / h2 regression', () => {
   it('baseline covers 53 routes', () => {
     expect(Object.keys(pages)).toHaveLength(53);
     expect(baseline.routeCount).toBe(53);
@@ -50,6 +60,12 @@ describe('53 existing pages: zero title / description / h1 regression', () => {
     expect(got.title).toBe(pages[route]!.title);
     expect(got.description).toBe(pages[route]!.description);
     expect(got.h1s).toEqual([pages[route]!.h1]);
+    expect(got.h2s).toEqual(pages[route]!.h2s);
+  });
+
+  it('/valentines-day/ keeps "When Is Valentine\'s Day?" without a year', () => {
+    expect(pages['/valentines-day/']!.h2s).toContain("When Is Valentine's Day?");
+    expect(tdh(readFileSync(fileFor('/valentines-day/'), 'utf8')).h2s).not.toContain("When Is Valentine's Day 2027?");
   });
 });
 
@@ -90,13 +106,81 @@ describe('new capsule pages', () => {
     expect(main.split(/\s+/).filter(Boolean).length).toBeGreaterThanOrEqual(minWords as number);
   });
 
-  it('library page links every category into the generator', () => {
+  it('library page links every category into the generator with #preset= hash links (no ?preset=)', () => {
     const html = readFileSync(fileFor('/14-days-of-love-notes/'), 'utf8');
     for (const key of ['sweet', 'funny', 'long-distance', 'coupons']) {
-      expect(html).toContain(`href="/valentine-love-notes/?preset=${key}&amp;days=14"`);
+      expect(html).toContain(`href="/valentine-love-notes/#preset=${key}&amp;days=14"`);
     }
     expect(html.match(/class="ln-note"/g)).toHaveLength(56);
-    expect(html).not.toMatch(/href="\/valentine-love-notes\/\?preset=[a-z-]+"/);
+    expect(html).not.toContain('?preset=');
+  });
+
+  it('library page has the "Love Notes Ideas and Examples" h2 and all 56 notes in the static HTML', () => {
+    const html = readFileSync(fileFor('/14-days-of-love-notes/'), 'utf8');
+    expect(tdh(html).h2s).toContain('Love Notes Ideas and Examples');
+    const ideas = decode(html.slice(html.indexOf('Love Notes Ideas and Examples')));
+    expect(ideas).toMatch(/love notes/);
+    expect(ideas).toMatch(/Valentine's Day love notes/);
+    const text = decode(html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '));
+    const all = PRESET_CATEGORIES.flatMap((c) => c.notes);
+    expect(all).toHaveLength(56);
+    for (const n of all) expect(text).toContain(n.message);
+  });
+});
+
+describe('/valentine-love-notes/ generator (fixes 1–3)', () => {
+  const html = readFileSync(fileFor('/valentine-love-notes/'), 'utf8');
+  const text = flatText(html);
+
+  it('defaults to the free 3-day capsule', () => {
+    const radios = html.match(/<input[^>]*name="lc-duration"[^>]*>/g)!;
+    expect(radios).toHaveLength(3);
+    const checked = radios.filter((r) => /\schecked\b/.test(r));
+    expect(checked).toHaveLength(1);
+    expect(checked[0]).toContain('value="3"');
+    expect(text).toContain('The 3-day capsule is free');
+  });
+
+  it('labels durations and themes with Free / Full Unlock ($9.99)', () => {
+    for (const label of ['3 Days · Free', '7 Days · Full Unlock ($9.99)', '14 Days · Full Unlock ($9.99)', 'Included in $9.99 Unlock']) {
+      expect(text).toContain(label);
+    }
+    expect(text.match(/Included in \$9\.99 Unlock/g)).toHaveLength(3);
+  });
+
+  it('shows custom link + PIN fields, Full Unlock badges, and a keepsake card thumbnail before payment', () => {
+    expect(html).toContain('id="lc-slug"');
+    expect(html).toContain('id="lc-pin"');
+    expect(text).toContain('Full Unlock ($9.99)');
+    expect(html).toContain('class="lc-keepsake-card"');
+    expect(text).toContain('Printable 300-DPI Keepsake Card');
+    // Per-note Song Link and Date Night Coupon inputs are rendered by the bundled script.
+    const scripts = [...html.matchAll(/<script type="module" src="([^"]+)"/g)].map((m) => readFileSync(join(dist, m[1]!), 'utf8'));
+    const inline = [...html.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)].map((m) => m[1]!);
+    const js = [...scripts, ...inline].join('\n');
+    expect(js).toContain('Song Link (Spotify/YouTube)');
+    expect(js).toContain('Date Night Coupon');
+  });
+
+  it('after creation offers share link, manage link, recovery code, copy-all, email backup, and share buttons', () => {
+    for (const id of ['lc-share', 'lc-manage', 'lc-pass', 'lc-copy-all', 'lc-email-backup', 'lc-native-share', 'lc-whatsapp', 'lc-sms', 'lc-ics']) {
+      expect(html).toContain(`id="${id}"`);
+    }
+    for (const label of ['Share Link', 'Manage Link', '3-Word Recovery Code', '1-Click Copy All', 'Email Backup to Myself', 'Copy Link', 'WhatsApp', 'SMS']) {
+      expect(text).toContain(label);
+    }
+  });
+});
+
+describe('global footer and contrast', () => {
+  it('every page shows "© <year> Countelle" with spaces', () => {
+    const year = new Date().getFullYear();
+    for (const route of routes.sitemapPaths) {
+      const html = readFileSync(fileFor(route), 'utf8');
+      expect(html, route).toContain(`© ${year} Countelle`);
+      expect(html.replace(/<[^>]+>/g, ''), route).not.toMatch(/©\d{4}Countelle/);
+    }
+    expect(readFileSync(fileFor('/'), 'utf8')).not.toContain('©2026Countelle');
   });
 });
 
@@ -127,8 +211,18 @@ describe('no ads anywhere in the static build', () => {
   it('no built HTML/JS references adsbygoogle', () => {
     for (const f of htmlFiles(dist)) expect(readFileSync(f, 'utf8'), f).not.toMatch(/adsbygoogle|googlesyndication/i);
   });
-  it('_headers marks /c/* noindex as defense in depth', () => {
-    expect(readFileSync(join(dist, '_headers'), 'utf8')).toMatch(/\/c\/\*\s*\n\s*X-Robots-Tag: noindex, nofollow/);
+  it('_headers marks /c/* noindex + no-referrer as defense in depth', () => {
+    const headers = readFileSync(join(dist, '_headers'), 'utf8');
+    const block = headers.match(/^\/c\/\*\n((?:[ \t]+.*\n?)*)/m)![1]!;
+    expect(block).toMatch(/X-Robots-Tag: noindex, nofollow/);
+    // Detach the site-wide strict-origin-when-cross-origin so /c/* sends exactly one value.
+    expect(block).toMatch(/! Referrer-Policy\n\s*Referrer-Policy: no-referrer\b/);
+  });
+  it('robots.txt never blocks /c/ (crawlers must see the noindex); /api/ is disallowed', () => {
+    const robots = readFileSync(join(dist, 'robots.txt'), 'utf8');
+    expect(robots).not.toMatch(/Disallow:\s*\/c\//i);
+    expect(robots).toContain('Disallow: /api/');
+    expect(robots).toContain('Sitemap: https://countelle.com/sitemap.xml');
   });
 });
 
@@ -137,14 +231,14 @@ describe('legal pages', () => {
 
   it('/privacy/ covers D1 storage, 2027-05-15 deletion, localStorage, Creem, and the new date', () => {
     const t = text('/privacy/');
-    for (const s of ['Love Notes Capsules', 'Cloudflare D1', 'May 15, 2027', 'localStorage', 'Creem', 'Merchant of Record', 'Last updated: December 15, 2026']) {
+    for (const s of ['Love Notes Capsules', 'Cloudflare D1', 'May 15, 2027', 'localStorage', 'Creem', 'Merchant of Record', '$9.99', '14-day', 'Last updated: December 15, 2026']) {
       expect(t).toContain(s);
     }
   });
 
   it('/terms/ covers one-time digital payments, Creem, 14-day refunds, contact, acceptable use, and the new date', () => {
     const t = text('/terms/');
-    for (const s of ['Digital Products, Payments, and Refunds', 'one-time', 'never renews', 'Creem', '14 days', 'contact@countelle.com', 'harassing', 'Last reviewed: December 15, 2026']) {
+    for (const s of ['Digital Products, Payments, and Refunds', 'one-time', '$9.99', 'never renews', 'Creem', '14 days', 'May 15, 2027', 'contact@countelle.com', 'harassing', 'Last reviewed: December 15, 2026']) {
       expect(t).toContain(s);
     }
   });

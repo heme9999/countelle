@@ -2,13 +2,20 @@
 // All user-supplied text is rendered with textContent via el(); never as HTML.
 import {
   THEME_COLORS,
+  VALENTINES_2027,
+  backupMailto,
   buildIcs,
+  copyAllText,
   draftKey,
   el,
+  formatClock,
   formatCountdown,
   formatDisplayDate,
   msUntilLocalDate,
+  shareMessage,
+  smsUrl,
   storageKey,
+  whatsappUrl,
 } from './capsule-lib.js';
 
 const root = document.body;
@@ -90,15 +97,23 @@ function scheduleDates(capsule) {
 /* ---------------- Recipient view ---------------- */
 
 let countdownTimer = null;
+let reloading = false;
 
-function renderNote(day) {
+function lockedLabel(node) {
+  const ms = msUntilLocalDate(node.getAttribute('data-unlock'));
+  return node.dataset.next === '1' ? `Next note unlocks in ${formatClock(ms)}` : `Opens in ${formatCountdown(ms)}`;
+}
+
+function renderNote(day, isNext) {
   if (day.locked) {
     const card = el('article', { class: 'cap-note is-locked', 'aria-label': `Day ${day.day}, sealed until ${formatDisplayDate(day.unlockDate)}` });
+    const countdown = el('p', { class: 'cap-countdown', 'data-unlock': day.unlockDate, 'data-next': isNext ? '1' : '0' });
+    countdown.textContent = lockedLabel(countdown);
     card.append(
       el('div', { class: 'cap-seal', 'aria-hidden': 'true' }, '♥'),
       el('p', { class: 'cap-note-date' }, `Day ${day.day} · ${formatDisplayDate(day.unlockDate)}`),
       el('p', {}, 'Sealed envelope'),
-      el('p', { class: 'cap-countdown', 'data-unlock': day.unlockDate }, `Opens in ${formatCountdown(msUntilLocalDate(day.unlockDate))}`),
+      countdown,
     );
     return card;
   }
@@ -116,11 +131,23 @@ function renderNote(day) {
 function tickCountdowns() {
   let reload = false;
   document.querySelectorAll('[data-unlock]').forEach((node) => {
-    const ms = msUntilLocalDate(node.getAttribute('data-unlock'));
-    if (ms <= 0) reload = true;
-    node.textContent = `Opens in ${formatCountdown(ms)}`;
+    if (msUntilLocalDate(node.getAttribute('data-unlock')) <= 0) reload = true;
+    node.textContent = lockedLabel(node);
   });
-  if (reload) loadRecipient();
+  if (reload && !reloading) {
+    reloading = true;
+    loadRecipient().finally(() => (reloading = false));
+  }
+}
+
+/** Light live countdown to Sun, Feb 14, 2027 (local midnight) at the top of /c/:slug. */
+function tickValentine() {
+  const clock = $('cap-vday-clock');
+  if (!clock) return;
+  const ms = msUntilLocalDate(VALENTINES_2027);
+  if (ms > 0) clock.textContent = formatClock(ms);
+  else if (ms > -86_400_000) clock.textContent = "Happy Valentine's Day! ♥";
+  else clock.textContent = 'Reread your notes any time until May 15, 2027';
 }
 
 function renderRecipient(capsule) {
@@ -131,10 +158,11 @@ function renderRecipient(capsule) {
   const opened = capsule.days.filter((d) => !d.locked).length;
   $('cap-sub').textContent = `From ${capsule.senderName} · ${opened} of ${capsule.days.length} opened · one new note each day through Feb 14, 2027`;
   const grid = $('cap-grid');
-  grid.replaceChildren(...capsule.days.map(renderNote));
+  const nextLocked = capsule.days.find((d) => d.locked);
+  grid.replaceChildren(...capsule.days.map((d) => renderNote(d, d === nextLocked)));
   $('cap-badge').hidden = capsule.isPaid;
   clearInterval(countdownTimer);
-  countdownTimer = setInterval(tickCountdowns, 30_000);
+  countdownTimer = setInterval(tickCountdowns, 1000);
 
   $('cap-ics').onclick = () => {
     const ics = buildIcs({ slug: capsule.slug, url: `${origin}/c/${capsule.slug}`, dates: scheduleDates(capsule), recipientName: capsule.recipientName });
@@ -241,6 +269,8 @@ async function loadRecipient() {
 }
 
 function initRecipient() {
+  tickValentine();
+  setInterval(tickValentine, 1000);
   $('cap-pin-submit').addEventListener('click', () => {
     const v = $('cap-pin-input').value.trim();
     if (!/^\d{4}$/.test(v)) {
@@ -327,8 +357,14 @@ function renderNotes(durationOverride) {
   let restored = false;
   if (draft && Array.isArray(draft.days)) {
     for (const d of draft.days) {
-      if (!existing.has(d.day) && d.day <= duration && d.message) {
+      if (!d || d.day > duration || !d.message) continue;
+      const saved = existing.get(d.day);
+      if (!saved) {
         existing.set(d.day, d);
+        restored = true;
+      } else if ((d.songUrl && !saved.songUrl) || (d.couponText && !saved.couponText)) {
+        // Song links and coupons are paid-only, so they were never sent before checkout.
+        existing.set(d.day, { ...saved, songUrl: saved.songUrl || d.songUrl, couponText: saved.couponText || d.couponText });
         restored = true;
       }
     }
@@ -347,7 +383,13 @@ function renderManage() {
   $('m-editor').hidden = false;
   $('m-share-link').textContent = share;
   $('m-manage-link').textContent = manage;
+  $('m-recovery').textContent = editToken;
   $('m-open').setAttribute('href', `/c/${capsule.slug}`);
+  const invite = shareMessage({ shareUrl: share, recipientName: capsule.recipientName });
+  $('m-whatsapp').setAttribute('href', whatsappUrl(invite));
+  $('m-sms').setAttribute('href', smsUrl(invite));
+  $('m-email-backup').setAttribute('href', backupMailto({ shareUrl: share, manageUrl: manage, recoveryCode: editToken }));
+  $('m-native-share').hidden = typeof navigator.share !== 'function';
   $('m-sender').value = capsule.senderName;
   $('m-recipient').value = capsule.recipientName;
   $('m-tier').textContent = capsule.isPaid
@@ -362,20 +404,25 @@ function renderManage() {
     r.checked = r.value === capsule.theme;
     r.disabled = !capsule.isPaid && r.value !== 'classic-cream' && r.value !== capsule.theme;
   });
+  const draft = capsule.isPaid ? readDraft(capsule.slug) : null;
+  if (draft && typeof draft.theme === 'string' && draft.theme !== capsule.theme) {
+    document.querySelectorAll('input[name="m-theme"]').forEach((r) => (r.checked = r.value === draft.theme));
+  }
   $('m-paid-tools').hidden = !capsule.isPaid;
   $('m-unlock').hidden = capsule.isPaid;
   $('m-print').hidden = !capsule.isPaid;
-  $('m-slug').value = capsule.slug;
-  $('m-pin-state').textContent = capsule.hasPin ? 'A PIN is set. Recipients must enter it first.' : 'No PIN set.';
+  $('m-slug').value = draft && typeof draft.customSlug === 'string' && draft.customSlug ? draft.customSlug : capsule.slug;
+  $('m-pin').value = draft && typeof draft.pin === 'string' && !capsule.hasPin ? draft.pin : '';
+  $('m-pin-state').textContent = capsule.hasPin
+    ? 'A PIN is set. Recipients must enter it first.'
+    : $('m-pin').value
+      ? 'The PIN you chose before checkout is filled in. Press Set PIN to turn it on.'
+      : 'No PIN set.';
   document.querySelectorAll('[data-price]').forEach((n) => (n.textContent = price));
   renderNotes();
   const params = new URLSearchParams(window.location.search);
   $('m-paid-banner').hidden = true;
-  if (params.get('paid') === '1' && capsule.isPaid) {
-    $('m-paid-banner').hidden = false;
-    $('m-banner-manage').textContent = manage;
-    $('m-banner-pass').textContent = editToken;
-  }
+  if (params.get('paid') === '1' && capsule.isPaid) $('m-paid-banner').hidden = false;
 }
 
 async function fetchManage(token) {
@@ -524,17 +571,28 @@ async function initManage() {
     buildPrintSheet();
     window.print();
   });
-  for (const [btn, src] of [
-    ['m-copy-share', 'm-share-link'],
-    ['m-copy-manage', 'm-manage-link'],
-    ['m-banner-copy-manage', 'm-banner-manage'],
-    ['m-banner-copy-pass', 'm-banner-pass'],
-  ]) {
-    $(btn).addEventListener('click', (e) => copyText($(src).textContent, e.currentTarget));
-  }
+  $('m-copy-share').addEventListener('click', (e) => copyText($('m-share-link').textContent, e.currentTarget));
+  $('m-copy-all').addEventListener('click', (e) =>
+    copyText(copyAllText({ manageUrl: $('m-manage-link').textContent, recoveryCode: editToken }), e.currentTarget),
+  );
+  $('m-native-share').addEventListener('click', () => {
+    const url = $('m-share-link').textContent;
+    navigator
+      .share({ title: 'A Love Notes Capsule for you', text: "I made you a Valentine's Day love notes capsule.", url })
+      .catch(() => {});
+  });
+  $('m-ics').addEventListener('click', () => {
+    const url = $('m-share-link').textContent;
+    const ics = buildIcs({ slug: capsule.slug, url, dates: scheduleDates(capsule), recipientName: capsule.recipientName });
+    download(`love-notes-${capsule.slug}.ics`, new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+  });
 
   const creds = readCreds(currentSlug);
-  if (creds && (await unlockWith(creds.editToken))) return;
+  if (creds) {
+    // unlockWith() shows its own error (e.g. a 429 lockout message); keep it visible.
+    if (!(await unlockWith(creds.editToken))) $('m-auth').hidden = false;
+    return;
+  }
   setStatus('');
   $('m-auth').hidden = false;
 }

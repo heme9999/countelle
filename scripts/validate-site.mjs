@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const distRoot = resolve('dist');
 const routesConfig = JSON.parse(readFileSync(resolve('src/data/routes.json'), 'utf8'));
@@ -643,6 +644,87 @@ for (const srcPath of [
   if (!pageSrc.includes('<meta name="robots" content="noindex, nofollow">')) {
     failures.push('functions/_shared/capsulePage.ts: /c/* pages must include robots noindex, nofollow meta');
   }
+}
+
+// 3d. Capsule fixes round 2 (owner's 6-fix list, 2026-12-15)
+{
+  const decodeEntities = (str) =>
+    str.replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+  const textOf = (html) => decodeEntities(html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '));
+  const headingsOf = (html, tag) =>
+    [...html.matchAll(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'gi'))].map((m) =>
+      decodeEntities(m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()),
+    );
+
+  // 53 pre-capsule pages: title / meta description / h1 / h2s unchanged vs tests/fixtures/seo-baseline.json.
+  const baseline = JSON.parse(readFileSync(resolve('tests/fixtures/seo-baseline.json'), 'utf8'));
+  const baselineRoutes = Object.keys(baseline.pages);
+  if (baselineRoutes.length !== 53) failures.push(`seo-baseline.json must cover 53 routes (has ${baselineRoutes.length})`);
+  for (const route of baselineRoutes) {
+    const want = baseline.pages[route];
+    const html = readFileSync(routeToFile(route), 'utf8');
+    const title = decodeEntities(html.match(/<title>([^<]*)<\/title>/i)?.[1]?.trim() ?? '');
+    const description = decodeEntities(html.match(/<meta\s+name="description"\s+content="([^"]*)"/i)?.[1]?.trim() ?? '');
+    if (title !== want.title) failures.push(`${route}: <title> changed vs baseline`);
+    if (description !== want.description) failures.push(`${route}: meta description changed vs baseline`);
+    if (JSON.stringify(headingsOf(html, 'h1')) !== JSON.stringify([want.h1])) failures.push(`${route}: <h1> changed vs baseline`);
+    if (!Array.isArray(want.h2s)) failures.push(`${route}: baseline is missing h2s`);
+    else if (JSON.stringify(headingsOf(html, 'h2')) !== JSON.stringify(want.h2s)) failures.push(`${route}: <h2> list changed vs baseline`);
+  }
+
+  // /14-days-of-love-notes/: hash links only, the ideas h2, and all 56 notes in the static HTML.
+  const libHtml = readFileSync(routeToFile('/14-days-of-love-notes/'), 'utf8');
+  if (libHtml.includes('?preset=')) failures.push('/14-days-of-love-notes/: must not contain "?preset=" (use #preset= links)');
+  for (const key of ['sweet', 'funny', 'long-distance', 'coupons']) {
+    if (!libHtml.includes(`href="/valentine-love-notes/#preset=${key}&amp;days=14"`)) {
+      failures.push(`/14-days-of-love-notes/: missing hash link #preset=${key}&days=14`);
+    }
+  }
+  if (!headingsOf(libHtml, 'h2').includes('Love Notes Ideas and Examples')) {
+    failures.push('/14-days-of-love-notes/: missing <h2>Love Notes Ideas and Examples</h2>');
+  }
+  const presets = await import(pathToFileURL(resolve('src/lib/capsule/presets.ts')).href);
+  const libText = textOf(libHtml);
+  let staticNotes = 0;
+  for (const c of presets.PRESET_CATEGORIES) {
+    for (const n of c.notes) if (libText.includes(n.message)) staticNotes++;
+    for (const d of [3, 7]) {
+      for (const n of presets.presetNotesForDuration(c.key, d)) {
+        if (presets.FOURTEEN_DAY_WORDING.test(`${n.title} ${n.message}`)) failures.push(`preset ${c.key}/${d}-day contains 14-day wording: "${n.title}"`);
+      }
+    }
+  }
+  if (staticNotes !== 56) failures.push(`/14-days-of-love-notes/: ${staticNotes}/56 template notes found in static HTML`);
+
+  // /valentine-love-notes/: default 3 days, labelled options, paid features visible before payment.
+  const genHtml = readFileSync(routeToFile('/valentine-love-notes/'), 'utf8');
+  const checked = genHtml.match(/<input[^>]*name="lc-duration"[^>]*>/gi)?.filter((t) => /\schecked\b/.test(t)) ?? [];
+  if (checked.length !== 1 || !/value="3"/.test(checked[0])) failures.push('/valentine-love-notes/: default duration must be 3 days');
+  const genText = decodeEntities(genHtml.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' '));
+  for (const label of ['3 Days · Free', '7 Days · Full Unlock ($9.99)', '14 Days · Full Unlock ($9.99)', 'Included in $9.99 Unlock', 'Printable 300-DPI Keepsake Card']) {
+    if (!genText.includes(label)) failures.push(`/valentine-love-notes/: missing "${label}"`);
+  }
+  for (const id of ['lc-slug', 'lc-pin', 'lc-copy-all', 'lc-email-backup', 'lc-whatsapp', 'lc-sms', 'lc-ics', 'lc-native-share']) {
+    if (!genHtml.includes(`id="${id}"`)) failures.push(`/valentine-love-notes/: missing #${id}`);
+  }
+
+  // Footer copyright on every built page: "© <year> Countelle" with spaces.
+  const year = String(new Date().getFullYear());
+  for (const route of [...EXPECTED_SITEMAP_PATHS]) {
+    const html = readFileSync(routeToFile(route), 'utf8');
+    if (!html.includes(`© ${year} Countelle`)) failures.push(`${route}: footer must read "© ${year} Countelle"`);
+    if (/©\d{4}Countelle/.test(html.replace(/<[^>]+>/g, ''))) failures.push(`${route}: footer copyright is missing spaces`);
+  }
+
+  // /c/*: Referrer-Policy no-referrer + noindex headers; robots.txt must let crawlers see the noindex.
+  const headersFile = readFileSync(join(distRoot, '_headers'), 'utf8');
+  const cBlock = headersFile.match(/^\/c\/\*\n((?:[ \t]+.*\n?)*)/m)?.[1] ?? '';
+  if (!/Referrer-Policy: no-referrer\b/.test(cBlock)) failures.push('_headers: /c/* must set Referrer-Policy: no-referrer');
+  if (!/X-Robots-Tag: noindex, nofollow/.test(cBlock)) failures.push('_headers: /c/* must set X-Robots-Tag: noindex, nofollow');
+  const typesSrc = readFileSync(resolve('functions/_shared/types.ts'), 'utf8');
+  if (!/'Referrer-Policy': 'no-referrer'/.test(typesSrc)) failures.push('functions/_shared/types.ts: capsuleHtmlResponse must set Referrer-Policy: no-referrer');
+  const robots = readFileSync(join(distRoot, 'robots.txt'), 'utf8');
+  if (/^\s*Disallow:\s*\/c\//im.test(robots)) failures.push('robots.txt must not Disallow /c/ (crawlers must see noindex)');
 }
 
 // 4. Exact H2 order on /valentines-day/ and /christmas/

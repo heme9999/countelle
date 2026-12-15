@@ -8,7 +8,7 @@ import {
   VALENTINE_LOVE_NOTES_ROUTE,
 } from '../../lib/i18n';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
-import { PRESET_CATEGORIES, presetLinkQuery } from '../../lib/capsule/presets';
+import { PRESET_CATEGORIES, presetLinkHash } from '../../lib/capsule/presets';
 
 const title = "14 Days of Love Notes for Valentine's Day 2027 (Ready Templates)";
 const description =
@@ -106,8 +106,26 @@ const breadcrumbSchema = buildBreadcrumbSchema('en', '14 Days of Love Notes', LO
     Each set below follows the same arc. The first few notes open the countdown, the middle notes mark the halfway
     point, and the last two build up to Valentine's Day, so the final note always lands on February 14. If you want a
     shorter countdown, use the last seven notes of any set for a Monday-to-Sunday week starting February 8, or the
-    last three for a Friday-to-Sunday weekend starting February 12. The online capsule does this for you
-    automatically when you choose 3 or 7 days.
+    last three for a Friday-to-Sunday weekend starting February 12. The online capsule has its own 7-day and 3-day
+    sets for this, rewritten so a short countdown never mentions fourteen days or a halfway point.
+  </p>
+
+  <h2 id="love-notes-ideas">Love Notes Ideas and Examples</h2>
+  <p>
+    Good love notes do not need to be long or poetic. The Valentine's Day love notes below are real examples you can
+    use as written or treat as ideas: each one is two or three sentences, names something small and specific, and
+    fits on a sticky note, inside a lunch box, or in a digital envelope. Read a few from each style before you pick
+    a set — most couples end up mixing them.
+  </p>
+  <ul>
+    <li><strong>Sweet love notes</strong> remember small moments: a laugh, a habit, a quiet morning, a promise for the year ahead.</li>
+    <li><strong>Funny love notes</strong> tease gently — blanket thieves, snack sharing, questionable dance moves — and still end on affection.</li>
+    <li><strong>Long-distance love notes</strong> talk about time zones, late-night calls, and counting down to the next visit.</li>
+    <li><strong>Date night coupon notes</strong> turn each day into a small promise, from breakfast in bed to a Valentine's date night.</li>
+  </ul>
+  <p>
+    All 56 love notes are written out in full on this page, with the date each one is meant for. Copy any single
+    note, or load a whole set of Valentine's Day love notes into the online capsule and edit it there.
   </p>
 
   {PRESET_CATEGORIES.map((c) => (
@@ -115,7 +133,7 @@ const breadcrumbSchema = buildBreadcrumbSchema('en', '14 Days of Love Notes', LO
       <h2 id={`${c.key}-heading`}><span id={c.key}>{c.label} Love Notes</span></h2>
       <p>{c.blurb}</p>
       <p class="ln-load">
-        <a href={`${VALENTINE_LOVE_NOTES_ROUTE}${presetLinkQuery(c.key)}`}>Load all 14 {c.label} notes into the online capsule →</a>
+        <a href={`${VALENTINE_LOVE_NOTES_ROUTE}${presetLinkHash(c.key)}`}>Load all 14 {c.label} notes into the online capsule →</a>
       </p>
       <ol class="ln-list">
         {c.notes.map((n, i) => (

@@ -22,7 +22,7 @@ function shell(opts: { title: string; page: 'recipient' | 'manage' | 'missing'; 
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="referrer" content="no-referrer">
     <title>${escapeHtml(opts.title)}</title>
     <link rel="icon" href="/favicon-dark.ico">
     <link rel="stylesheet" href="/capsule/capsule.css">${script}
@@ -36,6 +36,9 @@ function shell(opts: { title: string; page: 'recipient' | 'manage' | 'missing'; 
     <main id="main" class="cap-main">
 ${opts.body}
     </main>
+    <footer class="cap-footer">
+      <p>© 2026 Countelle · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></p>
+    </footer>
   </body>
 </html>
 `;
@@ -46,7 +49,11 @@ export function renderRecipientPage(slug: string): string {
     title: 'A Love Notes Capsule for you | Countelle',
     page: 'recipient',
     slug,
-    body: `      <p id="cap-status" class="cap-status" role="status">Opening your envelopes…</p>
+    body: `      <div id="cap-vday" class="cap-vday" data-target="2027-02-14">
+        <span class="cap-vday-label">Valentine's Day 2027 · Sun, Feb 14</span>
+        <span id="cap-vday-clock" class="cap-vday-clock" role="timer" aria-live="off">counting down…</span>
+      </div>
+      <p id="cap-status" class="cap-status" role="status">Opening your envelopes…</p>
       <section id="cap-pin" class="cap-card cap-pin" hidden>
         <h1>This capsule is PIN protected</h1>
         <div class="cap-field">
@@ -85,11 +92,7 @@ export function renderManagePage(slug: string): string {
       <p id="cap-status" class="cap-status" role="status">Loading…</p>
       <section id="m-paid-banner" class="cap-card cap-banner" hidden>
         <h2>Thank you — your capsule is unlocked!</h2>
-        <p><strong>Screenshot or save this now.</strong> Countelle has no accounts and cannot recover a lost passcode.</p>
-        <p class="cap-label">Your manage link</p>
-        <div class="cap-copy"><code id="m-banner-manage"></code><button id="m-banner-copy-manage" class="cap-btn secondary" type="button">Copy link</button></div>
-        <p class="cap-label">Your three-word passcode</p>
-        <div class="cap-copy"><code id="m-banner-pass"></code><button id="m-banner-copy-pass" class="cap-btn secondary" type="button">Copy passcode</button></div>
+        <p><strong>Save your Manage Link and 3-Word Recovery Code below now.</strong> Countelle has no accounts and cannot recover them for you.</p>
       </section>
       <section id="m-auth" class="cap-card" hidden>
         <h2>Enter your passcode</h2>
@@ -101,12 +104,27 @@ export function renderManagePage(slug: string): string {
         <button id="m-auth-submit" class="cap-btn" type="button">Open editor</button>
       </section>
       <section id="m-editor" hidden>
-        <div class="cap-card">
+        <div id="m-keys" class="cap-card cap-keys">
+          <h2>Your capsule links</h2>
           <p id="m-tier"></p>
-          <p class="cap-label">Share link</p>
-          <div class="cap-copy"><code id="m-share-link"></code><button id="m-copy-share" class="cap-btn secondary" type="button">Copy</button><a id="m-open" class="cap-btn secondary" href="/valentine-love-notes/">Open</a></div>
-          <p class="cap-label">Manage link</p>
-          <div class="cap-copy"><code id="m-manage-link"></code><button id="m-copy-manage" class="cap-btn secondary" type="button">Copy</button></div>
+          <p class="cap-label">Share Link <span class="cap-hint">— send this to your partner</span></p>
+          <div class="cap-copy"><code id="m-share-link"></code></div>
+          <div class="cap-actions cap-actions-tight">
+            <button id="m-copy-share" class="cap-btn secondary" type="button">Copy Link</button>
+            <button id="m-native-share" class="cap-btn secondary" type="button" hidden>Share…</button>
+            <a id="m-whatsapp" class="cap-btn secondary" href="https://wa.me/" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <a id="m-sms" class="cap-btn secondary" href="sms:">SMS</a>
+            <button id="m-ics" class="cap-btn secondary" type="button">Add Reminders (.ics)</button>
+            <a id="m-open" class="cap-btn secondary" href="/valentine-love-notes/">Open</a>
+          </div>
+          <p class="cap-label">Manage Link <span class="cap-hint">— private, for you only</span></p>
+          <div class="cap-copy"><code id="m-manage-link"></code></div>
+          <p class="cap-label">3-Word Recovery Code <span class="cap-hint">— your passcode for editing on any device</span></p>
+          <div class="cap-copy"><code id="m-recovery" class="cap-recovery"></code></div>
+          <div class="cap-actions cap-actions-tight">
+            <button id="m-copy-all" class="cap-btn" type="button">1-Click Copy All</button>
+            <a id="m-email-backup" class="cap-btn secondary" href="mailto:">Email Backup to Myself</a>
+          </div>
         </div>
         <div id="m-unlock" class="cap-card">
           <h2>Unlock the full capsule</h2>

@@ -1,7 +1,8 @@
 /**
  * Love note preset libraries (14 notes each), shared by /valentine-love-notes/ (Auto-Fill)
- * and /14-days-of-love-notes/ (template library). Note N of 14 is written for Feb N, 2027;
- * shorter capsules use the LAST 3 or 7 notes so the final note always lands on Feb 14.
+ * and /14-days-of-love-notes/ (template library). Note N of 14 is written for Feb N, 2027.
+ * 3-day (Fri Feb 12 – Sun Feb 14, Valentine's weekend) and 7-day (Mon Feb 8 – Sun Feb 14) capsules get
+ * their own sets with no 14-day wording ("fourteen", "halfway", …), built from the last notes of each list.
  */
 import type { CapsuleDuration } from './types';
 
@@ -106,31 +107,84 @@ export const PRESET_CATEGORIES: PresetCategory[] = [
   },
 ];
 
+type ShortSets = { 3: PresetNote[]; 7: PresetNote[] };
+
+/** Shorter sets: the last 3 / 7 notes of each list, with any note that only makes sense in a 14-day countdown rewritten. */
+function shortSets(key: PresetKey, week: Record<number, PresetNote>, weekend: Record<number, PresetNote>): ShortSets {
+  const notes = PRESET_CATEGORIES.find((c) => c.key === key)!.notes;
+  const pick = (count: number, overrides: Record<number, PresetNote>) =>
+    notes.slice(notes.length - count).map((n, i) => overrides[i] ?? n);
+  return { 3: pick(3, weekend), 7: pick(7, week) };
+}
+
+const SWEET_FINALE: PresetNote = {
+  title: 'Happy Valentine\'s Day',
+  message: 'Happy Valentine\'s Day, my love. No note could ever hold all of it, so here is the short version: it is you. It has always been you.',
+};
+
+const SHORT_SETS: Record<PresetKey, ShortSets> = {
+  sweet: shortSets(
+    'sweet',
+    {
+      0: { title: 'One week to go', message: 'One week until Valentine\'s Day, and this is the first envelope. I already know I will run out of envelopes before I run out of things I love about you.' },
+      6: SWEET_FINALE,
+    },
+    {
+      0: { title: 'Valentine\'s weekend', message: 'It is officially Valentine\'s weekend, and I wanted it to start with you reading this: you make ordinary days feel like something worth remembering.' },
+      2: SWEET_FINALE,
+    },
+  ),
+  funny: shortSets(
+    'funny',
+    { 0: { title: 'Warning', message: 'Warning: for the next seven days you will receive mandatory compliments. Resistance is futile. Please hydrate.' } },
+    { 0: { title: 'Weekend warning', message: 'Warning: this Valentine\'s weekend comes with three days of mandatory compliments. Resistance is futile. Please hydrate.' } },
+  ),
+  'long-distance': shortSets(
+    'long-distance',
+    { 0: { title: 'One week to go', message: 'One week until Valentine\'s Day, and one week closer to the next hug. I am counting both.' } },
+    { 0: { title: 'Valentine\'s weekend', message: 'It is Valentine\'s weekend and we are miles apart, but this envelope is proof that I am right there with you, counting down to Sunday.' } },
+  ),
+  coupons: shortSets(
+    'coupons',
+    {},
+    { 0: { title: 'Weekend kickoff', message: 'Good for one Friday-night takeout dinner of your choice to kick off Valentine\'s weekend. I order, I pick it up, you relax.' } },
+  ),
+};
+
+/** Wording that only fits the 14-day countdown; never allowed in a 3- or 7-day preset. */
+export const FOURTEEN_DAY_WORDING = /fourteen|14 (?:days|notes)|two weeks|halfway|seven more/i;
+
 export function getPresetCategory(key: string | null | undefined): PresetCategory | undefined {
   return PRESET_CATEGORIES.find((c) => c.key === key);
 }
 
-/** Returns the last `duration` notes of a 14-note preset so the final note lands on Feb 14. */
+/** Notes for a capsule length: all 14 for 14 days, otherwise the dedicated 7-day or 3-day (Valentine's weekend) set. */
 export function presetNotesForDuration(key: PresetKey, duration: CapsuleDuration): PresetNote[] {
   const category = getPresetCategory(key);
   if (!category) return [];
-  return category.notes.slice(category.notes.length - duration);
+  if (duration === 14) return category.notes;
+  return SHORT_SETS[category.key][duration];
 }
 
-/** Query string for a "load this preset into the generator" link (always all 14 notes). */
-export function presetLinkQuery(key: PresetKey): string {
-  return `?preset=${key}&days=14`;
+/** Hash for a "load this preset into the generator" link (always all 14 notes), e.g. `#preset=sweet&days=14`. */
+export function presetLinkHash(key: PresetKey): string {
+  return `#preset=${key}&days=14`;
 }
 
-/**
- * Reads `?preset=<key>[&days=3|7|14]` for /valentine-love-notes/. A valid preset without a valid
- * `days` defaults to 14 so every note in the library (Feb 1–14) is loaded. Returns null otherwise.
- */
-export function resolvePresetLink(search: string): { key: PresetKey; duration: CapsuleDuration } | null {
-  const params = new URLSearchParams(search);
+function readPresetParams(raw: string): { key: PresetKey; duration: CapsuleDuration } | null {
+  const params = new URLSearchParams(raw.replace(/^[#?]/, ''));
   const category = getPresetCategory(params.get('preset'));
   if (!category) return null;
   const days = Number(params.get('days'));
   const duration: CapsuleDuration = days === 3 || days === 7 || days === 14 ? days : 14;
   return { key: category.key, duration };
+}
+
+/**
+ * Reads `#preset=<key>[&days=3|7|14]` (preferred) or the older `?preset=…&days=…` query for
+ * /valentine-love-notes/. A valid preset without a valid `days` defaults to 14 so every note in the
+ * library (Feb 1–14) is loaded. The hash wins when both are present. Returns null otherwise.
+ */
+export function resolvePresetLink(hash: string, search = ''): { key: PresetKey; duration: CapsuleDuration } | null {
+  return readPresetParams(hash) ?? readPresetParams(search);
 }

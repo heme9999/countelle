@@ -106,3 +106,54 @@ export function storageKey(slug) {
 export function draftKey(slug) {
   return `countelle_draft_${slug}`;
 }
+
+export const VALENTINES_2027 = '2027-02-14';
+
+/** 3723000 -> "01:02:03"; 90061000 -> "1d 01:01:01" (never negative). */
+export function formatClock(ms) {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const days = Math.floor(total / 86400);
+  const pad = (n) => String(n).padStart(2, '0');
+  const hms = `${pad(Math.floor((total % 86400) / 3600))}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`;
+  return days > 0 ? `${days}d ${hms}` : hms;
+}
+
+/** Recipient-facing invitation text used by Copy Link / Share / WhatsApp / SMS. */
+export function shareMessage({ shareUrl, recipientName }) {
+  const to = recipientName ? `${recipientName}, ` : '';
+  return `${to}I made you a Valentine's Day love notes capsule. A new note unlocks each day until Feb 14: ${shareUrl}`;
+}
+
+/** "1-Click Copy All": the two things the creator must never lose. */
+export function copyAllText({ manageUrl, recoveryCode }) {
+  return `Countelle Love Notes Capsule\nManage link: ${manageUrl}\n3-word recovery code: ${recoveryCode}`;
+}
+
+/** Prefilled mailto: (no address, the creator fills in their own) with every link and the recovery code. */
+export function backupMailto({ shareUrl, manageUrl, recoveryCode }) {
+  const subject = 'My Countelle Love Notes Capsule (backup)';
+  const body = [
+    'Keep this email. Countelle has no accounts, so these are the only way back into your capsule.',
+    '',
+    `Share link (for your partner): ${shareUrl}`,
+    `Manage link (private): ${manageUrl}`,
+    `3-word recovery code: ${recoveryCode}`,
+    '',
+    'Capsules are deleted automatically after May 15, 2027.',
+  ].join('\n');
+  return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+export function whatsappUrl(text) {
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+
+export function smsUrl(text) {
+  return `sms:?&body=${encodeURIComponent(text)}`;
+}
+
+/** Calendar dates for a 3/7/14-day capsule ending Sun, Feb 14, 2027. */
+export function capsuleDates(duration) {
+  const days = duration === 7 || duration === 14 ? duration : 3;
+  return Array.from({ length: days }, (_, i) => `2027-02-${String(15 - days + i).padStart(2, '0')}`);
+}

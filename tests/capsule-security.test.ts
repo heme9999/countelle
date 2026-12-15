@@ -21,7 +21,20 @@ import {
   verifyHmacSha256Hex,
 } from '../src/lib/capsule/hashing';
 import { RESERVED_SLUGS } from '../src/lib/capsule/types';
-import { buildIcs, formatCountdown, formatDisplayDate } from '../public/capsule/capsule-lib.js';
+import {
+  VALENTINES_2027,
+  backupMailto,
+  buildIcs,
+  capsuleDates,
+  copyAllText,
+  formatClock,
+  formatCountdown,
+  formatDisplayDate,
+  msUntilLocalDate,
+  shareMessage,
+  smsUrl,
+  whatsappUrl,
+} from '../public/capsule/capsule-lib.js';
 import { renderManagePage, renderMissingPage, renderRecipientPage } from '../functions/_shared/capsulePage';
 
 describe('XSS escaping', () => {
@@ -189,5 +202,96 @@ describe('client helpers (.ics, countdown)', () => {
     expect(formatDisplayDate('2027-02-14')).toBe('Sun, Feb 14');
     expect(formatCountdown(93_784_000)).toBe('1d 2h 3m');
     expect(formatCountdown(-5)).toBe('0m');
+  });
+});
+
+describe('capsule fixes round 2: /c/* countdowns, share + backup helpers', () => {
+  it('formats HH:MM:SS clocks (with a day prefix when more than 24h away)', () => {
+    expect(formatClock(3_723_000)).toBe('01:02:03');
+    expect(formatClock(59_000)).toBe('00:00:59');
+    expect(formatClock(90_061_000)).toBe('1d 01:01:01');
+    expect(formatClock(-1)).toBe('00:00:00');
+    // "Next note unlocks in HH:MM:SS" counts to the recipient's local midnight.
+    const now = new Date(2027, 1, 11, 21, 30, 15);
+    expect(formatClock(msUntilLocalDate('2027-02-12', now))).toBe('02:29:45');
+    expect(VALENTINES_2027).toBe('2027-02-14');
+  });
+
+  it('copy-all, mailto backup, WhatsApp and SMS links carry the right data, URL-encoded', () => {
+    const o = { shareUrl: 'https://countelle.com/c/sam-and-alex', manageUrl: 'https://countelle.com/c/sam-and-alex/manage', recoveryCode: 'rose-moon-42' };
+    expect(copyAllText(o)).toBe('Countelle Love Notes Capsule\nManage link: https://countelle.com/c/sam-and-alex/manage\n3-word recovery code: rose-moon-42');
+    const mail = backupMailto(o);
+    expect(mail.startsWith('mailto:?subject=')).toBe(true);
+    const body = decodeURIComponent(mail.split('&body=')[1]!);
+    for (const v of Object.values(o)) expect(body).toContain(v);
+    expect(body).toContain('May 15, 2027');
+    const invite = shareMessage({ shareUrl: o.shareUrl, recipientName: 'Sam & Alex' });
+    expect(invite).toContain(o.shareUrl);
+    expect(whatsappUrl(invite)).toBe(`https://wa.me/?text=${encodeURIComponent(invite)}`);
+    expect(smsUrl(invite)).toBe(`sms:?&body=${encodeURIComponent(invite)}`);
+    expect(whatsappUrl(invite)).not.toContain('&A');
+  });
+
+  it('capsuleDates matches the 2027 schedule', () => {
+    expect(capsuleDates(3)).toEqual(['2027-02-12', '2027-02-13', '2027-02-14']);
+    expect(capsuleDates(7)[0]).toBe('2027-02-08');
+    expect(capsuleDates(14)).toHaveLength(14);
+    expect(capsuleDates(14)[0]).toBe('2027-02-01');
+  });
+
+  it('recipient shell has a Valentine 2027 countdown and the spaced footer; manage shell shows links + recovery code tools', () => {
+    const r = renderRecipientPage('x8k2p9');
+    expect(r).toContain('id="cap-vday"');
+    expect(r).toContain('data-target="2027-02-14"');
+    expect(r).toContain("Valentine's Day 2027");
+    expect(r).toContain('© 2026 Countelle');
+    expect(r).toContain('<meta name="referrer" content="no-referrer">');
+    const m = renderManagePage('x8k2p9');
+    for (const id of ['m-share-link', 'm-manage-link', 'm-recovery', 'm-copy-all', 'm-email-backup', 'm-copy-share', 'm-native-share', 'm-whatsapp', 'm-sms', 'm-ics']) {
+      expect(m).toContain(`id="${id}"`);
+    }
+    for (const label of ['Share Link', 'Manage Link', '3-Word Recovery Code', '1-Click Copy All', 'Email Backup to Myself']) expect(m).toContain(label);
+    // Keys card sits at the top of the editor.
+    expect(m.indexOf('id="m-keys"')).toBeLessThan(m.indexOf('id="m-unlock"'));
+    expect(m.indexOf('id="m-keys"')).toBeLessThan(m.indexOf('id="m-notes"'));
+  });
+
+  it('recipient runtime shows "Next note unlocks in" on the next locked envelope and ticks every second', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync('public/capsule/capsule-app.js', 'utf8');
+    expect(src).toContain('Next note unlocks in ${formatClock(ms)}');
+    expect(src).toContain('setInterval(tickValentine, 1000)');
+    expect(src).toContain('setInterval(tickCountdowns, 1000)');
+  });
+});
+
+describe('WCAG AA contrast for secondary text', () => {
+  const lum = (hex: string) => {
+    const h = hex.replace('#', '');
+    const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)) as [number, number, number];
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const ratio = (a: string, b: string) => {
+    const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p) as [number, number];
+    return (x + 0.05) / (y + 0.05);
+  };
+
+  it('site --text-muted on dark backgrounds is >= 4.5:1', async () => {
+    const { readFileSync } = await import('node:fs');
+    const css = readFileSync('src/styles/global.css', 'utf8');
+    const v = (name: string) => css.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`))![1]!;
+    for (const bg of ['bg', 'surface', 'surface-muted']) expect(ratio(v('text-muted'), v(bg))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('every capsule theme keeps --cap-muted >= 4.5:1 on its background and paper', async () => {
+    const { readFileSync } = await import('node:fs');
+    const css = readFileSync('public/capsule/capsule.css', 'utf8');
+    const blocks = [...css.matchAll(/(:root|\[data-theme="[a-z-]+"\])\s*\{([^}]*)\}/g)];
+    expect(blocks).toHaveLength(4);
+    for (const [, name, body] of blocks) {
+      const v = (k: string) => body!.match(new RegExp(`--cap-${k}:\\s*(#[0-9a-fA-F]{6})`))![1]!;
+      expect(ratio(v('muted'), v('bg')), name).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(v('muted'), v('paper')), name).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });

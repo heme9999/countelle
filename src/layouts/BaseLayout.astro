@@ -376,15 +376,17 @@ const fh = footerHeadings[locale];
         </nav>
 
         <div class="footer-meta">
-          <span>© <span data-copyright-year>{currentYear}</span> {copy.copyright}. </span>
+          <span data-copyright>{`© ${currentYear} ${copy.copyright}.`}</span>{' '}
           <span>{copy.privacyNote}</span>
         </div>
       </div>
     </footer>
     <script>
       const year = String(new Date().getFullYear());
-      document.querySelectorAll<HTMLElement>('[data-copyright-year]').forEach((el) => {
-        if (el.textContent !== year) el.textContent = year;
+      document.querySelectorAll<HTMLElement>('[data-copyright]').forEach((el) => {
+        const text = el.textContent ?? '';
+        const next = text.replace(/^© \d{4} /, `© ${year} `);
+        if (next !== text) el.textContent = next;
       });
     </script>
   </body>

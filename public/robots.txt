@@ -1,9 +1,11 @@
 User-agent: *
 Allow: /
+Disallow: /api/
 
 # Google AdSense crawler
 User-agent: Mediapartners-Google
 Allow: /
+Disallow: /api/
 
 # AI search and answer engines are welcome to crawl and cite Countelle.
 User-agent: OAI-SearchBot
@@ -18,5 +20,6 @@ User-agent: Google-Extended
 User-agent: Applebot-Extended
 User-agent: Bingbot
 Allow: /
+Disallow: /api/
 
 Sitemap: https://countelle.com/sitemap.xml

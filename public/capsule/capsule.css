@@ -16,7 +16,7 @@
   --cap-bg: #0f1424;
   --cap-paper: #182039;
   --cap-ink: #f4ead2;
-  --cap-muted: #c9b98f;
+  --cap-muted: #e2d6b4;
   --cap-accent: #d8b45a;
   --cap-accent-ink: #141a2e;
   --cap-seal: #d8b45a;
@@ -36,7 +36,7 @@
   --cap-bg: #efe4dc;
   --cap-paper: #f8f1ea;
   --cap-ink: #3f2d2a;
-  --cap-muted: #7f665e;
+  --cap-muted: #6b534c;
   --cap-accent: #8e4b55;
   --cap-accent-ink: #ffffff;
   --cap-seal: #7a3442;
@@ -93,11 +93,20 @@ h2 { font-family: var(--cap-font); font-weight: 600; }
 .cap-themes label { display: flex; gap: 6px; align-items: center; border: 1px solid var(--cap-border); border-radius: 999px; padding: 6px 12px; }
 .cap-pin input { max-width: 160px; letter-spacing: 0.4em; font-size: 1.4rem; text-align: center; }
 .print-sheet { display: none; }
+.cap-vday { max-width: 960px; margin: 0 auto 4px; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 12px; padding: 8px 16px; border-radius: 999px; background: var(--cap-paper); border: 1px solid var(--cap-border); font-size: 0.95rem; }
+.cap-vday-label { color: var(--cap-muted); font-weight: 600; }
+.cap-vday-clock { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--cap-ink); letter-spacing: 0.02em; }
+.cap-keys { border: 2px solid var(--cap-accent); }
+.cap-keys h2 { margin-top: 0; }
+.cap-actions-tight { margin: 10px 0 14px; gap: 8px; }
+.cap-recovery { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.04em; }
+.cap-footer { max-width: 960px; margin: 0 auto; padding: 8px 20px 24px; font-size: 0.85rem; color: var(--cap-muted); }
+.cap-footer p { margin: 0; }
 [hidden] { display: none !important; }
 @media print {
   @page { size: A4; margin: 12mm; }
   body { background: #fff; padding: 0; }
-  .cap-header, .cap-main > :not(.print-sheet), .cap-sticky, .cap-skip { display: none !important; }
+  .cap-header, .cap-main > :not(.print-sheet), .cap-sticky, .cap-skip, .cap-footer { display: none !important; }
   .print-sheet { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8mm; }
   .print-card { break-inside: avoid; border: 0.4mm solid #b8324b; border-radius: 4mm; padding: 8mm; min-height: 120mm; font-family: Georgia, serif; color: #2b1d16; background: #fffdf8; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .print-card h3 { margin: 0 0 3mm; font-size: 14pt; }
