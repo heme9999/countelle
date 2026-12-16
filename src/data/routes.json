@@ -35,10 +35,7 @@
     "guides": "/guides/",
     "closures2027": "/2027-bank-mail-stock-market-holidays/",
     "fixedVsFloating": "/fixed-vs-floating-holidays-explained/",
-    "federalVsState": "/us-federal-vs-state-holidays/",
-    "valentineLoveNotes": "/valentine-love-notes/",
-    "loveNotesLibrary": "/14-days-of-love-notes/",
-    "christmasTree": "/christmas-tree/"
+    "federalVsState": "/us-federal-vs-state-holidays/"
   },
   "trilingualRoutes": {
     "home": {
@@ -60,6 +57,21 @@
       "en": "/new-years-day/",
       "fr": "/fr/jour-de-lan/",
       "es": "/es/ano-nuevo/"
+    },
+    "christmasTree": {
+      "en": "/christmas-tree/",
+      "fr": "/fr/sapin-de-noel-texte/",
+      "es": "/es/arbol-de-navidad-texto/"
+    },
+    "valentineLoveNotes": {
+      "en": "/valentine-love-notes/",
+      "fr": "/fr/capsule-mots-doux-saint-valentin/",
+      "es": "/es/capsula-mensajes-san-valentin/"
+    },
+    "loveNotesLibrary": {
+      "en": "/14-days-of-love-notes/",
+      "fr": "/fr/14-jours-de-mots-doux/",
+      "es": "/es/14-dias-de-mensajes-de-amor/"
     }
   },
   "sitemapPaths": [
@@ -111,12 +123,18 @@
     "/fr/jour-de-lan/",
     "/fr/jours-feries-2027/",
     "/fr/ponts-2027/",
+    "/fr/sapin-de-noel-texte/",
+    "/fr/capsule-mots-doux-saint-valentin/",
+    "/fr/14-jours-de-mots-doux/",
     "/es/",
     "/es/dia-de-san-valentin/",
     "/es/navidad/",
     "/es/ano-nuevo/",
     "/es/dias-festivos-2027/",
     "/es/puentes-2027/",
+    "/es/arbol-de-navidad-texto/",
+    "/es/capsula-mensajes-san-valentin/",
+    "/es/14-dias-de-mensajes-de-amor/",
     "/fr/confidentialite/",
     "/es/privacidad/"
   ],

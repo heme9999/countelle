@@ -54,6 +54,7 @@ import {
   VALENTINE_LOVE_NOTES_ROUTE,
   VETERANS_DAY_ROUTE,
   getHreflangLinks,
+  isTrilingualRouteKey,
   type Locale,
   type RouteGroup,
 } from '../lib/i18n';
@@ -138,21 +139,14 @@ const navLinks = [
     : []),
 ];
 
-const switchTargets: { code: Locale; label: string; href: string }[] =
-  routeGroup === 'home' ||
-  routeGroup === 'valentines' ||
-  routeGroup === 'christmas' ||
-  routeGroup === 'newYear'
-    ? [
-        { code: 'en', label: 'EN', href: TRILINGUAL_ROUTES[routeGroup].en },
-        { code: 'fr', label: 'FR', href: TRILINGUAL_ROUTES[routeGroup].fr },
-        { code: 'es', label: 'ES', href: TRILINGUAL_ROUTES[routeGroup].es },
-      ]
-    : [
-        { code: 'en', label: 'EN', href: TRILINGUAL_ROUTES.home.en },
-        { code: 'fr', label: 'FR', href: TRILINGUAL_ROUTES.home.fr },
-        { code: 'es', label: 'ES', href: TRILINGUAL_ROUTES.home.es },
-      ];
+const switchTargets: { code: Locale; label: string; href: string }[] = (() => {
+  const map = isTrilingualRouteKey(routeGroup) ? TRILINGUAL_ROUTES[routeGroup] : TRILINGUAL_ROUTES.home;
+  return [
+    { code: 'en', label: 'EN', href: map.en },
+    { code: 'fr', label: 'FR', href: map.fr },
+    { code: 'es', label: 'ES', href: map.es },
+  ];
+})();
 const footerHeadings: Record<Locale, { aria: string; countdowns: string; guides: string; languages: string; trust: string }> = {
   en: {
     aria: 'Site directory',
@@ -350,6 +344,9 @@ const fh = footerHeadings[locale];
               <li><a href={TRILINGUAL_ROUTES.newYear.fr}>Jour de l’An</a></li>
               <li><a href={FR_HOLIDAYS_2027_ROUTE}>Jours fériés 2027 (FR)</a></li>
               <li><a href={FR_PONTS_2027_ROUTE}>Ponts 2027 (FR)</a></li>
+              <li><a href={TRILINGUAL_ROUTES.christmasTree.fr}>Sapin de Noël texte</a></li>
+              <li><a href={TRILINGUAL_ROUTES.valentineLoveNotes.fr}>Capsule de mots doux</a></li>
+              <li><a href={TRILINGUAL_ROUTES.loveNotesLibrary.fr}>14 jours de mots doux</a></li>
               <li><a href={FR_PRIVACY_ROUTE}>Confidentialité (FR)</a></li>
               <li><a href={TRILINGUAL_ROUTES.home.es}>Inicio (ES)</a></li>
               <li><a href={TRILINGUAL_ROUTES.christmas.es}>Navidad</a></li>
@@ -357,6 +354,9 @@ const fh = footerHeadings[locale];
               <li><a href={TRILINGUAL_ROUTES.newYear.es}>Año Nuevo</a></li>
               <li><a href={ES_HOLIDAYS_2027_ROUTE}>Días festivos 2027 (ES)</a></li>
               <li><a href={ES_PUENTES_2027_ROUTE}>Puentes 2027 (ES)</a></li>
+              <li><a href={TRILINGUAL_ROUTES.christmasTree.es}>Árbol de Navidad de texto</a></li>
+              <li><a href={TRILINGUAL_ROUTES.valentineLoveNotes.es}>Cápsula de mensajes de amor</a></li>
+              <li><a href={TRILINGUAL_ROUTES.loveNotesLibrary.es}>14 días de mensajes de amor</a></li>
               <li><a href={ES_PRIVACY_ROUTE}>Privacidad (ES)</a></li>
             </ul>
           </div>

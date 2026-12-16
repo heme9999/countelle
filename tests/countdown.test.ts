@@ -291,7 +291,7 @@ describe('countdown date logic', () => {
 
   it('keeps sitemap paths and trilingual route definitions consistent', () => {
     const uniquePaths = new Set(SITEMAP_PATHS);
-    expect(uniquePaths.size).toBe(56);
+    expect(uniquePaths.size).toBe(62);
     for (const route of [
       HOLIDAYS_2027_ROUTE,
       FEDERAL_HOLIDAYS_2027_ROUTE,
@@ -529,6 +529,20 @@ describe('countdown date logic', () => {
     expect(federalDaysOffIn2028).toHaveLength(10);
     expect(getWeekendObservedShifts(2029, 2030).map((r) => `${r.year} ${r.holiday}`)).toEqual(['2029 Veterans Day']);
     expect(getUpcomingRuleHolidayYears('new-years-eve', 2027, 1, 'en')[0]?.note).toBe("Federal observed New Year's Day 2028");
+  });
+
+  it.each([
+    ['christmasTree', '/christmas-tree/', '/fr/sapin-de-noel-texte/', '/es/arbol-de-navidad-texto/'],
+    ['valentineLoveNotes', '/valentine-love-notes/', '/fr/capsule-mots-doux-saint-valentin/', '/es/capsula-mensajes-san-valentin/'],
+    ['loveNotesLibrary', '/14-days-of-love-notes/', '/fr/14-jours-de-mots-doux/', '/es/14-dias-de-mensajes-de-amor/'],
+  ] as const)('emits symmetric en/fr/es/x-default hreflang for the %s group', (group, en, fr, es) => {
+    expect(getHreflangLinks(group)).toEqual([
+      { hreflang: 'en', href: `${SITE_ORIGIN}${en}` },
+      { hreflang: 'fr', href: `${SITE_ORIGIN}${fr}` },
+      { hreflang: 'es', href: `${SITE_ORIGIN}${es}` },
+      { hreflang: 'x-default', href: `${SITE_ORIGIN}${en}` },
+    ]);
+    for (const p of [en, fr, es]) expect(SITEMAP_PATHS).toContain(p);
   });
 
   it('emits a single self hreflang for single-locale pages', () => {

@@ -3,7 +3,7 @@
  * - All 55 existing routes keep their exact <title>, meta description, <h1>, and every <h2> (tests/fixtures/seo-baseline.json;
  *   the 53 pre-capsule h2s were captured from origin/main 12ee6bd before the round-2 capsule fixes; the 2 capsule pages
  *   were added from origin/main 0b66132 before the /christmas-tree/ build).
- * - sitemap.xml has exactly 56 URLs (55 + /christmas-tree/) and never any /c/* URL.
+ * - sitemap.xml has exactly 62 URLs (55 baseline + /christmas-tree/ + 6 FR/ES tool pages), no params, never any /c/* URL.
  * - No built page loads AdSense; /valentines-day/ keeps its countdown and gains the capsule card.
  * - Legal pages carry the capsule data, payment, and refund terms.
  */
@@ -74,12 +74,25 @@ describe('sitemap.xml', () => {
   const xml = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!);
 
-  it('has exactly 56 URLs: the 55 baseline routes + /christmas-tree/', () => {
-    expect(locs).toHaveLength(56);
-    expect(new Set(locs).size).toBe(56);
-    const expected = [...Object.keys(pages), '/christmas-tree/'].map((p) => `https://countelle.com${p}`);
+  it('has exactly 62 URLs: the 55 baseline routes + /christmas-tree/ + the 6 FR/ES tool pages', () => {
+    expect(locs).toHaveLength(62);
+    expect(new Set(locs).size).toBe(62);
+    const expected = [
+      ...Object.keys(pages),
+      '/christmas-tree/',
+      '/fr/sapin-de-noel-texte/',
+      '/fr/capsule-mots-doux-saint-valentin/',
+      '/fr/14-jours-de-mots-doux/',
+      '/es/arbol-de-navidad-texto/',
+      '/es/capsula-mensajes-san-valentin/',
+      '/es/14-dias-de-mensajes-de-amor/',
+    ].map((p) => `https://countelle.com${p}`);
     expect([...locs].sort()).toEqual(expected.sort());
-    expect(routes.sitemapPaths).toHaveLength(56);
+    expect(routes.sitemapPaths).toHaveLength(62);
+  });
+
+  it('never lists parameter URLs (e.g. ?tree=)', () => {
+    expect(locs.some((l) => l.includes('?') || l.includes('#'))).toBe(false);
   });
 
   it('never lists /c/* capsule URLs', () => {

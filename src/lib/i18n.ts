@@ -39,9 +39,9 @@ export const MAIL_DELIVERY_ROUTE = routesConfig.enOnlyRoutes.mailDelivery;
 export const AUTHORS_ROUTE = routesConfig.enOnlyRoutes.authors;
 export const METHODOLOGY_ROUTE = routesConfig.enOnlyRoutes.methodology;
 export const FAQ_ROUTE = routesConfig.enOnlyRoutes.faq;
-export const VALENTINE_LOVE_NOTES_ROUTE = routesConfig.enOnlyRoutes.valentineLoveNotes;
-export const LOVE_NOTES_LIBRARY_ROUTE = routesConfig.enOnlyRoutes.loveNotesLibrary;
-export const CHRISTMAS_TREE_ROUTE = routesConfig.enOnlyRoutes.christmasTree;
+export const VALENTINE_LOVE_NOTES_ROUTE = routesConfig.trilingualRoutes.valentineLoveNotes.en;
+export const LOVE_NOTES_LIBRARY_ROUTE = routesConfig.trilingualRoutes.loveNotesLibrary.en;
+export const CHRISTMAS_TREE_ROUTE = routesConfig.trilingualRoutes.christmasTree.en;
 export const SINGLE_LOCALE_ROUTES: Record<SingleLocaleRouteKey, { locale: Locale; path: string }> =
   routesConfig.singleLocaleRoutes as Record<SingleLocaleRouteKey, { locale: Locale; path: string }>;
 export const FR_HOLIDAYS_2027_ROUTE = routesConfig.singleLocaleRoutes.frHolidays2027.path;
@@ -63,6 +63,10 @@ export const SITEMAP_PATHS: readonly string[] = routesConfig.sitemapPaths;
 export interface HreflangLink {
   hreflang: Locale | 'x-default';
   href: string;
+}
+
+export function isTrilingualRouteKey(group: RouteGroup): group is TrilingualRouteKey {
+  return group in TRILINGUAL_ROUTES;
 }
 
 function isEnOnlyRouteKey(group: RouteGroup): group is EnOnlyRouteKey {
