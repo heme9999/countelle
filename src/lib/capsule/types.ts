@@ -104,7 +104,11 @@ export interface CapsuleDayUnlocked extends CapsuleDayStored {
 
 export type CapsuleDayView = CapsuleDayLocked | CapsuleDayUnlocked;
 
-/** Database row shape matching migrations/0001_create_capsules.sql. */
+/** Language a capsule was written in; /c/* renders in it. */
+export type CapsuleLocale = 'en' | 'fr' | 'es';
+export const CAPSULE_LOCALES: readonly CapsuleLocale[] = ['en', 'fr', 'es'];
+
+/** Database row shape matching migrations/0001_create_capsules.sql (+ 0003 locale). */
 export interface CapsuleRow {
   slug: string;
   edit_token_hash: string;
@@ -122,6 +126,8 @@ export interface CapsuleRow {
   created_at: string;
   updated_at: string;
   expires_at: string;
+  /** Added by 0003_add_capsule_locale.sql (NOT NULL DEFAULT 'en'). */
+  locale?: CapsuleLocale;
 }
 
 /** POST /api/capsules request payload. */
@@ -130,6 +136,8 @@ export interface CreateCapsuleRequest {
   recipientName: string;
   duration: CapsuleDuration;
   theme?: CapsuleTheme;
+  /** Optional; omitted → 'en'. Anything other than en | fr | es is a 400. */
+  locale?: CapsuleLocale;
   days: Array<{
     day: number;
     title?: string;
@@ -149,6 +157,7 @@ export interface CreateCapsuleResponse {
   startDate: string;
   expiresAt: string;
   isPaid: boolean;
+  locale: CapsuleLocale;
 }
 
 /** GET /api/capsules/:slug 200 response payload (recipient or manage mode). */
@@ -164,6 +173,7 @@ export interface GetCapsuleResponse {
   mode: 'recipient' | 'manage';
   recipientLocalDate: string;
   expiresAt: string;
+  locale: CapsuleLocale;
   days: CapsuleDayView[];
 }
 
@@ -198,6 +208,7 @@ export interface UpdateCapsuleResponse {
   isPaid: boolean;
   hasPin: boolean;
   updatedAt: string;
+  locale: CapsuleLocale;
   days: CapsuleDayStored[];
 }
 

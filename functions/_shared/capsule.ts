@@ -10,6 +10,7 @@ import {
   MAX_TITLE_LENGTH,
   type CapsuleDayStored,
   type CapsuleDuration,
+  type CapsuleLocale,
   type CapsuleRow,
   type CapsuleTheme,
 } from '../../src/lib/capsule/types';
@@ -175,6 +176,27 @@ export function parseStoredDays(row: CapsuleRow): CapsuleDayStored[] {
 }
 
 /** Loads a non-expired capsule row by slug (null if invalid slug, missing, or expired). */
+/** Request locale: missing / null / '' → 'en'; otherwise must be en | fr | es (400). */
+export function parseLocale(raw: unknown): CapsuleLocale {
+  if (raw === undefined || raw === null || raw === '') return 'en';
+  if (raw === 'en' || raw === 'fr' || raw === 'es') return raw;
+  throw badRequest('locale must be en, fr, or es', 'locale');
+}
+
+/** Safe read of a stored locale (rows created before 0003, or anything odd, read as 'en'). */
+export function normalizeLocale(raw: unknown): CapsuleLocale {
+  return raw === 'fr' || raw === 'es' ? raw : 'en';
+}
+
+/** Best-effort language for pages without a capsule (404): Accept-Language fr / es, else en. */
+export function localeFromAcceptLanguage(header: string | null): CapsuleLocale {
+  for (const part of (header ?? '').split(',')) {
+    const tag = part.trim().slice(0, 2).toLowerCase();
+    if (tag === 'fr' || tag === 'es' || tag === 'en') return tag;
+  }
+  return 'en';
+}
+
 export async function loadCapsule(db: D1Database, slug: unknown, now = new Date()): Promise<CapsuleRow | null> {
   if (!isValidSlugParam(slug)) return null;
   const row = await db.prepare('SELECT * FROM capsules WHERE slug = ?').bind(slug).first<CapsuleRow>();

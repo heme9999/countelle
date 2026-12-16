@@ -10,6 +10,7 @@ import {
   notFound,
   parseDays,
   parseName,
+  normalizeLocale,
   parseStoredDays,
   paymentRequired,
   readJsonObject,
@@ -51,6 +52,7 @@ function baseView(row: CapsuleRow, mode: 'recipient' | 'manage', recipientLocalD
     mode,
     recipientLocalDate,
     expiresAt: row.expires_at,
+    locale: normalizeLocale(row.locale),
   };
 }
 
@@ -223,6 +225,7 @@ export const onRequestPatch: PagesHandler<SlugParams> = async ({ request, env, p
       isPaid,
       hasPin: pinHash !== null,
       updatedAt,
+      locale: normalizeLocale(row.locale),
       days,
     };
     return jsonResponse(response);

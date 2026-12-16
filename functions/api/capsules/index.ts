@@ -10,6 +10,7 @@ import {
   handleError,
   isCapsuleTheme,
   parseDays,
+  parseLocale,
   parseName,
   paymentRequired,
   readJsonObject,
@@ -33,6 +34,7 @@ import {
  * - Per-IP-hash rate limit: 5 per rolling hour and 15 per rolling 24 hours (429).
  * - Plaintext three-word passcode returned ONCE; DB stores only its SHA-256.
  * - expires_at = "2027-05-15T00:00:00Z".
+ * - Optional `locale` (en | fr | es, default en) is stored so /c/* renders in the creator's language.
  */
 export const onRequestPost: PagesHandler = async ({ request, env }) => {
   try {
@@ -49,6 +51,7 @@ export const onRequestPost: PagesHandler = async ({ request, env }) => {
     if (duration === 3 && theme !== FREE_THEME) {
       throw paymentRequired('Premium themes are part of the full unlock.');
     }
+    const locale = parseLocale(body.locale);
     const days = parseDays(body.days, duration, false);
     if (days.length > FREE_MAX_DAYS) throw paymentRequired('Unlock the full capsule to save more notes.');
 
@@ -79,10 +82,10 @@ export const onRequestPost: PagesHandler = async ({ request, env }) => {
       const slug = generateRandomSlug();
       try {
         await env.DB.prepare(
-          `INSERT INTO capsules (slug, edit_token_hash, sender_name, recipient_name, duration, start_date, theme, is_paid, creem_order_id, owner_email, pin_hash, days_json, created_ip_hash, created_at, updated_at, expires_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, 0, NULL, NULL, NULL, ?, ?, ?, ?, ?)`,
+          `INSERT INTO capsules (slug, edit_token_hash, sender_name, recipient_name, duration, start_date, theme, is_paid, creem_order_id, owner_email, pin_hash, days_json, created_ip_hash, created_at, updated_at, expires_at, locale)
+           VALUES (?, ?, ?, ?, ?, ?, ?, 0, NULL, NULL, NULL, ?, ?, ?, ?, ?, ?)`,
         )
-          .bind(slug, editTokenHash, senderName, recipientName, duration, startDate, theme, daysJson, ipHash, nowIso, nowIso, CAPSULE_EXPIRES_AT)
+          .bind(slug, editTokenHash, senderName, recipientName, duration, startDate, theme, daysJson, ipHash, nowIso, nowIso, CAPSULE_EXPIRES_AT, locale)
           .run();
       } catch (err) {
         if (err instanceof Error && /UNIQUE|constraint/i.test(err.message)) continue;
@@ -97,6 +100,7 @@ export const onRequestPost: PagesHandler = async ({ request, env }) => {
           startDate,
           expiresAt: CAPSULE_EXPIRES_AT,
           isPaid: false,
+          locale,
         },
         201,
       );

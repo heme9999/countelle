@@ -6,6 +6,8 @@ import { onRequestGet as recipientPage } from '../functions/c/[slug]/index';
 import { onRequestGet as managePage } from '../functions/c/[slug]/manage';
 import type { CapsuleEnv } from '../functions/_shared/types';
 import { createTestDb, jsonRequest, makeContext, makeEnv, type TestDb } from './helpers/d1';
+import { englishLeaks, userFacingText } from './helpers/englishLeak';
+import { CAPSULE_RUNTIME_UI } from '../public/capsule/capsule-i18n.js';
 
 let db: TestDb;
 let env: CapsuleEnv;
@@ -471,6 +473,109 @@ describe('/c/:slug and /c/:slug/manage pages', () => {
       const html = await res.text();
       expect(html).toContain('noindex, nofollow');
       expect(html).not.toMatch(/adsbygoogle/i);
+    }
+  });
+});
+
+describe('capsule locale (0003_add_capsule_locale.sql)', () => {
+  it('stores en by default, and fr / es when given; GET and PATCH echo it', async () => {
+    const { res, data } = await create();
+    expect(res.status).toBe(201);
+    expect(data.locale).toBe('en');
+    for (const locale of ['fr', 'es'] as const) {
+      const made = await create(freeBody({ locale }));
+      expect(made.res.status).toBe(201);
+      expect(made.data.locale).toBe(locale);
+      const row = db.raw.prepare('SELECT locale FROM capsules WHERE slug = ?').get(made.data.slug) as { locale: string };
+      expect(row.locale).toBe(locale);
+      expect((await get(made.data.slug)).data.locale).toBe(locale);
+      expect((await get(made.data.slug, { token: made.data.editToken })).data.locale).toBe(locale);
+      const p = await patch(made.data.slug, { senderName: 'Alexandre' }, made.data.editToken);
+      expect(p.data.locale).toBe(locale);
+    }
+    expect((await create(freeBody({ locale: '' }))).data.locale).toBe('en');
+    expect((await create(freeBody({ locale: null }))).data.locale).toBe('en');
+  });
+
+  it.each(['de', 'FR', 'en-US', 5, ['fr'], {}])('rejects locale %j with 400', async (locale) => {
+    const { res, data } = await create(freeBody({ locale }));
+    expect(res.status).toBe(400);
+    expect(data.field).toBe('locale');
+  });
+
+  it('the migration backfills existing rows to en and the CHECK constraint refuses other values', () => {
+    const cols = db.raw.prepare("SELECT name, dflt_value, \"notnull\" AS nn FROM pragma_table_info('capsules') WHERE name = 'locale'").get() as { name: string; dflt_value: string; nn: number };
+    expect(cols).toMatchObject({ name: 'locale', dflt_value: "'en'", nn: 1 });
+    expect(() => db.raw.exec("UPDATE capsules SET locale = 'de'")).not.toThrow(); // no rows yet
+    db.raw.exec(
+      "INSERT INTO capsules (slug, edit_token_hash, sender_name, recipient_name, duration, start_date, theme, is_paid, days_json, created_at, updated_at, expires_at) VALUES ('legacy1', 'h', 'A', 'B', 3, '2027-02-12', 'classic-cream', 0, '[]', 'x', 'x', '2027-05-15T00:00:00Z')",
+    );
+    expect((db.raw.prepare("SELECT locale FROM capsules WHERE slug = 'legacy1'").get() as { locale: string }).locale).toBe('en');
+    expect(() => db.raw.exec("UPDATE capsules SET locale = 'de' WHERE slug = 'legacy1'")).toThrow();
+  });
+
+  it.each([
+    ['fr', 'recipient', recipientPage, 'Ouvrir mes mots doux', '/fr/capsule-mots-doux-saint-valentin/'],
+    ['fr', 'manage', managePage, 'Enregistrer les modifications', '/fr/capsule-mots-doux-saint-valentin/'],
+    ['es', 'recipient', recipientPage, 'Abrir mis mensajes de amor', '/es/capsula-mensajes-san-valentin/'],
+    ['es', 'manage', managePage, 'Guardar todos los cambios', '/es/capsula-mensajes-san-valentin/'],
+  ] as const)('%s %s page renders in its language with every protection and zero English UI', async (locale, _p, handler, phrase, creator) => {
+    const { data: c } = await create(freeBody({ locale }));
+    const res = await handler(makeContext(new Request(`https://countelle.com/c/${c.slug}`), env, { slug: c.slug }));
+    expect(res.status).toBe(200);
+    expect(res.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
+    expect(res.headers.get('Referrer-Policy')).toBe('no-referrer');
+    expect(res.headers.get('Cache-Control')).toBe('no-store');
+    const html = await res.text();
+    expect(html).toContain(`<html lang="${locale}">`);
+    expect(html).toContain(`data-locale="${locale}"`);
+    expect(html).toContain('<meta name="robots" content="noindex, nofollow">');
+    expect(html).not.toMatch(/adsbygoogle|googlesyndication|pagead2|ad-slot/i);
+    expect(html).toContain(phrase);
+    expect(html).toContain(`href="${creator}"`);
+    expect(englishLeaks(userFacingText(html))).toEqual([]);
+  });
+
+  it('404 pages follow Accept-Language and stay noindex', async () => {
+    const res = await recipientPage(makeContext(new Request('https://countelle.com/c/zzzzzz', { headers: { 'Accept-Language': 'es-MX,es;q=0.9' } }), env, { slug: 'zzzzzz' }));
+    expect(res.status).toBe(404);
+    expect(res.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
+    const html = await res.text();
+    expect(html).toContain('<html lang="es">');
+    expect(html).toContain('No encontramos esta cápsula');
+  });
+
+  it('PIN throttle still applies to FR capsules (429 after 5 wrong PINs)', async () => {
+    const { data: c } = await create(freeBody({ locale: 'fr' }));
+    markPaid(c.slug);
+    await patch(c.slug, { pin: '1234' }, c.editToken);
+    let last = 0;
+    for (let i = 0; i < 6; i++) last = (await get(c.slug, { pin: '0000' })).res.status;
+    expect(last).toBe(429);
+  });
+
+  it('runtime dictionaries: FR / ES have every EN key, and no value left identical to English', () => {
+    const allow = new Set(['WhatsApp', 'SMS', 'Countelle', 'h', 'd', 'mar', 'sept', 'oct', 'nov', '', 'Para', 'Tema']);
+    const walk = (en: unknown, other: unknown, path: string, out: string[]) => {
+      if (typeof en === 'string') {
+        if (typeof other !== 'string' || !other.trim() && en.trim()) out.push(`${path}: missing`);
+        else if (other === en && !allow.has(en)) out.push(`${path}: identical "${en}"`);
+        return;
+      }
+      if (Array.isArray(en)) {
+        if (!Array.isArray(other) || other.length !== en.length) return void out.push(`${path}: length`);
+        en.forEach((v, i) => walk(v, other[i], `${path}[${i}]`, out));
+        return;
+      }
+      if (en && typeof en === 'object') {
+        for (const k of Object.keys(en)) walk((en as Record<string, unknown>)[k], (other as Record<string, unknown> | undefined)?.[k], `${path}.${k}`, out);
+      }
+    };
+    for (const loc of ['fr', 'es'] as const) {
+      const out: string[] = [];
+      walk(CAPSULE_RUNTIME_UI.en, CAPSULE_RUNTIME_UI[loc], loc, out);
+      // Hrefs differ by design except /terms/ (EN-only page); dates arrays share a few abbreviations.
+      expect(out.filter((x) => !/\.(weekdays|months)\[|units\./.test(x))).toEqual([]);
     }
   });
 });

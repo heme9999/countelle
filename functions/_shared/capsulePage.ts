@@ -1,190 +1,211 @@
 /**
- * Server-rendered HTML shells for /c/:slug and /c/:slug/manage.
+ * Server-rendered HTML shells for /c/:slug and /c/:slug/manage, in the capsule's language (D1 `locale`).
  * - Always `<meta name="robots" content="noindex, nofollow">` (+ X-Robots-Tag header via capsuleHtmlResponse).
  * - Never loads any ad script or ad container.
- * - The only interpolated value is the slug, always passed through escapeHtml().
+ * - Interpolated values: the slug (escapeHtml) and fixed copy from public/capsule/capsule-i18n.js (also escaped).
  */
 import { escapeHtml } from '../../src/lib/capsule/escaping';
+import { capsuleUi, pickLocale } from '../../public/capsule/capsule-i18n.js';
+import type { CapsuleLocale } from '../../src/lib/capsule/types';
 
-const THEMES: Array<[string, string]> = [
-  ['classic-cream', 'Classic Cream'],
-  ['midnight-gold', 'Midnight Gold'],
-  ['blush-wax', 'Blush Wax'],
-  ['vintage-rose', 'Vintage Rose'],
-];
+const THEME_KEYS = ['classic-cream', 'midnight-gold', 'blush-wax', 'vintage-rose'] as const;
+// Fixed copy only (never user input). Attributes are double-quoted, so & < > " are the characters to escape;
+// apostrophes stay literal so the English shell is byte-identical to before.
+const e = (v: string) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-function shell(opts: { title: string; page: 'recipient' | 'manage' | 'missing'; slug: string; body: string }): string {
+type Ui = ReturnType<typeof capsuleUi>;
+
+function shell(opts: { title: string; page: 'recipient' | 'manage' | 'missing'; slug: string; body: string; locale: CapsuleLocale }): string {
+  const ui: Ui = capsuleUi(opts.locale);
   const slug = escapeHtml(opts.slug);
   const script = opts.page === 'missing' ? '' : '\n    <script type="module" src="/capsule/capsule-app.js"></script>';
   return `<!doctype html>
-<html lang="en">
+<html lang="${opts.locale}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
-    <title>${escapeHtml(opts.title)}</title>
+    <title>${e(opts.title)}</title>
     <link rel="icon" href="/favicon-dark.ico">
     <link rel="stylesheet" href="/capsule/capsule.css">${script}
   </head>
-  <body data-page="${opts.page}" data-slug="${slug}" data-theme="classic-cream">
-    <a class="cap-skip" href="#main">Skip to content</a>
+  <body data-page="${opts.page}" data-slug="${slug}" data-locale="${opts.locale}" data-theme="classic-cream">
+    <a class="cap-skip" href="#main">${e(ui.shell.skip)}</a>
     <header class="cap-header">
-      <a class="cap-brand" href="/">Countelle</a>
-      <a href="/valentines-day/">Valentine's Day countdown</a>
+      <a class="cap-brand" href="${opts.locale === 'en' ? '/' : `/${opts.locale}/`}">Countelle</a>
+      <a href="${e(ui.shell.countdownHref)}">${e(ui.shell.countdownLink)}</a>
     </header>
     <main id="main" class="cap-main">
 ${opts.body}
     </main>
     <footer class="cap-footer">
-      <p>© 2026 Countelle · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></p>
+      <p>© 2026 Countelle · <a href="${e(ui.shell.privacyHref)}">${e(ui.shell.privacy)}</a> · <a href="/terms/">${e(ui.shell.terms)}</a></p>
     </footer>
   </body>
 </html>
 `;
 }
 
-export function renderRecipientPage(slug: string): string {
+/** "One-time ${price}: …" with the amount in a live-updated <span data-price>. */
+function priced(template: string, price = '9.99'): string {
+  return template
+    .split('{price}')
+    .map((part) => e(part))
+    .join(`<span data-price>${e(price)}</span>`);
+}
+
+export function renderRecipientPage(slug: string, locale: CapsuleLocale = 'en'): string {
+  const loc = pickLocale(locale) as CapsuleLocale;
+  const ui: Ui = capsuleUi(loc);
+  const r = ui.recipient;
   return shell({
-    title: 'A Love Notes Capsule for you | Countelle',
+    title: ui.titles.recipient,
     page: 'recipient',
     slug,
+    locale: loc,
     body: `      <div id="cap-vday" class="cap-vday" data-target="2027-02-14">
-        <span class="cap-vday-label">Valentine's Day 2027 · Sun, Feb 14</span>
-        <span id="cap-vday-clock" class="cap-vday-clock" role="timer" aria-live="off">counting down…</span>
+        <span class="cap-vday-label">${e(r.vdayLabel)}</span>
+        <span id="cap-vday-clock" class="cap-vday-clock" role="timer" aria-live="off">${e(r.counting)}</span>
       </div>
-      <p id="cap-status" class="cap-status" role="status">Opening your envelopes…</p>
+      <p id="cap-status" class="cap-status" role="status">${e(r.opening)}</p>
       <section id="cap-pin" class="cap-card cap-pin" hidden>
-        <h1>This capsule is PIN protected</h1>
+        <h1>${e(r.pinTitle)}</h1>
         <div class="cap-field">
-          <label for="cap-pin-input">Enter the 4-digit PIN from the person who sent it</label>
+          <label for="cap-pin-input">${e(r.pinLabel)}</label>
           <input id="cap-pin-input" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}">
         </div>
         <p id="cap-pin-error" class="cap-error" role="alert"></p>
-        <button id="cap-pin-submit" class="cap-btn" type="button">Open my love notes</button>
+        <button id="cap-pin-submit" class="cap-btn" type="button">${e(r.pinSubmit)}</button>
       </section>
       <section id="cap-view" hidden>
-        <p class="cap-eyebrow">A Valentine's Day 2027 Love Notes Capsule</p>
-        <h1 id="cap-title">Love notes for you</h1>
+        <p class="cap-eyebrow">${e(r.eyebrow)}</p>
+        <h1 id="cap-title">${e(r.defaultTitle)}</h1>
         <p id="cap-sub" class="cap-sub"></p>
         <div id="cap-grid" class="cap-grid"></div>
         <div class="cap-actions">
-          <button id="cap-ics" class="cap-btn secondary" type="button">Add Daily Reminder (.ics)</button>
-          <button id="cap-share" class="cap-btn secondary" type="button">Save 9:16 share image</button>
+          <button id="cap-ics" class="cap-btn secondary" type="button">${e(r.ics)}</button>
+          <button id="cap-share" class="cap-btn secondary" type="button">${e(r.shareImage)}</button>
         </div>
-        <p id="cap-badge" class="cap-badge" hidden>Made with Countelle's free Love Notes Capsule.</p>
+        <p id="cap-badge" class="cap-badge" hidden>${e(r.badge)}</p>
       </section>
-      <a class="cap-btn cap-sticky" href="/valentine-love-notes/">Make one back for them →</a>`,
+      <a class="cap-btn cap-sticky" href="${e(ui.shell.creatorHref)}">${e(r.sticky)}</a>`,
   });
 }
 
-export function renderManagePage(slug: string): string {
-  const themeRadios = THEMES.map(
-    ([value, label]) =>
-      `<label><input type="radio" name="m-theme" value="${value}"> ${label}</label>`,
+export function renderManagePage(slug: string, locale: CapsuleLocale = 'en'): string {
+  const loc = pickLocale(locale) as CapsuleLocale;
+  const ui: Ui = capsuleUi(loc);
+  const m = ui.manage;
+  const themeRadios = THEME_KEYS.map(
+    (value) => `<label><input type="radio" name="m-theme" value="${value}"> ${e(ui.themes[value])}</label>`,
   ).join('\n            ');
   return shell({
-    title: 'Manage your Love Notes Capsule | Countelle',
+    title: ui.titles.manage,
     page: 'manage',
     slug,
-    body: `      <p class="cap-eyebrow">Creator page · keep this private</p>
-      <h1>Manage your Love Notes Capsule</h1>
-      <p id="cap-status" class="cap-status" role="status">Loading…</p>
+    locale: loc,
+    body: `      <p class="cap-eyebrow">${e(m.eyebrow)}</p>
+      <h1>${e(m.h1)}</h1>
+      <p id="cap-status" class="cap-status" role="status">${e(m.loading)}</p>
       <section id="m-paid-banner" class="cap-card cap-banner" hidden>
-        <h2>Thank you — your capsule is unlocked!</h2>
-        <p><strong>Save your Manage Link and 3-Word Recovery Code below now.</strong> Countelle has no accounts and cannot recover them for you.</p>
+        <h2>${e(m.paidTitle)}</h2>
+        <p><strong>${e(m.paidStrong)}</strong> ${e(m.paidRest)}</p>
       </section>
       <section id="m-auth" class="cap-card" hidden>
-        <h2>Enter your passcode</h2>
-        <p class="cap-hint">Opening this page on a new device? Type the three-word passcode you saved when you created the capsule (for example rose-moon-42).</p>
+        <h2>${e(m.authTitle)}</h2>
+        <p class="cap-hint">${e(m.authHint)}</p>
         <div class="cap-field">
-          <label for="m-auth-input">Passcode</label>
+          <label for="m-auth-input">${e(m.authLabel)}</label>
           <input id="m-auth-input" autocomplete="off" autocapitalize="off" spellcheck="false">
         </div>
-        <button id="m-auth-submit" class="cap-btn" type="button">Open editor</button>
+        <button id="m-auth-submit" class="cap-btn" type="button">${e(m.authSubmit)}</button>
       </section>
       <section id="m-editor" hidden>
         <div id="m-keys" class="cap-card cap-keys">
-          <h2>Your capsule links</h2>
+          <h2>${e(m.keysTitle)}</h2>
           <p id="m-tier"></p>
-          <p class="cap-label">Share Link <span class="cap-hint">— send this to your partner</span></p>
+          <p class="cap-label">${e(m.shareLink)} <span class="cap-hint">${e(m.shareLinkHint)}</span></p>
           <div class="cap-copy"><code id="m-share-link"></code></div>
           <div class="cap-actions cap-actions-tight">
-            <button id="m-copy-share" class="cap-btn secondary" type="button">Copy Link</button>
-            <button id="m-native-share" class="cap-btn secondary" type="button" hidden>Share…</button>
-            <a id="m-whatsapp" class="cap-btn secondary" href="https://wa.me/" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-            <a id="m-sms" class="cap-btn secondary" href="sms:">SMS</a>
-            <button id="m-ics" class="cap-btn secondary" type="button">Add Reminders (.ics)</button>
-            <a id="m-open" class="cap-btn secondary" href="/valentine-love-notes/">Open</a>
+            <button id="m-copy-share" class="cap-btn secondary" type="button">${e(m.copyLink)}</button>
+            <button id="m-native-share" class="cap-btn secondary" type="button" hidden>${e(m.nativeShare)}</button>
+            <a id="m-whatsapp" class="cap-btn secondary" href="https://wa.me/" target="_blank" rel="noopener noreferrer">${e(m.whatsapp)}</a>
+            <a id="m-sms" class="cap-btn secondary" href="sms:">${e(m.sms)}</a>
+            <button id="m-ics" class="cap-btn secondary" type="button">${e(m.reminders)}</button>
+            <a id="m-open" class="cap-btn secondary" href="${e(ui.shell.creatorHref)}">${e(m.open)}</a>
           </div>
-          <p class="cap-label">Manage Link <span class="cap-hint">— private, for you only</span></p>
+          <p class="cap-label">${e(m.manageLink)} <span class="cap-hint">${e(m.manageLinkHint)}</span></p>
           <div class="cap-copy"><code id="m-manage-link"></code></div>
-          <p class="cap-label">3-Word Recovery Code <span class="cap-hint">— your passcode for editing on any device</span></p>
+          <p class="cap-label">${e(m.recovery)} <span class="cap-hint">${e(m.recoveryHint)}</span></p>
           <div class="cap-copy"><code id="m-recovery" class="cap-recovery"></code></div>
           <div class="cap-actions cap-actions-tight">
-            <button id="m-copy-all" class="cap-btn" type="button">1-Click Copy All</button>
-            <a id="m-email-backup" class="cap-btn secondary" href="mailto:">Email Backup to Myself</a>
+            <button id="m-copy-all" class="cap-btn" type="button">${e(m.copyAll)}</button>
+            <a id="m-email-backup" class="cap-btn secondary" href="mailto:">${e(m.emailBackup)}</a>
           </div>
         </div>
         <div id="m-unlock" class="cap-card">
-          <h2>Unlock the full capsule</h2>
-          <p>One-time $<span data-price>9.99</span>: 7 or 14 days, all four themes with no badge, Spotify/YouTube links, date-night coupons, a custom link, an optional PIN, and a printable keepsake. No subscription.</p>
-          <button id="m-unlock-btn" class="cap-btn" type="button">Unlock full capsule — $<span data-price>9.99</span></button>
+          <h2>${e(m.unlockTitle)}</h2>
+          <p>${priced(m.unlockText)}</p>
+          <button id="m-unlock-btn" class="cap-btn" type="button">${priced(m.unlockButton)}</button>
         </div>
         <div class="cap-card">
           <div class="cap-row">
-            <div class="cap-field"><label for="m-sender">From</label><input id="m-sender" maxlength="60"></div>
-            <div class="cap-field"><label for="m-recipient">To</label><input id="m-recipient" maxlength="60"></div>
+            <div class="cap-field"><label for="m-sender">${e(m.from)}</label><input id="m-sender" maxlength="60"></div>
+            <div class="cap-field"><label for="m-recipient">${e(m.to)}</label><input id="m-recipient" maxlength="60"></div>
           </div>
           <div class="cap-field">
-            <label for="m-duration">Capsule length</label>
+            <label for="m-duration">${e(m.length)}</label>
             <select id="m-duration">
-              <option value="3">3 days (Feb 12–14, 2027)</option>
-              <option value="7">7 days (Feb 8–14, 2027)</option>
-              <option value="14">14 days (Feb 1–14, 2027)</option>
+              <option value="3">${e(m.length3)}</option>
+              <option value="7">${e(m.length7)}</option>
+              <option value="14">${e(m.length14)}</option>
             </select>
           </div>
-          <p class="cap-label">Theme</p>
+          <p class="cap-label">${e(m.theme)}</p>
           <div class="cap-themes">
             ${themeRadios}
           </div>
         </div>
-        <p id="m-restored" class="cap-card" hidden>We restored the notes you drafted before checkout. Review them and press Save.</p>
+        <p id="m-restored" class="cap-card" hidden>${e(m.restored)}</p>
         <div id="m-notes"></div>
         <div id="m-paid-tools" class="cap-card" hidden>
-          <h2>Custom link and PIN</h2>
+          <h2>${e(m.paidToolsTitle)}</h2>
           <div class="cap-field">
-            <label for="m-slug">Custom link: countelle.com/c/…</label>
+            <label for="m-slug">${e(m.slugLabel)}</label>
             <input id="m-slug" maxlength="40" autocapitalize="off" spellcheck="false">
-            <p class="cap-hint">3–40 lowercase letters, numbers, or hyphens.</p>
+            <p class="cap-hint">${e(m.slugHint)}</p>
           </div>
-          <button id="m-slug-save" class="cap-btn secondary" type="button">Save custom link</button>
+          <button id="m-slug-save" class="cap-btn secondary" type="button">${e(m.slugSave)}</button>
           <div class="cap-field cap-pin">
-            <label for="m-pin">4-digit PIN for your recipient</label>
+            <label for="m-pin">${e(m.pinLabel)}</label>
             <input id="m-pin" inputmode="numeric" maxlength="4" autocomplete="off">
             <p id="m-pin-state" class="cap-hint"></p>
           </div>
           <div class="cap-actions">
-            <button id="m-pin-save" class="cap-btn secondary" type="button">Set PIN</button>
-            <button id="m-pin-clear" class="cap-btn secondary" type="button">Remove PIN</button>
+            <button id="m-pin-save" class="cap-btn secondary" type="button">${e(m.pinSet)}</button>
+            <button id="m-pin-clear" class="cap-btn secondary" type="button">${e(m.pinClear)}</button>
           </div>
         </div>
         <div class="cap-actions">
-          <button id="m-save" class="cap-btn" type="button">Save all changes</button>
-          <button id="m-print" class="cap-btn secondary" type="button" hidden>Print / Save keepsake PDF</button>
+          <button id="m-save" class="cap-btn" type="button">${e(m.save)}</button>
+          <button id="m-print" class="cap-btn secondary" type="button" hidden>${e(m.print)}</button>
         </div>
       </section>
       <section id="m-print-sheet" class="print-sheet" aria-hidden="true"></section>`,
   });
 }
 
-export function renderMissingPage(): string {
+export function renderMissingPage(locale: CapsuleLocale = 'en'): string {
+  const loc = pickLocale(locale) as CapsuleLocale;
+  const ui: Ui = capsuleUi(loc);
   return shell({
-    title: 'Capsule not found | Countelle',
+    title: ui.titles.missing,
     page: 'missing',
     slug: '',
-    body: `      <h1>We could not find this capsule</h1>
-      <p>The link may be mistyped, or the capsule may have expired. Love Notes Capsules are deleted after May 15, 2027.</p>
-      <p><a class="cap-btn" href="/valentine-love-notes/">Create a Love Notes Capsule</a></p>`,
+    locale: loc,
+    body: `      <h1>${e(ui.missing.h1)}</h1>
+      <p>${e(ui.missing.text)}</p>
+      <p><a class="cap-btn" href="${e(ui.shell.creatorHref)}">${e(ui.missing.cta)}</a></p>`,
   });
 }
