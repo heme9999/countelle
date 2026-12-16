@@ -38,6 +38,13 @@ export interface CapsuleEnv {
   CREEM_WEBHOOK_SECRET?: string;
   RESEND_API_KEY?: string;
   SITE_ORIGIN?: string;
+  /** Static assets binding (Cloudflare Pages). Used to serve fallback images and the OG fonts. */
+  ASSETS?: { fetch(input: Request | URL | string): Promise<Response> };
+  /**
+   * '1' turns on dynamic /api/og/christmas-tree rendering (resvg-wasm). Off by default: measured locally at
+   * ~45 ms CPU warm and 100–250 ms cold, above the Workers Free 10 ms CPU limit, so the static image is served.
+   */
+  OG_DYNAMIC?: string;
 }
 
 export interface PagesContext<

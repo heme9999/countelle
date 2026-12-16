@@ -4,7 +4,7 @@
  *  - renderSvgString:  build-time static SVG for the page's first paint (every text/attr value escaped)
  *  - renderCanvas:     the downloadable PNG (Canvas fillText)
  */
-import { FONTS, fontString } from './layout';
+import { FONTS, fontString, type FontRole } from './layout';
 import type { GradientDef, Paint, Primitive, Scene } from './scene';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -14,8 +14,17 @@ function paintValue(p: Paint | undefined): string {
   return typeof p === 'string' ? p : `url(#${p.gradient})`;
 }
 
+/** Options for the server-side OG renderer: fixed font families, no CSS filters/animation (cheap to rasterize). */
+export interface StaticSvgOptions {
+  idPrefix?: string;
+  /** Replace each role's CSS font stack (e.g. with the bundled OG fonts). */
+  fontFamily?: (role: FontRole) => string;
+  /** Drop drop-shadow filters, animation classes and delays (resvg blurs are expensive). */
+  plain?: boolean;
+}
+
 /** Attribute list (name → value) for a primitive, shared by the DOM and string SVG renderers. */
-function svgAttrs(it: Primitive): { tag: string; attrs: [string, string][]; style: string } {
+function svgAttrs(it: Primitive, opts: StaticSvgOptions = {}): { tag: string; attrs: [string, string][]; style: string } {
   const a: [string, string][] = [];
   let tag: string;
   switch (it.k) {
@@ -47,7 +56,7 @@ function svgAttrs(it: Primitive): { tag: string; attrs: [string, string][]; styl
         ['x', String(it.x)],
         ['y', String(it.y)],
         ['text-anchor', 'middle'],
-        ['font-family', f.family],
+        ['font-family', opts.fontFamily ? opts.fontFamily(it.role) : f.family],
         ['font-size', String(it.size)],
         ['font-weight', String(f.weight)],
         ['fill', paintValue(it.fill)],
@@ -57,6 +66,7 @@ function svgAttrs(it: Primitive): { tag: string; attrs: [string, string][]; styl
     }
   }
   if (it.opacity !== undefined && it.opacity !== 1) a.push(['opacity', String(it.opacity)]);
+  if (opts.plain) return { tag, attrs: a, style: '' };
   if (it.cls) a.push(['class', it.cls]);
   const style = [
     it.glow ? `filter: drop-shadow(0 0 ${Math.round(it.glow.blur / 2)}px ${it.glow.color})` : '',
@@ -113,22 +123,31 @@ function attrString(attrs: [string, string][]): string {
   return attrs.map(([k, v]) => ` ${k}="${escapeXml(v)}"`).join('');
 }
 
-/** Static SVG markup (build time). Every attribute value and text node is XML-escaped. */
-export function renderSvgString(scene: Scene): string {
+/** Gradient defs + body markup of a scene (every value escaped); ids / url(#…) refs get `idPrefix`. */
+export function renderSvgParts(scene: Scene, opts: StaticSvgOptions = {}): { defs: string; body: string } {
+  const prefix = opts.idPrefix ?? '';
   const defs = scene.gradients
     .map((g) => {
       const tag = g.type === 'linear' ? 'linearGradient' : 'radialGradient';
       const stops = g.stops.map(([o, c]) => `<stop offset="${o}" stop-color="${escapeXml(c)}"/>`).join('');
-      return `<${tag}${attrString(gradientAttrs(g))}>${stops}</${tag}>`;
+      const attrs = gradientAttrs(g).map(([k, v]) => [k, k === 'id' ? prefix + v : v] as [string, string]);
+      return `<${tag}${attrString(attrs)}>${stops}</${tag}>`;
     })
     .join('');
   const body = scene.items
     .map((it) => {
-      const { tag, attrs, style } = svgAttrs(it);
+      const { tag, attrs: raw, style } = svgAttrs(it, opts);
+      const attrs = prefix ? raw.map(([k, v]) => [k, v.startsWith('url(#') ? v.replace('url(#', `url(#${prefix}`) : v] as [string, string]) : raw;
       const all = style ? [...attrs, ['style', style] as [string, string]] : attrs;
       return it.k === 'text' ? `<${tag}${attrString(all)}>${escapeXml(it.text)}</${tag}>` : `<${tag}${attrString(all)}/>`;
     })
     .join('');
+  return { defs, body };
+}
+
+/** Static SVG markup (build time). Every attribute value and text node is XML-escaped. */
+export function renderSvgString(scene: Scene): string {
+  const { defs, body } = renderSvgParts(scene);
   return `<svg xmlns="${SVG_NS}" viewBox="0 0 ${scene.width} ${scene.height}" role="img" aria-label="${escapeXml(scene.label)}" class="xt-svg"><defs>${defs}</defs>${body}</svg>`;
 }
 

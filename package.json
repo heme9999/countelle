@@ -16,6 +16,7 @@
     "check:fold": "node scripts/check-fold.mjs"
   },
   "dependencies": {
+    "@resvg/resvg-wasm": "2.6.2",
     "astro": "7.3.7"
   },
   "devDependencies": {
