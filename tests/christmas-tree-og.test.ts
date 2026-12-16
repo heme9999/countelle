@@ -154,6 +154,47 @@ describe('?tree= page rewrite (noindex + personalized card)', () => {
     const out = rewriteTreePageHtml(html, '/fr/sapin-de-noel-texte/', payload({ ...alex('fr'), title: '"><script>x</script>' }));
     expect(out).not.toContain('<script>x');
   });
+
+  // Regression (QA r1 BLOCKER 2): user text used to be a String.replace *replacement string*, so `$&` / `$\`` / `$'`
+  // spliced the matched/preceding/following markup into content="…" and broke out of the attribute.
+  const HOSTILE = [
+    'Save $& now',
+    'a $` b',
+    "a $' b",
+    'x $1 $2 $<n> $$ y',
+    '"><meta x="',
+    "it's \"quoted\"",
+    '</meta></head><b>',
+    '<script>alert(1)</script>',
+    '$&</title><script>',
+  ];
+  const decode = (v: string) =>
+    v.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const head = (h: string) => h.slice(0, h.indexOf('</head>') + 7);
+
+  it.each(HOSTILE.flatMap((t) => [['title', t], ['from', t]] as const))('%s = %j is inserted literally and escaped', (field, text) => {
+    for (const [page, lang] of [['/christmas-tree/', 'en'], ['/fr/sapin-de-noel-texte/', 'fr'], ['/es/arbol-de-navidad-texto/', 'es']] as const) {
+      const src = readFileSync(resolve(`dist${page}index.html`), 'utf8');
+      const state = { ...alex(lang), [field]: text };
+      const out = rewriteTreePageHtml(src, page, payload(state));
+      const h = head(out);
+      // The <head> keeps its exact structure: one <title>, one of each rewritten meta, no injected tags.
+      expect(h.match(/<title>/g)).toHaveLength(1);
+      expect(h.match(/<\/head>/g)).toHaveLength(1);
+      for (const key of ['og:title', 'twitter:title', 'og:image:alt', 'og:url', 'og:image', 'twitter:image']) {
+        expect(h.match(new RegExp(`<meta (?:property|name)="${key}" content="`, 'g')), key).toHaveLength(1);
+      }
+      expect(h).not.toMatch(/<script>|<b>|<meta x=/);
+      expect(h.match(/<meta /g)?.length).toBe(head(src).match(/<meta /g)!.length + 1 - (src.includes('rel="canonical"') ? 1 : 0) + 1);
+      // Attribute values round-trip to exactly the user's text (no `$` expansion).
+      const ogTitle = decode(h.match(/<meta property="og:title" content="([^"]*)">/)![1]!);
+      const title = decode(h.match(/<title>([^<]*)<\/title>/)![1]!);
+      expect(title).toBe(ogTitle);
+      expect(ogTitle).toContain(field === 'title' ? text.trim() : text.trim().slice(0, 5));
+      expect(ogTitle.endsWith(' | Countelle')).toBe(true);
+      expect(decode(h.match(/<meta property="og:image:alt" content="([^"]*)">/)![1]!)).toContain(text.trim().slice(0, 5));
+    }
+  });
 });
 
 describe('robots.txt lets social crawlers fetch /api/og/ only', () => {

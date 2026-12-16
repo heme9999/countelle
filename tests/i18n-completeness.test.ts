@@ -2,10 +2,12 @@
  * Trilingual round 1 completeness gate (plan §2.2):
  * 1. every dictionary has the same keys / array lengths in en, fr and es, with no empty strings;
  * 2. no FR / ES value is a copy of the English one, except an audited allowlist of proper nouns / formats;
- * 3. the 6 new FR / ES pages show zero denylisted English UI in their header and main content;
+ * 3. every built /fr/* and /es/* page shows zero English UI anywhere in the rendered document (<title>, header, main,
+ *    footer, and placeholder / aria-label / title / alt / value attributes): the denylist + every English footer / nav
+ *    label + a generic English function-word scan, with a small allowlist of brand and proper nouns;
  * 4. 3- and 7-day capsule presets never use 14-day wording in any language.
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { TREE_UI } from '../src/lib/christmasTree/i18n';
@@ -17,6 +19,8 @@ import { HOME_TOOLS_UI } from '../src/lib/homeToolsI18n';
 import { FOLD_CTA_UI } from '../src/lib/foldCtaI18n';
 import { CAPSULE_RUNTIME_UI } from '../public/capsule/capsule-i18n.js';
 import { englishLeaks, userFacingText } from './helpers/englishLeak';
+import { FOOTER_COUNTDOWN_LABELS, FOOTER_GUIDE_LABELS } from '../src/lib/footerI18n';
+import { LOCALE_COPY } from '../src/lib/i18n';
 
 type Dict = Record<'en' | 'fr' | 'es', unknown>;
 
@@ -159,5 +163,76 @@ describe('built FR / ES pages: zero untranslated English UI', () => {
     const html = readFileSync(join(dist, route, 'index.html'), 'utf8');
     const block = html.match(/<(?:aside|nav)[^>]*data-fold-(?:cta|dual)[\s\S]*?<\/(?:aside|nav)>/)![0];
     expect(englishLeaks(userFacingText(block))).toEqual([]);
+  });
+});
+
+/** Every built page under dist/fr and dist/es (index.html files), as routes. */
+function localizedRoutes(): string[] {
+  const out: string[] = [];
+  const walk = (dir: string, route: string) => {
+    for (const name of readdirSync(dir)) {
+      if (statSync(join(dir, name)).isDirectory()) walk(join(dir, name), `${route}${name}/`);
+      else if (name === 'index.html') out.push(route);
+    }
+  };
+  walk(join(dist, 'fr'), '/fr/');
+  walk(join(dist, 'es'), '/es/');
+  return out.sort();
+}
+
+/** Brand names, proper nouns and codes that legitimately appear in English on FR / ES pages (audited). */
+const PROPER_NOUNS = [
+  'IAB Transparency and Consent Framework',
+  'Your Online Choices',
+  'Cloudflare Web Analytics',
+  'Google AdSense',
+  'Countelle',
+  'WhatsApp',
+  'Halloween',
+  'Juneteenth',
+];
+/** The English footer / nav labels (and a generic set of English-only function words) must never show on FR / ES. */
+const ENGLISH_LABELS = [
+  ...Object.values(FOOTER_COUNTDOWN_LABELS).map((l) => l.en),
+  ...Object.values(FOOTER_GUIDE_LABELS).map((l) => l.en),
+  ...Object.values(LOCALE_COPY.en).filter((v): v is string => typeof v === 'string' && /^[A-Z][A-Za-z' .&]+$/.test(v)),
+].filter((l) => !PROPER_NOUNS.includes(l) && !['FAQ', 'Contact', 'en'].includes(l)); // FR / ES spell these the same
+const ENGLISH_WORD_RE =
+  /(?<![A-Za-zÀ-ÿ'’-])(the|and|of|your|you|with|for|how|are|is|this|that|my|our|from|will|day|days|holidays?|link|share|copy|download|create|free|home|about|policy|privacy|terms|skip|content)(?![A-Za-zÀ-ÿ'’-])/gi;
+
+/** <title> + whole <body> (header, main, footer) as visible text + user-facing attribute values, proper nouns removed. */
+function documentText(html: string): string {
+  const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? '';
+  const body = html.match(/<body[^>]*>([\s\S]*)<\/body>/i)![1]!;
+  const values = [...body.replace(/<script[\s\S]*?<\/script>/gi, ' ').matchAll(/\svalue="([^"]*)"/g)].map((m) => m[1]!);
+  let text = userFacingText(`<p>${title}</p>\n${body}\n${values.join(' \n ')}`);
+  for (const noun of PROPER_NOUNS) text = text.split(noun).join(' ');
+  return text;
+}
+
+describe('built FR / ES pages: zero English UI in the whole rendered document (header + main + footer + attributes)', () => {
+  const routes = localizedRoutes();
+  it('finds every FR / ES page', () => {
+    expect(routes.length).toBeGreaterThanOrEqual(20);
+  });
+
+  it.each(routes)('%s', (route) => {
+    const html = readFileSync(join(dist, route, 'index.html'), 'utf8');
+    const text = documentText(html);
+    expect(englishLeaks(text), 'denylisted English UI').toEqual([]);
+    const labelLeaks = ENGLISH_LABELS.filter((l) =>
+      new RegExp(`(^|[^A-Za-zÀ-ÿ])${l.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^A-Za-zÀ-ÿ])`).test(text),
+    );
+    expect(labelLeaks, 'English footer / nav labels').toEqual([]);
+    const words = [...text.matchAll(ENGLISH_WORD_RE)].map((m) => text.slice(Math.max(0, m.index! - 30), m.index! + 30));
+    expect(words, 'English words in context').toEqual([]);
+  });
+
+  it('the footer of every FR / ES page still links all of its own-language pages', () => {
+    for (const route of routes) {
+      const footer = readFileSync(join(dist, route, 'index.html'), 'utf8').match(/<footer[\s\S]*?<\/footer>/)![0];
+      const own = routes.filter((r) => r.startsWith(route.slice(0, 4)));
+      for (const r of own) expect(footer, `${route} → ${r}`).toContain(`href="${r}"`);
+    }
   });
 });

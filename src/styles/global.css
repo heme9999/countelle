@@ -694,6 +694,17 @@ tbody th {
   color: var(--text);
 }
 
+.footer-subheading {
+  margin: 0 0 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.footer-list + .footer-subheading {
+  margin-block-start: 0.9rem;
+}
+
 .footer-list {
   list-style: none;
   margin: 0;

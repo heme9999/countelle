@@ -15,9 +15,15 @@ const SITE = 'https://countelle.com';
 
 const ATTR = (v: string) => escapeHtml(v);
 
+/**
+ * Every rewrite below passes a replacer *function* to String.prototype.replace: user text (?tree= title / from) must
+ * never be a replacement *string*, where `$&`, `$\``, `$'`, `$1`, `$<name>` are expanded into surrounding markup.
+ * Values are HTML-escaped (& < > " ') before they enter an attribute or <title>.
+ */
 function setMeta(html: string, attr: 'property' | 'name', key: string, value: string): string {
   const re = new RegExp(`<meta ${attr}="${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}" content="[^"]*">`);
-  return html.replace(re, `<meta ${attr}="${key}" content="${ATTR(value)}">`);
+  const tag = `<meta ${attr}="${key}" content="${ATTR(value)}">`;
+  return html.replace(re, () => tag);
 }
 
 /** Pure HTML rewrite (exported for tests). `payload` is the raw `tree` query value. */
@@ -28,8 +34,9 @@ export function rewriteTreePageHtml(html: string, pathname: string, payload: str
     out = out.replace('</head>', '<meta name="robots" content="noindex, nofollow"></head>');
   }
   if (!state) return out.replace(/<meta property="og:url" content="[^"]*">/, '');
-  const shareUrl = `${SITE}${pathname}?tree=${payload}`;
-  const imageUrl = `${SITE}/api/og/christmas-tree?tree=${payload}`;
+  const encoded = encodeURIComponent(payload);
+  const shareUrl = `${SITE}${pathname}?tree=${encoded}`;
+  const imageUrl = `${SITE}/api/og/christmas-tree?tree=${encoded}`;
   const signature = formatSignature(state.from, state.lang as TreeLang);
   const title = `${state.title || signature} · ${signature} | Countelle`;
   out = setMeta(out, 'property', 'og:url', shareUrl);
@@ -38,7 +45,8 @@ export function rewriteTreePageHtml(html: string, pathname: string, payload: str
   out = setMeta(out, 'property', 'og:title', title);
   out = setMeta(out, 'name', 'twitter:title', title);
   out = setMeta(out, 'property', 'og:image:alt', `${state.title} — ${signature}`);
-  out = out.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`);
+  const titleTag = `<title>${escapeHtml(title)}</title>`;
+  out = out.replace(/<title>[^<]*<\/title>/, () => titleTag);
   return out;
 }
 
