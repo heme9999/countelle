@@ -1,9 +1,9 @@
 /**
- * `#tree=` codec: TreeState ⇄ UTF-8 → Base64URL JSON. Versioned, size-capped, and defensive:
+ * Tree link codec (`?tree=` for new links so social previews can be personalized, `#tree=` still read): TreeState ⇄ UTF-8 → Base64URL JSON. Versioned, size-capped, and defensive:
  * any malformed, oversized, or unknown-version payload decodes to `null` so the page can fall back
  * to the default preset. Decoded values are always re-normalized (plain text, fixed lengths).
  */
-import { TREE_SCHEMA_VERSION, normalizeTree, resolvePresetId, type TreeState } from './model';
+import { TREE_SCHEMA_VERSION, normalizeLang, normalizeTree, resolvePresetId, type TreeLang, type TreeState } from './model';
 
 export const HASH_KEY = 'tree';
 /** Max length of the encoded payload (characters after `#tree=`). Far above any realistic tree. */
@@ -18,6 +18,10 @@ interface WireTreeV1 {
   l: string[];
   g: string[];
   o: 'length' | 'keep';
+  /** Optional, additive (links made before To/From have none): omitted when empty / 'en'. */
+  to?: string;
+  from?: string;
+  lang?: TreeLang;
 }
 
 function bytesToBase64Url(bytes: Uint8Array): string {
@@ -46,6 +50,9 @@ export type EncodeResult = { ok: true; value: string } | { ok: false; reason: 't
 export function encodeTree(state: TreeState): EncodeResult {
   const t = normalizeTree(state);
   const wire: WireTreeV1 = { v: TREE_SCHEMA_VERSION, p: t.preset, t: t.title, s: t.subtitle, l: t.lines, g: t.presents, o: t.order };
+  if (t.to) wire.to = t.to;
+  if (t.from) wire.from = t.from;
+  if (t.lang !== 'en') wire.lang = t.lang;
   const value = bytesToBase64Url(new TextEncoder().encode(JSON.stringify(wire)));
   return value.length > MAX_ENCODED_LENGTH ? { ok: false, reason: 'too-long' } : { ok: true, value };
 }
@@ -73,6 +80,10 @@ export function decodeTree(encoded: string): TreeState | null {
     lines: w.l as string[],
     presents: w.g as string[],
     order: w.o === 'keep' ? 'keep' : 'length',
+    // Missing in links made before To/From existed → '' / '' / 'en'; unknown lang → 'en'.
+    to: typeof w.to === 'string' ? w.to : '',
+    from: typeof w.from === 'string' ? w.from : '',
+    lang: normalizeLang(w.lang),
   });
 }
 
@@ -94,7 +105,28 @@ export function readTreeHash(hash: string): HashReadResult {
   return state ? { status: 'ok', state } : { status: 'invalid' };
 }
 
+/**
+ * Read a tree from the page URL: `?tree=<payload>` first (links made since To/From, so crawlers can see the
+ * payload and render a personalized preview image), then the legacy `#tree=<payload>`. Unrelated query or hash
+ * parameters (`?utm_source=…`, `#faq-heading`) are `none`.
+ */
+export function readTreeLocation(search: string, hash: string): HashReadResult {
+  const params = new URLSearchParams((search ?? '').replace(/^\?/, ''));
+  if (params.has(HASH_KEY)) {
+    const state = decodeTree(params.get(HASH_KEY) ?? '');
+    return state ? { status: 'ok', state } : { status: 'invalid' };
+  }
+  return readTreeHash(hash);
+}
+
+/** Share link: `${origin}${path}?tree=<payload>` (the payload is Base64URL, so it needs no further escaping). */
 export function buildShareUrl(origin: string, path: string, state: TreeState): EncodeResult {
+  const enc = encodeTree(state);
+  return enc.ok ? { ok: true, value: `${origin}${path}?${HASH_KEY}=${enc.value}` } : enc;
+}
+
+/** The legacy `#tree=` form (kept for tests and for anyone building old-style links). */
+export function buildHashShareUrl(origin: string, path: string, state: TreeState): EncodeResult {
   const enc = encodeTree(state);
   return enc.ok ? { ok: true, value: `${origin}${path}#${HASH_KEY}=${enc.value}` } : enc;
 }

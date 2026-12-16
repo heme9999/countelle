@@ -1,0 +1,161 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
+import ChristmasTreeTool from '../../../components/ChristmasTreeTool.astro';
+import { SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
+import { TREE_PRESETS, christmasSeasonYear } from '../../../lib/christmasTree/model';
+
+const PATH = TRILINGUAL_ROUTES.christmasTree.es;
+const title = 'Generador de Árbol de Navidad de Texto — Póster Gratis';
+const description =
+  'Convierte 9 frases cortas en un árbol de Navidad luminoso. Elige una plantilla o escribe tus deseos, descarga el póster PNG o comparte el enlace.';
+
+const year = christmasSeasonYear(new Date());
+// Lines with the word the site-wide commercial-word check bans in <main> are skipped in the static list only.
+const STATIC_EXCLUDED_WORD = /\b(gifts?|cadeaux?|regalos?)\b/i;
+const presetSamples = TREE_PRESETS.es.map((p) => {
+  const sample = p.build(year);
+  return { ...p, sampleLines: sample.lines.filter((l) => l && !STATIC_EXCLUDED_WORD.test(l) && !p.description.includes(`«${l}»`)) };
+});
+
+const faqs: FaqItem[] = [
+  {
+    question: '¿El generador de árbol de Navidad de texto es gratis?',
+    answer:
+      'Sí. Sin cuenta, sin registro y sin marca de agua, salvo una pequeña línea countelle.com al pie del póster. Todo funciona en tu navegador.',
+  },
+  {
+    question: '¿Dónde se guarda mi texto?',
+    answer:
+      'En ningún sitio. Tu árbol vive dentro del propio enlace y nunca se guarda en una base de datos. Cuando lo compartes, Countelle solo lee el texto un instante para dibujar la vista previa que muestran las apps de mensajería, y luego lo olvida. Cualquiera que tenga el enlace puede ver el árbol, así que envíalo solo a quien tú quieras.',
+  },
+  {
+    question: '¿Cómo funcionan los campos Para y De parte de?',
+    answer:
+      'Los dos son opcionales. El destinatario se añade delante del subtítulo («Para Sara · Paz, alegría y mucho amor»). Quien lo envía aparece como una firma dorada bajo las cajas: «— De parte de Alex —». Si lo dejas vacío, el póster dice «Con los mejores deseos».',
+  },
+  {
+    question: '¿Por qué una de mis frases se ve más pequeña?',
+    answer:
+      'Cada frase tiene que caber en su piso del árbol. Las frases largas se encogen solas hasta que caben y, si siguen siendo demasiado anchas en el tamaño más pequeño legible, terminan en puntos suspensivos en vez de salirse de las ramas.',
+  },
+  {
+    question: '¿De qué tamaño es el póster?',
+    answer:
+      'El PNG mide 1080 × 1440 píxeles, un formato vertical 3:4 que se ve nítido en historias de Instagram, en el estado de WhatsApp o enviado por mensaje.',
+  },
+  {
+    question: '¿Puedo cambiar un árbol que me enviaron?',
+    answer:
+      'Sí. Abre el enlace, elige «Editar una copia» y el árbol se carga en el editor para que cambies cualquier frase y compartas tu propia versión. El enlace original no cambia.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Generador de árbol de Navidad de texto de Countelle',
+  url: `${SITE_ORIGIN}${PATH}`,
+  inLanguage: 'es',
+  applicationCategory: 'DesignApplication',
+  operatingSystem: 'All',
+  publisher: PUBLISHER_ORGANIZATION,
+  dateModified: '2026-12-16',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: 'es',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema('es', 'Árbol de Navidad de texto', PATH);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="es"
+  routeGroup="christmasTree"
+  ogImage="/og/og-christmas.png"
+  ogImageAlt="Countelle — árbol de Navidad de texto"
+  jsonLd={[webAppSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>Generador de Árbol de Navidad de Texto</h1>
+  <p class="lead">
+    Escribe nueve frases cortas y mira cómo se apilan en un árbol de Navidad luminoso, la más corta en la punta y la
+    más larga en la base. Empieza con una plantilla lista, cambia las palabras que quieras y descarga el póster o
+    envía un enlace que abre el árbol terminado.
+  </p>
+
+  <ChristmasTreeTool lang="es" path={PATH} />
+
+  <h2>Cinco plantillas listas para usar</h2>
+  <p>
+    La página se abre con Buenos Deseos para que veas un árbol terminado desde el primer momento. Toca cualquiera de
+    las cinco plantillas, o pulsa 🎲 Plantilla al azar para ir pasando por todas, y luego cambia lo que quieras. Cada
+    una tiene un título, un subtítulo, nueve frases y tres etiquetas para las cajas al pie del tronco. Escribe un
+    nombre en «Para» y el subtítulo dirá «Para Mamá · Feliz Navidad {year}»; escribe tu nombre en «De parte de» y
+    aparecerá una firma dorada bajo las cajas.
+  </p>
+  {presetSamples.map((p) => (
+    <section class="xt-preset-info" aria-label={p.label}>
+      <h3>{p.label}</h3>
+      <p>{p.description}</p>
+      {p.sampleLines.length > 0 && <p class="xt-sample">Frases de ejemplo: {p.sampleLines.join(' · ')}</p>}
+    </section>
+  ))}
+
+  <h2>Cómo funciona el árbol de Navidad de texto</h2>
+  <p>
+    Cada una de las nueve frases ocupa su propio piso del árbol. Con el orden automático, las frases se colocan según
+    lo que miden de verdad en pantalla: las cortas coronan la punta y las largas llenan las ramas de abajo, así que
+    siempre sale un triángulo limpio, escribas lo que escribas. Elige «Mantener mi orden» si tus frases cuentan una
+    historia de arriba abajo.
+  </p>
+  <p>
+    Las frases largas se encogen para caber en su piso y, si aun así no caben en el tamaño más pequeño legible,
+    terminan en puntos suspensivos. El título, el subtítulo y las etiquetas siguen la misma regla. La firma va
+    centrada bajo las cajas, y la marca countelle.com queda discreta en el borde inferior.
+  </p>
+  <p>
+    «Descargar póster» dibuja el árbol en tu navegador a 1080 × 1440 píxeles. «Copiar enlace para compartir» mete tus
+    palabras dentro del propio enlace: quien lo abre ve el árbol a pantalla completa con luces que parpadean, y las
+    apps de mensajería muestran una vista previa a juego. Countelle no guarda nada en ninguna base de datos.
+  </p>
+
+  <h2>Ideas de mensajes para acompañar tu árbol</h2>
+  <p>¿Te faltan palabras para la publicación o el mensaje que acompaña al póster? Toma prestada alguna de estas.</p>
+  <h3>Para la familia y los amigos</h3>
+  <ul>
+    <li>Un árbol lleno de todo lo que te deseamos para estas fiestas.</li>
+    <li>Sin hojas de pino que barrer: solo cariño, de nuestra casa a la tuya.</li>
+    <li>¡Feliz Navidad de parte de todos! El chocolate caliente ya está listo.</li>
+  </ul>
+  <h3>Para tu pareja</h3>
+  <ul>
+    <li>Nueve frases, un árbol y todas son para ti.</li>
+    <li>Lo que más me gusta de esta Navidad eres tú.</li>
+  </ul>
+  <h3>Para reírte con los amigos</h3>
+  <ul>
+    <li>Mi plan oficial para diciembre: siesta, turrón y repetir.</li>
+    <li>Modo fuera de la oficina activado hasta que se acabe el recalentado.</li>
+    <li>Este año solo pido dormir. ¡Feliz Navidad de todos modos!</li>
+  </ul>
+
+  <FaqAccordion headingId="faq-heading" headingText="Preguntas frecuentes" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.christmas.es}>Cuenta regresiva para Navidad</a>
+    <a href={TRILINGUAL_ROUTES.newYear.es}>Cuenta regresiva para Año Nuevo</a>
+    <a href={TRILINGUAL_ROUTES.valentines.es}>Cuenta regresiva para San Valentín</a>
+    <a href={TRILINGUAL_ROUTES.valentineLoveNotes.es}>Cápsula de mensajes de amor</a>
+  </div>
+</BaseLayout>

@@ -7,7 +7,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import baseline from './fixtures/seo-baseline.json';
-import { PRESETS, christmasSeasonYear } from '../src/lib/christmasTree/model';
+import { PRESETS, TREE_PRESETS, christmasSeasonYear } from '../src/lib/christmasTree/model';
+import { TREE_UI } from '../src/lib/christmasTree/i18n';
 
 const dist = resolve('dist');
 const file = (route: string) => join(dist, route, 'index.html');
@@ -75,8 +76,9 @@ describe('/christmas-tree/ static HTML', () => {
 
   it('hides the damaged-link notice in static HTML; the script only shows it for an invalid #tree= hash', () => {
     expect(html).toMatch(/<p id="xt-notice"[^>]*hidden/);
-    const src = readFileSync(resolve('src/pages/christmas-tree/index.astro'), 'utf8');
+    const src = readFileSync(resolve('src/components/ChristmasTreeTool.astro'), 'utf8');
     expect(src).toContain("notice.hidden = result.status !== 'invalid';");
+    expect(src).toContain('readTreeLocation(location.search, location.hash)');
   });
 
   it('renders the default Warm Wishes tree as static SVG for first paint', () => {
@@ -84,7 +86,7 @@ describe('/christmas-tree/ static HTML', () => {
     expect(preview).toContain('<svg');
     expect(preview).toContain('viewBox="0 0 1080 1440"');
     const svgText = [...preview.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => decode(m[1]!));
-    expect(svgText).toEqual(expect.arrayContaining([`Merry Christmas ${christmasSeasonYear()}`, 'Wishing you warmth, peace & joy', 'Joy', 'Peace', 'Hugs', 'Good Health', 'Time Together', 'countelle.com/christmas-tree']));
+    expect(svgText).toEqual(expect.arrayContaining([`Merry Christmas ${christmasSeasonYear()}`, 'Wishing you warmth, peace & joy', 'Joy', 'Peace', 'Hugs', 'Good Health', 'Time Together', 'countelle.com', 'Warmest Holiday Wishes']));
     expect(svgText.join(' ')).not.toMatch(/Corporate|Per my last email/);
     expect(html).toContain('id="xt-title" name="title" type="text" autocomplete="off" maxlength="40" value="Merry Christmas');
   });
@@ -101,17 +103,20 @@ describe('/christmas-tree/ static HTML', () => {
     expect(html.match(/data-preset="/g)).toHaveLength(6);
   });
 
-  it('has the optional Quick personalize field at the top of the editor, with the owner placeholder', () => {
+  it('has optional To / From fields at the top of the editor (no more subtitle-rewriting Quick personalize)', () => {
     const editor = html.slice(html.indexOf('id="xt-form"'));
-    expect(editor.indexOf('id="xt-name"')).toBeGreaterThan(-1);
-    expect(editor.indexOf('id="xt-name"')).toBeLessThan(editor.indexOf('id="xt-title"'));
-    expect(html).toMatch(/<input class="xt-input" id="xt-name" type="text" autocomplete="off" maxlength="\d+" placeholder="e\.g\. For Mom, Sarah, or Alex"/);
-    expect(text).toContain('Quick personalize (optional)');
-    // The name field has no name= attribute: it never ends up in the link, only the subtitle it writes does.
-    expect(html).not.toMatch(/id="xt-name"[^>]*\sname=/);
+    expect(editor.indexOf('id="xt-to"')).toBeGreaterThan(-1);
+    expect(editor.indexOf('id="xt-to"')).toBeLessThan(editor.indexOf('id="xt-from"'));
+    expect(editor.indexOf('id="xt-from"')).toBeLessThan(editor.indexOf('id="xt-title"'));
+    expect(html).not.toContain('id="xt-name"');
+    expect(text).toContain('To (optional)');
+    expect(text).toContain('From (optional)');
+    expect(html).toMatch(/id="xt-to"[^>]*placeholder="e\.g\. Mom, Sarah, or Alex"/);
+    expect(text).toContain('Share on WhatsApp');
     // Random Preset confirms with the owner's exact wording, and only when tree lines were edited.
-    const src = readFileSync(resolve('src/pages/christmas-tree/index.astro'), 'utf8');
-    expect(src).toContain('if (linesEdited(state, year) && !window.confirm(RANDOM_CONFIRM_MESSAGE)) return;');
+    const src = readFileSync(resolve('src/components/ChristmasTreeTool.astro'), 'utf8');
+    expect(src).toContain('if (linesEdited(state, year) && !window.confirm(ui.randomConfirm)) return;');
+    expect(TREE_UI.en.runtime.randomConfirm).toBe('Replace your current tree text with this preset?');
   });
 
   it('has an FAQ (h2 + details matching FAQPage JSON-LD) and ~500–600+ words of static copy', () => {
@@ -142,6 +147,51 @@ describe('/christmas-tree/ static HTML', () => {
     expect(js).toContain('tree');
     expect(js).not.toMatch(/fetch\(|XMLHttpRequest|sendBeacon|localStorage|adsbygoogle/);
     expect(js).not.toMatch(/\.innerHTML\s*=|insertAdjacentHTML/);
+  });
+});
+
+describe.each([
+  ['fr', '/fr/sapin-de-noel-texte/', 'Générateur de Sapin de Noël Texte', 'Générateur de Sapin de Noël Texte — Affiche Gratuite', 'Joyeux Noël', 'Meilleurs vœux de Noël'],
+  ['es', '/es/arbol-de-navidad-texto/', 'Generador de Árbol de Navidad de Texto', 'Generador de Árbol de Navidad de Texto — Póster Gratis', 'Feliz Navidad', 'Con los mejores deseos'],
+] as const)('%s tree page static HTML', (lang, route, h1, title, xmas, wish) => {
+  const html = readFileSync(file(route), 'utf8');
+  const main = html.match(/<main[^>]*>([\s\S]*?)<\/main>/i)![1]!;
+  const text = textOf(main);
+
+  it('is indexable with its own title, h1, lang and symmetric hreflang', () => {
+    expect(decode(html.match(/<title>([^<]*)<\/title>/)![1]!)).toBe(title);
+    expect(headings(html, 'h1')).toEqual([h1]);
+    expect(html).toContain(`<html lang="${lang}"`);
+    expect(html).toContain(`<link rel="canonical" href="https://countelle.com${route}"`);
+    expect(html).not.toMatch(/name="robots"/i);
+    for (const [hl, href] of [['en', '/christmas-tree/'], ['fr', '/fr/sapin-de-noel-texte/'], ['es', '/es/arbol-de-navidad-texto/'], ['x-default', '/christmas-tree/']]) {
+      expect(html).toContain(`<link rel="alternate" hreflang="${hl}" href="https://countelle.com${href}">`);
+    }
+  });
+
+  it('renders the localized tool: presets, To/From, buttons, static SVG with the default wish', () => {
+    const flat = (v: string) => v.replace(/\s+/g, ' ');
+    for (const p of TREE_PRESETS[lang]) {
+      expect(text).toContain(flat(p.label));
+      expect(text).toContain(flat(p.description));
+    }
+    const t = TREE_UI[lang];
+    for (const s of [t.download, t.copy, t.whatsapp, t.toLabel, t.fromLabel, t.random, t.createOwn]) expect(text).toContain(flat(s));
+    const preview = html.match(/<div class="xt-poster" id="xt-preview"[^>]*>([\s\S]*?)<\/div>/)![1]!;
+    const svgText = [...preview.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => decode(m[1]!));
+    expect(svgText).toEqual(expect.arrayContaining([`${xmas} ${christmasSeasonYear()}`, wish, 'countelle.com']));
+    expect(html).toContain(`data-lang="${lang}" data-path="${route}"`);
+    expect(text).not.toMatch(/\b(gifts?|cadeaux?|regalos?)\b/i);
+    expect(html).not.toMatch(/adsbygoogle|googlesyndication/i);
+  });
+
+  it('has prose sections and an FAQ that matches its FAQPage JSON-LD', () => {
+    expect(headings(html, 'h2').length).toBeGreaterThanOrEqual(4);
+    const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]!));
+    const faq = schemas.find((s) => s['@type'] === 'FAQPage');
+    expect(faq.inLanguage).toBe(lang);
+    expect(faq.mainEntity.length).toBe((html.match(/<details\b/g) ?? []).length);
+    expect(text.split(/\s+/).filter(Boolean).length).toBeGreaterThanOrEqual(500);
   });
 });
 

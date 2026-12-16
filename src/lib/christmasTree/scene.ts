@@ -8,7 +8,12 @@ import {
   GROUND_Y,
   POSTER_HEIGHT,
   POSTER_WIDTH,
+  SIGNATURE_FONT,
+  SIGNATURE_Y,
   SUBTITLE_FONT,
+  WATERMARK_SIZE,
+  WATERMARK_TEXT,
+  WATERMARK_Y,
   TITLE_FONT,
   fitText,
   layoutCrown,
@@ -18,7 +23,7 @@ import {
   type MeasureFn,
   type PresentBox,
 } from './layout';
-import { normalizeTree, type TreeState } from './model';
+import { formatDisplaySubtitle, formatSignature, normalizeTree, type TreeLang, type TreeState } from './model';
 
 export interface GradientDef {
   id: string;
@@ -61,7 +66,15 @@ export interface Scene {
   presents: PresentBox[];
   title: { text: string; size: number; width: number };
   subtitle: { text: string; size: number; width: number };
+  signature: { text: string; size: number; width: number };
 }
+
+/** Accessible-label wording per tree language (the SVG's aria-label is read aloud on FR/ES pages too). */
+const LABEL_COPY: Record<TreeLang, { tree: string; presents: string; colon: string }> = {
+  en: { tree: 'Text Christmas tree', presents: 'Presents', colon: ':' },
+  fr: { tree: 'Sapin de Noël en texte', presents: 'Au pied du sapin', colon: '\u00A0:' },
+  es: { tree: 'Árbol de Navidad de texto', presents: 'Bajo el árbol', colon: ':' },
+};
 
 /** Small deterministic PRNG so stars/snow are identical in the preview and the PNG. */
 function mulberry32(seed: number): () => number {
@@ -109,7 +122,8 @@ export function buildScene(input: TreeState, measure: MeasureFn): Scene {
     { id: 'xt-gold', type: 'linear', coords: [0, 80, 0, 170], stops: [[0, '#fff4c9'], [0.45, '#f0cf73'], [1, '#b8862b']] },
     { id: 'xt-star', type: 'linear', coords: [0, 240, 0, 340], stops: [[0, '#fff6cf'], [0.5, '#ffd45e'], [1, '#d99a1e']] },
     { id: 'xt-trunk', type: 'linear', coords: [485, 0, 595, 0], stops: [[0, '#4a2c16'], [0.5, '#7a4d27'], [1, '#3b2211']] },
-    { id: 'xt-ribbon', type: 'linear', coords: [0, 1140, 0, 1300], stops: [[0, '#ffe7a0'], [1, '#d4a23a']] },
+    { id: 'xt-ribbon', type: 'linear', coords: [0, 1116, 0, 1276], stops: [[0, '#ffe7a0'], [1, '#d4a23a']] },
+    { id: 'xt-sig-gold', type: 'linear', coords: [0, 1326, 0, 1366], stops: [[0, '#fff2c6'], [0.5, '#f0cf73'], [1, '#d4a23a']] },
   ];
 
   // Background, stars, snow.
@@ -133,7 +147,7 @@ export function buildScene(input: TreeState, measure: MeasureFn): Scene {
 
   // Title + subtitle.
   const title = fitText(state.title, TITLE_FONT.width, measure, 'title', TITLE_FONT);
-  const subtitle = fitText(state.subtitle, SUBTITLE_FONT.width, measure, 'subtitle', SUBTITLE_FONT);
+  const subtitle = fitText(formatDisplaySubtitle(state.to, state.subtitle, state.lang), SUBTITLE_FONT.width, measure, 'subtitle', SUBTITLE_FONT);
   if (title.text) {
     items.push({ k: 'text', x: CENTER_X, y: 158, text: title.text, size: title.size, role: 'title', fill: { gradient: 'xt-gold' }, glow: { color: 'rgba(240,200,100,0.45)', blur: 18 } });
   }
@@ -252,20 +266,26 @@ export function buildScene(input: TreeState, measure: MeasureFn): Scene {
     }
   }
 
-  // Brand mark.
-  items.push({ k: 'text', x: CENTER_X, y: 1398, text: 'countelle.com/christmas-tree', size: 28, role: 'brand', fill: 'rgba(244,228,182,0.78)' });
+  // Signature centered under the presents (« — From Alex — » or the default wish), warm gold.
+  const signature = fitText(formatSignature(state.from, state.lang), SIGNATURE_FONT.width, measure, 'signature', SIGNATURE_FONT);
+  items.push({ k: 'text', x: CENTER_X, y: SIGNATURE_Y, text: signature.text, size: signature.size, role: 'signature', fill: { gradient: 'xt-sig-gold' }, glow: { color: 'rgba(240,200,100,0.32)', blur: 10 } });
 
-  const words = [state.title, state.subtitle, ...crown.map((c) => c.source)].filter(Boolean).join(' · ');
+  // Brand watermark: small, translucent, at the very bottom edge.
+  items.push({ k: 'text', x: CENTER_X, y: WATERMARK_Y, text: WATERMARK_TEXT, size: WATERMARK_SIZE, role: 'brand', fill: 'rgba(244,228,182,0.42)' });
+
+  const copy = LABEL_COPY[state.lang];
+  const words = [state.title, subtitle.text ? formatDisplaySubtitle(state.to, state.subtitle, state.lang) : '', ...crown.map((c) => c.source), signature.text].filter(Boolean).join(' · ');
   const presentText = state.presents.filter(Boolean).join(', ');
   return {
     width: POSTER_WIDTH,
     height: POSTER_HEIGHT,
     gradients,
     items,
-    label: `Text Christmas tree: ${words}${presentText ? `. Presents: ${presentText}` : ''}`,
+    label: `${copy.tree}${copy.colon} ${words}${presentText ? `. ${copy.presents}${copy.colon} ${presentText}` : ''}`,
     crown,
     presents,
     title: { text: title.text, size: title.size, width: title.width },
     subtitle: { text: subtitle.text, size: subtitle.size, width: subtitle.width },
+    signature: { text: signature.text, size: signature.size, width: signature.width },
   };
 }

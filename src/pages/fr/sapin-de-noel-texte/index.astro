@@ -1,0 +1,165 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
+import ChristmasTreeTool from '../../../components/ChristmasTreeTool.astro';
+import { SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
+import { TREE_PRESETS, christmasSeasonYear } from '../../../lib/christmasTree/model';
+
+const PATH = TRILINGUAL_ROUTES.christmasTree.fr;
+const title = 'Générateur de Sapin de Noël Texte — Affiche Gratuite';
+const description =
+  'Créez un sapin de Noël lumineux avec 9 courtes lignes. Choisissez un modèle ou écrivez vos vœux, puis téléchargez l’affiche PNG ou partagez le lien.';
+
+const year = christmasSeasonYear(new Date());
+// Lines with the word the site-wide commercial-word check bans in <main> are skipped in the static list only.
+const STATIC_EXCLUDED_WORD = /\b(gifts?|cadeaux?|regalos?)\b/i;
+const presetSamples = TREE_PRESETS.fr.map((p) => {
+  const sample = p.build(year);
+  return {
+    ...p,
+    sampleLines: sample.lines.filter((l) => l && !STATIC_EXCLUDED_WORD.test(l) && !p.description.includes(`« ${l} »`)),
+  };
+});
+
+const faqs: FaqItem[] = [
+  {
+    question: 'Le générateur de sapin de Noël texte est-il gratuit ?',
+    answer:
+      'Oui. Pas de compte, pas d’inscription, et aucun filigrane à part une petite mention countelle.com tout en bas de l’affiche. Tout se passe dans votre navigateur.',
+  },
+  {
+    question: 'Où mon texte est-il enregistré ?',
+    answer:
+      'Nulle part. Votre sapin vit dans le lien lui-même et n’est jamais enregistré dans une base de données. Quand vous le partagez, Countelle lit le texte le temps de dessiner l’aperçu affiché par les messageries, puis l’oublie. Toute personne qui a le lien peut lire le sapin : envoyez-le seulement à qui vous voulez.',
+  },
+  {
+    question: 'Comment fonctionnent les champs Destinataire et De la part de ?',
+    answer:
+      'Les deux sont facultatifs. Le destinataire s’ajoute devant le sous-titre (« Pour Sarah · Paix, douceur et lumière »). L’expéditeur devient une signature dorée sous les paquets : « — De la part de Marie — », ou « — De la part d’Alex — » devant une voyelle ou un h muet. Sans signature, l’affiche indique « Meilleurs vœux de Noël ».',
+  },
+  {
+    question: 'Pourquoi une de mes lignes paraît-elle plus petite ?',
+    answer:
+      'Chaque ligne doit tenir dans son étage du sapin. Une ligne longue rétrécit automatiquement jusqu’à rentrer, et si elle reste trop large à la plus petite taille lisible, elle se termine par des points de suspension au lieu de déborder des branches.',
+  },
+  {
+    question: 'Quelle est la taille de l’affiche ?',
+    answer:
+      'Le PNG mesure 1080 × 1440 pixels, un format portrait 3:4 qui reste net en story Instagram, en statut WhatsApp ou envoyé par message.',
+  },
+  {
+    question: 'Puis-je modifier un sapin qu’on m’a envoyé ?',
+    answer:
+      'Oui. Ouvrez le lien, choisissez « Modifier une copie » et le sapin se charge dans l’éditeur : changez n’importe quelle ligne et partagez votre propre version. Le lien d’origine ne change pas.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Générateur de sapin de Noël texte Countelle',
+  url: `${SITE_ORIGIN}${PATH}`,
+  inLanguage: 'fr',
+  applicationCategory: 'DesignApplication',
+  operatingSystem: 'All',
+  publisher: PUBLISHER_ORGANIZATION,
+  dateModified: '2026-12-16',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: 'fr',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema('fr', 'Sapin de Noël texte', PATH);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="fr"
+  routeGroup="christmasTree"
+  ogImage="/og/og-christmas.png"
+  ogImageAlt="Countelle — sapin de Noël en texte"
+  jsonLd={[webAppSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>Générateur de Sapin de Noël Texte</h1>
+  <p class="lead">
+    Écrivez neuf courtes lignes et regardez-les s’empiler en un sapin de Noël lumineux, la plus courte au sommet et
+    la plus longue à la base. Partez d’un modèle prêt à l’emploi, changez les mots qui vous plaisent, puis
+    téléchargez l’affiche ou envoyez un lien qui ouvre le sapin terminé.
+  </p>
+
+  <ChristmasTreeTool lang="fr" path={PATH} />
+
+  <h2>Cinq modèles prêts à l’emploi</h2>
+  <p>
+    La page s’ouvre sur Vœux Chaleureux pour que vous voyiez tout de suite un sapin terminé. Touchez l’un des cinq
+    modèles, ou appuyez sur 🎲 Modèle au hasard pour les faire défiler, puis modifiez ce que vous voulez. Chacun a
+    un titre, un sous-titre, neuf lignes et trois étiquettes pour les paquets au pied du tronc. Remplissez
+    « Destinataire » et le sous-titre devient « Pour Maman · Joyeux Noël {year} » ; remplissez « De la part
+    de » et une signature dorée apparaît sous les paquets.
+  </p>
+  {presetSamples.map((p) => (
+    <section class="xt-preset-info" aria-label={p.label}>
+      <h3>{p.label}</h3>
+      <p>{p.description}</p>
+      {p.sampleLines.length > 0 && <p class="xt-sample">Exemples de lignes : {p.sampleLines.join(' · ')}</p>}
+    </section>
+  ))}
+
+  <h2>Comment fonctionne le sapin de Noël texte</h2>
+  <p>
+    Chacune des neuf lignes occupe son propre étage du sapin. Avec le tri automatique, les lignes sont classées selon
+    leur largeur réelle à l’écran : les mots courts couronnent le sommet et les phrases longues garnissent les
+    branches du bas, ce qui dessine un joli triangle quoi que vous écriviez. Choisissez « Garder mon ordre » si
+    vos lignes racontent une histoire de haut en bas.
+  </p>
+  <p>
+    Les lignes trop longues rétrécissent pour tenir dans leur étage, et une ligne encore trop large à la plus petite
+    taille lisible se termine par des points de suspension. Le titre, le sous-titre et les étiquettes suivent la même
+    règle. La signature se place au centre, sous les paquets, et la mention countelle.com reste discrète tout en bas.
+  </p>
+  <p>
+    « Télécharger l’affiche » dessine le sapin dans votre navigateur en 1080 × 1440 pixels. « Copier le lien à
+    partager » glisse vos mots dans le lien lui-même : la personne qui l’ouvre découvre le sapin en plein écran
+    avec ses guirlandes qui scintillent, et les messageries affichent un aperçu assorti. Countelle n’enregistre rien
+    dans une base de données.
+  </p>
+
+  <h2>Idées de messages pour accompagner votre sapin</h2>
+  <p>Besoin de quelques mots pour la publication ou le message qui accompagne l’affiche ? Piochez ici.</p>
+  <h3>Pour la famille et les amis</h3>
+  <ul>
+    <li>Un sapin rempli de tout ce qu’on vous souhaite pour cette fin d’année.</li>
+    <li>Pas d’aiguilles à ramasser, juste de la tendresse, de notre maison à la vôtre.</li>
+    <li>Joyeux Noël à tous ! Le chocolat chaud est prêt.</li>
+  </ul>
+  <h3>Pour votre amoureux ou votre amoureuse</h3>
+  <ul>
+    <li>Neuf lignes, un sapin, et tout est pour toi.</li>
+    <li>Ce que je préfère au pied du sapin, c’est toi.</li>
+  </ul>
+  <h3>Pour faire rire les copains</h3>
+  <ul>
+    <li>Mon programme officiel de décembre : sieste, raclette, on recommence.</li>
+    <li>Message d’absence activé jusqu’à la fin des restes de bûche.</li>
+    <li>Cette année, je veux juste dormir. Joyeux Noël quand même !</li>
+  </ul>
+
+  <FaqAccordion headingId="faq-heading" headingText="Questions fréquentes" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.christmas.fr}>Compte à rebours de Noël</a>
+    <a href={TRILINGUAL_ROUTES.newYear.fr}>Compte à rebours du Jour de l’An</a>
+    <a href={TRILINGUAL_ROUTES.valentines.fr}>Compte à rebours de la Saint-Valentin</a>
+    <a href={TRILINGUAL_ROUTES.valentineLoveNotes.fr}>Capsule de mots doux</a>
+  </div>
+</BaseLayout>

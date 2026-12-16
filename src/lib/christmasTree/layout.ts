@@ -9,7 +9,7 @@ export const POSTER_WIDTH = 1080;
 export const POSTER_HEIGHT = 1440;
 export const CENTER_X = POSTER_WIDTH / 2;
 
-export type FontRole = 'title' | 'subtitle' | 'line' | 'present' | 'brand';
+export type FontRole = 'title' | 'subtitle' | 'line' | 'present' | 'brand' | 'signature';
 
 const SERIF = 'Georgia, "Times New Roman", "Songti SC", "Noto Serif CJK SC", "Hiragino Mincho ProN", serif';
 const SANS =
@@ -21,6 +21,7 @@ export const FONTS: Record<FontRole, { style: 'normal' | 'italic'; weight: numbe
   line: { style: 'normal', weight: 600, family: SANS },
   present: { style: 'normal', weight: 700, family: SANS },
   brand: { style: 'normal', weight: 500, family: SANS },
+  signature: { style: 'italic', weight: 600, family: SERIF },
 };
 
 /** CSS / Canvas font shorthand for a role at a pixel size. */
@@ -39,7 +40,7 @@ const WIDE_RE = /[ᄀ-ᅟ⺀-꓏가-힣豈-﫿︰-﹏＀-｠￠-￦]|\p{Extended
  * CJK / full-width / emoji ≈ 1em, everything else ≈ 0.56em (0.6em for the serif title).
  */
 export const estimateMeasure: MeasureFn = (text, size, role) => {
-  const narrow = role === 'title' ? 0.6 : 0.56;
+  const narrow = role === 'title' || role === 'signature' ? 0.6 : 0.56;
   let em = 0;
   for (const g of graphemes(text)) em += WIDE_RE.test(g) ? 1 : g === ' ' ? 0.28 : narrow;
   return em * size;
@@ -69,6 +70,13 @@ export const LINE_FONT = { max: 44, min: 18 };
 export const TITLE_FONT = { max: 84, min: 34, width: 960 };
 export const SUBTITLE_FONT = { max: 38, min: 20, width: 900 };
 export const PRESENT_FONT = { max: 32, min: 14 };
+/** Gold signature line centered under the presents. */
+export const SIGNATURE_FONT = { max: 40, min: 22, width: 920 };
+export const SIGNATURE_Y = 1358;
+/** Low-contrast brand watermark at the very bottom edge (≈ 21 px below the signature in the ~440 px web preview). */
+export const WATERMARK_Y = 1412;
+export const WATERMARK_SIZE = 26;
+export const WATERMARK_TEXT = 'countelle.com';
 
 export function buildTiers(count: number = LINE_COUNT): Tier[] {
   const h = (CROWN_BOTTOM - CROWN_TOP) / count;
@@ -169,7 +177,8 @@ export interface PresentBox {
   labelBaseline: number;
 }
 
-export const GROUND_Y = 1300;
+/** Ground line under the presents (lifted from 1300 so the signature fits between presents and watermark). */
+export const GROUND_Y = 1276;
 
 export function layoutPresents(labels: readonly string[], measure: MeasureFn): PresentBox[] {
   const specs = [

@@ -1,8 +1,16 @@
 /**
- * Text Christmas tree generator (/christmas-tree/) — data model, presets, and text normalization.
- * Everything here is pure and runs in Astro (build), the browser, and vitest.
- * Nothing is ever sent to a server: the whole tree lives in the URL hash (see hash.ts).
+ * Text Christmas tree generator (/christmas-tree/, /fr/sapin-de-noel-texte/, /es/arbol-de-navidad-texto/) —
+ * data model, presets, To/From signature formatting, and text normalization.
+ * Everything here is pure and runs in Astro (build), the browser, Pages Functions (OG image) and vitest.
+ * Nothing is ever stored on a server: the whole tree lives in the share link (see hash.ts).
  */
+import { TREE_PRESETS_ES, TREE_PRESETS_FR } from './presets';
+
+export type TreeLang = 'en' | 'fr' | 'es';
+export const TREE_LANGS: readonly TreeLang[] = ['en', 'fr', 'es'];
+export function normalizeLang(v: unknown): TreeLang {
+  return v === 'fr' || v === 'es' ? v : 'en';
+}
 
 export const TREE_SCHEMA_VERSION = 1 as const;
 export const LINE_COUNT = 9;
@@ -14,6 +22,8 @@ export const LIMITS = {
   subtitle: 48,
   line: 50,
   present: 14,
+  to: 24,
+  from: 24,
 } as const;
 
 export type PresetKey = 'warm' | 'partner' | 'family' | 'humor' | 'newyear' | 'custom';
@@ -21,6 +31,12 @@ export type LineOrder = 'length' | 'keep';
 
 export interface TreeState {
   preset: PresetKey;
+  /** Language of the signature / "For" prefix (and of the preset text). Missing in old links → 'en'. */
+  lang: TreeLang;
+  /** Optional recipient, shown as `For {to} · {subtitle}`. Never written into `subtitle` itself. */
+  to: string;
+  /** Optional sender, shown as the gold signature under the presents. */
+  from: string;
   title: string;
   subtitle: string;
   /** Exactly LINE_COUNT entries (may be empty strings). */
@@ -39,12 +55,20 @@ export interface PresetDefinition {
   build: (year: number) => TreeState;
 }
 
+/** Preset text as authored per locale (lang/to/from are filled in by buildPreset). */
+export interface LocalizedPresetDefinition {
+  key: PresetKey;
+  label: string;
+  description: string;
+  build: (year: number) => Omit<TreeState, 'lang' | 'to' | 'from'>;
+}
+
 /** The Christmas season year: January still belongs to the previous December. */
 export function christmasSeasonYear(now: Date = new Date()): number {
   return now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
 }
 
-export const PRESETS: readonly PresetDefinition[] = [
+const PRESETS_EN_RAW: readonly LocalizedPresetDefinition[] = [
   {
     key: 'warm',
     label: 'Warm Wishes',
@@ -183,6 +207,20 @@ export const PRESETS: readonly PresetDefinition[] = [
   },
 ];
 
+function withLang(defs: readonly LocalizedPresetDefinition[], lang: TreeLang): PresetDefinition[] {
+  return defs.map((d) => ({ ...d, build: (year: number) => ({ ...d.build(year), lang, to: '', from: '' }) }));
+}
+
+/** English presets (button order). */
+export const PRESETS: readonly PresetDefinition[] = withLang(PRESETS_EN_RAW, 'en');
+
+/** Presets per page language. Keys and order are identical in every language. */
+export const TREE_PRESETS: Readonly<Record<TreeLang, readonly PresetDefinition[]>> = {
+  en: PRESETS,
+  fr: withLang(TREE_PRESETS_FR, 'fr'),
+  es: withLang(TREE_PRESETS_ES, 'es'),
+};
+
 /**
  * Preset ids used by earlier versions of the page (still present in shared #tree= links).
  * A shared link always carries its own title/lines/presents, so a retired id only affects which
@@ -206,12 +244,13 @@ export function isPresetKey(v: unknown): v is PresetKey {
   return typeof v === 'string' && PRESETS.some((p) => p.key === v);
 }
 
-export function getPreset(key: PresetKey): PresetDefinition {
-  return PRESETS.find((p) => p.key === key) ?? PRESETS[0]!;
+export function getPreset(key: PresetKey, lang: TreeLang = 'en'): PresetDefinition {
+  const list = TREE_PRESETS[lang];
+  return list.find((p) => p.key === key) ?? list[0]!;
 }
 
-export function buildPreset(key: PresetKey, year: number = christmasSeasonYear()): TreeState {
-  return getPreset(key).build(year);
+export function buildPreset(key: PresetKey, year: number = christmasSeasonYear(), lang: TreeLang = 'en'): TreeState {
+  return getPreset(key, lang).build(year);
 }
 
 // C0/C1 control characters and bidi embedding/override/isolate controls (prevents spoofed text direction).
@@ -242,6 +281,9 @@ export function normalizeTree(input: Partial<TreeState> | null | undefined): Tre
   const src = input ?? {};
   return {
     preset: resolvePresetId(src.preset),
+    lang: normalizeLang(src.lang),
+    to: cleanRecipient(src.to),
+    from: cleanSender(src.from),
     title: cleanText(src.title, LIMITS.title),
     subtitle: cleanText(src.subtitle, LIMITS.subtitle),
     lines: fixedLength(src.lines, LINE_COUNT, LIMITS.line),
@@ -251,41 +293,61 @@ export function normalizeTree(input: Partial<TreeState> | null | undefined): Tre
 }
 
 // ---------------------------------------------------------------------------------------------
-// Quick Personalize + Random Preset (pure helpers; the page script only wires them to the DOM).
+// To / From signature (pure helpers shared by the SVG preview, the Canvas PNG and the OG image).
 // ---------------------------------------------------------------------------------------------
 
-/**
- * Name cap for Quick Personalize, in grapheme clusters. `For {name} · Merry Christmas YYYY` must stay
- * within LIMITS.subtitle (48) so the personalized subtitle is never truncated and the #tree= format
- * needs no new field: 48 − "For ".length − " · Merry Christmas 2026".length = 21.
- */
-export const NAME_MAX = LIMITS.subtitle - 'For '.length - ' · Merry Christmas 0000'.length;
-
-/**
- * Normalize a typed name: same plain-text cleaning as every field (controls stripped, whitespace
- * flattened, trimmed), a leading "For " dropped (the placeholder reads "e.g. For Mom…"), capped at NAME_MAX.
- * The result is only ever rendered as a text node / escaped SVG text / fillText, never as markup.
- */
-export function cleanName(raw: unknown): string {
-  const flat = cleanText(raw, 200).replace(/^for\s+/i, '');
-  return cleanText(flat, NAME_MAX);
+/** Recipient: plain text, a typed leading "For / Pour / Para" dropped (the prefix is added on render), capped. */
+export function cleanRecipient(raw: unknown): string {
+  const flat = cleanText(raw, 200).replace(/^(?:for|pour|para)\s+/i, '');
+  return cleanText(flat, LIMITS.to);
 }
 
-/** `For {Name} · Merry Christmas {year}` — the year is the Christmas season year on every preset, incl. 2027 New Year. */
-export function personalizedSubtitle(name: string, year: number): string {
-  return `For ${name} · Merry Christmas ${year}`;
+/** Sender: plain text, a typed leading "From / De la part de / De parte de" dropped, capped. */
+export function cleanSender(raw: unknown): string {
+  const flat = cleanText(raw, 200).replace(/^(?:from\s+|de la part d['’]\s*|de la part de\s+|de parte de\s+)/i, '');
+  return cleanText(flat, LIMITS.from);
 }
 
-/**
- * Subtitle after the Quick Personalize field changes.
- * - non-empty name → `For {Name} · Merry Christmas {year}`;
- * - empty name → back to `baseSubtitle` (the loaded preset's / copy's subtitle), but only if the current
- *   subtitle is still the one personalize produced; a subtitle the user edited by hand is left alone.
- */
-export function subtitleForName(rawName: unknown, currentSubtitle: string, baseSubtitle: string, lastAuto: string | null, year: number): string {
-  const name = cleanName(rawName);
-  if (name) return personalizedSubtitle(name, year);
-  return lastAuto !== null && currentSubtitle === lastAuto ? baseSubtitle : currentSubtitle;
+const TO_PREFIX: Record<TreeLang, string> = { en: 'For', fr: 'Pour', es: 'Para' };
+
+/** `For {to} · {subtitle}` (FR `Pour`, ES `Para`); just the subtitle without a recipient. */
+export function formatDisplaySubtitle(to: string, subtitle: string, lang: TreeLang): string {
+  const name = cleanRecipient(to);
+  if (!name) return subtitle;
+  const prefix = TO_PREFIX[normalizeLang(lang)];
+  return subtitle ? `${prefix} ${name} · ${subtitle}` : `${prefix} ${name}`;
+}
+
+/** First names starting with an aspirated h (no elision: « de Henri »). Everything else with h is mute (« d'Hugo »). */
+const FR_ASPIRATE_H_FIRST_WORDS = new Set(['henri', 'henriette', 'henry', 'hermann', 'hilda', 'huguette', 'hamza', 'hassan', 'hatim', 'hicham', 'houda']);
+
+/** French « de » elides to « d' » before a vowel sound or a mute h (Alex → d'Alex, Hugo → d'Hugo, Yves → d'Yves; Marie, Henri, Yann → de). */
+export function shouldElideFrenchDe(name: string): boolean {
+  const trimmed = name.trim();
+  if (!trimmed) return false;
+  // Semi-vowel y before a vowel (Yann, Yanis, Youssef) is a consonant sound: « de Yann ». Y + consonant (Yves): « d'Yves ».
+  if (/^[yÿ][aeiouyàâäæéèêëîïôöœùûü]/i.test(trimmed)) return false;
+  const firstWord = trimmed.split(/[\s'’-]+/)[0]!.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const first = firstWord[0] ?? '';
+  if (first === 'h') return !FR_ASPIRATE_H_FIRST_WORDS.has(firstWord);
+  return /^[aeiouy]/.test(first) || /^[æœ]/i.test(trimmed);
+}
+
+/** Default line under the presents when there is no sender. */
+export const DEFAULT_SIGNATURE: Record<TreeLang, string> = {
+  en: 'Warmest Holiday Wishes',
+  fr: 'Meilleurs vœux de Noël',
+  es: 'Con los mejores deseos',
+};
+
+/** `— From {from} —` / `— De la part de {from} —` (elided: `— De la part d'Alex —`) / `— De parte de {from} —`. */
+export function formatSignature(from: string, lang: TreeLang): string {
+  const l = normalizeLang(lang);
+  const name = cleanSender(from);
+  if (!name) return DEFAULT_SIGNATURE[l];
+  if (l === 'fr') return shouldElideFrenchDe(name) ? `— De la part d'${name} —` : `— De la part de ${name} —`;
+  if (l === 'es') return `— De parte de ${name} —`;
+  return `— From ${name} —`;
 }
 
 /** The presets 🎲 Random Preset cycles through, in button order (Custom is never picked). */
@@ -301,8 +363,8 @@ export function nextPresetKey(current: PresetKey): PresetKey {
  * True when the tree lines no longer match the lines of the preset they came from (typed by hand,
  * or an edited copy of a shared tree). Random Preset asks before replacing such lines.
  */
-export function linesEdited(state: Pick<TreeState, 'preset' | 'lines'>, year: number = christmasSeasonYear()): boolean {
-  const base = buildPreset(state.preset, year).lines;
+export function linesEdited(state: Pick<TreeState, 'preset' | 'lines'> & { lang?: TreeLang }, year: number = christmasSeasonYear()): boolean {
+  const base = buildPreset(state.preset, year, normalizeLang(state.lang)).lines;
   return state.lines.some((l, i) => cleanText(l, LIMITS.line) !== (base[i] ?? ''));
 }
 

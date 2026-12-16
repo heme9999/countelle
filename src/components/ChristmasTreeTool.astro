@@ -1,0 +1,629 @@
+---
+/**
+ * Text Christmas tree tool (editor, live SVG preview, PNG download, share link, full-screen shared view),
+ * shared by /christmas-tree/ (en), /fr/sapin-de-noel-texte/ (fr) and /es/arbol-de-navidad-texto/ (es).
+ * All visible copy comes from TREE_UI[lang]; presets from TREE_PRESETS[lang].
+ */
+import { DEFAULT_PRESET, LIMITS, LINE_COUNT, PRESENT_COUNT, TREE_PRESETS, buildPreset, christmasSeasonYear, type TreeLang } from '../lib/christmasTree/model';
+import { estimateMeasure } from '../lib/christmasTree/layout';
+import { buildScene } from '../lib/christmasTree/scene';
+import { renderSvgString } from '../lib/christmasTree/render';
+import { TREE_UI, fill } from '../lib/christmasTree/i18n';
+
+interface Props {
+  lang: TreeLang;
+  /** This page's own path (share links point back to it). */
+  path: string;
+}
+
+const { lang, path } = Astro.props;
+const t = TREE_UI[lang];
+const presets = TREE_PRESETS[lang];
+const year = christmasSeasonYear(new Date());
+const initial = buildPreset(DEFAULT_PRESET, year, lang);
+// First paint: a static SVG of the default preset (estimated text widths; the script re-renders with exact metrics).
+const initialSvg = renderSvgString(buildScene(initial, estimateMeasure));
+const lineIndexes = Array.from({ length: LINE_COUNT }, (_, i) => i);
+const presentIndexes = Array.from({ length: PRESENT_COUNT }, (_, i) => i);
+const runtimeJson = JSON.stringify({ ...t.runtime, presetLabels: Object.fromEntries(presets.map((p) => [p.key, p.label])) }).replace(/</g, '\\u003c');
+---
+<p id="xt-notice" class="xt-notice" role="status" hidden>
+  {t.notice}
+</p>
+
+<div class="xt-app" id="xt-app" data-year={year} data-lang={lang} data-path={path}>
+  <script type="application/json" id="xt-i18n" set:html={runtimeJson} />
+  <div class="xt-presets" role="group" aria-label={t.presetsAria}>
+    {presets.map((p) => (
+      <button type="button" class="xt-preset" data-preset={p.key} aria-pressed={p.key === DEFAULT_PRESET ? 'true' : 'false'}>
+        {p.label}
+      </button>
+    ))}
+    <button type="button" class="xt-preset xt-random" id="xt-random" title={t.randomTitle}>{t.random}</button>
+  </div>
+
+  <div class="xt-workspace">
+    <div class="xt-poster" id="xt-preview" aria-live="off">
+      <Fragment set:html={initialSvg} />
+    </div>
+
+    <div class="xt-editor" id="xt-form">
+      <fieldset class="xt-fieldset xt-personalize">
+        <legend>{t.personalizeLegend}</legend>
+        <div class="xt-personalize-row">
+          <div>
+            <label class="xt-label" for="xt-to">{t.toLabel} <span class="xt-optional">{t.optional}</span></label>
+            <input class="xt-input" id="xt-to" name="to" type="text" autocomplete="off" maxlength={LIMITS.to + 6} placeholder={t.toPlaceholder} />
+          </div>
+          <div>
+            <label class="xt-label" for="xt-from">{t.fromLabel} <span class="xt-optional">{t.optional}</span></label>
+            <input class="xt-input" id="xt-from" name="from" type="text" autocomplete="off" maxlength={LIMITS.from + 14} placeholder={t.fromPlaceholder} />
+          </div>
+        </div>
+      </fieldset>
+      <fieldset class="xt-fieldset">
+        <legend>{t.titleLegend}</legend>
+        <label class="xt-label" for="xt-title">{t.titleLabel}</label>
+        <input class="xt-input" id="xt-title" name="title" type="text" autocomplete="off" maxlength={LIMITS.title} value={initial.title} placeholder={t.titlePlaceholder} />
+        <label class="xt-label" for="xt-subtitle">{t.subtitleLabel}</label>
+        <input class="xt-input" id="xt-subtitle" name="subtitle" type="text" autocomplete="off" maxlength={LIMITS.subtitle} value={initial.subtitle} placeholder={buildPreset('custom', year, lang).subtitle} />
+      </fieldset>
+
+      <fieldset class="xt-fieldset">
+        <legend>{t.linesLegend}</legend>
+        <ol class="xt-lines">
+          {lineIndexes.map((i) => (
+            <li>
+              <label class="xt-sr" for={`xt-line-${i}`}>{fill(t.line, { n: i + 1 })}</label>
+              <input class="xt-input" id={`xt-line-${i}`} name={`line-${i}`} type="text" autocomplete="off" maxlength={LIMITS.line} value={initial.lines[i]} placeholder={fill(t.line, { n: i + 1 })} />
+            </li>
+          ))}
+        </ol>
+        <div class="xt-order" role="radiogroup" aria-label={t.orderAria}>
+          <label><input type="radio" name="xt-order" value="length" checked /> {t.orderLength}</label>
+          <label><input type="radio" name="xt-order" value="keep" /> {t.orderKeep}</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="xt-fieldset">
+        <legend>{t.presentsLegend}</legend>
+        <div class="xt-present-row">
+          {presentIndexes.map((i) => (
+            <span class="xt-present-field">
+              <label class="xt-sr" for={`xt-present-${i}`}>{fill(t.presentLabel, { n: i + 1 })}</label>
+              <input class="xt-input" id={`xt-present-${i}`} name={`present-${i}`} type="text" autocomplete="off" maxlength={LIMITS.present} value={initial.presents[i]} placeholder={fill(t.presentPlaceholder, { n: i + 1 })} />
+            </span>
+          ))}
+        </div>
+      </fieldset>
+    </div>
+  </div>
+
+  <div class="xt-actions">
+    <button type="button" class="xt-btn xt-btn-primary" id="xt-download">{t.download}</button>
+    <button type="button" class="xt-btn" id="xt-copy">{t.copy}</button>
+    <button type="button" class="xt-btn" id="xt-whatsapp">{t.whatsapp}</button>
+    <button type="button" class="xt-btn" id="xt-native-share" hidden>{t.nativeShare}</button>
+  </div>
+  <div class="xt-link-row" id="xt-link-row" hidden>
+    <label class="xt-sr" for="xt-link">{t.linkLabel}</label>
+    <input class="xt-input" id="xt-link" type="text" readonly />
+  </div>
+  <p class="xt-status" id="xt-status" role="status" aria-live="polite"></p>
+</div>
+
+<section class="xt-shared" id="xt-shared" aria-label={t.sharedAria} hidden>
+  <p class="xt-shared-kicker" id="xt-shared-kicker" tabindex="-1">{t.sharedKicker}</p>
+  <div class="xt-shared-poster" id="xt-shared-poster"></div>
+  <div class="xt-shared-actions">
+    <a class="xt-btn xt-btn-primary xt-cta" href={path}>{t.createOwn}</a>
+    <div class="xt-shared-secondary">
+      <button type="button" class="xt-btn xt-btn-small" id="xt-shared-download">{t.sharedDownload}</button>
+      <button type="button" class="xt-btn xt-btn-small" id="xt-shared-edit">{t.sharedEdit}</button>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .xt-notice {
+    padding: 0.7rem 1rem;
+    border: 1px solid rgba(240, 207, 115, 0.45);
+    border-radius: var(--radius-sm);
+    background: rgba(240, 207, 115, 0.1);
+    color: #f4e4b6;
+  }
+  .xt-app {
+    margin: 1.5rem 0 2.5rem;
+    padding: 1.1rem;
+    border: 1px solid rgba(240, 207, 115, 0.28);
+    border-radius: var(--radius-lg);
+    background: radial-gradient(circle at 30% 20%, #0d2b26, #071917 75%);
+  }
+  .xt-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .xt-preset {
+    flex: 1 1 9rem;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid rgba(240, 207, 115, 0.4);
+    border-radius: 999px;
+    background: rgba(7, 25, 23, 0.7);
+    color: #f4e4b6;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .xt-random {
+    border-style: dashed;
+  }
+  .xt-personalize-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+  .xt-optional {
+    color: #cbd5e1;
+    font-weight: 400;
+  }
+  .xt-preset[aria-pressed='true'] {
+    background: linear-gradient(180deg, #f0cf73, #c99a3a);
+    border-color: #f0cf73;
+    color: #1d1405;
+  }
+  .xt-preset:focus-visible,
+  .xt-btn:focus-visible,
+  .xt-input:focus-visible {
+    outline: 3px solid #f0cf73;
+    outline-offset: 2px;
+  }
+  .xt-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 1.1rem;
+    align-items: start;
+  }
+  @media (max-width: 760px) {
+    .xt-workspace {
+      grid-template-columns: 1fr;
+    }
+  }
+  .xt-poster {
+    aspect-ratio: 3 / 4;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: #071917;
+    box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.8);
+  }
+  .xt-poster .xt-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .xt-editor {
+    display: grid;
+    gap: 0.9rem;
+  }
+  .xt-fieldset {
+    margin: 0;
+    padding: 0.8rem 0.9rem 0.9rem;
+    border: 1px solid rgba(244, 228, 182, 0.18);
+    border-radius: var(--radius-md);
+  }
+  .xt-fieldset legend {
+    padding: 0 0.35rem;
+    color: #f0cf73;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .xt-label {
+    display: block;
+    margin: 0.35rem 0 0.25rem;
+    font-size: 0.88rem;
+    color: #e2e8f0;
+  }
+  .xt-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid rgba(244, 228, 182, 0.25);
+    border-radius: var(--radius-sm);
+    background: rgba(2, 12, 10, 0.65);
+    color: #fff8e7;
+    font: inherit;
+    font-size: 0.95rem;
+  }
+  .xt-input::placeholder {
+    color: #94a3b8;
+  }
+  .xt-lines {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0.2rem 0 0.7rem;
+    padding-left: 1.6rem;
+    color: #cbd5e1;
+    font-size: 0.85rem;
+  }
+  .xt-order {
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.9rem;
+    color: #e2e8f0;
+  }
+  .xt-present-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .xt-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .xt-actions,
+  .xt-shared-secondary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.1rem;
+  }
+  .xt-btn {
+    display: inline-block;
+    padding: 0.7rem 1.2rem;
+    border: 1px solid rgba(240, 207, 115, 0.55);
+    border-radius: 999px;
+    background: rgba(7, 25, 23, 0.8);
+    color: #f4e4b6;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .xt-btn-primary {
+    background: linear-gradient(180deg, #f6d98a, #c99a3a);
+    border-color: #f0cf73;
+    color: #1d1405;
+  }
+  .xt-btn-small {
+    padding: 0.45rem 0.9rem;
+    font-size: 0.9rem;
+  }
+  .xt-link-row {
+    margin-top: 0.7rem;
+  }
+  .xt-status {
+    min-height: 1.4em;
+    margin: 0.6rem 0 0;
+    color: #f4e4b6;
+    font-size: 0.92rem;
+  }
+  .xt-preset-info .xt-sample {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  /* Recipient view: full-screen, no editor, no ads. */
+  html.xt-shared-open,
+  html.xt-shared-open body {
+    overflow: hidden;
+  }
+  .xt-shared {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    padding: max(0.8rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+    background: radial-gradient(circle at 50% 40%, #0d2b26, #071917 78%);
+  }
+  .xt-shared[hidden] {
+    display: none;
+  }
+  .xt-shared-kicker {
+    margin: 0;
+    color: #f4e4b6;
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+  }
+  .xt-shared-kicker:focus {
+    outline: none;
+  }
+  .xt-shared-poster {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    container-type: size;
+  }
+  .xt-shared-poster .xt-svg {
+    display: block;
+    width: min(100cqw, 75cqh);
+    height: min(100cqh, 133.333cqw);
+    border-radius: 14px;
+    box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.9);
+  }
+  .xt-shared-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 30rem;
+  }
+  .xt-cta {
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+    font-size: 1.08rem;
+    padding: 0.9rem 1.2rem;
+  }
+  .xt-shared-secondary {
+    justify-content: center;
+    margin-top: 0.6rem;
+  }
+
+  .xt-svg .xt-light {
+    animation: xt-twinkle 2.6s ease-in-out infinite;
+  }
+  .xt-svg .xt-twinkle {
+    animation: xt-twinkle 3.4s ease-in-out infinite;
+  }
+  .xt-svg .xt-star {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: xt-pulse 3s ease-in-out infinite;
+  }
+  @keyframes xt-twinkle {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+  @keyframes xt-pulse {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.06);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .xt-svg .xt-light,
+    .xt-svg .xt-twinkle,
+    .xt-svg .xt-star {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import { DEFAULT_PRESET, buildPreset, christmasSeasonYear, isPresetKey, linesEdited, nextPresetKey, normalizeLang, type PresetKey, type TreeState } from '../lib/christmasTree/model';
+  import { fontString, type MeasureFn } from '../lib/christmasTree/layout';
+  import { buildScene } from '../lib/christmasTree/scene';
+  import { renderCanvas, renderSvgElement, type Ctx2D } from '../lib/christmasTree/render';
+  import { buildShareUrl, readTreeLocation } from '../lib/christmasTree/hash';
+  import { fill, type TreeRuntimeUi } from '../lib/christmasTree/i18n';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const app = $('xt-app');
+  const ui = JSON.parse($('xt-i18n').textContent || '{}') as TreeRuntimeUi & { presetLabels: Record<string, string> };
+  const lang = normalizeLang(app.dataset.lang);
+  const PATH = app.dataset.path || '/christmas-tree/';
+  const preview = $('xt-preview');
+  const form = $('xt-form');
+  const status = $('xt-status');
+  const notice = $('xt-notice');
+  const shared = $('xt-shared');
+  const sharedPoster = $('xt-shared-poster');
+  const linkRow = $('xt-link-row');
+  const linkInput = $<HTMLInputElement>('xt-link');
+  const nativeShare = $<HTMLButtonElement>('xt-native-share');
+  const year = Number(app.dataset.year) || christmasSeasonYear();
+
+  // Exact text metrics from Canvas, so the preview and the PNG shrink lines identically.
+  const measureCtx = document.createElement('canvas').getContext('2d');
+  const measure: MeasureFn = (text, size, role) => {
+    if (!measureCtx) return text.length * size * 0.56;
+    measureCtx.font = fontString(role, size);
+    return measureCtx.measureText(text).width;
+  };
+
+  let state: TreeState = buildPreset(DEFAULT_PRESET, year, lang);
+  let sharedState: TreeState | null = null;
+
+  const field = (name: string) => $<HTMLInputElement>(`xt-${name}`);
+
+  function fillForm(s: TreeState) {
+    field('to').value = s.to;
+    field('from').value = s.from;
+    field('title').value = s.title;
+    field('subtitle').value = s.subtitle;
+    s.lines.forEach((v, i) => (field(`line-${i}`).value = v));
+    s.presents.forEach((v, i) => (field(`present-${i}`).value = v));
+    for (const r of form.querySelectorAll<HTMLInputElement>('input[name="xt-order"]')) r.checked = r.value === s.order;
+    for (const b of app.querySelectorAll<HTMLButtonElement>('[data-preset]')) b.setAttribute('aria-pressed', String(b.dataset.preset === s.preset));
+  }
+
+  function readForm(): TreeState {
+    const order = (form.querySelector<HTMLInputElement>('input[name="xt-order"]:checked')?.value ?? 'length') as TreeState['order'];
+    return {
+      preset: state.preset,
+      lang: state.lang,
+      to: field('to').value,
+      from: field('from').value,
+      title: field('title').value,
+      subtitle: field('subtitle').value,
+      lines: state.lines.map((_, i) => field(`line-${i}`).value),
+      presents: state.presents.map((_, i) => field(`present-${i}`).value),
+      order,
+    };
+  }
+
+  function renderInto(target: HTMLElement, s: TreeState, prefix: string) {
+    target.replaceChildren(renderSvgElement(document, buildScene(s, measure), prefix));
+  }
+
+  let frame = 0;
+  function scheduleRender() {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => renderInto(preview, state, 'p-'));
+  }
+
+  function say(msg: string) {
+    status.textContent = msg;
+  }
+
+  async function downloadPng(s: TreeState, button: HTMLButtonElement) {
+    button.disabled = true;
+    try {
+      if (document.fonts?.ready) await document.fonts.ready;
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1440;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('no 2d context');
+      renderCanvas(ctx as unknown as Ctx2D, buildScene(s, measure), (d) => new Path2D(d));
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('toBlob failed');
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = ui.filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      say(ui.downloaded);
+    } catch {
+      say(ui.downloadFailed);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function showShared(s: TreeState) {
+    sharedState = s;
+    renderInto(sharedPoster, s, 's-');
+    shared.hidden = false;
+    document.documentElement.classList.add('xt-shared-open');
+    $('xt-shared-kicker').focus();
+  }
+
+  function hideShared() {
+    sharedState = null;
+    shared.hidden = true;
+    document.documentElement.classList.remove('xt-shared-open');
+    sharedPoster.replaceChildren();
+  }
+
+  function applyLocation() {
+    const result = readTreeLocation(location.search, location.hash);
+    notice.hidden = result.status !== 'invalid';
+    if (result.status === 'ok') showShared(result.state);
+    else hideShared();
+  }
+
+  function loadPreset(key: PresetKey) {
+    const keep = readForm();
+    // To / From are not part of a preset: switching presets keeps them.
+    state = { ...buildPreset(key, year, lang), to: keep.to, from: keep.from };
+    fillForm(state);
+    linkRow.hidden = true;
+    say(fill(ui.presetLoaded, { label: ui.presetLabels[key] ?? key }));
+    scheduleRender();
+  }
+
+  // Wiring.
+  for (const b of app.querySelectorAll<HTMLButtonElement>('[data-preset]')) {
+    b.addEventListener('click', () => {
+      const key = b.dataset.preset;
+      if (isPresetKey(key)) loadPreset(key);
+    });
+  }
+  $<HTMLButtonElement>('xt-random').addEventListener('click', () => {
+    state = readForm();
+    if (linesEdited(state, year) && !window.confirm(ui.randomConfirm)) return;
+    loadPreset(nextPresetKey(state.preset));
+  });
+  form.addEventListener('input', () => {
+    state = readForm();
+    linkRow.hidden = true;
+    scheduleRender();
+  });
+
+  $<HTMLButtonElement>('xt-download').addEventListener('click', (e) => downloadPng(state, e.currentTarget as HTMLButtonElement));
+  $<HTMLButtonElement>('xt-shared-download').addEventListener('click', (e) => {
+    if (sharedState) downloadPng(sharedState, e.currentTarget as HTMLButtonElement);
+  });
+  $<HTMLButtonElement>('xt-shared-edit').addEventListener('click', () => {
+    if (!sharedState) return;
+    state = sharedState;
+    fillForm(state);
+    history.replaceState(null, '', PATH);
+    hideShared();
+    renderInto(preview, state, 'p-');
+    app.scrollIntoView({ block: 'start' });
+    say(ui.editCopy);
+  });
+
+  function currentLink(): string | null {
+    const res = buildShareUrl(location.origin, PATH, state);
+    if (!res.ok) {
+      say(ui.tooLong);
+      return null;
+    }
+    return res.value;
+  }
+
+  $<HTMLButtonElement>('xt-copy').addEventListener('click', async () => {
+    const url = currentLink();
+    if (!url) return;
+    linkInput.value = url;
+    linkRow.hidden = false;
+    try {
+      await navigator.clipboard.writeText(url);
+      say(ui.copied);
+    } catch {
+      linkInput.focus();
+      linkInput.select();
+      say(ui.copyFallback);
+    }
+  });
+
+  $<HTMLButtonElement>('xt-whatsapp').addEventListener('click', () => {
+    const url = currentLink();
+    if (!url) return;
+    window.open(`https://wa.me/?text=${encodeURIComponent(fill(ui.whatsappText, { url }))}`, '_blank', 'noopener,noreferrer');
+  });
+
+  if (typeof navigator.share === 'function') {
+    nativeShare.hidden = false;
+    nativeShare.addEventListener('click', async () => {
+      const url = currentLink();
+      if (!url) return;
+      try {
+        await navigator.share({ title: ui.shareTitle, text: ui.shareText, url });
+      } catch {
+        /* share sheet dismissed */
+      }
+    });
+  }
+
+  window.addEventListener('hashchange', applyLocation);
+  window.addEventListener('popstate', applyLocation);
+  fillForm(state);
+  renderInto(preview, state, 'p-');
+  applyLocation();
+</script>

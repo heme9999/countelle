@@ -15,18 +15,20 @@ import {
   cleanText,
   normalizeTree,
   resolvePresetId,
-  NAME_MAX,
   RANDOM_CONFIRM_MESSAGE,
   RANDOM_CYCLE,
-  cleanName,
+  TREE_PRESETS,
+  cleanRecipient,
+  cleanSender,
+  formatDisplaySubtitle,
+  formatSignature,
   linesEdited,
   nextPresetKey,
-  personalizedSubtitle,
-  subtitleForName,
+  shouldElideFrenchDe,
   type PresetKey,
   type TreeState,
 } from '../src/lib/christmasTree/model';
-import { MAX_ENCODED_LENGTH, buildShareUrl, decodeTree, encodeTree, readTreeHash } from '../src/lib/christmasTree/hash';
+import { MAX_ENCODED_LENGTH, buildHashShareUrl, buildShareUrl, decodeTree, encodeTree, readTreeHash, readTreeLocation } from '../src/lib/christmasTree/hash';
 import {
   LINE_FONT,
   POSTER_HEIGHT,
@@ -77,6 +79,9 @@ describe('presets', () => {
     }
     expect(buildPreset('warm', 2026)).toEqual({
       preset: 'warm',
+      lang: 'en',
+      to: '',
+      from: '',
       title: 'Merry Christmas 2026',
       subtitle: 'Wishing you warmth, peace & joy',
       lines: ['Joy', 'Peace', 'Hot cocoa', 'Warmth and light', 'Thank you for this year', 'Laughter around the table', 'May your days be merry and bright', 'Wishing you rest, love and good news', 'Every wish on this tree is for you, all year'],
@@ -85,6 +90,9 @@ describe('presets', () => {
     });
     expect(buildPreset('partner', 2026)).toEqual({
       preset: 'partner',
+      lang: 'en',
+      to: '',
+      from: '',
       title: 'My Favorite Gift Is You',
       subtitle: 'Merry Christmas, my love',
       lines: ['You', 'Us', 'Cozy nights', 'Every laugh we share', 'Thank you for being my home', 'More adventures in the new year', 'Every memory we made this year', 'You make ordinary days feel magical', 'All I want under the tree this year is you'],
@@ -93,6 +101,9 @@ describe('presets', () => {
     });
     expect(buildPreset('humor', 2026)).toEqual({
       preset: 'humor',
+      lang: 'en',
+      to: '',
+      from: '',
       title: 'Surviving December',
       subtitle: 'Powered by cocoa & holiday spirit',
       lines: ['Nap', 'Cookies', 'No plans', 'Cozy socks on', 'Out of office mode', 'Batteries not included', "Calories don't count in December", "Still haven't wrapped a single gift", 'All I want for Christmas is eight hours of sleep'],
@@ -101,6 +112,9 @@ describe('presets', () => {
     });
     expect(buildPreset('family', 2026)).toEqual({
       preset: 'family',
+      lang: 'en',
+      to: '',
+      from: '',
       title: 'Home for the Holidays',
       subtitle: 'Grateful for our family',
       lines: ['Love', 'Family', 'Cozy fireside', 'Cookies by the tree', 'Grateful for every moment', "Memories we'll keep forever", 'Nothing beats being together again', 'Thankful for the love under this roof', 'Wishing our whole family a bright new year'],
@@ -109,6 +123,9 @@ describe('presets', () => {
     });
     expect(buildPreset('newyear', 2026)).toEqual({
       preset: 'newyear',
+      lang: 'en',
+      to: '',
+      from: '',
       title: 'Hello 2027',
       subtitle: "Everything I'm wishing for you",
       lines: ['Hope', 'Health', 'Fresh start', 'Big dreams ahead', 'Good energy only', 'New places to explore', 'Courage to chase what matters', 'Surrounded by people who love you', 'May 2027 bring your happiest chapter yet'],
@@ -142,44 +159,87 @@ describe('presets', () => {
   });
 });
 
-describe('Quick Personalize', () => {
-  it('typing a name sets the subtitle to "For {Name} · Merry Christmas 2026" on every preset (incl. 2027 New Year)', () => {
-    for (const p of PRESETS) {
-      const base = p.build(2026).subtitle;
-      expect(subtitleForName('Mom', base, base, null, 2026), p.key).toBe('For Mom · Merry Christmas 2026');
-    }
-    expect(personalizedSubtitle('Sarah', 2026)).toBe('For Sarah · Merry Christmas 2026');
+describe('To / From signature', () => {
+  it('formats the recipient prefix per language and keeps the subtitle field untouched', () => {
+    expect(formatDisplaySubtitle('Sarah', 'Wishing you warmth, peace & joy', 'en')).toBe('For Sarah · Wishing you warmth, peace & joy');
+    expect(formatDisplaySubtitle('Sarah', 'Paix, douceur et lumière', 'fr')).toBe('Pour Sarah · Paix, douceur et lumière');
+    expect(formatDisplaySubtitle('Sarah', 'Paz, alegría y mucho amor', 'es')).toBe('Para Sarah · Paz, alegría y mucho amor');
+    expect(formatDisplaySubtitle('Sarah', '', 'en')).toBe('For Sarah');
+    expect(formatDisplaySubtitle('', 'Merry Christmas 2026', 'en')).toBe('Merry Christmas 2026');
+    // A typed prefix is not doubled.
+    expect(formatDisplaySubtitle('For Mom', 'x', 'en')).toBe('For Mom · x');
+    expect(formatDisplaySubtitle('Pour Maman', 'x', 'fr')).toBe('Pour Maman · x');
+    expect(formatDisplaySubtitle('para Mamá', 'x', 'es')).toBe('Para Mamá · x');
   });
 
-  it('trims, flattens whitespace, strips controls/bidi, drops a typed leading "For ", and caps the name', () => {
-    expect(cleanName('   Mom  ')).toBe('Mom');
-    expect(cleanName('Grand\n\tma')).toBe('Grand ma');
-    expect(cleanName('Al\u202Eex\u0000')).toBe('Alex');
-    expect(cleanName('For Mom')).toBe('Mom');
-    expect(cleanName('for   Sarah & Alex')).toBe('Sarah & Alex');
-    expect(cleanName('Fortune')).toBe('Fortune');
-    expect(cleanName('   ')).toBe('');
-    expect(cleanName(undefined)).toBe('');
-    expect(NAME_MAX).toBe(21);
-    expect(cleanName('A'.repeat(80))).toBe('A'.repeat(NAME_MAX));
-    // A capped name never pushes the subtitle past its own limit, so nothing is cut off in the poster or link.
-    const longest = personalizedSubtitle(cleanName('W'.repeat(80)), 2026);
-    expect(normalizeTree({ subtitle: longest }).subtitle).toBe(longest);
-    // Emoji are capped by grapheme, never split.
+  it('signature: "— From Alex —" / "— De parte de Alex —", and the default wish without a sender', () => {
+    expect(formatSignature('Alex', 'en')).toBe('— From Alex —');
+    expect(formatSignature('Alex', 'es')).toBe('— De parte de Alex —');
+    expect(formatSignature('', 'en')).toBe('Warmest Holiday Wishes');
+    expect(formatSignature('', 'fr')).toBe('Meilleurs vœux de Noël');
+    expect(formatSignature('   ', 'es')).toBe('Con los mejores deseos');
+    expect(formatSignature('From Alex', 'en')).toBe('— From Alex —');
+    expect(formatSignature('de parte de Alex', 'es')).toBe('— De parte de Alex —');
+  });
+
+  it.each([
+    ['Alex', "— De la part d'Alex —"],
+    ['Élodie', "— De la part d'Élodie —"],
+    ['Hélène', "— De la part d'Hélène —"],
+    ['Hugo', "— De la part d'Hugo —"],
+    ['Yves', "— De la part d'Yves —"],
+    ['Œdipe', "— De la part d'Œdipe —"],
+    ['emma', "— De la part d'emma —"],
+    ['Marie', '— De la part de Marie —'],
+    ['Lucas', '— De la part de Lucas —'],
+    ['Henri', '— De la part de Henri —'],
+    ['Yann', '— De la part de Yann —'],
+    ['Sarah', '— De la part de Sarah —'],
+  ])('French elision: %s → %s', (name, expected) => {
+    expect(formatSignature(name, 'fr')).toBe(expected);
+  });
+
+  it('elision helper: vowels and mute h elide, consonants / aspirated h / semi-vowel y do not', () => {
+    for (const n of ['Alex', 'Inès', 'Olivier', 'Ugo', 'Hortense', 'Yves', 'Æsa']) expect(shouldElideFrenchDe(n), n).toBe(true);
+    for (const n of ['Marie', 'Henri', 'Hassan', 'Yann', 'Youssef', 'Zoé', '']) expect(shouldElideFrenchDe(n), n).toBe(false);
+    // A typed "de la part d'" / "de la part de" prefix is dropped before formatting.
+    expect(formatSignature("de la part d'Alex", 'fr')).toBe("— De la part d'Alex —");
+    expect(formatSignature('De la part de Marie', 'fr')).toBe('— De la part de Marie —');
+  });
+
+  it('cleans To / From like every field (controls, bidi, whitespace) and caps them at 24 graphemes', () => {
+    expect(cleanRecipient('  Mom  ')).toBe('Mom');
+    expect(cleanRecipient('Grand\n\tma')).toBe('Grand ma');
+    expect(cleanSender('Al‮ex\u0000')).toBe('Alex');
+    expect(cleanRecipient('Fortune')).toBe('Fortune');
+    expect(cleanSender('Fromage')).toBe('Fromage');
+    expect(cleanRecipient('A'.repeat(80))).toBe('A'.repeat(LIMITS.to));
+    expect(cleanSender('W'.repeat(80))).toBe('W'.repeat(LIMITS.from));
     const fam = '👨‍👩‍👧';
-    expect(cleanName(fam.repeat(30))).toBe(fam.repeat(NAME_MAX));
+    expect(cleanSender(fam.repeat(30))).toBe(fam.repeat(LIMITS.from));
   });
 
-  it('empty name restores the preset subtitle unless the subtitle was edited by hand', () => {
-    const base = 'Wishing you warmth, peace & joy';
-    const auto = subtitleForName('Mom', base, base, null, 2026);
-    expect(subtitleForName('', auto, base, auto, 2026)).toBe(base);
-    expect(subtitleForName('   ', auto, base, auto, 2026)).toBe(base);
-    expect(subtitleForName('', 'Love you lots', base, auto, 2026)).toBe('Love you lots'); // hand-edited → kept
-    expect(subtitleForName('', 'Love you lots', base, null, 2026)).toBe('Love you lots');
-    expect(subtitleForName('', base, base, null, 2026)).toBe(base);
-    // Typing a (new) name always writes the personalized subtitle.
-    expect(subtitleForName('Dad', 'Love you lots', base, auto, 2026)).toBe('For Dad · Merry Christmas 2026');
+  it.each(['en', 'fr', 'es'] as const)('scene (%s) draws the prefixed subtitle and a centered gold signature above the countelle.com watermark', (lang) => {
+    const s = { ...buildPreset('warm', 2026, lang), to: 'Sarah', from: 'Alex' };
+    const scene = buildScene(s, estimateMeasure);
+    expect(scene.subtitle.text).toBe(formatDisplaySubtitle('Sarah', s.subtitle, lang));
+    const expected = { en: '— From Alex —', fr: "— De la part d'Alex —", es: '— De parte de Alex —' }[lang];
+    expect(scene.signature.text).toBe(expected);
+    const texts = scene.items.filter((i) => i.k === 'text');
+    const sig = texts.find((t) => t.k === 'text' && t.role === 'signature')!;
+    const brand = texts.find((t) => t.k === 'text' && t.role === 'brand')!;
+    if (sig.k !== 'text' || brand.k !== 'text') throw new Error('missing text');
+    expect(sig.x).toBe(540);
+    expect(sig.text).toBe(expected);
+    expect(sig.fill).toEqual({ gradient: 'xt-sig-gold' });
+    // Signature sits under the presents; the watermark is the last line, smaller and translucent, ~54 poster px lower.
+    expect(sig.y).toBeGreaterThan(Math.max(...scene.presents.map((p) => p.bottom)));
+    expect(brand.text).toBe('countelle.com');
+    expect(brand.y - sig.y).toBeGreaterThanOrEqual(45);
+    expect(brand.y).toBeLessThan(POSTER_HEIGHT);
+    expect(brand.size).toBeLessThan(sig.size);
+    expect(String(brand.fill)).toMatch(/rgba\(244,228,182,0\.4\d?\)/);
+    expect(renderSvgString(scene)).toContain(expected.replace("'", '&#39;'));
   });
 
   it.each([
@@ -188,26 +248,70 @@ describe('Quick Personalize', () => {
     ['emoji', 'Mom 🎄❤️'],
     ['CJK', '妈妈'],
     ['Japanese', 'お母さん'],
-  ])('a %s name round-trips through the link and renders only as inert text', (_n, raw) => {
-    const name = cleanName(raw);
-    expect(name.length).toBeGreaterThan(0);
-    const state = { ...buildPreset('warm', 2026), subtitle: subtitleForName(raw, '', 'x', null, 2026) };
-    expect(state.subtitle).toBe(`For ${name} · Merry Christmas 2026`);
-    // Persisted via the existing subtitle field of the v1 #tree= link.
+  ])('a %s To/From round-trips through the link and renders only as inert text', (_n, raw) => {
+    const state = normalizeTree({ ...buildPreset('warm', 2026), to: raw, from: raw });
+    expect(state.to.length).toBeGreaterThan(0);
     const url = buildShareUrl('https://countelle.com', '/christmas-tree/', state);
     expect(url.ok).toBe(true);
     if (!url.ok) return;
-    const back = readTreeHash(new URL(url.value).hash);
-    expect(back).toEqual({ status: 'ok', state });
-    // Static SVG string: escaped; live SVG: a plain text node; no element injection either way.
+    const u = new URL(url.value);
+    expect(readTreeLocation(u.search, u.hash)).toEqual({ status: 'ok', state });
     const scene = buildScene(state, estimateMeasure);
-    expect(scene.subtitle.text).toBe(state.subtitle);
     const svg = renderSvgString(scene);
     expect(svg).not.toContain('<script');
     expect(svg).not.toContain('<img');
     const el = renderSvgElement(document, scene, 't-');
     expect(el.querySelectorAll('script, img, foreignObject')).toHaveLength(0);
-    expect([...el.querySelectorAll('text')].map((t) => t.textContent)).toContain(state.subtitle);
+    expect([...el.querySelectorAll('text')].map((t) => t.textContent)).toContain(scene.signature.text);
+  });
+});
+
+describe('FR / ES presets', () => {
+  it('have the same keys and order as EN, each with 9 lines and 3 present labels, no English left in', () => {
+    const keys = PRESETS.map((p) => p.key);
+    for (const lang of ['fr', 'es'] as const) {
+      const list = TREE_PRESETS[lang];
+      expect(list.map((p) => p.key)).toEqual(keys);
+      for (const p of list) {
+        const st = p.build(2026);
+        expect(st.lang).toBe(lang);
+        expect(st.lines).toHaveLength(9);
+        expect(st.presents).toHaveLength(3);
+        expect(normalizeTree(st)).toEqual(st);
+        const en = PRESETS.find((e) => e.key === p.key)!;
+        expect(p.label, p.key).not.toBe(en.label);
+        expect(p.description).not.toBe(en.description);
+        if (p.key !== 'custom') expect(st.lines.some((l, i) => l === en.build(2026).lines[i]), p.key).toBe(false);
+      }
+    }
+  });
+
+  it('owner-specified defaults: Vœux Chaleureux and Buenos Deseos', () => {
+    const fr = buildPreset('warm', 2026, 'fr');
+    expect(TREE_PRESETS.fr[0]!.label).toBe('Vœux Chaleureux');
+    expect([fr.title, fr.subtitle]).toEqual(['Joyeux Noël 2026', 'Paix, douceur et lumière']);
+    expect(fr.lines).toEqual(expect.arrayContaining(['Joie', 'Paix', 'Chocolat chaud', 'Moments précieux', 'Merci pour cette belle année', 'Que ces fêtes soient douces et lumineuses']));
+    expect(fr.presents).toEqual(['Tendresse', 'Santé', 'Retrouvailles']);
+    const es = buildPreset('warm', 2026, 'es');
+    expect(TREE_PRESETS.es[0]!.label).toBe('Buenos Deseos');
+    expect([es.title, es.subtitle]).toEqual(['Feliz Navidad 2026', 'Paz, alegría y mucho amor']);
+    expect(es.lines).toEqual(expect.arrayContaining(['Paz', 'Amor', 'Chocolate caliente', 'Noches en familia', 'Gracias por este gran año', 'Que la magia de la Navidad ilumine tu hogar']));
+    expect(es.presents).toEqual(['Abrazos', 'Salud', 'Tiempo Juntos']);
+    expect(TREE_PRESETS.fr.map((p) => p.label)).toEqual(['Vœux Chaleureux', 'Pour Mon Amour', 'En Famille', 'Humour de Noël', 'Cap sur 2027', 'Personnalisé']);
+    expect(TREE_PRESETS.es.map((p) => p.label)).toEqual(['Buenos Deseos', 'Para Mi Pareja', 'En Familia', 'Humor Navideño', 'Bienvenido 2027', 'Personalizado']);
+  });
+
+  it.each(['fr', 'es'] as const)('every %s preset line fits its tier untruncated (estimate metrics)', (lang) => {
+    for (const p of TREE_PRESETS[lang]) {
+      const scene = buildScene({ ...p.build(2026), to: 'Sarah', from: 'Alexandre' }, estimateMeasure);
+      for (const line of scene.crown) {
+        expect(line.truncated, `${p.key}: ${line.source}`).toBe(false);
+        expect(line.width).toBeLessThanOrEqual(line.tier.textWidth);
+      }
+      for (const b of scene.presents) expect(b.label.truncated, b.label.text).toBe(false);
+      expect(scene.subtitle.width).toBeLessThanOrEqual(900);
+      expect(scene.signature.width).toBeLessThanOrEqual(920);
+    }
   });
 });
 
@@ -233,13 +337,16 @@ describe('🎲 Random Preset', () => {
   it('asks for confirmation only when tree lines were edited by hand', () => {
     expect(RANDOM_CONFIRM_MESSAGE).toBe('Replace your current tree text with this preset?');
     for (const p of PRESETS) expect(linesEdited(p.build(2026), 2026), p.key).toBe(false);
-    // Title / subtitle / present edits and a personalized subtitle don't count as edited lines.
-    const retitled: TreeState = { ...buildPreset('warm', 2026), title: 'X', subtitle: 'For Mom · Merry Christmas 2026', presents: ['a', 'b', 'c'] };
+    // Title / subtitle / present / To / From edits don't count as edited lines.
+    const retitled: TreeState = { ...buildPreset('warm', 2026), title: 'X', subtitle: 'Merry', to: 'Mom', from: 'Alex', presents: ['a', 'b', 'c'] };
     expect(linesEdited(retitled, 2026)).toBe(false);
     const warm = buildPreset('warm', 2026);
     expect(linesEdited({ ...warm, lines: warm.lines.map((l, i) => (i === 3 ? `${l}!` : l)) }, 2026)).toBe(true);
     expect(linesEdited({ ...warm, lines: warm.lines.map((l, i) => (i === 0 ? '' : l)) }, 2026)).toBe(true);
     expect(linesEdited({ preset: 'custom', lines: ['Hi', '', '', '', '', '', '', '', ''] }, 2026)).toBe(true);
+    // FR / ES presets compare against their own language.
+    expect(linesEdited(buildPreset('humor', 2026, 'fr'), 2026)).toBe(false);
+    expect(linesEdited(buildPreset('humor', 2026, 'es'), 2026)).toBe(false);
     // Surrounding whitespace the renderer would trim anyway isn't an edit.
     expect(linesEdited({ ...warm, lines: warm.lines.map((l, i) => (i === 1 ? ` ${l} ` : l)) }, 2026)).toBe(false);
   });
@@ -285,8 +392,38 @@ describe('#tree= hash codec', () => {
     expect(decodeTree(payload)).toEqual(intl);
   });
 
-  it('readTreeHash / buildShareUrl round-trip through a full URL', () => {
-    const url = buildShareUrl('https://countelle.com', '/christmas-tree/', intl);
+  it('new share links use ?tree= and round-trip through readTreeLocation (unrelated params are ignored)', () => {
+    const url = buildShareUrl('https://countelle.com', '/fr/sapin-de-noel-texte/', { ...intl, lang: 'fr', to: 'Sarah', from: 'Alex' });
+    expect(url.ok).toBe(true);
+    if (!url.ok) return;
+    expect(url.value.startsWith('https://countelle.com/fr/sapin-de-noel-texte/?tree=')).toBe(true);
+    const u = new URL(url.value);
+    expect(readTreeLocation(u.search, '')).toEqual({ status: 'ok', state: { ...intl, lang: 'fr', to: 'Sarah', from: 'Alex' } });
+    expect(readTreeLocation(`${u.search}&utm_source=x`, '#faq-heading')).toMatchObject({ status: 'ok' });
+    expect(readTreeLocation('?utm_source=x', '#faq-heading')).toEqual({ status: 'none' });
+    expect(readTreeLocation('?tree=%%%', '')).toEqual({ status: 'invalid' });
+    expect(readTreeLocation('?tree=', '')).toEqual({ status: 'invalid' });
+    // The legacy #tree= form is still read when there is no ?tree=.
+    const legacy = buildHashShareUrl('https://countelle.com', '/christmas-tree/', intl);
+    if (!legacy.ok) throw new Error('encode');
+    expect(readTreeLocation('', new URL(legacy.value).hash)).toEqual({ status: 'ok', state: intl });
+  });
+
+  it('to / from / lang are additive wire fields: omitted when empty / en, so EN links without them are unchanged', () => {
+    const json = (st: TreeState) => {
+      const p = payloadOf(st);
+      const b64 = p.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (p.length % 4)) % 4);
+      return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))));
+    };
+    expect(Object.keys(json(buildPreset('warm', 2026)))).toEqual(['v', 'p', 't', 's', 'l', 'g', 'o']);
+    expect(json({ ...buildPreset('warm', 2026, 'es'), to: 'Sarah', from: 'Alex' })).toMatchObject({ to: 'Sarah', from: 'Alex', lang: 'es' });
+    // Unknown lang coerces to en; non-string to/from are dropped.
+    const base = json(buildPreset('warm', 2026));
+    expect(decodeTree(rawPayload({ ...base, lang: 'de', to: 5, from: ['x'] }))).toMatchObject({ lang: 'en', to: '', from: '' });
+  });
+
+  it('readTreeHash / buildHashShareUrl round-trip through a full URL', () => {
+    const url = buildHashShareUrl('https://countelle.com', '/christmas-tree/', intl);
     expect(url.ok).toBe(true);
     if (!url.ok) return;
     expect(url.value.startsWith('https://countelle.com/christmas-tree/#tree=')).toBe(true);
@@ -405,7 +542,8 @@ describe('malicious hash cannot inject markup', () => {
     renderCanvas(ctx, buildScene(decoded.state, estimateMeasure), () => ({}) as Path2D);
     expect(drawn).toContain(XSS);
     expect(drawn).toContain(BREAKOUT);
-    expect(drawn).toContain('countelle.com/christmas-tree');
+    expect(drawn).toContain('countelle.com');
+    expect(drawn).toContain('Warmest Holiday Wishes');
   });
 });
 
@@ -444,7 +582,7 @@ describe('9-line layout ordering', () => {
 describe('backward compatibility: #tree= links from the 8cd6cd0 encoder', () => {
   // Fixtures were produced by the live encoder at 8cd6cd0, one per old preset (corporate, warm, tech, custom)
   // plus an edited corporate tree in keep order. Retired preset ids must decode, never error.
-  const fixtures = legacyV1 as Record<string, { hash: string; state: TreeState }>;
+  const fixtures = legacyV1 as unknown as Record<string, { hash: string; state: Omit<TreeState, 'lang' | 'to' | 'from'> }>;
 
   it('has a fixture for every old preset id (8cd6cd0) and for the f30891f presets', () => {
     expect(Object.keys(fixtures)).toEqual(expect.arrayContaining(['corporate', 'warm', 'tech', 'custom', 'corporate-edited-keep']));
@@ -456,8 +594,10 @@ describe('backward compatibility: #tree= links from the 8cd6cd0 encoder', () => 
     const res = readTreeHash(hash);
     expect(res.status).toBe('ok');
     if (res.status !== 'ok') return;
-    // Text and order come through exactly; only the preset id is mapped to a current one.
-    expect({ ...res.state, preset: old.preset }).toEqual(old);
+    // Text and order come through exactly; only the preset id is mapped to a current one, and the
+    // To / From / lang fields that did not exist yet default to '', '' and 'en'.
+    expect({ ...res.state, preset: old.preset }).toEqual({ ...old, lang: 'en', to: '', from: '' });
+    expect(readTreeLocation('', hash)).toEqual(res);
     expect(res.state.preset).toBe(resolvePresetId(old.preset));
     const scene = buildScene(res.state, estimateMeasure);
     expect(scene.title.text).toBe(old.title);
@@ -559,7 +699,7 @@ describe('Canvas layout fit: text never exceeds its tier', () => {
     ] as const) {
       const s = buildPreset(key, 2026);
       expect(Math.max(...s.lines.map((l) => l.length)), key).toBe(longest.length);
-      for (const st of [s, { ...s, subtitle: personalizedSubtitle(cleanName('W'.repeat(40)), 2026) }]) {
+      for (const st of [s, { ...s, to: 'W'.repeat(40) }]) {
         const scene = buildScene(st, measure);
         const line = scene.crown.find((l) => l.source === longest)!;
         expect(line.text).toBe(longest);
