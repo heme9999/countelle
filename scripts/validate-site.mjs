@@ -818,6 +818,39 @@ for (const srcPath of [
   if (!xmas.includes(`href="${CHRISTMAS_TREE_ROUTE}"`)) failures.push('/christmas/: missing link to /christmas-tree/');
 }
 
+// 3f. Trilingual round 1 CTAs: FR / ES countdown strips and homepage dual tool buttons, before the first h2.
+{
+  const strips = [
+    [routesConfig.trilingualRoutes.christmas.fr, CHRISTMAS_TREE_ROUTES.fr],
+    [routesConfig.trilingualRoutes.christmas.es, CHRISTMAS_TREE_ROUTES.es],
+    [routesConfig.trilingualRoutes.valentines.fr, LOVE_NOTES_ROUTES.fr],
+    [routesConfig.trilingualRoutes.valentines.es, LOVE_NOTES_ROUTES.es],
+  ];
+  for (const [route, href] of strips) {
+    const html = readFileSync(routeToFile(route), 'utf8');
+    const at = html.indexOf('data-fold-cta');
+    const firstH2 = html.search(/<h2[\s>]/);
+    if (at === -1 || !(at > html.indexOf('data-countdown-summary') && at < firstH2)) {
+      failures.push(`${route}: CTA strip must sit after the countdown and before the first h2`);
+    }
+    if (!html.slice(at, html.indexOf('</aside>', at)).includes(`href="${href}"`)) failures.push(`${route}: CTA strip must link to ${href}`);
+  }
+  for (const locale of ['en', 'fr', 'es']) {
+    const route = routesConfig.trilingualRoutes.home[locale];
+    const html = readFileSync(routeToFile(route), 'utf8');
+    const at = html.indexOf('data-fold-dual');
+    const group = at === -1 ? '' : html.slice(at, html.indexOf('</nav>', at));
+    if (at === -1 || at > html.search(/<h2[\s>]/) || at > html.indexOf('class="countdown-context-note')) {
+      failures.push(`${route}: dual tool buttons must sit right after the countdown`);
+    }
+    for (const href of [CHRISTMAS_TREE_ROUTES[locale], LOVE_NOTES_ROUTES[locale]]) {
+      if (!group.includes(`href="${href}"`)) failures.push(`${route}: dual tool buttons must link to ${href}`);
+    }
+  }
+  const llms = readFileSync(join(distRoot, 'llms.txt'), 'utf8');
+  if (/\/c\/|\?tree=|#tree=/.test(llms)) failures.push('llms.txt must not list /c/* capsules or ?tree= links');
+}
+
 // 4. Exact H2 order on /valentines-day/ and /christmas/
 const valHtml = readFileSync(routeToFile(routesConfig.trilingualRoutes.valentines.en), 'utf8');
 const valH2s = [...valHtml.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/gi)].map((m) => stripTags(m[1]));
