@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Countdown from '../../components/Countdown.astro';
+import NewYearMidnightCountdown from '../../components/NewYearMidnightCountdown.astro';
 import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
 import SourcesNote from '../../components/SourcesNote.astro';
 import UpcomingDatesTable from '../../components/UpcomingDatesTable.astro';
@@ -55,7 +56,7 @@ const page = buildRuleHolidayPage({
   faqs,
 });
 
-const title = "How Many Days Until New Year's Eve?";
+const title = `New Year's Eve Countdown ${page.target.year}: Days Until December 31 | Countelle`;
 const description = `Countdown to New Year's Eve on December 31 (next: ${page.nextDateShort}). Days left, when Dec 31 is a federal day off, and who celebrates first.`;
 ---
 <BaseLayout
@@ -66,6 +67,7 @@ const description = `Countdown to New Year's Eve on December 31 (next: ${page.ne
   hideLangSwitcher={true}
   jsonLd={page.jsonLd}
 >
+  <div class="nye-hero">
   <h1>How Many Days Until New Year's Eve?</h1>
   <p class="lead">
     New Year's Eve falls on <strong>December 31</strong>, arriving next on{' '}
@@ -79,13 +81,17 @@ const description = `Countdown to New Year's Eve on December 31 (next: ${page.ne
     badgeLabel="New Year's Eve Countdown"
     initialTargetText={page.nextDateText}
   />
+  <NewYearMidnightCountdown />
+  </div>
 
   <h2>New Year's Eve Countdown</h2>
   <p>
-    This timer counts down to 12:00:00 AM at the <strong>start</strong> of December 31 in your own
-    time zone—the moment New Year's Eve day begins. To count down to the stroke of midnight that ends
-    the year, use the <a href={TRILINGUAL_ROUTES.newYear.en}>New Year's Day countdown</a>, which
-    targets January 1. The two pages are always exactly one day apart.
+    This page shows two live timers, both in your own time zone. The main countdown runs to 12:00:00
+    AM at the <strong>start</strong> of December 31—the moment New Year's Eve day begins. Right below
+    it, a second countdown ticks down to the stroke of midnight that ends the year: 12:00:00 AM on
+    January 1, the moment of the ball drop. Once midnight passes, it resets to the next January 1.
+    The two targets are always exactly one day apart; for holiday dates and rules for January 1
+    itself, see the <a href={TRILINGUAL_ROUTES.newYear.en}>New Year's Day countdown</a>.
   </p>
   <p>
     In 2027, December 31 falls on a <strong>Friday</strong>, so New Year's Eve parties land at the
@@ -198,3 +204,69 @@ const description = `Countdown to New Year's Eve on December 31 (next: ${page.ne
     <a href={FEDERAL_OBSERVED_ROUTE}>Federal Observed Rules</a>
   </div>
 </BaseLayout>
+
+<style>
+  /* Page-scoped hero tightening so both live countdowns (Dec 31 + Jan 1 midnight) share the first screen.
+     Styling only: Countdown.astro markup and logic are unchanged. */
+  .nye-hero {
+    margin-block-start: -0.75rem;
+  }
+  .nye-hero h1 {
+    margin-block-end: 0.5rem;
+  }
+  .nye-hero .lead {
+    margin-block-end: 0.4rem;
+  }
+  .nye-hero :global(.countdown-card) {
+    margin-block: 0.6rem 0.75rem;
+    padding: 1.1rem 1.5rem;
+  }
+  .nye-hero :global(.countdown-meta) {
+    margin-block-end: 0.8rem;
+  }
+  .nye-hero :global(.countdown-tile) {
+    padding-block: 0.85rem;
+  }
+  .nye-hero :global(.countdown-summary) {
+    margin-block-start: 0.7rem;
+  }
+  @media (max-width: 767.98px) {
+    .nye-hero {
+      margin-block-start: -0.9rem;
+    }
+    .nye-hero h1 {
+      margin-block-end: 0.4rem;
+      font-size: 1.6rem;
+    }
+    .nye-hero .lead {
+      font-size: 1rem;
+      line-height: 1.45;
+    }
+    .nye-hero :global(.countdown-card) {
+      margin-block: 0.45rem 0.6rem;
+      padding: 0.85rem;
+    }
+    .nye-hero :global(.countdown-meta) {
+      margin-block-end: 0.6rem;
+    }
+    .nye-hero :global(.countdown-grid) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.45rem;
+    }
+    .nye-hero :global(.countdown-tile) {
+      min-width: 0;
+      padding: 0.55rem 0.2rem;
+    }
+    .nye-hero :global(.countdown-value) {
+      font-size: 1.75rem;
+    }
+    .nye-hero :global(.countdown-unit) {
+      font-size: 0.62rem;
+      letter-spacing: 0.04em;
+    }
+    .nye-hero :global(.countdown-summary) {
+      margin-block-start: 0.55rem;
+      font-size: 0.88rem;
+    }
+  }
+</style>

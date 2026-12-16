@@ -129,6 +129,15 @@ export function resolveValentinesTarget(now: Date = new Date()): PlainDateParts 
   return resolveRollingDate(2, 14, now);
 }
 
+/**
+ * Next New Year midnight (January 1, 00:00:00 in the visitor's local time zone) strictly after `now`.
+ * Any local moment in year Y counts down to January 1 of Y+1; at 00:00:00 on January 1 the moment has
+ * arrived, so the target rolls straight to the following January 1.
+ */
+export function resolveNewYearMidnightTarget(now: Date = new Date()): PlainDateParts {
+  return { year: now.getFullYear() + 1, month: 1, day: 1 };
+}
+
 export type FeaturedHolidayKey = 'christmas' | 'valentines';
 
 /**

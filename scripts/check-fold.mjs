@@ -7,6 +7,8 @@
  * Chromium, asserts at 1440x900, 1366x768 and 390x844 that the visible CTA's getBoundingClientRect().bottom
  * <= window.innerHeight, and at 390x844 that all 4 countdown tiles are fully inside the viewport.
  *
+ * Also checks /new-years-eve/: both live countdowns (Dec 31 + Jan 1 midnight) in the first screen, no overflow.
+ *
  * Usage: npm run build && node scripts/check-fold.mjs [--screenshots /tmp]
  * Browser: system Google Chrome (channel "chrome"); override with CHROME_PATH=/path/to/chrome.
  */
@@ -100,10 +102,11 @@ try {
           return new Set([...range.getClientRects()].map((r) => Math.round(r.bottom))).size <= 1;
         };
         const ctas = hrefs.map((href) => {
-          const scope = dual ? 'main [data-fold-dual] ' : 'main ';
+          // Scoped to the CTA group: body links to the same tool further down <main> (nye-r1) are expected.
+          const scope = dual ? 'main [data-fold-dual] ' : 'main [data-fold-cta] ';
           const links = [...document.querySelectorAll(`${scope}a[href="${href}"]`)].filter(visible);
           const first = links.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0];
-          const card = dual ? first : (first?.closest('[data-fold-cta]') ?? first);
+          const card = dual ? first : first?.closest('[data-fold-cta]');
           const label = dual ? first?.querySelector('.fold-dual-label') : first;
           const r = first?.getBoundingClientRect();
           const cr = card?.getBoundingClientRect();
@@ -166,6 +169,57 @@ try {
       );
       await ctx.close();
     }
+  }
+  // /new-years-eve/ (owner spec nye-r1, 2026-12-17): the Dec 31 countdown and the compact Jan 1 midnight countdown
+  // both sit in the first screen, stacked without overlap, with no horizontal overflow of the page or any tile.
+  for (const vp of VIEWPORTS) {
+    const ctx = await browser.newContext({
+      viewport: { width: vp.width, height: vp.height },
+      deviceScaleFactor: vp.mobile ? 2 : 1,
+      isMobile: !!vp.mobile,
+      hasTouch: !!vp.mobile,
+      reducedMotion: 'reduce',
+    });
+    const page = await ctx.newPage();
+    await page.goto(base + '/new-years-eve/', { waitUntil: 'load' });
+    await page.evaluate(() => document.fonts?.ready);
+    const m = await page.evaluate(() => {
+      const box = (el) => {
+        const r = el.getBoundingClientRect();
+        return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
+      };
+      const main = document.querySelector('main .countdown-card');
+      const mid = document.querySelector('main [data-nye-midnight-root]');
+      const cells = [...document.querySelectorAll('main .countdown-tile, main .nye-midnight-cell')];
+      return {
+        innerHeight: window.innerHeight,
+        innerWidth: window.innerWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+        main: main && box(main),
+        mid: mid && box(mid),
+        cells: cells.map((c) => ({ ...box(c), clipped: c.scrollWidth > c.clientWidth + 1 })),
+        midValues: [...document.querySelectorAll('[data-nye-unit]')].map((e) => e.textContent),
+      };
+    });
+    const problems = [];
+    if (!m.main || !m.mid) problems.push('missing a countdown block');
+    else {
+      if (m.mid.top < m.main.bottom) problems.push(`midnight block overlaps main card (${m.mid.top} < ${m.main.bottom})`);
+      if (m.mid.bottom > m.innerHeight) problems.push(`midnight block bottom ${m.mid.bottom} > ${m.innerHeight}`);
+    }
+    if (m.scrollWidth > m.innerWidth) problems.push(`page overflows horizontally (${m.scrollWidth} > ${m.innerWidth})`);
+    if (m.cells.length !== 8) problems.push(`${m.cells.length} countdown cells (want 8)`);
+    m.cells.forEach((c, i) => {
+      if (c.left < 0 || c.right > m.innerWidth || c.clipped) problems.push(`cell ${i} overflows (${JSON.stringify(c)})`);
+    });
+    if (shotDir) await page.screenshot({ path: join(shotDir, `countelle-nye-${vp.width}.png`) });
+    if (problems.length) failed++;
+    rows.push(
+      `${problems.length ? 'FAIL' : 'PASS'} /new-years-eve/ ${vp.width}x${vp.height}: mainBottom=${m.main?.bottom.toFixed(1)} ` +
+        `midnightBottom=${m.mid?.bottom.toFixed(1)} innerHeight=${m.innerHeight} midnight=${JSON.stringify(m.midValues)}` +
+        (problems.length ? `\n    ${problems.join('\n    ')}` : ''),
+    );
+    await ctx.close();
   }
 } finally {
   await browser.close();

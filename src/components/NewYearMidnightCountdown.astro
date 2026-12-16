@@ -1,0 +1,174 @@
+---
+/**
+ * Compact live countdown to the New Year midnight moment (January 1, 00:00:00 visitor-local),
+ * shown under the main December 31 countdown on /new-years-eve/. Rolls to the following
+ * January 1 as soon as midnight passes. Independent of Countdown.astro (own root attribute),
+ * so the primary countdown's logic and page-wide [data-live-*] placeholders are untouched.
+ */
+import { computeCountdown, formatPlainDate, getBuildReferenceDate, resolveNewYearMidnightTarget } from '../lib/countdown';
+import { LOCALE_COPY } from '../lib/i18n';
+
+const copy = LOCALE_COPY.en;
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+// Build-time snapshot (America/New_York date); the client script re-resolves in local time on load.
+const buildNow = getBuildReferenceDate();
+const target = resolveNewYearMidnightTarget(buildNow);
+const snap = computeCountdown(target, buildNow);
+const targetText = `${formatPlainDate(target, 'en')} · 12:00:00 AM`;
+const units = [
+  { key: 'days', label: copy.units.days, value: String(snap.days) },
+  { key: 'hours', label: copy.units.hours, value: pad2(snap.hours) },
+  { key: 'minutes', label: copy.units.minutes, value: pad2(snap.minutes) },
+  { key: 'seconds', label: copy.units.seconds, value: pad2(snap.seconds) },
+];
+---
+<section class="nye-midnight" data-nye-midnight-root aria-labelledby="nye-midnight-label">
+  <div class="nye-midnight-head">
+    <span class="nye-midnight-badge" id="nye-midnight-label"><span aria-hidden="true">🎆</span> Countdown to Midnight</span>
+    <span class="nye-midnight-target">
+      <span data-nye-midnight-target>{targetText}</span>
+      <span class="nye-midnight-note">{' '}· ball drop, your local time</span>
+    </span>
+  </div>
+  <div class="nye-midnight-grid" aria-live="off">
+    {units.map((u) => (
+      <div class="nye-midnight-cell">
+        <span class="nye-midnight-value" data-nye-unit={u.key}>{u.value}</span>
+        <span class="nye-midnight-unit">{u.label}</span>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .nye-midnight {
+    margin-block: 0 2rem;
+    padding: 0.8rem 1rem;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+  .nye-midnight-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem 0.85rem;
+    margin-block-end: 0.6rem;
+  }
+  .nye-midnight-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(250, 204, 21, 0.14);
+    color: #fde68a;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .nye-midnight-target {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .nye-midnight-note {
+    font-weight: 400;
+  }
+  .nye-midnight-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .nye-midnight-cell {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.35rem;
+    min-width: 0;
+    padding: 0.45rem 0.3rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+  }
+  .nye-midnight-value {
+    font-size: clamp(1.15rem, 3.2vw, 1.6rem);
+    font-weight: 800;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+  .nye-midnight-unit {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @media (max-width: 767.98px) {
+    .nye-midnight {
+      padding: 0.65rem 0.75rem;
+    }
+    .nye-midnight-head {
+      margin-block-end: 0.45rem;
+    }
+    .nye-midnight-note {
+      display: none;
+    }
+    .nye-midnight-grid {
+      gap: 0.4rem;
+    }
+    .nye-midnight-cell {
+      flex-direction: column;
+      align-items: center;
+      gap: 0.05rem;
+      padding: 0.35rem 0.2rem;
+    }
+    .nye-midnight-value {
+      font-size: 1.2rem;
+    }
+    .nye-midnight-unit {
+      font-size: 0.6rem;
+      letter-spacing: 0.03em;
+    }
+  }
+</style>
+
+<script>
+  import { computeCountdown, formatPlainDate, resolveNewYearMidnightTarget } from '../lib/countdown';
+
+  const pad2 = (n: number) => String(n).padStart(2, '0');
+  const setText = (el: Element | null, text: string) => {
+    if (el && el.textContent !== text) el.textContent = text;
+  };
+
+  function update(now: Date) {
+    document.querySelectorAll<HTMLElement>('[data-nye-midnight-root]').forEach((root) => {
+      const target = resolveNewYearMidnightTarget(now);
+      const snap = computeCountdown(target, now);
+      setText(root.querySelector('[data-nye-unit="days"]'), String(snap.days));
+      setText(root.querySelector('[data-nye-unit="hours"]'), pad2(snap.hours));
+      setText(root.querySelector('[data-nye-unit="minutes"]'), pad2(snap.minutes));
+      setText(root.querySelector('[data-nye-unit="seconds"]'), pad2(snap.seconds));
+      setText(root.querySelector('[data-nye-midnight-target]'), `${formatPlainDate(target, 'en')} · 12:00:00 AM`);
+    });
+  }
+
+  let timerId: number | undefined;
+  function tick() {
+    if (document.hidden) return;
+    const now = new Date();
+    update(now);
+    timerId = window.setTimeout(tick, 1000 - now.getMilliseconds() + 15);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (timerId !== undefined) window.clearTimeout(timerId);
+    timerId = undefined;
+    if (!document.hidden) tick();
+  });
+  tick();
+</script>
