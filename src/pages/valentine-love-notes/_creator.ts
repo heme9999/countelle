@@ -25,14 +25,34 @@ export function daysUntilValentine(now: Date): number {
   return dayNumber(VALENTINE) - dayNumber(localIso(now));
 }
 
+export interface CountdownCopy {
+  many: string;
+  one: string;
+  today: string;
+  passed: string;
+  tail: string;
+}
+
+const EN_COUNTDOWN: CountdownCopy = {
+  many: "{n} days until Valentine's Day{tail}",
+  one: "1 day until Valentine's Day{tail}",
+  today: "Today is Valentine's Day — every 2027 capsule has already started.",
+  passed: "Valentine's Day 2027 has passed — every 2027 capsule has already started.",
+  tail: ' — start by Feb 1 for 14-day, Feb 8 for 7-day, or Feb 12 for 3-day.',
+};
+
+/** The countdown line in any language (`copy` comes from CAPSULE_CREATOR_UI[locale].rt.countdown). */
+export function countdownLine(now: Date, copy: CountdownCopy): string {
+  const n = daysUntilValentine(now);
+  if (n > 1) return copy.many.replace('{n}', String(n)).replace('{tail}', copy.tail);
+  if (n === 1) return copy.one.replace('{tail}', copy.tail);
+  if (n === 0) return copy.today;
+  return copy.passed;
+}
+
 /** The plain countdown line shown under the hero subtitle. */
 export function countdownText(now: Date): string {
-  const n = daysUntilValentine(now);
-  const tail = ' — start by Feb 1 for 14-day, Feb 8 for 7-day, or Feb 12 for 3-day.';
-  if (n > 1) return `${n} days until Valentine's Day${tail}`;
-  if (n === 1) return `1 day until Valentine's Day${tail}`;
-  if (n === 0) return "Today is Valentine's Day — every 2027 capsule has already started.";
-  return "Valentine's Day 2027 has passed — every 2027 capsule has already started.";
+  return countdownLine(now, EN_COUNTDOWN);
 }
 
 /** True once the local date is after this length's first note day (starting on the start day itself is fine). */
@@ -63,6 +83,7 @@ export const REPLACE_CONFIRM = 'Replace your existing notes with this preset?';
 export function shouldApplyPreset(
   notes: Iterable<{ title?: string; message?: string }>,
   confirmFn: (msg: string) => boolean,
+  message: string = REPLACE_CONFIRM,
 ): boolean {
-  return !notesHaveContent(notes) || confirmFn(REPLACE_CONFIRM);
+  return !notesHaveContent(notes) || confirmFn(message);
 }

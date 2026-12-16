@@ -57,7 +57,7 @@ describe('XSS escaping', () => {
 
   it('client runtime never assigns user text through innerHTML', async () => {
     const { readFileSync } = await import('node:fs');
-    for (const f of ['public/capsule/capsule-app.js', 'public/capsule/capsule-lib.js', 'src/pages/valentine-love-notes/index.astro']) {
+    for (const f of ['public/capsule/capsule-app.js', 'public/capsule/capsule-lib.js', 'src/pages/valentine-love-notes/index.astro', 'src/components/CapsuleCreatorTool.astro', 'src/components/LoveNotesLibraryList.astro']) {
       const src = readFileSync(f, 'utf8');
       expect(src, f).not.toMatch(/innerHTML|outerHTML|insertAdjacentHTML|document\.write/);
     }
@@ -259,7 +259,9 @@ describe('capsule fixes round 2: /c/* countdowns, share + backup helpers', () =>
   it('recipient runtime shows "Next note unlocks in" on the next locked envelope and ticks every second', async () => {
     const { readFileSync } = await import('node:fs');
     const src = readFileSync('public/capsule/capsule-app.js', 'utf8');
-    expect(src).toContain('Next note unlocks in ${formatClock(ms)}');
+    // The label now lives in the shared dictionary (capsule-i18n.js) and is filled with the live clock.
+    expect(readFileSync('public/capsule/capsule-i18n.js', 'utf8')).toContain("nextUnlock: 'Next note unlocks in {time}'");
+    expect(src).toMatch(/fmt\(t\.nextUnlock, \{ time: formatClock\(ms, locale\) \}\)/);
     expect(src).toContain('setInterval(tickValentine, 1000)');
     expect(src).toContain('setInterval(tickCountdowns, 1000)');
   });

@@ -4,7 +4,8 @@
  * 3-day (Fri Feb 12 – Sun Feb 14, Valentine's weekend) and 7-day (Mon Feb 8 – Sun Feb 14) capsules get
  * their own sets with no 14-day wording ("fourteen", "halfway", …), built from the last notes of each list.
  */
-import type { CapsuleDuration } from './types';
+import type { CapsuleDuration, CapsuleLocale } from './types';
+import { ES_CATEGORIES, FR_CATEGORIES, type LocalizedCategory } from './presets.i18n';
 
 export type PresetKey = 'sweet' | 'funny' | 'long-distance' | 'coupons';
 
@@ -154,16 +155,43 @@ const SHORT_SETS: Record<PresetKey, ShortSets> = {
 /** Wording that only fits the 14-day countdown; never allowed in a 3- or 7-day preset. */
 export const FOURTEEN_DAY_WORDING = /fourteen|14 (?:days|notes)|two weeks|halfway|seven more/i;
 
-export function getPresetCategory(key: string | null | undefined): PresetCategory | undefined {
-  return PRESET_CATEGORIES.find((c) => c.key === key);
+/** The same guard per locale (FR / ES sets are written natively, so their 14-day wording differs). */
+export const FOURTEEN_DAY_WORDING_BY_LOCALE: Record<CapsuleLocale, RegExp> = {
+  en: FOURTEEN_DAY_WORDING,
+  fr: /quatorze|14 (?:jours|mots|notes)|deux semaines|mi-parcours|mi-chemin|à moitié|sept autres/i,
+  es: /catorce|14 (?:días|mensajes|notas)|dos semanas|a mitad|mitad del camino|siete más/i,
+};
+
+function localizedShortSets(c: LocalizedCategory): ShortSets {
+  const pick = (count: number, overrides: Record<number, PresetNote>) =>
+    c.notes.slice(c.notes.length - count).map((n, i) => overrides[i] ?? n);
+  return { 3: pick(3, c.weekend), 7: pick(7, c.week) };
+}
+const strip = ({ key, label, blurb, notes }: LocalizedCategory): PresetCategory => ({ key, label, blurb, notes });
+
+/** All three libraries, same keys and order: 4 categories × 14 notes. */
+export const CAPSULE_PRESETS: Record<CapsuleLocale, PresetCategory[]> = {
+  en: PRESET_CATEGORIES,
+  fr: FR_CATEGORIES.map(strip),
+  es: ES_CATEGORIES.map(strip),
+};
+
+const LOCALIZED_SHORT_SETS: Record<CapsuleLocale, Record<PresetKey, ShortSets>> = {
+  en: SHORT_SETS,
+  fr: Object.fromEntries(FR_CATEGORIES.map((c) => [c.key, localizedShortSets(c)])) as Record<PresetKey, ShortSets>,
+  es: Object.fromEntries(ES_CATEGORIES.map((c) => [c.key, localizedShortSets(c)])) as Record<PresetKey, ShortSets>,
+};
+
+export function getPresetCategory(key: string | null | undefined, locale: CapsuleLocale = 'en'): PresetCategory | undefined {
+  return (CAPSULE_PRESETS[locale] ?? PRESET_CATEGORIES).find((c) => c.key === key);
 }
 
 /** Notes for a capsule length: all 14 for 14 days, otherwise the dedicated 7-day or 3-day (Valentine's weekend) set. */
-export function presetNotesForDuration(key: PresetKey, duration: CapsuleDuration): PresetNote[] {
-  const category = getPresetCategory(key);
+export function presetNotesForDuration(key: PresetKey, duration: CapsuleDuration, locale: CapsuleLocale = 'en'): PresetNote[] {
+  const category = getPresetCategory(key, locale);
   if (!category) return [];
   if (duration === 14) return category.notes;
-  return SHORT_SETS[category.key][duration];
+  return LOCALIZED_SHORT_SETS[locale][category.key][duration];
 }
 
 /** Hash for a "load this preset into the generator" link (always all 14 notes), e.g. `#preset=sweet&days=14`. */

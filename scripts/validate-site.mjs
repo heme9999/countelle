@@ -1,6 +1,21 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
+import { build as esbuild } from 'esbuild';
+
+/** Imports a src/ TypeScript module (extensionless relative imports) by bundling it to a temp ESM file. */
+async function loadTs(path) {
+  const dir = mkdtempSync(join(tmpdir(), 'countelle-validate-'));
+  const out = join(dir, 'mod.mjs');
+  try {
+    await esbuild({ entryPoints: [resolve(path)], bundle: true, format: 'esm', platform: 'node', outfile: out, logLevel: 'silent' });
+    return await import(pathToFileURL(out).href);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
 
 const distRoot = resolve('dist');
 const routesConfig = JSON.parse(readFileSync(resolve('src/data/routes.json'), 'utf8'));
@@ -73,15 +88,16 @@ const COUNTDOWN_PAGES = [
   routesConfig.enOnlyRoutes.veteransDay,
   routesConfig.enOnlyRoutes.newYearsEve,
 ];
-// Text Christmas tree generator (2026-12-16): pure front-end tool; state lives only in the #tree= hash.
-const CHRISTMAS_TREE_ROUTE = routesConfig.enOnlyRoutes.christmasTree;
-const APP_PAGES = [...COUNTDOWN_PAGES, HOLIDAYS_2027_ROUTE, CHRISTMAS_TREE_ROUTE];
+// Text Christmas tree generator (2026-12-16): front-end tool in EN / FR / ES; state lives only in the ?tree= link.
+const CHRISTMAS_TREE_ROUTES = routesConfig.trilingualRoutes.christmasTree;
+const CHRISTMAS_TREE_ROUTE = CHRISTMAS_TREE_ROUTES.en;
+const APP_PAGES = [...COUNTDOWN_PAGES, HOLIDAYS_2027_ROUTE, ...Object.values(CHRISTMAS_TREE_ROUTES)];
 // Love Notes Capsule pages (2026-12-15): the only routes allowed to use commercial words
 // (free vs. paid table, "Date Night Coupons" templates). /c/* capsule pages are dynamic
 // Pages Functions, never in the sitemap, and always noindex.
-const LOVE_NOTES_ROUTE = routesConfig.enOnlyRoutes.valentineLoveNotes;
-const LOVE_NOTES_LIBRARY_ROUTE = routesConfig.enOnlyRoutes.loveNotesLibrary;
-const COMMERCIAL_EXEMPT_PAGES = [LOVE_NOTES_ROUTE, LOVE_NOTES_LIBRARY_ROUTE];
+const LOVE_NOTES_ROUTES = routesConfig.trilingualRoutes.valentineLoveNotes;
+const LOVE_NOTES_LIBRARY_ROUTES = routesConfig.trilingualRoutes.loveNotesLibrary;
+const COMMERCIAL_EXEMPT_PAGES = [...Object.values(LOVE_NOTES_ROUTES), ...Object.values(LOVE_NOTES_LIBRARY_ROUTES)];
 const CHRISTMAS_PAGES = Object.values(routesConfig.trilingualRoutes.christmas);
 const PRE_RENDERED_TIMER_PAGES = [...HOME_PAGES, ...COUNTDOWN_PAGES, HOLIDAYS_2027_ROUTE];
 
@@ -182,6 +198,9 @@ if (!existsSync(sitemapPath)) {
   }
   if (locs.some((loc) => loc.includes('/c/'))) {
     failures.push('sitemap.xml must never include dynamic /c/* capsule URLs');
+  }
+  if (locs.some((loc) => loc.includes('?') || loc.includes('#'))) {
+    failures.push('sitemap.xml must never include query or hash URLs (e.g. ?tree=)');
   }
 }
 
@@ -480,8 +499,9 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
     }
   }
 
-  if (route === LOVE_NOTES_ROUTE || route === LOVE_NOTES_LIBRARY_ROUTE) {
-    const primaryType = route === LOVE_NOTES_ROUTE ? 'WebApplication' : 'Article';
+  const isCreator = Object.values(LOVE_NOTES_ROUTES).includes(route);
+  if (isCreator || Object.values(LOVE_NOTES_LIBRARY_ROUTES).includes(route)) {
+    const primaryType = isCreator ? 'WebApplication' : 'Article';
     const primary = schemas.find((s) => s['@type'] === primaryType);
     if (!primary || primary.publisher?.logo?.url !== expectedLogoUrl) {
       failures.push(`${route}: missing ${primaryType} JSON-LD with Organization publisher`);
@@ -551,10 +571,10 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
     if (GUIDE_PAGES.includes(route) && words < 950) {
       failures.push(`${route}: guide <main> word count ${words} is below 950`);
     }
-    if (route === LOVE_NOTES_ROUTE && words < 600) {
+    if (Object.values(LOVE_NOTES_ROUTES).includes(route) && words < 600) {
       failures.push(`${route}: <main> word count ${words} is below 600`);
     }
-    if (route === LOVE_NOTES_LIBRARY_ROUTE && words < 1000) {
+    if (Object.values(LOVE_NOTES_LIBRARY_ROUTES).includes(route) && words < 1000) {
       failures.push(`${route}: <main> word count ${words} is below 1000`);
     }
   }
@@ -674,40 +694,62 @@ for (const srcPath of [
     else if (JSON.stringify(headingsOf(html, 'h2')) !== JSON.stringify(want.h2s)) failures.push(`${route}: <h2> list changed vs baseline`);
   }
 
-  // /14-days-of-love-notes/: hash links only, the ideas h2, and all 56 notes in the static HTML.
-  const libHtml = readFileSync(routeToFile('/14-days-of-love-notes/'), 'utf8');
-  if (libHtml.includes('?preset=')) failures.push('/14-days-of-love-notes/: must not contain "?preset=" (use #preset= links)');
-  for (const key of ['sweet', 'funny', 'long-distance', 'coupons']) {
-    if (!libHtml.includes(`href="/valentine-love-notes/#preset=${key}&amp;days=14"`)) {
-      failures.push(`/14-days-of-love-notes/: missing hash link #preset=${key}&days=14`);
-    }
-  }
-  if (!headingsOf(libHtml, 'h2').includes('Love Notes Ideas and Examples')) {
-    failures.push('/14-days-of-love-notes/: missing <h2>Love Notes Ideas and Examples</h2>');
-  }
-  const presets = await import(pathToFileURL(resolve('src/lib/capsule/presets.ts')).href);
-  const libText = textOf(libHtml);
-  let staticNotes = 0;
-  for (const c of presets.PRESET_CATEGORIES) {
-    for (const n of c.notes) if (libText.includes(n.message)) staticNotes++;
-    for (const d of [3, 7]) {
-      for (const n of presets.presetNotesForDuration(c.key, d)) {
-        if (presets.FOURTEEN_DAY_WORDING.test(`${n.title} ${n.message}`)) failures.push(`preset ${c.key}/${d}-day contains 14-day wording: "${n.title}"`);
+  // Library pages (EN / FR / ES): hash links into the same-language creator only, the ideas h2, all 56 notes in static HTML, ≥ 1000 words.
+  const presets = await loadTs('src/lib/capsule/presets.ts');
+  const LIBRARY_IDEAS_H2 = { en: 'Love Notes Ideas and Examples', fr: 'Idées et exemples de mots doux', es: 'Ideas y ejemplos de mensajes de amor' };
+  const mainWords = (html) =>
+    textOf((html.match(/<main[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? '').replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' '))
+      .split(/\s+/)
+      .filter(Boolean).length;
+  const norm = (t) => t.replace(/\s+/g, ' ');
+  for (const locale of ['en', 'fr', 'es']) {
+    const libRoute = LOVE_NOTES_LIBRARY_ROUTES[locale];
+    const creatorRoute = LOVE_NOTES_ROUTES[locale];
+    const libHtml = readFileSync(routeToFile(libRoute), 'utf8');
+    if (libHtml.includes('?preset=')) failures.push(`${libRoute}: must not contain "?preset=" (use #preset= links)`);
+    for (const key of ['sweet', 'funny', 'long-distance', 'coupons']) {
+      if (!libHtml.includes(`href="${creatorRoute}#preset=${key}&amp;days=14"`)) {
+        failures.push(`${libRoute}: missing hash link ${creatorRoute}#preset=${key}&days=14`);
       }
     }
-  }
-  if (staticNotes !== 56) failures.push(`/14-days-of-love-notes/: ${staticNotes}/56 template notes found in static HTML`);
+    if (!headingsOf(libHtml, 'h2').includes(LIBRARY_IDEAS_H2[locale])) {
+      failures.push(`${libRoute}: missing <h2>${LIBRARY_IDEAS_H2[locale]}</h2>`);
+    }
+    const libText = norm(textOf(libHtml));
+    let staticNotes = 0;
+    for (const c of presets.CAPSULE_PRESETS[locale]) {
+      for (const n of c.notes) if (libText.includes(norm(n.message))) staticNotes++;
+      for (const d of [3, 7]) {
+        for (const n of presets.presetNotesForDuration(c.key, d, locale)) {
+          if (presets.FOURTEEN_DAY_WORDING_BY_LOCALE[locale].test(`${n.title} ${n.message}`)) {
+            failures.push(`preset ${locale}/${c.key}/${d}-day contains 14-day wording: "${n.title}"`);
+          }
+        }
+      }
+    }
+    if (staticNotes !== 56) failures.push(`${libRoute}: ${staticNotes}/56 template notes found in static HTML`);
+    const libWords = mainWords(libHtml);
+    if (libWords < 1000) failures.push(`${libRoute}: <main> word count ${libWords} is below 1000`);
 
-  // /valentine-love-notes/: default 3 days, labelled options, paid features visible before payment.
-  const genHtml = readFileSync(routeToFile('/valentine-love-notes/'), 'utf8');
-  const checked = genHtml.match(/<input[^>]*name="lc-duration"[^>]*>/gi)?.filter((t) => /\schecked\b/.test(t)) ?? [];
-  if (checked.length !== 1 || !/value="3"/.test(checked[0])) failures.push('/valentine-love-notes/: default duration must be 3 days');
-  const genText = decodeEntities(genHtml.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' '));
-  for (const label of ['3 Days · Free', '7 Days · Full Unlock ($9.99)', '14 Days · Full Unlock ($9.99)', 'Included in $9.99 Unlock', 'Printable 300-DPI Keepsake Card']) {
-    if (!genText.includes(label)) failures.push(`/valentine-love-notes/: missing "${label}"`);
-  }
-  for (const id of ['lc-slug', 'lc-pin', 'lc-copy-all', 'lc-email-backup', 'lc-whatsapp', 'lc-sms', 'lc-ics', 'lc-native-share']) {
-    if (!genHtml.includes(`id="${id}"`)) failures.push(`/valentine-love-notes/: missing #${id}`);
+    // Creator pages: default 3 days, labelled options, paid features visible before payment, ≥ 600 words.
+    const genHtml = readFileSync(routeToFile(creatorRoute), 'utf8');
+    const checked = genHtml.match(/<input[^>]*name="lc-duration"[^>]*>/gi)?.filter((t) => /\schecked\b/.test(t)) ?? [];
+    if (checked.length !== 1 || !/value="3"/.test(checked[0])) failures.push(`${creatorRoute}: default duration must be 3 days`);
+    const genText = norm(decodeEntities(genHtml.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ')));
+    const labels = {
+      en: ['3 Days · Free', '7 Days · Full Unlock ($9.99)', '14 Days · Full Unlock ($9.99)', 'Included in $9.99 Unlock', 'Printable 300-DPI Keepsake Card'],
+      fr: ['3 jours · Gratuit', '7 jours · Version complète (9,99 $)', '14 jours · Version complète (9,99 $)', 'Inclus dans la version complète à 9,99 $', 'Carte souvenir imprimable en 300 DPI'],
+      es: ['3 días · Gratis', '7 días · Versión completa (9,99 US$)', '14 días · Versión completa (9,99 US$)', 'Incluido en la versión completa de 9,99 US$', 'Tarjeta de recuerdo imprimible a 300 DPI'],
+    }[locale];
+    for (const label of labels) {
+      if (!genText.includes(label)) failures.push(`${creatorRoute}: missing "${label}"`);
+    }
+    for (const id of ['lc-slug', 'lc-pin', 'lc-copy-all', 'lc-email-backup', 'lc-whatsapp', 'lc-sms', 'lc-ics', 'lc-native-share', 'lc-i18n']) {
+      if (!genHtml.includes(`id="${id}"`)) failures.push(`${creatorRoute}: missing #${id}`);
+    }
+    if (!genHtml.includes(`data-lang="${locale}"`)) failures.push(`${creatorRoute}: creator must post locale "${locale}"`);
+    const genWords = mainWords(genHtml);
+    if (genWords < 600) failures.push(`${creatorRoute}: <main> word count ${genWords} is below 600`);
   }
 
   // Footer copyright on every built page: "© <year> Countelle" with spaces.
@@ -729,20 +771,41 @@ for (const srcPath of [
   if (/^\s*Disallow:\s*\/c\//im.test(robots)) failures.push('robots.txt must not Disallow /c/ (crawlers must see noindex)');
 }
 
-// 3e. Text Christmas tree generator (/christmas-tree/) and its guide card on /christmas/.
+// 3e. Text Christmas tree generator (EN / FR / ES) and its guide card on /christmas/.
 {
-  const treeHtml = readFileSync(routeToFile(CHRISTMAS_TREE_ROUTE), 'utf8');
-  const treeMain = treeHtml.match(/<main[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? '';
-  const treeText = decodeHtmlEntities(
-    treeMain.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '),
-  );
-  for (const s of ['Text Christmas Tree Generator', 'Warm Wishes', 'For My Partner', 'Holiday Humor', 'Custom', 'Frequently Asked Questions', 'Create Your Own Text Christmas Tree →', 'Download Poster Image (PNG)', 'Copy Shareable Link']) {
-    if (!treeText.includes(s)) failures.push(`${CHRISTMAS_TREE_ROUTE}: static HTML missing "${s}"`);
+  const { TREE_UI } = await loadTs('src/lib/christmasTree/i18n.ts');
+  const { TREE_PRESETS } = await loadTs('src/lib/christmasTree/model.ts');
+  const H1 = { en: 'Text Christmas Tree Generator', fr: 'Générateur de Sapin de Noël Texte', es: 'Generador de Árbol de Navidad de Texto' };
+  const FAQ = { en: 'Frequently Asked Questions', fr: 'Questions fréquentes', es: 'Preguntas frecuentes' };
+  for (const locale of ['en', 'fr', 'es']) {
+    const route = CHRISTMAS_TREE_ROUTES[locale];
+    const ui = TREE_UI[locale];
+    const treeHtml = readFileSync(routeToFile(route), 'utf8');
+    const treeMain = treeHtml.match(/<main[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? '';
+    const treeText = decodeHtmlEntities(
+      treeMain.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '),
+    ).replace(/\s+/g, ' ');
+    const presetLabels = TREE_PRESETS[locale].map((p) => p.label);
+    for (const str of [H1[locale], ...presetLabels, FAQ[locale], ui.createOwn, ui.download, ui.copy, ui.toLabel, ui.fromLabel]) {
+      if (!treeText.includes(str.replace(/\s+/g, ' '))) failures.push(`${route}: static HTML missing "${str}"`);
+    }
+    const treeWords = treeText.split(/\s+/).filter(Boolean).length;
+    if (treeWords < 500) failures.push(`${route}: <main> word count ${treeWords} is below 500`);
+    if (/name="robots"\s+content="noindex/i.test(treeHtml)) failures.push(`${route}: must be indexable`);
   }
-  const treeWords = treeText.split(/\s+/).filter(Boolean).length;
-  if (treeWords < 500) failures.push(`${CHRISTMAS_TREE_ROUTE}: <main> word count ${treeWords} is below 500`);
-  if (/name="robots"\s+content="noindex/i.test(treeHtml)) failures.push(`${CHRISTMAS_TREE_ROUTE}: must be indexable`);
-  for (const srcPath of ['src/pages/christmas-tree/index.astro', 'src/lib/christmasTree/render.ts', 'src/lib/christmasTree/scene.ts', 'src/lib/christmasTree/hash.ts', 'src/lib/christmasTree/model.ts', 'src/lib/christmasTree/layout.ts']) {
+  for (const srcPath of [
+    'src/pages/christmas-tree/index.astro',
+    'src/pages/fr/sapin-de-noel-texte/index.astro',
+    'src/pages/es/arbol-de-navidad-texto/index.astro',
+    'src/components/ChristmasTreeTool.astro',
+    'src/lib/christmasTree/render.ts',
+    'src/lib/christmasTree/scene.ts',
+    'src/lib/christmasTree/hash.ts',
+    'src/lib/christmasTree/model.ts',
+    'src/lib/christmasTree/layout.ts',
+    'src/lib/christmasTree/presets.ts',
+    'src/lib/christmasTree/i18n.ts',
+  ]) {
     const src = readFileSync(resolve(srcPath), 'utf8');
     if (/\.innerHTML\s*=|insertAdjacentHTML|outerHTML\s*=|document\.write\(/.test(src)) failures.push(`${srcPath}: user text must never be written as HTML`);
     if (/fetch\(|XMLHttpRequest|sendBeacon|localStorage/.test(src)) failures.push(`${srcPath}: the tree generator must not send or store data`);

@@ -1,0 +1,178 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
+import LoveNotesLibraryList from '../../../components/LoveNotesLibraryList.astro';
+import { SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
+import { CAPSULE_PRESETS } from '../../../lib/capsule/presets';
+import { CAPSULE_LIBRARY_UI } from '../../../lib/capsule/libraryI18n';
+
+const PATH = TRILINGUAL_ROUTES.loveNotesLibrary.es;
+const CREATOR = TRILINGUAL_ROUTES.valentineLoveNotes.es;
+const title = '14 Días de Mensajes de Amor — San Valentín 2027 (56 Ideas)';
+const description =
+  '56 mensajes de amor listos para San Valentín 2027: románticos, divertidos, a distancia y vales para citas. Copia cualquiera o cárgalos en tu cápsula.';
+const ui = CAPSULE_LIBRARY_UI.es;
+
+const faqs: FaqItem[] = [
+  {
+    question: '¿Cuándo empiezo los 14 días de mensajes de amor para San Valentín 2027?',
+    answer:
+      'Empieza el lunes 1 de febrero de 2027. Catorce mensajes, uno al día, terminan justo el domingo 14 de febrero de 2027. Para una versión de una semana, empieza el lunes 8 de febrero; para un fin de semana, el viernes 12 de febrero.',
+  },
+  {
+    question: '¿Puedo mezclar mensajes de distintas categorías?',
+    answer:
+      'Claro. Muchas parejas alternan mensajes románticos y divertidos, o dejan los vales para citas para el fin de semana. Carga una serie en la cápsula online y luego cambia algunos mensajes por otros que copies de las demás listas.',
+  },
+  {
+    question: '¿Tengo que usar los mensajes tal cual?',
+    answer:
+      'No. Las plantillas son un punto de partida. Añadir un detalle real, como un lugar, una canción o una broma vuestra, basta para que un mensaje se sienta personal. Todo se puede editar en la cápsula online antes de compartirla.',
+  },
+  {
+    question: '¿Hay una versión que no haya que imprimir?',
+    answer:
+      'Sí. La cápsula de mensajes de amor de Countelle entrega los mensajes online: tu pareja abre un enlace privado y cada día se abre un nuevo sobre digital. La cápsula de 3 días es gratis.',
+  },
+  {
+    question: '¿Las plantillas son gratis?',
+    answer:
+      'Sí. Puedes copiar cualquiera de los 56 mensajes para uso personal, escribirlos en tarjetas o cargar una serie completa en la cápsula online.',
+  },
+];
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  inLanguage: 'es',
+  mainEntityOfPage: `${SITE_ORIGIN}${PATH}`,
+  datePublished: '2026-12-16',
+  dateModified: '2026-12-16',
+  author: PUBLISHER_ORGANIZATION,
+  publisher: PUBLISHER_ORGANIZATION,
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: 'es',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema('es', '14 días de mensajes de amor', PATH);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="es"
+  routeGroup="loveNotesLibrary"
+  ogImage="/og/og-valentines.png"
+  ogImageAlt="Countelle — 14 días de mensajes de amor para San Valentín"
+  jsonLd={[articleSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>14 Días de Mensajes de Amor para San Valentín 2027</h1>
+  <p class="lead">
+    Cincuenta y seis mensajes de amor listos para usar en cuatro estilos (Romántico, Divertido, A Distancia y Vales
+    para Citas), cada uno pensado como una cuenta atrás de 14 días, del lunes 1 al domingo 14 de febrero de 2027.
+    Copia un mensaje suelto o carga una serie entera en la <a href={CREATOR}>cápsula de mensajes de amor online</a>
+    para que tu pareja abra uno cada día, sin imprimir nada.
+  </p>
+
+  <nav class="ln-toc" aria-label={ui.tocAria}>
+    {CAPSULE_PRESETS.es.map((c) => <a href={`#${c.key}`}>{c.label}</a>)}
+  </nav>
+
+  <h2>Cómo funciona una cuenta atrás de 14 mensajes de amor</h2>
+  <p>
+    La idea es sencilla: un mensaje corto para cada uno de los catorce días antes de San Valentín. En lugar de una
+    sola tarjeta el 14 de febrero, tu pareja encuentra una pequeña sorpresa cada mañana y la ilusión va creciendo
+    hasta el gran día. En 2027 el calendario encaja especialmente bien: el 1 de febrero es lunes y San Valentín cae
+    en domingo, así que catorce mensajes cubren exactamente dos semanas completas.
+  </p>
+  <p>
+    Cada serie sigue el mismo recorrido. Los primeros mensajes abren la cuenta atrás, los del medio celebran que vais
+    a mitad de camino y los dos últimos preparan el terreno para San Valentín, de modo que el último mensaje siempre
+    cae el 14 de febrero. Si prefieres una cuenta atrás más corta, usa los siete últimos mensajes de cualquier serie
+    (una semana de lunes 8 a domingo 14 de febrero) o los tres últimos (un fin de semana de viernes 12 a domingo).
+    La cápsula online tiene sus propias series de 7 y 3 días, reescritas para que una cuenta atrás corta nunca hable
+    de catorce días ni de la mitad del camino.
+  </p>
+
+  <h2 id="love-notes-ideas">Ideas y ejemplos de mensajes de amor</h2>
+  <p>
+    Un buen mensaje de amor no tiene por qué ser largo ni poético. Los mensajes de San Valentín de abajo son ejemplos
+    reales que puedes usar tal cual o tomar como inspiración: cada uno tiene dos o tres frases, menciona algo pequeño
+    y concreto, y cabe en una nota adhesiva, en la fiambrera o en un sobre digital. Lee unos cuantos de cada estilo
+    antes de elegir: la mayoría de las parejas acaba mezclándolos.
+  </p>
+  <ul>
+    <li><strong>Los mensajes románticos</strong> recuerdan pequeños momentos: una risa, una costumbre, una mañana tranquila, una promesa para el año que empieza.</li>
+    <li><strong>Los mensajes divertidos</strong> bromean con cariño (robos de manta, el último trozo de chocolate, pasos de baile cuestionables) y siempre terminan con amor.</li>
+    <li><strong>Los mensajes a distancia</strong> hablan de husos horarios, llamadas a deshoras y la cuenta atrás hasta la próxima visita.</li>
+    <li><strong>Los vales para citas</strong> convierten cada día en una pequeña promesa, desde el desayuno en la cama hasta una cita de San Valentín.</li>
+  </ul>
+  <p>
+    Los 56 mensajes de amor están escritos completos en esta página, con la fecha prevista para cada uno. Copia uno
+    suelto o carga una serie completa en la cápsula online y edítala allí a tu gusto.
+  </p>
+
+  <LoveNotesLibraryList lang="es" creatorPath={CREATOR} />
+
+  <h2>Consejos para escribir tus propios mensajes de amor</h2>
+  <p>
+    Las plantillas son un buen punto de partida, pero los mensajes que se guardan durante años casi siempre tienen un
+    detalle que solo vosotros entendéis. Algunas ideas para hacer tuyo cualquier mensaje:
+  </p>
+  <ul>
+    <li><strong>Menciona un momento real.</strong> Cambia una frase general por un recuerdo concreto: el viaje en que se averió el coche, la primera cena que cocinasteis juntos, la canción que sonaba aquella noche.</li>
+    <li><strong>Sé breve.</strong> De dos a cuatro frases es más que suficiente. Un mensaje corto leído cada mañana se siente más ligero y cercano que una carta larga.</li>
+    <li><strong>Cambia el tono.</strong> Alterna mensajes sinceros con otros juguetones. Una broma el martes hace que el mensaje tierno del miércoles llegue todavía más hondo.</li>
+    <li><strong>Aprovecha los fines de semana.</strong> El 6–7 y el 13–14 de febrero de 2027 son fin de semana: ideales para un vale para una cita que podáis disfrutar juntos.</li>
+    <li><strong>Termina a lo grande.</strong> Guarda tu mensaje más personal para el 14 de febrero. Es el que tu pareja va a releer.</li>
+  </ul>
+
+  <h2>¿Sobres de papel o cápsula online?</h2>
+  <p>
+    Una cuenta atrás tradicional usa catorce sobres de papel, numerados y escondidos donde tu pareja los encuentre.
+    Funciona de maravilla si vivís juntos y tienes tiempo para escribirlo e imprimirlo todo. Si vas justo de tiempo,
+    vivís en ciudades distintas o simplemente prefieres que los mensajes estén a salvo en el móvil, la cápsula online
+    hace lo mismo sin imprimir. Escribes los mensajes una vez, compartes un solo enlace y cada sobre sigue cerrado
+    hasta que llega su día en la zona horaria de tu pareja. La versión gratis cubre el último fin de semana; la
+    versión completa, con un pago único, añade las cápsulas de 7 y 14 días, los temas, los enlaces a canciones y los
+    vales para citas.
+  </p>
+  <p>
+    Elijas el formato que elijas, lo importante es lo mismo: un pequeño recordatorio, cada día durante dos semanas,
+    de que alguien está pensando en esa persona.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Preguntas frecuentes" items={faqs} />
+
+  <div class="inline-links">
+    <a href={CREATOR}>Crear una cápsula de mensajes de amor online</a>
+    <a href={TRILINGUAL_ROUTES.valentines.es}>Cuenta atrás para San Valentín</a>
+    <a href={TRILINGUAL_ROUTES.home.es}>Inicio de Countelle</a>
+  </div>
+</BaseLayout>
+
+<style>
+  .ln-toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0 1.5rem;
+  }
+  .ln-toc a {
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    text-decoration: none;
+  }
+</style>

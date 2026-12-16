@@ -1,0 +1,12 @@
+---
+/** Renders a `{price}` template with the price in a live <span data-price> (updated from /api/checkout). */
+import { splitOn } from '../lib/capsule/creatorI18n';
+interface Props {
+  text: string;
+  price: string;
+}
+const { text, price } = Astro.props;
+const [before, after] = splitOn(text, 'price');
+const hasPrice = text.includes('{price}');
+---
+{before}{hasPrice && <span data-price>{price}</span>}{after}

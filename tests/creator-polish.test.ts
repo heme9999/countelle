@@ -145,8 +145,8 @@ describe('Auto-Fill confirm', () => {
   });
 
   it('the page script gates applyPreset on shouldApplyPreset + window.confirm', () => {
-    const src = readFileSync(resolve('src/pages/valentine-love-notes/index.astro'), 'utf8');
-    expect(src).toMatch(/shouldApplyPreset\(visible, \(m\) => window\.confirm\(m\)\)\) return;/);
+    const src = readFileSync(resolve('src/components/CapsuleCreatorTool.astro'), 'utf8');
+    expect(src).toMatch(/shouldApplyPreset\(visible, \(m\) => window\.confirm\(m\), rt\.replaceConfirm\)\) return;/);
   });
 });
 

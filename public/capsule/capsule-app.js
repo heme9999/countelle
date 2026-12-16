@@ -17,7 +17,7 @@ import {
   storageKey,
   whatsappUrl,
 } from './capsule-lib.js';
-import { capsuleUi, fmt, pickLocale } from './capsule-i18n.js';
+import { capsuleUi, fmt, formatPrice, pickLocale } from './capsule-i18n.js';
 
 const root = document.body;
 const slug = root.dataset.slug || '';
@@ -422,7 +422,7 @@ function renderManage() {
   $('m-slug').value = draft && typeof draft.customSlug === 'string' && draft.customSlug ? draft.customSlug : capsule.slug;
   $('m-pin').value = draft && typeof draft.pin === 'string' && !capsule.hasPin ? draft.pin : '';
   $('m-pin-state').textContent = capsule.hasPin ? t.pinIsSet : $('m-pin').value ? t.pinDraft : t.pinNone;
-  document.querySelectorAll('[data-price]').forEach((n) => (n.textContent = price));
+  document.querySelectorAll('[data-price]').forEach((n) => (n.textContent = formatPrice(price, locale)));
   renderNotes();
   const params = new URLSearchParams(window.location.search);
   $('m-paid-banner').hidden = true;

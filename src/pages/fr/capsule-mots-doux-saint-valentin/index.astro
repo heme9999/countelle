@@ -1,0 +1,199 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
+import CapsuleCreatorTool from '../../../components/CapsuleCreatorTool.astro';
+import { SITE_ORIGIN, TERMS_ROUTE, TRILINGUAL_ROUTES } from '../../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
+
+const PATH = TRILINGUAL_ROUTES.valentineLoveNotes.fr;
+const LIBRARY = TRILINGUAL_ROUTES.loveNotesLibrary.fr;
+const PRIVACY = '/fr/confidentialite/';
+const title = 'Capsule de Mots Doux — Saint-Valentin 2027 (En ligne, sans impression)';
+const description =
+  'Créez une capsule de 3, 7 ou 14 mots doux pour la Saint-Valentin 2027, en ligne et sans impression. Une enveloppe se débloque chaque jour jusqu’au 14 février.';
+const DEFAULT_PRICE: string = import.meta.env.PUBLIC_CAPSULE_PRICE || '9.99';
+const PRICE_FR = DEFAULT_PRICE.replace('.', ',');
+
+const faqs: FaqItem[] = [
+  {
+    question: 'Faut-il imprimer quelque chose ?',
+    answer:
+      'Non. Toute la capsule vit en ligne. Votre moitié ouvre un lien privé sur son téléphone ou son ordinateur, et une nouvelle enveloppe numérique se débloque chaque jour. Avec la version complète, vous pouvez aussi imprimer les mots doux sur des cartes souvenir si vous voulez en garder une trace sur papier.',
+  },
+  {
+    question: 'Quand chaque mot doux se débloque-t-il ?',
+    answer:
+      'Toutes les capsules se terminent le dimanche 14 février 2027. Une capsule de 14 jours commence le lundi 1er février, une capsule de 7 jours le lundi 8 février, et la capsule gratuite de 3 jours le vendredi 12 février. Chaque mot s’ouvre à minuit, à l’heure locale de la personne qui le reçoit.',
+  },
+  {
+    question: 'Ma moitié peut-elle lire les mots à l’avance ?',
+    answer:
+      'Non. Les mots encore verrouillés sont retirés côté serveur avant l’envoi de la page : ils ne figurent tout simplement pas dans la page avant leur jour. Votre moitié ne voit qu’une enveloppe scellée et un compte à rebours.',
+  },
+  {
+    question: 'Faut-il créer un compte ?',
+    answer:
+      'Aucune inscription. En créant la capsule, vous recevez un code secret en trois mots, par exemple rose-moon-42. Votre navigateur le retient, et vous pouvez le saisir sur un autre appareil pour modifier vos mots doux. Gardez-le précieusement : Countelle ne peut pas le retrouver pour vous.',
+  },
+  {
+    question: 'Que comprend la version complète ?',
+    answer:
+      'Un paiement unique débloque les capsules de 7 ou 14 jours, les quatre thèmes sans badge Countelle, un lien Spotify ou YouTube et un bon pour un rendez-vous dans chaque mot, un lien personnalisé, un code à 4 chiffres facultatif et des cartes souvenir à imprimer. Il n’y a pas d’abonnement.',
+  },
+  {
+    question: 'Combien de temps la capsule est-elle conservée ?',
+    answer:
+      'Les capsules sont conservées jusqu’au 15 mai 2027, puis supprimées automatiquement. Votre moitié peut donc relire ses mots doux pendant quelques mois après la Saint-Valentin.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Capsule de mots doux Countelle pour la Saint-Valentin',
+  url: `${SITE_ORIGIN}${PATH}`,
+  inLanguage: 'fr',
+  applicationCategory: 'LifestyleApplication',
+  operatingSystem: 'All',
+  publisher: PUBLISHER_ORGANIZATION,
+  dateModified: '2026-12-16',
+  offers: [
+    { '@type': 'Offer', name: 'Capsule gratuite de 3 jours', price: '0', priceCurrency: 'USD' },
+    { '@type': 'Offer', name: 'Version complète (paiement unique)', price: DEFAULT_PRICE, priceCurrency: 'USD' },
+  ],
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: 'fr',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema('fr', 'Capsule de mots doux', PATH);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="fr"
+  routeGroup="valentineLoveNotes"
+  ogImage="/og/og-valentines.png"
+  ogImageAlt="Countelle — capsule de mots doux pour la Saint-Valentin"
+  jsonLd={[webAppSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>Capsule de Mots Doux — Saint-Valentin 2027 (En ligne, sans impression)</h1>
+  <p class="lead">
+    Écrivez un petit mot doux pour chaque jour avant le 14 février 2027. Votre moitié reçoit un seul lien privé et
+    ouvre une nouvelle enveloppe numérique chaque matin : rien à imprimer, aucune application, aucune inscription.
+    La capsule de 3 jours est gratuite.
+  </p>
+
+  <CapsuleCreatorTool lang="fr" termsHref={TERMS_ROUTE} />
+
+  <h2>Comment fonctionne la capsule de mots doux</h2>
+  <p>
+    Le principe est connu : une pile de petites enveloppes, une à ouvrir chaque matin jusqu’à la Saint-Valentin. La
+    capsule Countelle garde le rituel et supprime le papier. Vous écrivez vos mots une seule fois, sur cette page, et
+    votre moitié reçoit un lien privé. Chaque jour à minuit, à son heure locale, l’enveloppe suivante s’ouvre.
+    D’ici là, elle reste scellée, avec un petit compte à rebours qui indique exactement quand elle se débloquera.
+  </p>
+  <p>
+    Comme chaque mot se débloque selon la date du calendrier de la personne qui le reçoit, la capsule fonctionne même
+    si vous vivez dans deux villes ou deux pays différents. Un mot prévu pour le vendredi 12 février s’ouvre au début
+    du 12 février là où elle se trouve : personne n’a à jongler avec les fuseaux horaires. Le lien marche sur
+    téléphone, tablette et ordinateur, sans rien installer ni créer de compte.
+  </p>
+  <p>
+    Votre moitié peut aussi ajouter un rappel quotidien à son agenda en un geste, enregistrer une image verticale à
+    partager en story et, une fois la Saint-Valentin arrivée, vous préparer une capsule à son tour.
+  </p>
+
+  <h2>Le calendrier des mots doux 2027</h2>
+  <p>
+    En 2027, la Saint-Valentin tombe un dimanche : toutes les capsules se terminent donc le dimanche 14 février. La
+    date de départ dépend de la durée choisie.
+  </p>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="lc-schedule-caption">
+    <table>
+      <caption id="lc-schedule-caption">Dates des capsules de mots doux pour la Saint-Valentin 2027</caption>
+      <thead>
+        <tr><th scope="col">Capsule</th><th scope="col">Premier mot</th><th scope="col">Dernier mot</th><th scope="col">Nombre de mots</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">14 jours</th><td>Lundi 1er février 2027</td><td>Dimanche 14 février 2027</td><td>14</td></tr>
+        <tr><th scope="row">7 jours</th><td>Lundi 8 février 2027</td><td>Dimanche 14 février 2027</td><td>7</td></tr>
+        <tr><th scope="row">3 jours (gratuit)</th><td>Vendredi 12 février 2027</td><td>Dimanche 14 février 2027</td><td>3</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    La capsule de 7 jours couvre toute la semaine qui précède la Saint-Valentin, du lundi au dimanche. Celle de 14
+    jours s’étend sur deux semaines pleines, ce qui laisse de la place pour mélanger mots tendres, clins d’œil et
+    petites idées de sorties. La version de 3 jours est un court compte à rebours le temps d’un week-end, du
+    vendredi au dimanche.
+  </p>
+
+  <h2>Gratuit ou version complète ?</h2>
+  <p>
+    Vous pouvez commencer à écrire sans rien payer. La capsule gratuite se suffit à elle-même ; la version complète
+    est un paiement unique de <span data-price>{PRICE_FR}</span>&nbsp;$ pour celles et ceux qui veulent un compte à
+    rebours plus long et quelques attentions en plus.
+  </p>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="lc-compare-caption">
+    <table>
+      <caption id="lc-compare-caption">Ce que comprennent la capsule gratuite et la version complète</caption>
+      <thead>
+        <tr><th scope="col">Fonction</th><th scope="col">Gratuite</th><th scope="col">Version complète</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Durée de la capsule</th><td>3 jours</td><td>3, 7 ou 14 jours</td></tr>
+        <tr><th scope="row">Thèmes</th><td>Crème classique avec un petit badge Countelle</td><td>Les 4 thèmes, sans badge</td></tr>
+        <tr><th scope="row">Modèles à remplissage automatique</th><td>Oui</td><td>Oui</td></tr>
+        <tr><th scope="row">Lien Spotify ou YouTube dans chaque mot</th><td>—</td><td>Oui</td></tr>
+        <tr><th scope="row">Bon pour un rendez-vous dans chaque mot</th><td>—</td><td>Oui</td></tr>
+        <tr><th scope="row">Lien</th><td>Lien court aléatoire (par exemple /c/x8k2p9)</td><td>Lien personnalisé de votre choix</td></tr>
+        <tr><th scope="row">Code à 4 chiffres</th><td>—</td><td>Facultatif</td></tr>
+        <tr><th scope="row">Cartes souvenir à imprimer</th><td>—</td><td>Oui (A4, à imprimer ou en PDF)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Si vous choisissez 7 ou 14 jours, vous pouvez quand même tout écrire d’abord. Vos trois premiers mots sont
+    enregistrés tout de suite, et les autres restent dans votre navigateur jusqu’à la fin du paiement. Les paiements
+    sont traités par Creem, notre prestataire de paiement. Il s’agit d’un paiement unique, sans abonnement ni
+    renouvellement ; les <a href={TERMS_ROUTE}>conditions d’utilisation</a> détaillent la politique de
+    remboursement sous 14 jours.
+  </p>
+
+  <h2>Écrire des mots doux qu’on a envie de garder</h2>
+  <p>
+    Les meilleurs mots doux sont précis. Plutôt que « tu es formidable », racontez le moment : la chanson qu’elle
+    fredonnait en cuisinant dimanche dernier, ou le soir où il a traversé la ville avec une soupe parce que vous étiez
+    malade. Court, c’est très bien : la plupart des mots dont on se souvient tiennent en deux ou trois phrases.
+    Variez le ton d’un jour à l’autre : un mot sincère, un mot qui fait rire, un souvenir, une petite promesse. En
+    panne d’inspiration ? La bibliothèque <a href={LIBRARY}>14 jours de mots doux</a> propose 56 mots prêts à
+    l’emploi dans quatre styles, à copier ou à charger directement dans cette page.
+  </p>
+
+  <h2>Confidentialité</h2>
+  <p>
+    Vos mots sont stockés dans une base de données privée et ne s’affichent que pour une personne qui possède le lien
+    de la capsule, et seulement à partir du jour prévu. Vous pouvez ajouter un code pour plus de discrétion. Les
+    capsules sont supprimées automatiquement après le 15 mai 2027. Votre code secret de modification est enregistré
+    uniquement dans votre propre navigateur. Tous les détails figurent dans la
+    <a href={PRIVACY}>politique de confidentialité</a>.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Questions fréquentes" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.valentines.fr}>Compte à rebours de la Saint-Valentin</a>
+    <a href={LIBRARY}>14 jours de mots doux : les modèles</a>
+    <a href={PRIVACY}>Politique de confidentialité</a>
+    <a href={TERMS_ROUTE}>Conditions d’utilisation</a>
+  </div>
+</BaseLayout>

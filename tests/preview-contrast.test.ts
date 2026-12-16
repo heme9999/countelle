@@ -17,7 +17,7 @@ if (!existsSync(pageFile)) {
   throw new Error('dist/ is missing: run `npm run build` before the preview contrast tests (npm run verify does this).');
 }
 
-const source = readFileSync(resolve('src/pages/valentine-love-notes/index.astro'), 'utf8');
+const source = readFileSync(resolve('src/components/CapsuleCreatorTool.astro'), 'utf8');
 const themeBlock = source.match(/const THEME_COLORS[^=]*=\s*\{([\s\S]*?)\n\s*\};/)?.[1] ?? '';
 const THEMES = [...themeBlock.matchAll(/'([a-z-]+)':\s*\{\s*bg:\s*'(#[0-9a-f]{6})',\s*ink:\s*'(#[0-9a-f]{6})',\s*accent:\s*'(#[0-9a-f]{6})'/gi)].map(
   (m) => ({ id: m[1]!, bg: m[2]!, ink: m[3]!, accent: m[4]! }),

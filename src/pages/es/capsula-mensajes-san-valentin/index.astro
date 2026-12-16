@@ -1,0 +1,196 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
+import CapsuleCreatorTool from '../../../components/CapsuleCreatorTool.astro';
+import { SITE_ORIGIN, TERMS_ROUTE, TRILINGUAL_ROUTES } from '../../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
+
+const PATH = TRILINGUAL_ROUTES.valentineLoveNotes.es;
+const LIBRARY = TRILINGUAL_ROUTES.loveNotesLibrary.es;
+const PRIVACY = '/es/privacidad/';
+const title = 'Cápsula de Mensajes de Amor — San Valentín 2027 (Online, sin imprimir)';
+const description =
+  'Crea una cápsula de 3, 7 o 14 mensajes de amor para San Valentín 2027 online y sin imprimir. Un sobre digital se abre cada día hasta el 14 de febrero.';
+const DEFAULT_PRICE: string = import.meta.env.PUBLIC_CAPSULE_PRICE || '9.99';
+const PRICE_ES = DEFAULT_PRICE.replace('.', ',');
+
+const faqs: FaqItem[] = [
+  {
+    question: '¿Tengo que imprimir algo?',
+    answer:
+      'No. Toda la cápsula vive en internet. Tu pareja abre un enlace privado en el móvil o en el ordenador, y cada día se abre un nuevo sobre digital. Con la versión completa también puedes imprimir los mensajes en tarjetas de recuerdo si quieres conservarlos en papel.',
+  },
+  {
+    question: '¿Cuándo se abre cada mensaje de amor?',
+    answer:
+      'Todas las cápsulas terminan el domingo 14 de febrero de 2027. La cápsula de 14 días empieza el lunes 1 de febrero; la de 7 días, el lunes 8 de febrero; y la cápsula gratis de 3 días, el viernes 12 de febrero. Cada mensaje se abre a medianoche, en la zona horaria de quien lo recibe.',
+  },
+  {
+    question: '¿Mi pareja puede leer los mensajes antes de tiempo?',
+    answer:
+      'No. Los mensajes que aún están cerrados se eliminan en el servidor antes de enviar la página, así que las palabras sencillamente no están ahí hasta que llega su día. Tu pareja solo ve un sobre cerrado y una cuenta atrás.',
+  },
+  {
+    question: '¿Necesito crear una cuenta?',
+    answer:
+      'No hace falta registrarse. Al crear la cápsula recibes un código de tres palabras, por ejemplo rose-moon-42. Tu navegador lo recuerda, y puedes escribirlo en otro dispositivo para editar tus mensajes. Guárdalo en un lugar seguro, porque Countelle no puede recuperarlo.',
+  },
+  {
+    question: '¿Qué incluye la versión completa?',
+    answer:
+      'Un pago único desbloquea las cápsulas de 7 o 14 días, los cuatro temas sin el sello de Countelle, un enlace de Spotify o YouTube y un vale para una cita en cada mensaje, un enlace personalizado, un PIN opcional de 4 dígitos y tarjetas de recuerdo para imprimir. No es una suscripción.',
+  },
+  {
+    question: '¿Cuánto tiempo se guarda la cápsula?',
+    answer:
+      'Las cápsulas se guardan hasta el 15 de mayo de 2027 y después se borran automáticamente, así que tu pareja puede releer los mensajes durante unos meses después de San Valentín.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Cápsula de mensajes de amor de Countelle para San Valentín',
+  url: `${SITE_ORIGIN}${PATH}`,
+  inLanguage: 'es',
+  applicationCategory: 'LifestyleApplication',
+  operatingSystem: 'All',
+  publisher: PUBLISHER_ORGANIZATION,
+  dateModified: '2026-12-16',
+  offers: [
+    { '@type': 'Offer', name: 'Cápsula gratis de 3 días', price: '0', priceCurrency: 'USD' },
+    { '@type': 'Offer', name: 'Versión completa (pago único)', price: DEFAULT_PRICE, priceCurrency: 'USD' },
+  ],
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: 'es',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema('es', 'Cápsula de mensajes de amor', PATH);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="es"
+  routeGroup="valentineLoveNotes"
+  ogImage="/og/og-valentines.png"
+  ogImageAlt="Countelle — cápsula de mensajes de amor para San Valentín"
+  jsonLd={[webAppSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>Cápsula de Mensajes de Amor — San Valentín 2027 (Online, sin imprimir)</h1>
+  <p class="lead">
+    Escribe un mensaje de amor corto para cada día antes del 14 de febrero de 2027. Tu pareja recibe un único enlace
+    privado y abre un sobre digital nuevo cada día: sin imprimir, sin aplicaciones y sin registrarse. La cápsula de 3
+    días es gratis.
+  </p>
+
+  <CapsuleCreatorTool lang="es" termsHref={TERMS_ROUTE} />
+
+  <h2>Cómo funciona la cápsula de mensajes de amor</h2>
+  <p>
+    La idea es de toda la vida: un montón de sobrecitos, uno para abrir cada mañana hasta San Valentín. La cápsula de
+    Countelle conserva el ritual y se olvida del papel. Escribes los mensajes una sola vez, en esta página, y tu pareja
+    recibe un enlace privado. Cada día a medianoche, en su zona horaria, se abre el siguiente sobre. Hasta entonces
+    permanece cerrado, con una pequeña cuenta atrás que indica exactamente cuándo se abrirá.
+  </p>
+  <p>
+    Como cada mensaje se abre según la fecha del calendario de quien lo recibe, la cápsula funciona aunque viváis en
+    ciudades o países distintos. Un mensaje programado para el viernes 12 de febrero se abre al empezar el 12 de
+    febrero allí donde esté tu pareja, así que nadie tiene que hacer cuentas con los husos horarios. El enlace
+    funciona en móviles, tabletas y ordenadores, sin instalar nada ni crear una cuenta.
+  </p>
+  <p>
+    Tu pareja también puede añadir un recordatorio diario a su calendario con un toque, guardar una imagen vertical
+    para compartir en sus historias y, cuando llegue San Valentín, prepararte una cápsula a ti.
+  </p>
+
+  <h2>El calendario de mensajes de 2027</h2>
+  <p>
+    San Valentín 2027 cae en domingo, así que todas las cápsulas terminan el domingo 14 de febrero. La fecha de inicio
+    depende de la duración que elijas:
+  </p>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="lc-schedule-caption">
+    <table>
+      <caption id="lc-schedule-caption">Fechas de las cápsulas de mensajes de amor para San Valentín 2027</caption>
+      <thead>
+        <tr><th scope="col">Cápsula</th><th scope="col">Primer mensaje</th><th scope="col">Último mensaje</th><th scope="col">Mensajes</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">14 días</th><td>Lunes 1 de febrero de 2027</td><td>Domingo 14 de febrero de 2027</td><td>14</td></tr>
+        <tr><th scope="row">7 días</th><td>Lunes 8 de febrero de 2027</td><td>Domingo 14 de febrero de 2027</td><td>7</td></tr>
+        <tr><th scope="row">3 días (gratis)</th><td>Viernes 12 de febrero de 2027</td><td>Domingo 14 de febrero de 2027</td><td>3</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    La cápsula de 7 días coincide con la semana completa antes de San Valentín, de lunes a domingo. La de 14 días
+    abarca dos semanas enteras, con espacio para combinar mensajes románticos, bromas y pequeñas ideas para citas. La
+    versión de 3 días es una cuenta atrás corta de fin de semana, de viernes a domingo.
+  </p>
+
+  <h2>¿Gratis o versión completa?</h2>
+  <p>
+    Puedes empezar a escribir sin pagar nada. La cápsula gratis está completa por sí sola; la versión completa es un
+    pago único de <span data-price>{PRICE_ES}</span> US$ para quien quiera una cuenta atrás más larga y algunos
+    detalles extra.
+  </p>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="lc-compare-caption">
+    <table>
+      <caption id="lc-compare-caption">Qué incluyen la cápsula gratis y la versión completa</caption>
+      <thead>
+        <tr><th scope="col">Función</th><th scope="col">Gratis</th><th scope="col">Versión completa</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Duración de la cápsula</th><td>3 días</td><td>3, 7 o 14 días</td></tr>
+        <tr><th scope="row">Temas</th><td>Crema clásico con un pequeño sello de Countelle</td><td>Los 4 temas, sin sello</td></tr>
+        <tr><th scope="row">Plantillas para autocompletar</th><td>Sí</td><td>Sí</td></tr>
+        <tr><th scope="row">Enlace de Spotify o YouTube en cada mensaje</th><td>—</td><td>Sí</td></tr>
+        <tr><th scope="row">Vale para una cita en cada mensaje</th><td>—</td><td>Sí</td></tr>
+        <tr><th scope="row">Enlace</th><td>Enlace corto aleatorio (por ejemplo, /c/x8k2p9)</td><td>Enlace personalizado a tu elección</td></tr>
+        <tr><th scope="row">PIN de 4 dígitos</th><td>—</td><td>Opcional</td></tr>
+        <tr><th scope="row">Tarjetas de recuerdo para imprimir</th><td>—</td><td>Sí (A4, para imprimir o en PDF)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Si eliges 7 o 14 días, puedes escribirlo todo primero. Tus tres primeros mensajes se guardan al momento y el resto
+    se queda en tu navegador hasta que termina el pago. Los pagos los procesa Creem, nuestro proveedor de pagos. Es un
+    pago único, sin suscripción ni renovaciones, y las <a href={TERMS_ROUTE}>condiciones de uso</a> explican la
+    política de reembolso de 14 días.
+  </p>
+
+  <h2>Cómo escribir mensajes que tu pareja quiera guardar</h2>
+  <p>
+    Los mejores mensajes de amor son concretos. En lugar de «eres increíble», cuenta el momento: cómo tarareaba
+    mientras cocinaba el domingo pasado, o la vez que cruzó la ciudad con un caldo cuando estabas con gripe. Lo breve
+    funciona: la mayoría de los mensajes que recordamos tienen dos o tres frases. Cambia el tono de un día a otro: algo
+    sincero, algo gracioso, un recuerdo, una pequeña promesa. ¿Te quedas en blanco? La biblioteca
+    <a href={LIBRARY}>14 días de mensajes de amor</a> tiene 56 mensajes listos en cuatro estilos que puedes copiar o
+    cargar directamente en esta página.
+  </p>
+
+  <h2>Privacidad</h2>
+  <p>
+    Tus mensajes se guardan en una base de datos privada y solo los ve quien tiene el enlace de la cápsula, y solo a
+    partir del día de cada mensaje. Puedes añadir un PIN para más privacidad. Las cápsulas se borran automáticamente
+    después del 15 de mayo de 2027. Tu código de edición se guarda únicamente en tu propio navegador. Encontrarás
+    todos los detalles en la <a href={PRIVACY}>política de privacidad</a>.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Preguntas frecuentes" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.valentines.es}>Cuenta atrás para San Valentín</a>
+    <a href={LIBRARY}>14 días de mensajes de amor: plantillas</a>
+    <a href={PRIVACY}>Política de privacidad</a>
+    <a href={TERMS_ROUTE}>Condiciones de uso</a>
+  </div>
+</BaseLayout>

@@ -168,12 +168,10 @@ describe('/valentine-love-notes/ generator (fixes 1–3)', () => {
     expect(text).toContain('Full Unlock ($9.99)');
     expect(html).toContain('class="lc-keepsake-card"');
     expect(text).toContain('Printable 300-DPI Keepsake Card');
-    // Per-note Song Link and Date Night Coupon inputs are rendered by the bundled script.
-    const scripts = [...html.matchAll(/<script type="module" src="([^"]+)"/g)].map((m) => readFileSync(join(dist, m[1]!), 'utf8'));
-    const inline = [...html.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)].map((m) => m[1]!);
-    const js = [...scripts, ...inline].join('\n');
-    expect(js).toContain('Song Link (Spotify/YouTube)');
-    expect(js).toContain('Date Night Coupon');
+    // Per-note Song Link and Date Night Coupon inputs are rendered by the bundled script from the #lc-i18n strings.
+    const runtime = JSON.parse(html.match(/<script type="application\/json" id="lc-i18n">([\s\S]*?)<\/script>/)?.[1] ?? '{}');
+    expect(runtime.songLabel).toBe('Song Link (Spotify/YouTube)');
+    expect(runtime.couponLabel).toBe('Date Night Coupon');
   });
 
   it('after creation offers share link, manage link, recovery code, copy-all, email backup, and share buttons', () => {

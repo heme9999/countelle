@@ -1,0 +1,1029 @@
+---
+/**
+ * The Love Notes Capsule creator (EN / FR / ES), shared by /valentine-love-notes/,
+ * /fr/capsule-mots-doux-saint-valentin/ and /es/capsula-mensajes-san-valentin/.
+ * All copy comes from CAPSULE_CREATOR_UI[lang]; the runtime half is serialized into #lc-i18n.
+ * The capsule is created with `locale: lang`, so /c/* renders in the same language.
+ */
+import Priced from './Priced.astro';
+import { CAPSULE_CREATOR_UI, splitOn } from '../lib/capsule/creatorI18n';
+import { CAPSULE_PRESETS } from '../lib/capsule/presets';
+import type { CapsuleLocale } from '../lib/capsule/types';
+
+interface Props {
+  lang: CapsuleLocale;
+  termsHref: string;
+}
+const { lang, termsHref } = Astro.props;
+const ui = CAPSULE_CREATOR_UI[lang];
+const DEFAULT_PRICE: string = import.meta.env.PUBLIC_CAPSULE_PRICE || '9.99';
+const shownPrice = lang === 'en' ? DEFAULT_PRICE : DEFAULT_PRICE.replace('.', ',');
+
+const themes = [
+  { value: 'classic-cream', free: true, bg: '#fbf5ea', accent: '#b8324b' },
+  { value: 'midnight-gold', free: false, bg: '#0f1424', accent: '#d8b45a' },
+  { value: 'blush-wax', free: false, bg: '#fbe9ec', accent: '#c2185b' },
+  { value: 'vintage-rose', free: false, bg: '#efe4dc', accent: '#8e4b55' },
+];
+const durations = ['3', '7', '14'] as const;
+const autoFillPresets = CAPSULE_PRESETS[lang].filter((c) => c.key !== 'coupons');
+const [hintBefore, hintAfter] = splitOn(ui.autofillHint, 'badge');
+const [step4Before, step4After] = splitOn(ui.step4Hint, 'badge');
+const [termsBefore, termsAfter] = splitOn(ui.termsNote, 'terms');
+const runtimeJson = JSON.stringify(ui.rt).replace(/</g, '\\u003c');
+---
+<p id="lc-countdown" class="lc-countdown" hidden></p>
+<script type="application/json" id="lc-i18n" set:html={runtimeJson} />
+
+<div class="lc-tool" id="love-notes-tool" data-default-price={DEFAULT_PRICE} data-lang={lang}>
+  <section class="lc-step" aria-labelledby="lc-step1">
+    <h2 id="lc-step1">{ui.step1}</h2>
+    <div class="lc-options" role="radiogroup" aria-labelledby="lc-step1">
+      {durations.map((d) => (
+        <label class="lc-option">
+          <input type="radio" name="lc-duration" value={d} checked={d === '3'} />
+          <span class="lc-option-title"><Priced text={ui.durations[d].title} price={shownPrice} /></span>
+          <span class="lc-option-sub">{ui.durations[d].sub}</span>
+          <span class="lc-option-past" hidden>{ui.pastStart}</span>
+        </label>
+      ))}
+    </div>
+  </section>
+
+  <section class="lc-step" aria-labelledby="lc-step2">
+    <h2 id="lc-step2">{ui.step2}</h2>
+    <div class="lc-options lc-themes" role="radiogroup" aria-labelledby="lc-step2">
+      {themes.map((t, i) => (
+        <label class="lc-option">
+          <input type="radio" name="lc-theme" value={t.value} checked={i === 0} />
+          <span class="lc-swatch" style={`background:${t.bg};border-color:${t.accent}`} aria-hidden="true"><span style={`background:${t.accent}`}></span></span>
+          <span class="lc-option-title">{ui.themes[t.value]}</span>
+          {t.free ? <span class="lc-option-sub">{ui.themeFree}</span> : <span class="lc-option-sub"><Priced text={ui.themePaid} price={shownPrice} /></span>}
+        </label>
+      ))}
+    </div>
+  </section>
+
+  <section class="lc-step" aria-labelledby="lc-step3">
+    <h2 id="lc-step3">{ui.step3}</h2>
+    <div class="lc-names">
+      <div class="lc-field">
+        <label for="lc-sender">{ui.sender}</label>
+        <input id="lc-sender" type="text" maxlength="60" autocomplete="given-name" />
+      </div>
+      <div class="lc-field">
+        <label for="lc-recipient">{ui.recipient}</label>
+        <input id="lc-recipient" type="text" maxlength="60" autocomplete="off" />
+      </div>
+    </div>
+    <p class="lc-label" id="lc-autofill-label">{ui.autofillLabel}</p>
+    <div class="lc-autofill" role="group" aria-labelledby="lc-autofill-label">
+      {autoFillPresets.map((c) => (
+        <button type="button" class="lc-chip" data-preset={c.key}>{c.label}</button>
+      ))}
+    </div>
+    <p class="lc-hint">
+      {hintBefore}<span class="lc-badge"><Priced text={ui.rt.badge} price={shownPrice} /></span>{hintAfter}
+    </p>
+    <div id="lc-notes" class="lc-notes"></div>
+  </section>
+
+  <section class="lc-step" aria-labelledby="lc-step4">
+    <h2 id="lc-step4">{ui.step4}</h2>
+    <p class="lc-hint">{step4Before}<span class="lc-badge"><Priced text={ui.rt.badge} price={shownPrice} /></span>{step4After}</p>
+    <div class="lc-names">
+      <div class="lc-field">
+        <label for="lc-slug">{ui.slugLabel}</label>
+        <input id="lc-slug" type="text" maxlength="40" placeholder={ui.slugPlaceholder} autocapitalize="off" spellcheck="false" autocomplete="off" />
+        <span id="lc-slug-hint" class="lc-hint">{ui.slugHint}</span>
+      </div>
+      <div class="lc-field">
+        <label for="lc-pin">{ui.pinLabel}</label>
+        <input id="lc-pin" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" />
+        <span id="lc-pin-hint" class="lc-hint">{ui.pinHint}</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="lc-actions">
+    <button type="button" id="lc-preview-btn" class="lc-btn lc-btn-secondary">{ui.previewBtn}</button>
+    <button type="button" id="lc-free-btn" class="lc-btn">{ui.freeBtn}</button>
+    <button type="button" id="lc-unlock-btn" class="lc-btn" hidden>
+      <Priced text={ui.unlockBtn} price={shownPrice} />
+    </button>
+  </div>
+  <p id="lc-why" class="lc-hint" hidden></p>
+  <p id="lc-status" class="lc-status" role="status" aria-live="polite"></p>
+  <div id="lc-preview-wrap" hidden>
+    <p id="lc-preview-head" class="lc-preview-head"></p>
+    <div id="lc-preview" class="lc-preview"></div>
+  </div>
+
+  <aside class="lc-unlock-card" aria-labelledby="lc-unlock-title">
+    <div>
+      <p class="lc-unlock-title" id="lc-unlock-title"><Priced text={ui.unlockTitle} price={shownPrice} /></p>
+      <ul class="lc-unlock-list">
+        {ui.unlockList.map((item) => <li>{item}</li>)}
+      </ul>
+      <p class="lc-hint" id="lc-keepsake-note">{ui.keepsakeNote}</p>
+      <p class="lc-hint">{termsBefore}<a href={termsHref}>{ui.termsLink}</a>{termsAfter}</p>
+    </div>
+    <figure class="lc-keepsake" aria-label={ui.keepsakeAria}>
+      <div class="lc-keepsake-card" aria-hidden="true">
+        <p class="lc-keepsake-date">{ui.keepsakeDate}</p>
+        <p class="lc-keepsake-title" id="lc-keepsake-title">{ui.keepsakeTitle}</p>
+        <p class="lc-keepsake-msg" id="lc-keepsake-msg">{ui.keepsakeMsg}</p>
+        <p class="lc-keepsake-coupon">{ui.keepsakeCoupon}</p>
+        <p class="lc-keepsake-date" id="lc-keepsake-sign">{ui.keepsakeSign}</p>
+      </div>
+      <figcaption>{ui.keepsakeCaption}</figcaption>
+    </figure>
+  </aside>
+
+  <section id="lc-result" class="lc-result" hidden aria-labelledby="lc-result-title">
+    <h2 id="lc-result-title">{ui.resultTitle}</h2>
+    <p><strong>{ui.resultStrong}</strong> {ui.resultRest}</p>
+    <p class="lc-notice" id="lc-send-notice">{ui.sendNotice}</p>
+    <p class="lc-notice" id="lc-pass-notice">{ui.passNotice}</p>
+    <p class="lc-label">{ui.shareLabel} <span class="lc-hint">{ui.shareHint}</span></p>
+    <p class="lc-copy"><code id="lc-share"></code></p>
+    <div class="lc-share-row">
+      <button type="button" class="lc-btn lc-btn-secondary" data-copy="lc-share">{ui.copyLink}</button>
+      <button type="button" class="lc-btn lc-btn-secondary" id="lc-native-share" hidden>{ui.nativeShare}</button>
+      <a class="lc-btn lc-btn-secondary" id="lc-whatsapp" href="https://wa.me/" target="_blank" rel="noopener noreferrer">{ui.whatsapp}</a>
+      <a class="lc-btn lc-btn-secondary" id="lc-sms" href="sms:">{ui.sms}</a>
+      <button type="button" class="lc-btn lc-btn-secondary" id="lc-ics">{ui.ics}</button>
+    </div>
+    <p class="lc-label">{ui.manageLabel} <span class="lc-hint">{ui.manageHint}</span></p>
+    <p class="lc-copy"><code id="lc-manage"></code></p>
+    <p class="lc-label">{ui.recoveryLabel} <span class="lc-hint">{ui.recoveryHint}</span></p>
+    <p class="lc-copy"><code id="lc-pass" class="lc-recovery"></code></p>
+    <div class="lc-share-row">
+      <button type="button" class="lc-btn" id="lc-copy-all">{ui.copyAll}</button>
+      <a class="lc-btn lc-btn-secondary" id="lc-email-backup" href="mailto:">{ui.emailBackup}</a>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { getPresetCategory, presetNotesForDuration, resolvePresetLink, type PresetKey } from '../lib/capsule/presets';
+  import { sanitizeSongUrl, validateCustomSlug } from '../lib/capsule/escaping';
+  import type { CreatorRuntimeUi } from '../lib/capsule/creatorI18n';
+  import type { CapsuleLocale } from '../lib/capsule/types';
+  import { START, countdownLine, isPastStart, pickDuration, shouldApplyPreset, type Duration } from '../pages/valentine-love-notes/_creator';
+
+  type Note = { title: string; message: string; songUrl: string; couponText: string };
+  type CapsuleLib = {
+    buildIcs(o: { slug: string; url: string; dates: string[]; recipientName?: string; locale?: string }): string;
+    backupMailto(o: { shareUrl: string; manageUrl: string; recoveryCode: string; locale?: string }): string;
+    copyAllText(o: { manageUrl: string; recoveryCode: string; locale?: string }): string;
+    shareMessage(o: { shareUrl: string; recipientName?: string; locale?: string }): string;
+    whatsappUrl(text: string): string;
+    smsUrl(text: string): string;
+    capsuleDates(d: number): string[];
+  };
+  // Shared with /c/* (served from public/, so loaded at runtime rather than bundled).
+  const CAPSULE_LIB_URL = '/capsule/capsule-lib.js';
+  const loadLib = () => import(/* @vite-ignore */ CAPSULE_LIB_URL) as Promise<CapsuleLib>;
+
+  const THEME_COLORS: Record<string, { bg: string; ink: string; accent: string }> = {
+    'classic-cream': { bg: '#fbf5ea', ink: '#3b2a20', accent: '#b8324b' },
+    'midnight-gold': { bg: '#182039', ink: '#f4ead2', accent: '#d8b45a' },
+    'blush-wax': { bg: '#fff7f8', ink: '#4a2330', accent: '#c2185b' },
+    'vintage-rose': { bg: '#f8f1ea', ink: '#3f2d2a', accent: '#8e4b55' },
+  };
+
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const tool = $('love-notes-tool');
+  const lang: CapsuleLocale = tool.dataset.lang === 'fr' || tool.dataset.lang === 'es' ? tool.dataset.lang : 'en';
+  const rt = JSON.parse($('lc-i18n').textContent ?? '{}') as CreatorRuntimeUi;
+  /** Fills `{name}` placeholders with plain text. */
+  const fill = (tpl: string, vars: Record<string, string | number>) =>
+    tpl.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
+  /** Price digits in local notation ("9.99" → "9,99" in FR / ES). */
+  const localPrice = (p: string) => (lang === 'en' ? p : p.replace('.', ','));
+  const notesBox = $('lc-notes');
+  const status = $('lc-status');
+  const notes = new Map<number, Note>();
+  let price = tool.dataset.defaultPrice ?? '9.99';
+  let created: { shareUrl: string; manageUrl: string; editToken: string; slug: string } | null = null;
+
+  function dates(d: Duration): string[] {
+    const [y, m, day] = START[d].split('-').map(Number) as [number, number, number];
+    return Array.from({ length: d }, (_, i) => new Date(Date.UTC(y, m - 1, day + i)).toISOString().slice(0, 10));
+  }
+  function display(iso: string): string {
+    const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    return fill(rt.dateFormat, { weekday: rt.weekdays[dt.getUTCDay()]!, month: rt.months[m - 1]!, day: d });
+  }
+  /** Default is the free 3-day capsule (matches "Try the 3-day capsule free"). */
+  function duration(): Duration {
+    const v = Number((document.querySelector('input[name="lc-duration"]:checked') as HTMLInputElement | null)?.value);
+    return v === 7 || v === 14 ? v : 3;
+  }
+  function theme(): string {
+    return (document.querySelector('input[name="lc-theme"]:checked') as HTMLInputElement | null)?.value ?? 'classic-cream';
+  }
+  function customSlug(): string {
+    return ($('lc-slug') as HTMLInputElement).value.trim().toLowerCase();
+  }
+  function pin(): string {
+    return ($('lc-pin') as HTMLInputElement).value.trim();
+  }
+  /** The slug validator speaks English; map its three failure kinds to the page language. */
+  function slugError(error: string | undefined): string {
+    if (lang === 'en') return error ?? rt.slugFallback;
+    if (!error) return rt.slugFallback;
+    if (error.includes('3–40')) return rt.slugLength;
+    if (error.includes('reserved')) return rt.slugReserved;
+    if (error.includes('lowercase')) return rt.slugPattern;
+    return rt.slugFallback;
+  }
+  /** Every paid feature the user has chosen; empty means the free capsule. */
+  function paidReasons(): string[] {
+    syncFromInputs();
+    const out: string[] = [];
+    if (duration() !== 3) out.push(fill(rt.reasonDays, { n: duration() }));
+    if (theme() !== 'classic-cream') out.push(rt.themeNames[theme()] ?? rt.premiumTheme);
+    const days = collect();
+    if (days.some((n) => n.songUrl.trim())) out.push(rt.reasonSongs);
+    if (days.some((n) => n.couponText.trim())) out.push(rt.reasonCoupons);
+    if (customSlug()) out.push(rt.reasonSlug);
+    if (pin()) out.push(rt.reasonPin);
+    return out;
+  }
+  function setStatus(text: string) {
+    status.textContent = text;
+  }
+  function syncFromInputs() {
+    notesBox.querySelectorAll<HTMLElement>('[data-day]').forEach((box) => {
+      const day = Number(box.dataset.day);
+      const val = (k: string) => box.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[data-k="${k}"]`)?.value ?? '';
+      notes.set(day, { title: val('title'), message: val('message'), songUrl: val('songUrl'), couponText: val('couponText') });
+    });
+  }
+  function badgeText(): string {
+    return fill(rt.badge, { price: localPrice(price) });
+  }
+  function badge(): HTMLSpanElement {
+    const b = document.createElement('span');
+    b.className = 'lc-badge';
+    b.textContent = badgeText();
+    return b;
+  }
+  function field(day: number, key: keyof Note, labelText: string, opts: { textarea?: boolean; max: number; type?: string; placeholder?: string; paid?: boolean }) {
+    const wrap = document.createElement('div');
+    const label = document.createElement('label');
+    label.htmlFor = `lc-${key}-${day}`;
+    label.textContent = labelText;
+    if (opts.paid) label.append(' ', badge());
+    const input = opts.textarea ? document.createElement('textarea') : document.createElement('input');
+    input.id = `lc-${key}-${day}`;
+    input.maxLength = opts.max;
+    input.dataset.k = key;
+    if (input instanceof HTMLInputElement && opts.type) input.type = opts.type;
+    if (opts.placeholder) input.placeholder = opts.placeholder;
+    input.value = notes.get(day)?.[key] ?? '';
+    wrap.append(label, input);
+    return { wrap, input };
+  }
+  function renderNotes() {
+    const d = duration();
+    const nodes = dates(d).map((iso, i) => {
+      const day = i + 1;
+      const wrap = document.createElement('div');
+      wrap.className = 'lc-note';
+      wrap.dataset.day = String(day);
+      const head = document.createElement('p');
+      head.className = 'lc-note-head';
+      const label = document.createElement('span');
+      label.textContent = fill(rt.dayLabel, { day, date: display(iso) });
+      head.append(label);
+      if (day > 3) head.append(badge());
+      const title = field(day, 'title', rt.titleOptional, { max: 80 });
+      const msg = field(day, 'message', rt.note, { textarea: true, max: 500 });
+      const counter = document.createElement('span');
+      counter.className = 'lc-hint';
+      const update = () => (counter.textContent = `${msg.input.value.length}/500`);
+      msg.input.addEventListener('input', update);
+      update();
+      const extras = document.createElement('div');
+      extras.className = 'lc-note-extras';
+      const song = field(day, 'songUrl', rt.songLabel, { max: 300, type: 'url', placeholder: rt.songPlaceholder, paid: true });
+      const coupon = field(day, 'couponText', rt.couponLabel, { max: 160, placeholder: rt.couponPlaceholder, paid: true });
+      extras.append(song.wrap, coupon.wrap);
+      wrap.append(head, title.wrap, msg.wrap, counter, extras);
+      return wrap;
+    });
+    notesBox.replaceChildren(...nodes);
+  }
+  function updateButtons() {
+    const reasons = paidReasons();
+    const free = reasons.length === 0;
+    $('lc-free-btn').hidden = !free;
+    $('lc-unlock-btn').hidden = free;
+    const why = $('lc-why');
+    why.hidden = free;
+    why.textContent = free ? '' : fill(rt.why, { price: localPrice(price), reasons: reasons.join(rt.reasonSep) });
+    updateKeepsake();
+    if (!$('lc-preview-wrap').hidden) renderPreview(true);
+  }
+  function applyPreset(key: string, ask = true) {
+    const cat = getPresetCategory(key, lang);
+    if (!cat) return;
+    syncFromInputs();
+    const visible = [...notes].filter(([day]) => day <= duration()).map(([, n]) => n);
+    if (ask && !shouldApplyPreset(visible, (m) => window.confirm(m), rt.replaceConfirm)) return;
+    const kept = new Map(notes);
+    notes.clear();
+    presetNotesForDuration(cat.key as PresetKey, duration(), lang).forEach((n, i) =>
+      notes.set(i + 1, { songUrl: kept.get(i + 1)?.songUrl ?? '', couponText: kept.get(i + 1)?.couponText ?? '', ...n }),
+    );
+    renderNotes();
+    updateButtons();
+    setStatus(fill(rt.presetAdded, { label: cat.label, n: duration() }));
+  }
+  function collect(limit?: number) {
+    const out: ({ day: number } & Note)[] = [];
+    for (let day = 1; day <= duration(); day++) {
+      const n = notes.get(day);
+      if (n && n.message.trim()) out.push({ day, ...n });
+    }
+    return limit ? out.filter((n) => n.day <= limit) : out;
+  }
+  function validateExtras(): string | null {
+    syncFromInputs();
+    for (const n of collect()) {
+      if (n.songUrl.trim() && !sanitizeSongUrl(n.songUrl)) return fill(rt.songInvalid, { day: n.day });
+    }
+    const slug = customSlug();
+    if (slug) {
+      const res = validateCustomSlug(slug);
+      if (!res.ok) return slugError(res.error);
+    }
+    if (pin() && !/^\d{4}$/.test(pin())) return rt.pinInvalid;
+    return null;
+  }
+  function updateKeepsake() {
+    const items = collect();
+    const last = items[items.length - 1];
+    if (last) {
+      $('lc-keepsake-title').textContent = last.title || fill(rt.keepsakeFor, { name: ($('lc-recipient') as HTMLInputElement).value || rt.you });
+      $('lc-keepsake-msg').textContent = last.message.length > 120 ? `${last.message.slice(0, 117)}…` : last.message;
+    }
+    const sender = ($('lc-sender') as HTMLInputElement).value.trim();
+    $('lc-keepsake-sign').textContent = fill(rt.withLove, { name: sender || rt.you });
+  }
+  function renderPreview(quiet = false) {
+    syncFromInputs();
+    const box = $('lc-preview');
+    const c = THEME_COLORS[theme()] ?? THEME_COLORS['classic-cream']!;
+    const list = dates(duration());
+    const items = collect();
+    if (!items.length) {
+      if (!quiet) setStatus(rt.previewEmpty);
+      return;
+    }
+    const slug = customSlug();
+    const linkOk = slug && validateCustomSlug(slug).ok;
+    const head = [fill(rt.previewLink, { slug: linkOk ? slug : 'x8k2p9' })];
+    if (pin()) head.push(rt.pinProtected);
+    const reasons = paidReasons();
+    if (reasons.length) head.push(fill(rt.previewPaid, { reasons: reasons.join(rt.reasonSep) }));
+    $('lc-preview-head').textContent = head.join(' · ');
+    box.replaceChildren(
+      ...items.map((n) => {
+        const env = document.createElement('article');
+        env.className = 'lc-env';
+        env.style.setProperty('--env-bg', c.bg);
+        env.style.setProperty('--env-ink', c.ink);
+        env.style.setProperty('--env-accent', c.accent);
+        const d = document.createElement('p');
+        d.textContent = fill(rt.dayLabel, { day: n.day, date: display(list[n.day - 1]!) });
+        const t = document.createElement('p');
+        t.textContent = n.title;
+        t.style.fontWeight = '700';
+        const m = document.createElement('p');
+        m.textContent = n.message;
+        env.append(d, t, m);
+        if (n.couponText.trim()) {
+          const cp = document.createElement('p');
+          cp.className = 'lc-env-coupon';
+          cp.textContent = fill(rt.coupon, { text: n.couponText.trim() });
+          env.append(cp);
+        }
+        if (n.songUrl.trim()) {
+          const sg = document.createElement('p');
+          sg.className = 'lc-env-song';
+          sg.textContent = sanitizeSongUrl(n.songUrl) ? rt.songOk : rt.songBad;
+          env.append(sg);
+        }
+        return env;
+      }),
+    );
+    $('lc-preview-wrap').hidden = false;
+  }
+  async function postJson(url: string, body: unknown, headers: Record<string, string> = {}) {
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+    let data: Record<string, unknown> = {};
+    try {
+      data = await res.json();
+    } catch {
+      /* ignore */
+    }
+    return { status: res.status, data };
+  }
+  /** API errors are English; FR / ES pages show their own wording instead. */
+  function apiError(code: number, data: Record<string, unknown>): string {
+    if (lang === 'en') return typeof data.error === 'string' ? data.error : rt.createFailed;
+    if (code === 429 || data.code === 'rate_limited') return rt.rateLimited;
+    return rt.createFailed;
+  }
+  function names() {
+    const senderName = ($('lc-sender') as HTMLInputElement).value.trim();
+    const recipientName = ($('lc-recipient') as HTMLInputElement).value.trim();
+    if (!senderName || !recipientName) {
+      setStatus(rt.namesMissing);
+      return null;
+    }
+    return { senderName, recipientName };
+  }
+  async function createCapsule(): Promise<Record<string, unknown> | null> {
+    const who = names();
+    if (!who) return null;
+    const invalid = validateExtras();
+    if (invalid) {
+      setStatus(invalid);
+      return null;
+    }
+    const firstThree = collect(3);
+    if (!firstThree.length) {
+      setStatus(rt.firstThreeMissing);
+      return null;
+    }
+    const d = duration();
+    const t = theme();
+    // Paid-only fields (song, coupon, custom link, PIN) stay in the local draft until checkout completes.
+    const { status: code, data } = await postJson('/api/capsules', {
+      ...who,
+      duration: d,
+      theme: d === 3 ? 'classic-cream' : t,
+      locale: lang,
+      days: firstThree.map(({ day, title, message }) => ({ day, title, message })),
+    });
+    if (code !== 201) {
+      setStatus(apiError(code, data));
+      return null;
+    }
+    const slug = String(data.slug);
+    try {
+      localStorage.setItem(`countelle_capsule_${slug}`, JSON.stringify({ editToken: data.editToken, savedAt: new Date().toISOString() }));
+      const days = collect().map(({ day, title, message, songUrl, couponText }) => ({
+        day,
+        title,
+        message,
+        ...(songUrl.trim() ? { songUrl: songUrl.trim() } : {}),
+        ...(couponText.trim() ? { couponText: couponText.trim() } : {}),
+      }));
+      localStorage.setItem(
+        `countelle_draft_${slug}`,
+        JSON.stringify({ duration: d, theme: t, days, ...(customSlug() ? { customSlug: customSlug() } : {}), ...(pin() ? { pin: pin() } : {}) }),
+      );
+    } catch {
+      /* storage disabled */
+    }
+    return data;
+  }
+  async function showResult(data: Record<string, unknown>) {
+    created = { shareUrl: String(data.shareUrl), manageUrl: String(data.manageUrl), editToken: String(data.editToken), slug: String(data.slug) };
+    $('lc-share').textContent = created.shareUrl;
+    $('lc-manage').textContent = created.manageUrl;
+    $('lc-pass').textContent = created.editToken;
+    $('lc-native-share').hidden = typeof navigator.share !== 'function';
+    $('lc-result').hidden = false;
+    $('lc-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    try {
+      const lib = await loadLib();
+      const recipientName = ($('lc-recipient') as HTMLInputElement).value.trim();
+      const invite = lib.shareMessage({ shareUrl: created.shareUrl, recipientName, locale: lang });
+      $('lc-whatsapp').setAttribute('href', lib.whatsappUrl(invite));
+      $('lc-sms').setAttribute('href', lib.smsUrl(invite));
+      $('lc-email-backup').setAttribute(
+        'href',
+        lib.backupMailto({ shareUrl: created.shareUrl, manageUrl: created.manageUrl, recoveryCode: created.editToken, locale: lang }),
+      );
+    } catch {
+      /* buttons keep their plain fallbacks */
+    }
+  }
+  async function copy(text: string, button: HTMLElement) {
+    const old = button.textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      button.textContent = rt.copied;
+      setTimeout(() => (button.textContent = old), 1500);
+    } catch {
+      window.prompt(rt.copyPrompt, text);
+    }
+  }
+
+  document.querySelectorAll<HTMLInputElement>('input[name="lc-duration"]').forEach((r) =>
+    r.addEventListener('change', () => {
+      syncFromInputs();
+      renderNotes();
+      updateButtons();
+    }),
+  );
+  document.querySelectorAll<HTMLInputElement>('input[name="lc-theme"]').forEach((r) => r.addEventListener('change', updateButtons));
+  document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) => b.addEventListener('click', () => applyPreset(b.dataset.preset ?? '')));
+  // Live preview / paid-feature detection as the user types anywhere in the tool.
+  tool.addEventListener('input', (e) => {
+    const target = e.target as HTMLElement;
+    if (target.closest('#lc-result')) return;
+    if (target.id === 'lc-slug') {
+      const v = customSlug();
+      const res = v ? validateCustomSlug(v) : null;
+      $('lc-slug-hint').textContent = res && !res.ok ? slugError(res.error) : fill(rt.yourLink, { slug: v || rt.slugDefault });
+    }
+    if (target.id === 'lc-pin') {
+      const v = pin();
+      $('lc-pin-hint').textContent = v && !/^\d{4}$/.test(v) ? rt.pinUseFour : (tool.querySelector('#lc-pin-hint')?.getAttribute('data-default') ?? '');
+    }
+    if (target.matches('input[type="radio"]')) return;
+    updateButtons();
+  });
+  const pinHint = $('lc-pin-hint');
+  pinHint.dataset.default = pinHint.textContent ?? '';
+  $('lc-preview-btn').addEventListener('click', () => renderPreview());
+  $('lc-free-btn').addEventListener('click', async (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    btn.disabled = true;
+    setStatus(rt.creating);
+    const data = await createCapsule();
+    btn.disabled = false;
+    if (data) {
+      setStatus('');
+      await showResult(data);
+    }
+  });
+  $('lc-unlock-btn').addEventListener('click', async (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    renderPreview();
+    btn.disabled = true;
+    setStatus(rt.savingCheckout);
+    const data = await createCapsule();
+    if (!data) {
+      btn.disabled = false;
+      return;
+    }
+    const { status: code, data: checkout } = await postJson('/api/checkout', { slug: data.slug }, { 'X-Edit-Token': String(data.editToken) });
+    btn.disabled = false;
+    if (code === 200 && typeof checkout.checkoutUrl === 'string') {
+      window.location.assign(checkout.checkoutUrl);
+      return;
+    }
+    await showResult(data);
+    setStatus(code === 503 ? rt.checkoutUnavailable : rt.checkoutFailed);
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) =>
+    b.addEventListener('click', () => copy($(b.dataset.copy ?? '').textContent ?? '', b)),
+  );
+  $('lc-copy-all').addEventListener('click', async (e) => {
+    if (!created) return;
+    const btn = e.currentTarget as HTMLElement;
+    const lib = await loadLib().catch(() => null);
+    const text = lib
+      ? lib.copyAllText({ manageUrl: created.manageUrl, recoveryCode: created.editToken, locale: lang })
+      : fill(rt.copyAllFallback, { manage: created.manageUrl, code: created.editToken });
+    await copy(text, btn);
+  });
+  $('lc-native-share').addEventListener('click', () => {
+    if (!created) return;
+    navigator.share({ title: rt.nativeShareTitle, text: rt.nativeShareText, url: created.shareUrl }).catch(() => {});
+  });
+  $('lc-ics').addEventListener('click', async () => {
+    if (!created) return;
+    const lib = await loadLib();
+    const ics = lib.buildIcs({
+      slug: created.slug,
+      url: created.shareUrl,
+      dates: lib.capsuleDates(duration()),
+      recipientName: ($('lc-recipient') as HTMLInputElement).value.trim(),
+      locale: lang,
+    });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+    a.download = `love-notes-${created.slug}.ics`;
+    document.body.append(a);
+    a.click();
+    setTimeout(() => {
+      URL.revokeObjectURL(a.href);
+      a.remove();
+    }, 500);
+  });
+
+  fetch('/api/checkout')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((cfg) => {
+      if (cfg && typeof cfg.price === 'string') {
+        price = cfg.price;
+        document.querySelectorAll('[data-price]').forEach((n) => (n.textContent = localPrice(cfg.price)));
+        document.querySelectorAll('.lc-notes .lc-badge').forEach((n) => (n.textContent = badgeText()));
+        updateButtons();
+      }
+    })
+    .catch(() => {});
+
+  /** `#preset=sweet&days=14` (current links) or the older `?preset=…&days=…`. */
+  function applyPresetLink() {
+    const presetLink = resolvePresetLink(window.location.hash, window.location.search);
+    if (!presetLink) return false;
+    // Select the requested length (default 14) first so the whole preset lands on Day 1..N.
+    const wanted = pickDuration(presetLink.duration as Duration, new Date());
+    const radio = wanted ? document.querySelector<HTMLInputElement>(`input[name="lc-duration"][value="${wanted}"]`) : null;
+    if (radio) radio.checked = true;
+    renderNotes();
+    applyPreset(presetLink.key);
+    return true;
+  }
+  /** Disable any length whose first note day is already past in the visitor's local time zone. */
+  function applyDateLimits(now = new Date()) {
+    const cd = $('lc-countdown');
+    cd.textContent = countdownLine(now, rt.countdown);
+    cd.hidden = false;
+    let checkedDisabled = false;
+    document.querySelectorAll<HTMLInputElement>('input[name="lc-duration"]').forEach((r) => {
+      const past = isPastStart(Number(r.value) as Duration, now);
+      r.disabled = past;
+      const pastLabel = r.closest('label')?.querySelector<HTMLElement>('.lc-option-past');
+      if (pastLabel) pastLabel.hidden = !past;
+      if (past && r.checked) {
+        r.checked = false;
+        checkedDisabled = true;
+      }
+    });
+    const open = document.querySelectorAll<HTMLInputElement>('input[name="lc-duration"]:not(:disabled)');
+    if (checkedDisabled && open.length) {
+      // Default (3-day) is the last to close, so this only runs if a longer one was checked; keep the longest open one.
+      const longest = pickDuration(14, now);
+      const pick = document.querySelector<HTMLInputElement>(`input[name="lc-duration"][value="${longest}"]`);
+      if (pick) pick.checked = true;
+    }
+    if (!open.length) {
+      ($('lc-free-btn') as HTMLButtonElement).disabled = true;
+      ($('lc-unlock-btn') as HTMLButtonElement).disabled = true;
+      setStatus(rt.allStarted);
+    }
+  }
+  applyDateLimits();
+  renderNotes();
+  updateButtons();
+  applyPresetLink();
+  window.addEventListener('hashchange', () => {
+    if (applyPresetLink()) tool.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+</script>
+
+<style>
+  .lc-tool {
+    margin: 1.5rem 0 2.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+  .lc-step + .lc-step {
+    margin-top: 1.5rem;
+  }
+  .lc-step h2 {
+    margin-top: 0;
+    font-size: 1.2rem;
+  }
+  .lc-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.75rem;
+  }
+  .lc-option {
+    display: grid;
+    gap: 0.2rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    background: var(--surface-muted);
+  }
+  .lc-option:has(input:checked) {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+  .lc-option input {
+    accent-color: var(--accent);
+  }
+  .lc-option-title {
+    font-weight: 700;
+  }
+  .lc-option-sub,
+  .lc-hint {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+  /* Small text on the dark option cards: explicit light slate at full opacity (≥ 4.5:1 on --surface-muted). */
+  .lc-option .lc-option-sub {
+    color: #cbd5e1;
+    opacity: 1;
+  }
+  .lc-option-past {
+    color: #fecaca;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .lc-option:has(input:disabled) {
+    cursor: not-allowed;
+    border-style: dashed;
+  }
+  .lc-option:has(input:disabled) .lc-option-title {
+    text-decoration: line-through;
+  }
+  .lc-countdown {
+    margin-top: -0.25rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .lc-notice {
+    margin: 0.4rem 0;
+    padding: 0.45rem 0.7rem;
+    border-left: 3px solid var(--accent);
+    background: var(--surface-muted);
+    color: var(--text);
+    font-weight: 600;
+  }
+  .lc-swatch {
+    display: block;
+    width: 100%;
+    height: 34px;
+    border: 2px solid;
+    border-radius: 10px;
+    position: relative;
+  }
+  .lc-swatch span {
+    position: absolute;
+    right: 8px;
+    top: 7px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+  }
+  .lc-names {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.75rem;
+  }
+  .lc-field {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0.5rem 0;
+  }
+  .lc-field label,
+  .lc-label {
+    font-weight: 600;
+    margin: 0.75rem 0 0.35rem;
+  }
+  .lc-tool :global(input:not([type='radio'])),
+  .lc-tool :global(textarea) {
+    font: inherit;
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+  }
+  /* Browser-default placeholders are ~#757575 (≈ 4:1 on --bg); use slate-400 at full opacity for AA. */
+  .lc-tool :global(input::placeholder),
+  .lc-tool :global(textarea::placeholder) {
+    color: #94a3b8;
+    opacity: 1;
+  }
+  .lc-tool :global(textarea) {
+    min-height: 92px;
+    resize: vertical;
+  }
+  .lc-autofill {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .lc-chip,
+  .lc-btn {
+    font: inherit;
+    font-weight: 700;
+    border: 0;
+    border-radius: 999px;
+    padding: 0.6rem 1.1rem;
+    cursor: pointer;
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+  .lc-chip,
+  .lc-btn-secondary {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+  }
+  .lc-btn[disabled] {
+    opacity: 0.6;
+    cursor: wait;
+  }
+  .lc-notes {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+  .lc-notes :global(.lc-note) {
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-muted);
+  }
+  .lc-notes :global(.lc-note-head) {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-weight: 600;
+    margin: 0 0 0.4rem;
+  }
+  .lc-notes :global(.lc-note-later) {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 400;
+  }
+  .lc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+  .lc-status {
+    min-height: 1.4em;
+    margin: 0.75rem 0 0;
+    color: var(--text-muted);
+  }
+  .lc-preview {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+  .lc-preview :global(.lc-env) {
+    padding: 0.9rem;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--env-accent, #b8324b);
+    background: var(--env-bg, #fbf5ea);
+    color: var(--env-ink, #3b2a20);
+    font-family: Georgia, serif;
+  }
+  /* global.css colours p/h1-h3/a with the site palette (--text, --accent); every text element inside a
+     preview envelope must inherit --env-ink instead, or light-theme envelopes drop to ~1:1 contrast. */
+  .lc-preview :global(.lc-env :is(p, h1, h2, h3, h4, h5, h6, small, span, strong, em, b, i, li, a)) {
+    color: inherit;
+  }
+  .lc-preview :global(.lc-env p) {
+    margin: 0.3rem 0;
+    white-space: pre-wrap;
+  }
+  .lc-result {
+    margin-top: 1.25rem;
+    padding: 1rem 1.25rem;
+    border: 2px solid var(--accent);
+    border-radius: var(--radius-md);
+  }
+  .lc-copy code {
+    word-break: break-all;
+    background: var(--bg);
+    padding: 0.3rem 0.5rem;
+    border-radius: 6px;
+  }
+  .lc-notes :global(.lc-note-extras) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0 0.75rem;
+  }
+  .lc-notes :global(.lc-note-extras label),
+  .lc-notes :global(.lc-note label) {
+    display: block;
+    margin: 0.45rem 0 0.25rem;
+    font-size: 0.92rem;
+  }
+  .lc-badge,
+  .lc-notes :global(.lc-badge) {
+    display: inline-block;
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .lc-preview-head {
+    margin: 1rem 0 0;
+    color: var(--text);
+    font-weight: 600;
+  }
+  .lc-preview :global(.lc-env-song) {
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .lc-preview :global(.lc-env-coupon) {
+    border: 2px dashed var(--env-accent, #b8324b);
+    border-radius: 10px;
+    padding: 0.4rem 0.55rem;
+    font-weight: 700;
+  }
+  .lc-unlock-card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1rem 1.5rem;
+    align-items: center;
+    margin-top: 1.25rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-muted);
+  }
+  .lc-unlock-title {
+    margin: 0 0 0.4rem;
+    font-weight: 800;
+    font-size: 1.05rem;
+  }
+  .lc-unlock-list {
+    margin: 0 0 0.5rem;
+    padding-left: 1.1rem;
+    color: var(--text);
+  }
+  .lc-keepsake {
+    margin: 0;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+  }
+  .lc-keepsake-card {
+    width: 150px;
+    aspect-ratio: 210 / 297;
+    margin: 0 auto 0.4rem;
+    padding: 10px;
+    border: 2px solid #b8324b;
+    border-radius: 8px;
+    background: #fffdf8;
+    color: #2b1d16;
+    font-family: Georgia, serif;
+    text-align: left;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+  }
+  .lc-keepsake-card p {
+    color: #2b1d16;
+    margin: 0 0 5px;
+    font-size: 0.6rem;
+    line-height: 1.35;
+  }
+  .lc-keepsake-card .lc-keepsake-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .lc-keepsake-card .lc-keepsake-date {
+    font-size: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #6f5a4c;
+  }
+  .lc-keepsake-card .lc-keepsake-coupon {
+    border: 1px dashed #b8324b;
+    border-radius: 4px;
+    padding: 3px 4px;
+    font-weight: 700;
+  }
+  .lc-share-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.4rem 0 0.75rem;
+  }
+  .lc-share-row a.lc-btn {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+  }
+  .lc-recovery {
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+  @media (max-width: 560px) {
+    .lc-unlock-card {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,99 @@
+---
+/**
+ * The four 14-note love-note sets as static HTML (FR / ES library pages), each with a
+ * `#preset=<key>&days=14` link that loads the whole set into the localized creator.
+ */
+import { CAPSULE_PRESETS, presetLinkHash } from '../lib/capsule/presets';
+import { CAPSULE_LIBRARY_UI, libraryDateLabel } from '../lib/capsule/libraryI18n';
+import type { CapsuleLocale } from '../lib/capsule/types';
+
+interface Props {
+  lang: CapsuleLocale;
+  creatorPath: string;
+}
+const { lang, creatorPath } = Astro.props;
+const ui = CAPSULE_LIBRARY_UI[lang];
+const fill = (tpl: string, vars: Record<string, string | number>) =>
+  tpl.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
+---
+{CAPSULE_PRESETS[lang].map((c) => (
+  <section class="ln-category" aria-labelledby={`${c.key}-heading`}>
+    <h2 id={`${c.key}-heading`}><span id={c.key}>{ui.headings[c.key]}</span></h2>
+    <p>{c.blurb}</p>
+    <p class="ln-load">
+      <a href={`${creatorPath}${presetLinkHash(c.key)}`}>{fill(ui.loadAll, { label: c.label })}</a>
+    </p>
+    <ol class="ln-list">
+      {c.notes.map((n, i) => (
+        <li class="ln-note">
+          <p class="ln-date">{fill(ui.dayLabel, { n: i + 1, date: libraryDateLabel(lang, i + 1) })}</p>
+          <h3>{n.title}</h3>
+          <p class="ln-msg" id={`${c.key}-${i + 1}`}>{n.message}</p>
+          <button type="button" class="ln-copy" data-copy-target={`${c.key}-${i + 1}`} data-label={ui.copy} data-copied={ui.copied} data-prompt={ui.copyPrompt}>{ui.copy}</button>
+        </li>
+      ))}
+    </ol>
+  </section>
+))}
+
+<style>
+  .ln-category {
+    margin: 2rem 0;
+  }
+  .ln-load a {
+    font-weight: 700;
+  }
+  .ln-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 0.75rem;
+  }
+  .ln-note {
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+  .ln-note h3 {
+    margin: 0.2rem 0 0.4rem;
+    font-size: 1.05rem;
+  }
+  .ln-date {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+  .ln-msg {
+    margin: 0 0 0.6rem;
+  }
+  .ln-copy {
+    font: inherit;
+    font-size: 0.88rem;
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-target]').forEach((btn) => {
+    const label = btn.dataset.label ?? btn.textContent ?? '';
+    btn.addEventListener('click', async () => {
+      const text = document.getElementById(btn.dataset.copyTarget ?? '')?.textContent ?? '';
+      try {
+        await navigator.clipboard.writeText(text.trim());
+        btn.textContent = btn.dataset.copied ?? label;
+      } catch {
+        window.prompt(btn.dataset.prompt ?? '', text.trim());
+        btn.textContent = label;
+        return;
+      }
+      setTimeout(() => (btn.textContent = label), 1500);
+    });
+  });
+</script>

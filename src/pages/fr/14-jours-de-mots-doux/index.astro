@@ -1,0 +1,178 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
+import LoveNotesLibraryList from '../../../components/LoveNotesLibraryList.astro';
+import { SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
+import { CAPSULE_PRESETS } from '../../../lib/capsule/presets';
+import { CAPSULE_LIBRARY_UI } from '../../../lib/capsule/libraryI18n';
+
+const PATH = TRILINGUAL_ROUTES.loveNotesLibrary.fr;
+const CREATOR = TRILINGUAL_ROUTES.valentineLoveNotes.fr;
+const title = '14 Jours de Mots Doux — Saint-Valentin 2027 (56 Modèles)';
+const description =
+  '56 idées de mots doux pour la Saint-Valentin 2027 : romantiques, drôles, à distance et bons pour un rendez-vous. Copiez ou chargez dans votre capsule.';
+const ui = CAPSULE_LIBRARY_UI.fr;
+
+const faqs: FaqItem[] = [
+  {
+    question: 'Quand commencer les 14 jours de mots doux pour la Saint-Valentin 2027 ?',
+    answer:
+      'Commencez le lundi 1er février 2027. Quatorze mots, un par jour, vous mènent pile au dimanche 14 février 2027. Pour une version d’une semaine, commencez le lundi 8 février ; pour un week-end, le vendredi 12 février.',
+  },
+  {
+    question: 'Peut-on mélanger des mots de plusieurs catégories ?',
+    answer:
+      'Bien sûr. Beaucoup de couples alternent mots romantiques et mots drôles, ou gardent les bons pour un rendez-vous pour le week-end. Chargez une série dans la capsule en ligne, puis remplacez quelques mots par ceux que vous copiez dans les autres listes.',
+  },
+  {
+    question: 'Faut-il reprendre les mots tels quels ?',
+    answer:
+      'Non. Ces modèles sont des points de départ. Ajouter un vrai détail, comme un lieu, une chanson ou une blague entre vous, suffit à rendre un mot personnel. Tout reste modifiable dans la capsule en ligne avant de la partager.',
+  },
+  {
+    question: 'Existe-t-il une version sans impression ?',
+    answer:
+      'Oui. La capsule de mots doux Countelle envoie les mots en ligne : votre moitié ouvre un lien privé et une nouvelle enveloppe numérique se débloque chaque jour. La capsule de 3 jours est gratuite.',
+  },
+  {
+    question: 'Ces modèles sont-ils gratuits ?',
+    answer:
+      'Oui. Vous pouvez copier les 56 mots pour un usage personnel, les recopier dans des cartes ou charger une série complète dans la capsule en ligne.',
+  },
+];
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  inLanguage: 'fr',
+  mainEntityOfPage: `${SITE_ORIGIN}${PATH}`,
+  datePublished: '2026-12-16',
+  dateModified: '2026-12-16',
+  author: PUBLISHER_ORGANIZATION,
+  publisher: PUBLISHER_ORGANIZATION,
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: 'fr',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+
+const breadcrumbSchema = buildBreadcrumbSchema('fr', '14 jours de mots doux', PATH);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="fr"
+  routeGroup="loveNotesLibrary"
+  ogImage="/og/og-valentines.png"
+  ogImageAlt="Countelle — 14 jours de mots doux pour la Saint-Valentin"
+  jsonLd={[articleSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>14 Jours de Mots Doux pour la Saint-Valentin 2027</h1>
+  <p class="lead">
+    Cinquante-six mots doux prêts à l’emploi dans quatre styles (Romantique, Complicité &amp; Humour, À Distance et
+    Bons pour un Rendez-vous), chacun pensé comme un compte à rebours de 14 jours, du lundi 1er février au dimanche
+    14 février 2027. Copiez un mot, ou chargez toute une série dans la <a href={CREATOR}>capsule de mots doux en
+    ligne</a> pour que votre moitié en ouvre un chaque jour, sans rien imprimer.
+  </p>
+
+  <nav class="ln-toc" aria-label={ui.tocAria}>
+    {CAPSULE_PRESETS.fr.map((c) => <a href={`#${c.key}`}>{c.label}</a>)}
+  </nav>
+
+  <h2>Comment fonctionne un compte à rebours de 14 mots doux</h2>
+  <p>
+    L’idée est toute simple : un petit mot pour chacun des quatorze jours qui précèdent la Saint-Valentin. Au lieu
+    d’une seule carte le 14 février, votre moitié trouve une petite surprise chaque matin, et l’impatience monte
+    jusqu’au grand jour. En 2027, le calendrier tombe particulièrement bien : le 1er février est un lundi et la
+    Saint-Valentin un dimanche, si bien que quatorze mots couvrent exactement deux semaines pleines.
+  </p>
+  <p>
+    Chaque série ci-dessous suit la même progression. Les premiers mots lancent le compte à rebours, ceux du milieu
+    marquent la mi-parcours, et les deux derniers font monter l’émotion jusqu’à la Saint-Valentin : le dernier mot
+    tombe toujours le 14 février. Pour un compte à rebours plus court, prenez les sept derniers mots d’une série
+    (une semaine du lundi 8 au dimanche 14 février) ou les trois derniers (un week-end du vendredi 12 au dimanche).
+    La capsule en ligne propose ses propres séries de 7 et 3 jours, réécrites pour qu’un compte à rebours court ne
+    parle jamais de quatorze jours ni de mi-parcours.
+  </p>
+
+  <h2 id="love-notes-ideas">Idées et exemples de mots doux</h2>
+  <p>
+    Un bon mot doux n’a pas besoin d’être long ni poétique. Les mots doux de Saint-Valentin ci-dessous sont de vrais
+    exemples à reprendre tels quels ou à adapter : chacun tient en deux ou trois phrases, parle d’un détail précis et
+    se glisse sur un post-it, dans une boîte à goûter ou dans une enveloppe numérique. Lisez-en quelques-uns de
+    chaque style avant de choisir : la plupart des couples finissent par les mélanger.
+  </p>
+  <ul>
+    <li><strong>Les mots doux romantiques</strong> se souviennent des petits moments : un rire, une habitude, un matin tranquille, une promesse pour l’année à venir.</li>
+    <li><strong>Les mots doux complices</strong> taquinent gentiment (couette volée, dernière frite, pas de danse douteux) et finissent toujours par une déclaration.</li>
+    <li><strong>Les mots doux à distance</strong> parlent de décalage horaire, d’appels tardifs et du compte à rebours avant les retrouvailles.</li>
+    <li><strong>Les bons pour un rendez-vous</strong> transforment chaque jour en petite promesse, du petit-déjeuner au lit à la soirée en amoureux.</li>
+  </ul>
+  <p>
+    Les 56 mots doux sont écrits en entier sur cette page, avec la date à laquelle chacun est prévu. Copiez-en un
+    seul, ou chargez une série complète dans la capsule en ligne et retouchez-la à votre goût.
+  </p>
+
+  <LoveNotesLibraryList lang="fr" creatorPath={CREATOR} />
+
+  <h2>Conseils pour écrire vos propres mots doux</h2>
+  <p>
+    Les modèles permettent de démarrer vite, mais les mots qu’on garde des années contiennent presque toujours un
+    détail que vous seuls pouvez comprendre. Quelques pistes pour vous approprier n’importe quel mot :
+  </p>
+  <ul>
+    <li><strong>Citez un vrai moment.</strong> Remplacez une phrase générale par un souvenir précis : le voyage où la voiture est tombée en panne, le premier repas cuisiné ensemble, la chanson qui passait ce soir-là.</li>
+    <li><strong>Faites court.</strong> Deux à quatre phrases suffisent largement. Un petit mot lu chaque matin paraît plus léger et plus intime qu’une longue lettre.</li>
+    <li><strong>Variez le ton.</strong> Alternez mots sincères et mots taquins. Une blague le mardi rend le mot tendre du mercredi encore plus touchant.</li>
+    <li><strong>Pensez aux week-ends.</strong> Les 6–7 et 13–14 février 2027 tombent un week-end : parfait pour un bon pour un rendez-vous que vous pourrez vraiment utiliser ensemble.</li>
+    <li><strong>Gardez le meilleur pour la fin.</strong> Réservez votre mot le plus personnel pour le 14 février : c’est celui que votre moitié relira.</li>
+  </ul>
+
+  <h2>Enveloppes en papier ou capsule en ligne ?</h2>
+  <p>
+    Un compte à rebours classique utilise quatorze enveloppes en papier, numérotées et cachées là où votre moitié les
+    trouvera. C’est merveilleux si vous vivez ensemble et avez le temps de tout écrire et imprimer. Si le temps vous
+    manque, si vous vivez loin l’un de l’autre ou si vous préférez simplement que les mots restent en sécurité dans
+    un téléphone, la capsule en ligne fait le même travail sans impression. Vous écrivez les mots une fois, vous
+    partagez un seul lien, et chaque enveloppe reste scellée jusqu’à son jour, à l’heure locale de votre moitié. La
+    version gratuite couvre le dernier week-end ; la version complète, en paiement unique, ajoute les capsules de 7
+    et 14 jours, les thèmes, les liens vers des chansons et les bons pour un rendez-vous.
+  </p>
+  <p>
+    Quel que soit le format choisi, l’essentiel reste le même : un petit rappel, chaque jour pendant deux semaines,
+    que quelqu’un pense à elle ou à lui.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Questions fréquentes" items={faqs} />
+
+  <div class="inline-links">
+    <a href={CREATOR}>Créer une capsule de mots doux en ligne</a>
+    <a href={TRILINGUAL_ROUTES.valentines.fr}>Compte à rebours de la Saint-Valentin</a>
+    <a href={TRILINGUAL_ROUTES.home.fr}>Accueil Countelle</a>
+  </div>
+</BaseLayout>
+
+<style>
+  .ln-toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0 1.5rem;
+  }
+  .ln-toc a {
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    text-decoration: none;
+  }
+</style>

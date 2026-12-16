@@ -5,7 +5,7 @@
  * - Interpolated values: the slug (escapeHtml) and fixed copy from public/capsule/capsule-i18n.js (also escaped).
  */
 import { escapeHtml } from '../../src/lib/capsule/escaping';
-import { capsuleUi, pickLocale } from '../../public/capsule/capsule-i18n.js';
+import { capsuleUi, formatPrice, pickLocale } from '../../public/capsule/capsule-i18n.js';
 import type { CapsuleLocale } from '../../src/lib/capsule/types';
 
 const THEME_KEYS = ['classic-cream', 'midnight-gold', 'blush-wax', 'vintage-rose'] as const;
@@ -48,11 +48,11 @@ ${opts.body}
 }
 
 /** "One-time ${price}: …" with the amount in a live-updated <span data-price>. */
-function priced(template: string, price = '9.99'): string {
+function priced(template: string, locale: CapsuleLocale = 'en', price = '9.99'): string {
   return template
     .split('{price}')
     .map((part) => e(part))
-    .join(`<span data-price>${e(price)}</span>`);
+    .join(`<span data-price>${e(formatPrice(price, locale))}</span>`);
 }
 
 export function renderRecipientPage(slug: string, locale: CapsuleLocale = 'en'): string {
@@ -146,8 +146,8 @@ export function renderManagePage(slug: string, locale: CapsuleLocale = 'en'): st
         </div>
         <div id="m-unlock" class="cap-card">
           <h2>${e(m.unlockTitle)}</h2>
-          <p>${priced(m.unlockText)}</p>
-          <button id="m-unlock-btn" class="cap-btn" type="button">${priced(m.unlockButton)}</button>
+          <p>${priced(m.unlockText, loc)}</p>
+          <button id="m-unlock-btn" class="cap-btn" type="button">${priced(m.unlockButton, loc)}</button>
         </div>
         <div class="cap-card">
           <div class="cap-row">

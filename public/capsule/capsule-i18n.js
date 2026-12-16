@@ -9,6 +9,12 @@ export function pickLocale(raw) {
   return raw === 'fr' || raw === 'es' ? raw : 'en';
 }
 
+/** Price digits in local notation: EN keeps "9.99"; FR / ES use a decimal comma ("9,99"). */
+export function formatPrice(price, locale = 'en') {
+  const raw = String(price);
+  return pickLocale(locale) === 'en' ? raw : raw.replace('.', ',');
+}
+
 export function fmt(template, vars = {}) {
   return String(template).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
 }
