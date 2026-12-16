@@ -123,5 +123,80 @@
       ],
       "order": "keep"
     }
+  },
+  "f30891f-partner": {
+    "hash": "#tree=eyJ2IjoxLCJwIjoicGFydG5lciIsInQiOiJNeSBGYXZvcml0ZSBHaWZ0IElzIFlvdSIsInMiOiJNZXJyeSBDaHJpc3RtYXMsIG15IGxvdmUiLCJsIjpbIllvdSIsIlVzIiwiQ296eSBuaWdodHMiLCJFdmVyeSBsYXVnaCB3ZSBzaGFyZSIsIlRoYW5rIHlvdSBmb3IgYmVpbmcgbXkgaG9tZSIsIk1vcmUgYWR2ZW50dXJlcyBpbiB0aGUgbmV3IHllYXIiLCJFdmVyeSBtZW1vcnkgd2UgbWFkZSB0aGlzIHllYXIiLCJZb3UgbWFrZSBvcmRpbmFyeSBkYXlzIGZlZWwgbWFnaWNhbCIsIkFsbCBJIHdhbnQgdW5kZXIgdGhlIHRyZWUgdGhpcyB5ZWFyIGlzIHlvdSJdLCJnIjpbIkRhdGUgTmlnaHQiLCJSb2FkIFRyaXAiLCJGb3JldmVyIl0sIm8iOiJsZW5ndGgifQ",
+    "state": {
+      "preset": "partner",
+      "title": "My Favorite Gift Is You",
+      "subtitle": "Merry Christmas, my love",
+      "lines": [
+        "You",
+        "Us",
+        "Cozy nights",
+        "Every laugh we share",
+        "Thank you for being my home",
+        "More adventures in the new year",
+        "Every memory we made this year",
+        "You make ordinary days feel magical",
+        "All I want under the tree this year is you"
+      ],
+      "presents": [
+        "Date Night",
+        "Road Trip",
+        "Forever"
+      ],
+      "order": "length"
+    }
+  },
+  "f30891f-humor": {
+    "hash": "#tree=eyJ2IjoxLCJwIjoiaHVtb3IiLCJ0IjoiU3Vydml2aW5nIERlY2VtYmVyIiwicyI6IlBvd2VyZWQgYnkgY29jb2EgJiBob2xpZGF5IHNwaXJpdCIsImwiOlsiTmFwIiwiQ29va2llcyIsIk5vIHBsYW5zIiwiQ296eSBzb2NrcyBvbiIsIk91dCBvZiBvZmZpY2UgbW9kZSIsIkJhdHRlcmllcyBub3QgaW5jbHVkZWQiLCJDYWxvcmllcyBkb24ndCBjb3VudCBpbiBEZWNlbWJlciIsIlN0aWxsIGhhdmVuJ3Qgd3JhcHBlZCBhIHNpbmdsZSBnaWZ0IiwiQWxsIEkgd2FudCBmb3IgQ2hyaXN0bWFzIGlzIGVpZ2h0IGhvdXJzIG9mIHNsZWVwIl0sImciOlsiU2xlZXAiLCJMZWZ0b3ZlcnMiLCJaZXJvIFN0cmVzcyJdLCJvIjoibGVuZ3RoIn0",
+    "state": {
+      "preset": "humor",
+      "title": "Surviving December",
+      "subtitle": "Powered by cocoa & holiday spirit",
+      "lines": [
+        "Nap",
+        "Cookies",
+        "No plans",
+        "Cozy socks on",
+        "Out of office mode",
+        "Batteries not included",
+        "Calories don't count in December",
+        "Still haven't wrapped a single gift",
+        "All I want for Christmas is eight hours of sleep"
+      ],
+      "presents": [
+        "Sleep",
+        "Leftovers",
+        "Zero Stress"
+      ],
+      "order": "length"
+    }
+  },
+  "f30891f-warm-edited-keep": {
+    "hash": "#tree=eyJ2IjoxLCJwIjoid2FybSIsInQiOiJNZXJyeSBDaHJpc3RtYXMgMjAyNiIsInMiOiJGb3IgR3JhbmRtYSDwn46EIMK3IOWco-ivnuW_q-S5kCIsImwiOlsiSm95IiwiPGI-JmFtcDs8L2I-IiwiUGVhY2UiLCIiLCJIb3QgY29jb2EiLCJXYXJtdGggYW5kIGxpZ2h0IiwiVGhhbmsgeW91IiwiTGF1Z2h0ZXIiLCJFdmVyeSB3aXNoIl0sImciOlsiSHVncyIsIkdvb2QgSGVhbHRoIiwiVGltZSBUb2dldGhlciJdLCJvIjoia2VlcCJ9",
+    "state": {
+      "preset": "warm",
+      "title": "Merry Christmas 2026",
+      "subtitle": "For Grandma 🎄 · 圣诞快乐",
+      "lines": [
+        "Joy",
+        "<b>&amp;</b>",
+        "Peace",
+        "",
+        "Hot cocoa",
+        "Warmth and light",
+        "Thank you",
+        "Laughter",
+        "Every wish"
+      ],
+      "presents": [
+        "Hugs",
+        "Good Health",
+        "Time Together"
+      ],
+      "order": "keep"
+    }
   }
 }

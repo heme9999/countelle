@@ -39,13 +39,19 @@ describe('/christmas-tree/ static HTML', () => {
       expect(text).toContain(p.label);
       expect(text).toContain(p.description);
     }
-    const buttons = [...html.matchAll(/<button type="button" class="xt-preset" data-preset="([^"]+)" aria-pressed="(true|false)"[^>]*>\s*([^<]*?)\s*<\/button>/g)].map((m) => [m[1], m[2], m[3]]);
+    const buttons = [...html.matchAll(/<button type="button" class="xt-preset" data-preset="([^"]+)" aria-pressed="(true|false)"[^>]*>\s*([^<]*?)\s*<\/button>/g)].map((m) => [m[1], m[2], decode(m[3]!)]);
     expect(buttons).toEqual([
       ['warm', 'true', 'Warm Wishes'],
       ['partner', 'false', 'For My Partner'],
+      ['family', 'false', 'Family & Home'],
       ['humor', 'false', 'Holiday Humor'],
+      ['newyear', 'false', '2027 New Year'],
       ['custom', 'false', 'Custom'],
     ]);
+    // 🎲 Random Preset sits in the same row, after the preset buttons, and is not itself a preset.
+    const row = html.match(/<div class="xt-presets"[^>]*>([\s\S]*?)<\/div>/)![1]!;
+    expect(row.indexOf('id="xt-random"')).toBeGreaterThan(row.lastIndexOf('data-preset='));
+    expect(row).toMatch(/<button type="button" class="xt-preset xt-random" id="xt-random"[^>]*>🎲 Random Preset<\/button>/);
   });
 
   it('has no retired preset copy and no banned commercial word in <main> text', () => {
@@ -57,7 +63,9 @@ describe('/christmas-tree/ static HTML', () => {
     expect(headings(main, 'h3')).toEqual([
       'Warm Wishes',
       'For My Partner',
+      'Family & Home',
       'Holiday Humor',
+      '2027 New Year',
       'Custom',
       'For family and friends',
       'For your partner',
@@ -90,12 +98,25 @@ describe('/christmas-tree/ static HTML', () => {
     expect(text).toContain('Copy Shareable Link');
     expect(text).toContain('Create Your Own Text Christmas Tree →');
     expect(html).toMatch(/<section class="xt-shared" id="xt-shared"[^>]*hidden/);
-    expect(html.match(/data-preset="/g)).toHaveLength(4);
+    expect(html.match(/data-preset="/g)).toHaveLength(6);
+  });
+
+  it('has the optional Quick personalize field at the top of the editor, with the owner placeholder', () => {
+    const editor = html.slice(html.indexOf('id="xt-form"'));
+    expect(editor.indexOf('id="xt-name"')).toBeGreaterThan(-1);
+    expect(editor.indexOf('id="xt-name"')).toBeLessThan(editor.indexOf('id="xt-title"'));
+    expect(html).toMatch(/<input class="xt-input" id="xt-name" type="text" autocomplete="off" maxlength="\d+" placeholder="e\.g\. For Mom, Sarah, or Alex"/);
+    expect(text).toContain('Quick personalize (optional)');
+    // The name field has no name= attribute: it never ends up in the link, only the subtitle it writes does.
+    expect(html).not.toMatch(/id="xt-name"[^>]*\sname=/);
+    // Random Preset confirms with the owner's exact wording, and only when tree lines were edited.
+    const src = readFileSync(resolve('src/pages/christmas-tree/index.astro'), 'utf8');
+    expect(src).toContain('if (linesEdited(state, year) && !window.confirm(RANDOM_CONFIRM_MESSAGE)) return;');
   });
 
   it('has an FAQ (h2 + details matching FAQPage JSON-LD) and ~500–600+ words of static copy', () => {
     expect(headings(html, 'h2')).toEqual([
-      'Four Ready-Made Presets',
+      'Five Ready-Made Presets',
       'How the Text Christmas Tree Generator Works',
       'Caption Ideas for Your Tree',
       'Frequently Asked Questions',
@@ -106,10 +127,11 @@ describe('/christmas-tree/ static HTML', () => {
     expect(faq.mainEntity.length).toBeGreaterThanOrEqual(5);
     expect(schemas.find((s) => s['@type'] === 'WebApplication')).toBeTruthy();
     // Prose after the tool (presets + how it works + captions + FAQ).
-    const prose = textOf(main.slice(main.indexOf('Four Ready-Made Presets')));
+    const prose = textOf(main.slice(main.indexOf('Five Ready-Made Presets')));
     const words = prose.split(/\s+/).filter(Boolean).length;
     expect(words).toBeGreaterThanOrEqual(500);
-    expect(words).toBeLessThanOrEqual(900);
+    // Cap raised 900 → 1000 in the 5-preset round (two more preset descriptions + sample lines).
+    expect(words).toBeLessThanOrEqual(1000);
   });
 
   it('loads no ads and its script never calls a server or stores data', () => {

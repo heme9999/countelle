@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
 import { CHRISTMAS_TREE_ROUTE, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../lib/i18n';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
-import { DEFAULT_PRESET, LIMITS, LINE_COUNT, PRESETS, PRESENT_COUNT, buildPreset, christmasSeasonYear } from '../../lib/christmasTree/model';
+import { DEFAULT_PRESET, LIMITS, LINE_COUNT, NAME_MAX, PRESETS, PRESENT_COUNT, buildPreset, christmasSeasonYear } from '../../lib/christmasTree/model';
 import { estimateMeasure } from '../../lib/christmasTree/layout';
 import { buildScene } from '../../lib/christmasTree/scene';
 import { renderSvgString } from '../../lib/christmasTree/render';
@@ -21,7 +21,8 @@ const initialSvg = renderSvgString(buildScene(initial, estimateMeasure));
 const STATIC_EXCLUDED_WORD = /\bgifts?\b/i;
 const presetSamples = PRESETS.map((p) => {
   const sample = p.build(year);
-  return { ...p, sample, sampleLines: sample.lines.filter((l) => l && !STATIC_EXCLUDED_WORD.test(l)) };
+  // Lines already quoted in the description are not repeated in the sample list.
+  return { ...p, sample, sampleLines: sample.lines.filter((l) => l && !STATIC_EXCLUDED_WORD.test(l) && !p.description.includes(`"${l}"`)) };
 });
 
 const faqs: FaqItem[] = [
@@ -110,6 +111,7 @@ const presentIndexes = Array.from({ length: PRESENT_COUNT }, (_, i) => i);
           {p.label}
         </button>
       ))}
+      <button type="button" class="xt-preset xt-random" id="xt-random" title="Load the next preset">🎲 Random Preset</button>
     </div>
 
     <div class="xt-workspace">
@@ -118,6 +120,10 @@ const presentIndexes = Array.from({ length: PRESENT_COUNT }, (_, i) => i);
       </div>
 
       <div class="xt-editor" id="xt-form">
+        <div class="xt-personalize">
+          <label class="xt-label" for="xt-name">Quick personalize <span class="xt-optional">(optional)</span></label>
+          <input class="xt-input" id="xt-name" type="text" autocomplete="off" maxlength={NAME_MAX + 4} placeholder="e.g. For Mom, Sarah, or Alex" />
+        </div>
         <fieldset class="xt-fieldset">
           <legend>Title</legend>
           <label class="xt-label" for="xt-title">Tree title</label>
@@ -180,11 +186,12 @@ const presentIndexes = Array.from({ length: PRESENT_COUNT }, (_, i) => i);
     </div>
   </section>
 
-  <h2>Four Ready-Made Presets</h2>
+  <h2>Five Ready-Made Presets</h2>
   <p>
-    The page opens on Warm Wishes so you can see a finished tree straight away. Tap any preset above to load it,
-    then edit whatever you like. Every preset comes with a title, a subtitle, nine lines and three present labels
-    for the boxes under the trunk.
+    The page opens on Warm Wishes so you can see a finished tree straight away. Tap any of the five presets above,
+    or press 🎲 Random Preset to step through them, then edit any word. Each has a title, a subtitle, nine lines
+    and three labels for the boxes under the trunk. Type a name into Quick personalize and the subtitle
+    becomes “For Mom · Merry Christmas {year}”.
   </p>
   {presetSamples.map((p) => (
     <section class="xt-preset-info" aria-label={p.label}>
@@ -203,15 +210,13 @@ const presentIndexes = Array.from({ length: PRESENT_COUNT }, (_, i) => i);
     whatever you type. Switch to “Keep my order” when your lines tell a story from top to bottom.
   </p>
   <p>
-    Long lines shrink to fit their tier. If a line is still too wide at the smallest readable size, it is trimmed
-    with an ellipsis rather than spilling past the branches. The title, the subtitle and the three labels under the
-    tree follow the same rule, and emoji, Chinese, Japanese and accented letters all work.
+    Long lines shrink to fit their tier, and a line still too wide at the smallest readable size ends with an
+    ellipsis. The title, subtitle and present labels follow the same rule.
   </p>
   <p>
-    Download Poster Image draws the tree in your browser at 1080 × 1440 pixels, a portrait size that looks sharp in
-    stories and status updates. Copy Shareable Link packs your words into the link itself. Whoever opens it sees
-    the finished tree full-screen with twinkling lights, and a button to make their own. Nothing is uploaded or
-    stored by Countelle.
+    Download Poster Image draws the tree in your browser at 1080 × 1440 pixels. Copy Shareable Link packs your
+    words into the link itself; whoever opens it sees the finished tree full-screen with twinkling lights. Nothing
+    is uploaded or stored by Countelle.
   </p>
 
   <h2>Caption Ideas for Your Tree</h2>
@@ -275,6 +280,18 @@ const presentIndexes = Array.from({ length: PRESENT_COUNT }, (_, i) => i);
     font: inherit;
     font-weight: 600;
     cursor: pointer;
+  }
+  .xt-random {
+    border-style: dashed;
+  }
+  .xt-personalize .xt-label {
+    margin-top: 0;
+    color: #f0cf73;
+    font-weight: 700;
+  }
+  .xt-optional {
+    color: #cbd5e1;
+    font-weight: 400;
   }
   .xt-preset[aria-pressed='true'] {
     background: linear-gradient(180deg, #f0cf73, #c99a3a);
@@ -517,7 +534,20 @@ const presentIndexes = Array.from({ length: PRESENT_COUNT }, (_, i) => i);
 </style>
 
 <script>
-  import { DEFAULT_PRESET, PRESETS, buildPreset, christmasSeasonYear, isPresetKey, type TreeState } from '../../lib/christmasTree/model';
+  import {
+    DEFAULT_PRESET,
+    PRESETS,
+    RANDOM_CONFIRM_MESSAGE,
+    buildPreset,
+    christmasSeasonYear,
+    cleanName,
+    isPresetKey,
+    linesEdited,
+    nextPresetKey,
+    subtitleForName,
+    type PresetKey,
+    type TreeState,
+  } from '../../lib/christmasTree/model';
   import { fontString, type MeasureFn } from '../../lib/christmasTree/layout';
   import { buildScene } from '../../lib/christmasTree/scene';
   import { renderCanvas, renderSvgElement, type Ctx2D } from '../../lib/christmasTree/render';
@@ -547,6 +577,9 @@ const presentIndexes = Array.from({ length: PRESENT_COUNT }, (_, i) => i);
 
   let state: TreeState = buildPreset(DEFAULT_PRESET, year);
   let sharedState: TreeState | null = null;
+  // Quick Personalize: the subtitle to restore when the name is cleared, and the last subtitle it wrote.
+  let baseSubtitle = state.subtitle;
+  let lastAutoSubtitle: string | null = null;
 
   const field = (name: string) => $<HTMLInputElement>(`xt-${name}`);
 
@@ -635,19 +668,45 @@ const presentIndexes = Array.from({ length: PRESENT_COUNT }, (_, i) => i);
     else hideShared();
   }
 
+  const nameInput = field('name');
+
+  /** Apply the Quick Personalize name to the subtitle field (escaping happens in every renderer). */
+  function applyName() {
+    const sub = field('subtitle');
+    const next = subtitleForName(nameInput.value, sub.value, baseSubtitle, lastAutoSubtitle, year);
+    // Only a subtitle written for a non-empty name counts as automatic; clearing the name ends it.
+    lastAutoSubtitle = cleanName(nameInput.value) ? next : null;
+    sub.value = next;
+  }
+
+  function loadPreset(key: PresetKey) {
+    state = buildPreset(key, year);
+    baseSubtitle = state.subtitle;
+    lastAutoSubtitle = null;
+    fillForm(state);
+    if (nameInput.value.trim()) {
+      applyName();
+      state = readForm();
+    }
+    linkRow.hidden = true;
+    say(`${PRESETS.find((p) => p.key === key)?.label ?? 'Preset'} loaded.`);
+    scheduleRender();
+  }
+
   // Wiring.
   for (const b of app.querySelectorAll<HTMLButtonElement>('[data-preset]')) {
     b.addEventListener('click', () => {
       const key = b.dataset.preset;
-      if (!isPresetKey(key)) return;
-      state = buildPreset(key, year);
-      fillForm(state);
-      linkRow.hidden = true;
-      say(`${PRESETS.find((p) => p.key === key)?.label ?? 'Preset'} loaded.`);
-      scheduleRender();
+      if (isPresetKey(key)) loadPreset(key);
     });
   }
-  form.addEventListener('input', () => {
+  $<HTMLButtonElement>('xt-random').addEventListener('click', () => {
+    state = readForm();
+    if (linesEdited(state, year) && !window.confirm(RANDOM_CONFIRM_MESSAGE)) return;
+    loadPreset(nextPresetKey(state.preset));
+  });
+  form.addEventListener('input', (e) => {
+    if (e.target === nameInput) applyName();
     state = readForm();
     linkRow.hidden = true;
     scheduleRender();
@@ -660,6 +719,9 @@ const presentIndexes = Array.from({ length: PRESENT_COUNT }, (_, i) => i);
   $<HTMLButtonElement>('xt-shared-edit').addEventListener('click', () => {
     if (!sharedState) return;
     state = sharedState;
+    baseSubtitle = state.subtitle;
+    lastAutoSubtitle = null;
+    nameInput.value = '';
     fillForm(state);
     history.replaceState(null, '', PATH);
     hideShared();

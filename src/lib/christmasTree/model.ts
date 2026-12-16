@@ -16,7 +16,7 @@ export const LIMITS = {
   present: 14,
 } as const;
 
-export type PresetKey = 'warm' | 'partner' | 'humor' | 'custom';
+export type PresetKey = 'warm' | 'partner' | 'family' | 'humor' | 'newyear' | 'custom';
 export type LineOrder = 'length' | 'keep';
 
 export interface TreeState {
@@ -96,6 +96,30 @@ export const PRESETS: readonly PresetDefinition[] = [
     }),
   },
   {
+    key: 'family',
+    label: 'Family & Home',
+    description:
+      'A cozy tree for the whole household, from "Love" and "Family" to "Wishing our whole family a bright new year", with Family, Traditions and New Memories under the branches.',
+    build: () => ({
+      preset: 'family',
+      title: 'Home for the Holidays',
+      subtitle: 'Grateful for our family',
+      lines: [
+        'Love',
+        'Family',
+        'Cozy fireside',
+        'Cookies by the tree',
+        'Grateful for every moment',
+        "Memories we'll keep forever",
+        'Nothing beats being together again',
+        'Thankful for the love under this roof',
+        'Wishing our whole family a bright new year',
+      ],
+      presents: ['Family', 'Traditions', 'New Memories'],
+      order: 'length',
+    }),
+  },
+  {
     key: 'humor',
     label: 'Holiday Humor',
     description:
@@ -116,6 +140,30 @@ export const PRESETS: readonly PresetDefinition[] = [
         'All I want for Christmas is eight hours of sleep',
       ],
       presents: ['Sleep', 'Leftovers', 'Zero Stress'],
+      order: 'length',
+    }),
+  },
+  {
+    key: 'newyear',
+    label: '2027 New Year',
+    description:
+      'Hopeful wishes for the year ahead, from "Hope" and "Health" to "May 2027 bring your happiest chapter yet", with Good Luck, Peace of Mind and Big Wins as the presents.',
+    build: () => ({
+      preset: 'newyear',
+      title: 'Hello 2027',
+      subtitle: "Everything I'm wishing for you",
+      lines: [
+        'Hope',
+        'Health',
+        'Fresh start',
+        'Big dreams ahead',
+        'Good energy only',
+        'New places to explore',
+        'Courage to chase what matters',
+        'Surrounded by people who love you',
+        'May 2027 bring your happiest chapter yet',
+      ],
+      presents: ['Good Luck', 'Peace of Mind', 'Big Wins'],
       order: 'length',
     }),
   },
@@ -201,3 +249,61 @@ export function normalizeTree(input: Partial<TreeState> | null | undefined): Tre
     order: src.order === 'keep' ? 'keep' : 'length',
   };
 }
+
+// ---------------------------------------------------------------------------------------------
+// Quick Personalize + Random Preset (pure helpers; the page script only wires them to the DOM).
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * Name cap for Quick Personalize, in grapheme clusters. `For {name} · Merry Christmas YYYY` must stay
+ * within LIMITS.subtitle (48) so the personalized subtitle is never truncated and the #tree= format
+ * needs no new field: 48 − "For ".length − " · Merry Christmas 2026".length = 21.
+ */
+export const NAME_MAX = LIMITS.subtitle - 'For '.length - ' · Merry Christmas 0000'.length;
+
+/**
+ * Normalize a typed name: same plain-text cleaning as every field (controls stripped, whitespace
+ * flattened, trimmed), a leading "For " dropped (the placeholder reads "e.g. For Mom…"), capped at NAME_MAX.
+ * The result is only ever rendered as a text node / escaped SVG text / fillText, never as markup.
+ */
+export function cleanName(raw: unknown): string {
+  const flat = cleanText(raw, 200).replace(/^for\s+/i, '');
+  return cleanText(flat, NAME_MAX);
+}
+
+/** `For {Name} · Merry Christmas {year}` — the year is the Christmas season year on every preset, incl. 2027 New Year. */
+export function personalizedSubtitle(name: string, year: number): string {
+  return `For ${name} · Merry Christmas ${year}`;
+}
+
+/**
+ * Subtitle after the Quick Personalize field changes.
+ * - non-empty name → `For {Name} · Merry Christmas {year}`;
+ * - empty name → back to `baseSubtitle` (the loaded preset's / copy's subtitle), but only if the current
+ *   subtitle is still the one personalize produced; a subtitle the user edited by hand is left alone.
+ */
+export function subtitleForName(rawName: unknown, currentSubtitle: string, baseSubtitle: string, lastAuto: string | null, year: number): string {
+  const name = cleanName(rawName);
+  if (name) return personalizedSubtitle(name, year);
+  return lastAuto !== null && currentSubtitle === lastAuto ? baseSubtitle : currentSubtitle;
+}
+
+/** The presets 🎲 Random Preset cycles through, in button order (Custom is never picked). */
+export const RANDOM_CYCLE: readonly PresetKey[] = PRESETS.filter((p) => p.key !== 'custom').map((p) => p.key);
+
+/** Next preset in the cycle after `current` (never `current` itself); from Custom it starts at the first preset. */
+export function nextPresetKey(current: PresetKey): PresetKey {
+  const i = RANDOM_CYCLE.indexOf(current);
+  return RANDOM_CYCLE[(i + 1) % RANDOM_CYCLE.length]!;
+}
+
+/**
+ * True when the tree lines no longer match the lines of the preset they came from (typed by hand,
+ * or an edited copy of a shared tree). Random Preset asks before replacing such lines.
+ */
+export function linesEdited(state: Pick<TreeState, 'preset' | 'lines'>, year: number = christmasSeasonYear()): boolean {
+  const base = buildPreset(state.preset, year).lines;
+  return state.lines.some((l, i) => cleanText(l, LIMITS.line) !== (base[i] ?? ''));
+}
+
+export const RANDOM_CONFIRM_MESSAGE = 'Replace your current tree text with this preset?';

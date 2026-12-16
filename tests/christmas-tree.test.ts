@@ -15,6 +15,14 @@ import {
   cleanText,
   normalizeTree,
   resolvePresetId,
+  NAME_MAX,
+  RANDOM_CONFIRM_MESSAGE,
+  RANDOM_CYCLE,
+  cleanName,
+  linesEdited,
+  nextPresetKey,
+  personalizedSubtitle,
+  subtitleForName,
   type PresetKey,
   type TreeState,
 } from '../src/lib/christmasTree/model';
@@ -57,9 +65,9 @@ function rawPayload(obj: unknown): string {
 }
 
 describe('presets', () => {
-  it('has the 4 presets in order, each with 9 lines and 3 present labels; Warm Wishes is the default', () => {
-    expect(PRESETS.map((p) => p.key)).toEqual(['warm', 'partner', 'humor', 'custom']);
-    expect(PRESETS.map((p) => p.label)).toEqual(['Warm Wishes', 'For My Partner', 'Holiday Humor', 'Custom']);
+  it('has the 5 presets + Custom in order, each with 9 lines and 3 present labels; Warm Wishes is the default', () => {
+    expect(PRESETS.map((p) => p.key)).toEqual(['warm', 'partner', 'family', 'humor', 'newyear', 'custom']);
+    expect(PRESETS.map((p) => p.label)).toEqual(['Warm Wishes', 'For My Partner', 'Family & Home', 'Holiday Humor', '2027 New Year', 'Custom']);
     expect(DEFAULT_PRESET).toBe('warm');
     for (const p of PRESETS) {
       const s = p.build(2026);
@@ -91,6 +99,23 @@ describe('presets', () => {
       presents: ['Sleep', 'Leftovers', 'Zero Stress'],
       order: 'length',
     });
+    expect(buildPreset('family', 2026)).toEqual({
+      preset: 'family',
+      title: 'Home for the Holidays',
+      subtitle: 'Grateful for our family',
+      lines: ['Love', 'Family', 'Cozy fireside', 'Cookies by the tree', 'Grateful for every moment', "Memories we'll keep forever", 'Nothing beats being together again', 'Thankful for the love under this roof', 'Wishing our whole family a bright new year'],
+      presents: ['Family', 'Traditions', 'New Memories'],
+      order: 'length',
+    });
+    expect(buildPreset('newyear', 2026)).toEqual({
+      preset: 'newyear',
+      title: 'Hello 2027',
+      subtitle: "Everything I'm wishing for you",
+      lines: ['Hope', 'Health', 'Fresh start', 'Big dreams ahead', 'Good energy only', 'New places to explore', 'Courage to chase what matters', 'Surrounded by people who love you', 'May 2027 bring your happiest chapter yet'],
+      presents: ['Good Luck', 'Peace of Mind', 'Big Wins'],
+      order: 'length',
+    });
+    expect(buildPreset('newyear', 2027).title).toBe('Hello 2027'); // fixed copy, not season-year driven
     expect(buildPreset('warm', 2027).title).toBe('Merry Christmas 2027');
     expect(buildPreset('custom', 2026).lines.every((l) => l === '')).toBe(true);
   });
@@ -105,6 +130,8 @@ describe('presets', () => {
       warm: ['Joy', 'Every wish on this tree is for you, all year'],
       partner: ['Us', 'All I want under the tree this year is you'],
       humor: ['Nap', 'All I want for Christmas is eight hours of sleep'],
+      family: ['Love', 'Wishing our whole family a bright new year'],
+      newyear: ['Hope', 'May 2027 bring your happiest chapter yet'],
     };
     for (const [key, [top, base]] of Object.entries(anchors)) {
       const s = buildPreset(key as PresetKey, 2026);
@@ -112,6 +139,124 @@ describe('presets', () => {
       expect(ordered[0], key).toBe(top);
       expect(ordered[8], key).toBe(base);
     }
+  });
+});
+
+describe('Quick Personalize', () => {
+  it('typing a name sets the subtitle to "For {Name} · Merry Christmas 2026" on every preset (incl. 2027 New Year)', () => {
+    for (const p of PRESETS) {
+      const base = p.build(2026).subtitle;
+      expect(subtitleForName('Mom', base, base, null, 2026), p.key).toBe('For Mom · Merry Christmas 2026');
+    }
+    expect(personalizedSubtitle('Sarah', 2026)).toBe('For Sarah · Merry Christmas 2026');
+  });
+
+  it('trims, flattens whitespace, strips controls/bidi, drops a typed leading "For ", and caps the name', () => {
+    expect(cleanName('   Mom  ')).toBe('Mom');
+    expect(cleanName('Grand\n\tma')).toBe('Grand ma');
+    expect(cleanName('Al\u202Eex\u0000')).toBe('Alex');
+    expect(cleanName('For Mom')).toBe('Mom');
+    expect(cleanName('for   Sarah & Alex')).toBe('Sarah & Alex');
+    expect(cleanName('Fortune')).toBe('Fortune');
+    expect(cleanName('   ')).toBe('');
+    expect(cleanName(undefined)).toBe('');
+    expect(NAME_MAX).toBe(21);
+    expect(cleanName('A'.repeat(80))).toBe('A'.repeat(NAME_MAX));
+    // A capped name never pushes the subtitle past its own limit, so nothing is cut off in the poster or link.
+    const longest = personalizedSubtitle(cleanName('W'.repeat(80)), 2026);
+    expect(normalizeTree({ subtitle: longest }).subtitle).toBe(longest);
+    // Emoji are capped by grapheme, never split.
+    const fam = '👨‍👩‍👧';
+    expect(cleanName(fam.repeat(30))).toBe(fam.repeat(NAME_MAX));
+  });
+
+  it('empty name restores the preset subtitle unless the subtitle was edited by hand', () => {
+    const base = 'Wishing you warmth, peace & joy';
+    const auto = subtitleForName('Mom', base, base, null, 2026);
+    expect(subtitleForName('', auto, base, auto, 2026)).toBe(base);
+    expect(subtitleForName('   ', auto, base, auto, 2026)).toBe(base);
+    expect(subtitleForName('', 'Love you lots', base, auto, 2026)).toBe('Love you lots'); // hand-edited → kept
+    expect(subtitleForName('', 'Love you lots', base, null, 2026)).toBe('Love you lots');
+    expect(subtitleForName('', base, base, null, 2026)).toBe(base);
+    // Typing a (new) name always writes the personalized subtitle.
+    expect(subtitleForName('Dad', 'Love you lots', base, auto, 2026)).toBe('For Dad · Merry Christmas 2026');
+  });
+
+  it.each([
+    ['<script>', '<script>alert(1)</script>'],
+    ['markup', XSS],
+    ['emoji', 'Mom 🎄❤️'],
+    ['CJK', '妈妈'],
+    ['Japanese', 'お母さん'],
+  ])('a %s name round-trips through the link and renders only as inert text', (_n, raw) => {
+    const name = cleanName(raw);
+    expect(name.length).toBeGreaterThan(0);
+    const state = { ...buildPreset('warm', 2026), subtitle: subtitleForName(raw, '', 'x', null, 2026) };
+    expect(state.subtitle).toBe(`For ${name} · Merry Christmas 2026`);
+    // Persisted via the existing subtitle field of the v1 #tree= link.
+    const url = buildShareUrl('https://countelle.com', '/christmas-tree/', state);
+    expect(url.ok).toBe(true);
+    if (!url.ok) return;
+    const back = readTreeHash(new URL(url.value).hash);
+    expect(back).toEqual({ status: 'ok', state });
+    // Static SVG string: escaped; live SVG: a plain text node; no element injection either way.
+    const scene = buildScene(state, estimateMeasure);
+    expect(scene.subtitle.text).toBe(state.subtitle);
+    const svg = renderSvgString(scene);
+    expect(svg).not.toContain('<script');
+    expect(svg).not.toContain('<img');
+    const el = renderSvgElement(document, scene, 't-');
+    expect(el.querySelectorAll('script, img, foreignObject')).toHaveLength(0);
+    expect([...el.querySelectorAll('text')].map((t) => t.textContent)).toContain(state.subtitle);
+  });
+});
+
+describe('🎲 Random Preset', () => {
+  it('cycles through the 5 presets in button order, never repeating the current one; Custom starts the cycle', () => {
+    expect(RANDOM_CYCLE).toEqual(['warm', 'partner', 'family', 'humor', 'newyear']);
+    expect(nextPresetKey('warm')).toBe('partner');
+    expect(nextPresetKey('partner')).toBe('family');
+    expect(nextPresetKey('family')).toBe('humor');
+    expect(nextPresetKey('humor')).toBe('newyear');
+    expect(nextPresetKey('newyear')).toBe('warm');
+    expect(nextPresetKey('custom')).toBe('warm');
+    let k: PresetKey = 'warm';
+    const seen: PresetKey[] = [];
+    for (let i = 0; i < 5; i++) {
+      const n = nextPresetKey(k);
+      expect(n).not.toBe(k);
+      seen.push((k = n));
+    }
+    expect([...seen].sort()).toEqual([...RANDOM_CYCLE].sort());
+  });
+
+  it('asks for confirmation only when tree lines were edited by hand', () => {
+    expect(RANDOM_CONFIRM_MESSAGE).toBe('Replace your current tree text with this preset?');
+    for (const p of PRESETS) expect(linesEdited(p.build(2026), 2026), p.key).toBe(false);
+    // Title / subtitle / present edits and a personalized subtitle don't count as edited lines.
+    const retitled: TreeState = { ...buildPreset('warm', 2026), title: 'X', subtitle: 'For Mom · Merry Christmas 2026', presents: ['a', 'b', 'c'] };
+    expect(linesEdited(retitled, 2026)).toBe(false);
+    const warm = buildPreset('warm', 2026);
+    expect(linesEdited({ ...warm, lines: warm.lines.map((l, i) => (i === 3 ? `${l}!` : l)) }, 2026)).toBe(true);
+    expect(linesEdited({ ...warm, lines: warm.lines.map((l, i) => (i === 0 ? '' : l)) }, 2026)).toBe(true);
+    expect(linesEdited({ preset: 'custom', lines: ['Hi', '', '', '', '', '', '', '', ''] }, 2026)).toBe(true);
+    // Surrounding whitespace the renderer would trim anyway isn't an edit.
+    expect(linesEdited({ ...warm, lines: warm.lines.map((l, i) => (i === 1 ? ` ${l} ` : l)) }, 2026)).toBe(false);
+  });
+
+  it('confirm flow: cancel keeps everything, OK or unedited lines load the next preset', () => {
+    // Mirrors the page handler: if (linesEdited(state) && !confirm(msg)) return; loadPreset(nextPresetKey(state.preset)).
+    const click = (state: TreeState, answer: boolean) => {
+      let asked = 0;
+      const confirm = (msg: string) => (asked++, expect(msg).toBe(RANDOM_CONFIRM_MESSAGE), answer);
+      if (linesEdited(state, 2026) && !confirm(RANDOM_CONFIRM_MESSAGE)) return { state, asked };
+      return { state: buildPreset(nextPresetKey(state.preset), 2026), asked };
+    };
+    const warm = buildPreset('warm', 2026);
+    expect(click(warm, false)).toEqual({ state: buildPreset('partner', 2026), asked: 0 });
+    const edited = { ...warm, lines: [...warm.lines.slice(0, 8), 'My own line'] };
+    expect(click(edited, false)).toEqual({ state: edited, asked: 1 });
+    expect(click(edited, true)).toEqual({ state: buildPreset('partner', 2026), asked: 1 });
   });
 });
 
@@ -301,8 +446,9 @@ describe('backward compatibility: #tree= links from the 8cd6cd0 encoder', () => 
   // plus an edited corporate tree in keep order. Retired preset ids must decode, never error.
   const fixtures = legacyV1 as Record<string, { hash: string; state: TreeState }>;
 
-  it('has a fixture for every old preset id', () => {
+  it('has a fixture for every old preset id (8cd6cd0) and for the f30891f presets', () => {
     expect(Object.keys(fixtures)).toEqual(expect.arrayContaining(['corporate', 'warm', 'tech', 'custom', 'corporate-edited-keep']));
+    expect(Object.keys(fixtures)).toEqual(expect.arrayContaining(['f30891f-partner', 'f30891f-humor', 'f30891f-warm-edited-keep']));
   });
 
   it.each(Object.keys(legacyV1))('decodes and renders the old "%s" link with its original text', (name) => {
@@ -326,6 +472,8 @@ describe('backward compatibility: #tree= links from the 8cd6cd0 encoder', () => 
     expect(resolvePresetId('tech')).toBe('custom');
     expect(resolvePresetId('warm')).toBe('warm');
     expect(resolvePresetId('humor')).toBe('humor');
+    expect(resolvePresetId('family')).toBe('family');
+    expect(resolvePresetId('newyear')).toBe('newyear');
     expect(resolvePresetId('__proto__')).toBe('custom');
     expect(resolvePresetId(42)).toBe('custom');
     expect(readTreeHash(fixtures.corporate!.hash)).toMatchObject({ status: 'ok', state: { preset: 'custom', title: 'Corporate Holiday Tree' } });
@@ -402,6 +550,27 @@ describe('Canvas layout fit: text never exceeds its tier', () => {
     expect(measure(line.text, line.size, 'line')).toBeLessThanOrEqual(line.tier.textWidth);
     expect(line.size).toBeGreaterThanOrEqual(LINE_FONT.min);
     expect(line.tier).toBe(scene.crown.at(-1)!.tier); // it sits on the widest (bottom) tier
+  });
+
+  it.each(measures)('the longest Family & Home and 2027 New Year lines fit untruncated at a readable size (%s metrics)', (_name, measure) => {
+    for (const [key, longest] of [
+      ['family', 'Wishing our whole family a bright new year'],
+      ['newyear', 'May 2027 bring your happiest chapter yet'],
+    ] as const) {
+      const s = buildPreset(key, 2026);
+      expect(Math.max(...s.lines.map((l) => l.length)), key).toBe(longest.length);
+      for (const st of [s, { ...s, subtitle: personalizedSubtitle(cleanName('W'.repeat(40)), 2026) }]) {
+        const scene = buildScene(st, measure);
+        const line = scene.crown.find((l) => l.source === longest)!;
+        expect(line.text).toBe(longest);
+        expect(line.truncated).toBe(false);
+        expect(line.width).toBeLessThanOrEqual(line.tier.textWidth);
+        expect(measure(line.text, line.size, 'line')).toBeLessThanOrEqual(line.tier.textWidth);
+        expect(line.size).toBeGreaterThanOrEqual(LINE_FONT.min);
+        expect(line.tier).toBe(scene.crown.at(-1)!.tier);
+        expect(scene.subtitle.width).toBeLessThanOrEqual(900);
+      }
+    }
   });
 
   it('scene is a centered 1080×1440 poster: all text is center-anchored on x = 540', () => {
