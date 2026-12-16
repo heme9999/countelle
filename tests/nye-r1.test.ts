@@ -7,7 +7,13 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { computeCountdown, resolveNewYearMidnightTarget } from '../src/lib/countdown';
+import {
+  computeCountdown,
+  computeNewYearMidnightCountdown,
+  resolveHolidayRuleTarget,
+  resolveNewYearMidnightTarget,
+  RULE_HOLIDAYS,
+} from '../src/lib/countdown';
 
 const dist = resolve('dist');
 const file = (route: string) => join(dist, route, 'index.html');
@@ -47,6 +53,63 @@ describe('resolveNewYearMidnightTarget (visitor-local January 1, 00:00:00)', () 
     expect(rolled.isToday).toBe(false);
   });
 });
+describe('computeNewYearMidnightCountdown (Days mirror the main Dec 31 tile, +1)', () => {
+  const main = (now: Date) => computeCountdown(resolveHolidayRuleTarget(RULE_HOLIDAYS['new-years-eve'].rule, now), now);
+  const hms = (s: { hours: number; minutes: number; seconds: number }) => [s.hours, s.minutes, s.seconds];
+
+  it('Dec 16 21:25 local: main reads 15d 02:35:00, midnight reads 16d 02:35:00', () => {
+    const now = new Date(2026, 11, 16, 21, 25, 0);
+    const m = main(now);
+    const n = computeNewYearMidnightCountdown(now);
+    expect(m.calendarDays).toBe(15);
+    expect(hms(m)).toEqual([2, 35, 0]);
+    expect(n.days).toBe(16);
+    expect(hms(n)).toEqual([2, 35, 0]);
+    expect(n.target).toEqual({ year: 2027, month: 1, day: 1 });
+  });
+
+  it('Dec 30 23:59:00 local: main 1d 00:01:00, midnight 2d 00:01:00', () => {
+    const now = new Date(2026, 11, 30, 23, 59, 0);
+    expect(main(now).calendarDays).toBe(1);
+    expect(hms(main(now))).toEqual([0, 1, 0]);
+    const n = computeNewYearMidnightCountdown(now);
+    expect([n.days, ...hms(n)]).toEqual([2, 0, 1, 0]);
+  });
+
+  it('Dec 31 12:00 local: main is in its "today" state (0), midnight reads exact 0d 12:00:00', () => {
+    const now = new Date(2026, 11, 31, 12, 0, 0);
+    expect(main(now).isToday).toBe(true);
+    expect(main(now).calendarDays).toBe(0);
+    const n = computeNewYearMidnightCountdown(now);
+    expect([n.days, ...hms(n)]).toEqual([0, 12, 0, 0]);
+    const first = computeNewYearMidnightCountdown(new Date(2026, 11, 31, 0, 0, 1));
+    expect([first.days, ...hms(first)]).toEqual([0, 23, 59, 59]);
+    const last = computeNewYearMidnightCountdown(new Date(2026, 11, 31, 23, 59, 59));
+    expect([last.days, ...hms(last)]).toEqual([0, 0, 0, 1]);
+  });
+
+  it('rolls over at Jan 1 00:00: both retarget and stay exactly one day apart', () => {
+    for (const now of [new Date(2027, 0, 1, 0, 0, 0), new Date(2027, 0, 1, 0, 0, 1), new Date(2027, 6, 1, 15, 30, 0)]) {
+      const m = main(now);
+      const n = computeNewYearMidnightCountdown(now);
+      expect(n.target).toEqual({ year: 2028, month: 1, day: 1 });
+      expect(n.days).toBe(m.calendarDays + 1);
+      expect(hms(n)).toEqual(hms(m));
+    }
+    expect(computeNewYearMidnightCountdown(new Date(2027, 0, 1, 0, 0, 1)).days).toBe(365);
+  });
+
+  it('every hour from Jan 1 to Dec 30: midnight Days = main Days + 1 and h/m/s identical', () => {
+    for (let t = new Date(2026, 0, 1, 0, 30, 7).getTime(); t < new Date(2026, 11, 31).getTime(); t += 3_600_000 * 7) {
+      const now = new Date(t);
+      const m = main(now);
+      const n = computeNewYearMidnightCountdown(now);
+      expect(n.days).toBe(m.calendarDays + 1);
+      expect(hms(n)).toEqual(hms(m));
+    }
+  });
+});
+
 
 describe('/new-years-eve/ static HTML', () => {
   const html = readFileSync(file('/new-years-eve/'), 'utf8');

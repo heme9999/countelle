@@ -579,6 +579,23 @@ export function resolveHolidayRuleTarget(rule: HolidayRule, now: Date = new Date
 }
 
 /**
+ * Snapshot for the compact "Countdown to Midnight" (January 1, 00:00:00 local) on /new-years-eve/.
+ * Only NewYearMidnightCountdown.astro uses this; the shared Countdown.astro is unchanged.
+ *
+ * The main /new-years-eve/ tile (Countdown.astro, mode 'new-years-eve') shows Days as calendar days
+ * to December 31 plus the exact h/m/s remainder. To keep the two targets visibly exactly one day apart,
+ * Days here is derived from that very same snapshot: main Days + 1, with identical h/m/s. On
+ * December 31 itself (main tile in its "today" state) Days is the exact remainder to midnight (0).
+ */
+export function computeNewYearMidnightCountdown(now: Date = new Date()): CountdownSnapshot {
+  const target = resolveNewYearMidnightTarget(now);
+  const exact = computeCountdown(target, now);
+  const eve = computeCountdown(resolveHolidayRuleTarget(RULE_HOLIDAYS['new-years-eve'].rule, now), now);
+  if (eve.isToday) return exact;
+  return { ...exact, days: eve.calendarDays + 1 };
+}
+
+/**
  * Federal in-lieu-of rule (5 U.S.C. § 6103(b) and Executive Order 11582):
  * a Saturday holiday is observed the preceding Friday, a Sunday holiday the following Monday.
  */

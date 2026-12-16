@@ -5,7 +5,7 @@
  * January 1 as soon as midnight passes. Independent of Countdown.astro (own root attribute),
  * so the primary countdown's logic and page-wide [data-live-*] placeholders are untouched.
  */
-import { computeCountdown, formatPlainDate, getBuildReferenceDate, resolveNewYearMidnightTarget } from '../lib/countdown';
+import { computeNewYearMidnightCountdown, formatPlainDate, getBuildReferenceDate } from '../lib/countdown';
 import { LOCALE_COPY } from '../lib/i18n';
 
 const copy = LOCALE_COPY.en;
@@ -13,8 +13,8 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
 
 // Build-time snapshot (America/New_York date); the client script re-resolves in local time on load.
 const buildNow = getBuildReferenceDate();
-const target = resolveNewYearMidnightTarget(buildNow);
-const snap = computeCountdown(target, buildNow);
+const snap = computeNewYearMidnightCountdown(buildNow);
+const target = snap.target;
 const targetText = `${formatPlainDate(target, 'en')} · 12:00:00 AM`;
 const units = [
   { key: 'days', label: copy.units.days, value: String(snap.days) },
@@ -139,7 +139,7 @@ const units = [
 </style>
 
 <script>
-  import { computeCountdown, formatPlainDate, resolveNewYearMidnightTarget } from '../lib/countdown';
+  import { computeNewYearMidnightCountdown, formatPlainDate } from '../lib/countdown';
 
   const pad2 = (n: number) => String(n).padStart(2, '0');
   const setText = (el: Element | null, text: string) => {
@@ -148,8 +148,8 @@ const units = [
 
   function update(now: Date) {
     document.querySelectorAll<HTMLElement>('[data-nye-midnight-root]').forEach((root) => {
-      const target = resolveNewYearMidnightTarget(now);
-      const snap = computeCountdown(target, now);
+      const snap = computeNewYearMidnightCountdown(now);
+      const target = snap.target;
       setText(root.querySelector('[data-nye-unit="days"]'), String(snap.days));
       setText(root.querySelector('[data-nye-unit="hours"]'), pad2(snap.hours));
       setText(root.querySelector('[data-nye-unit="minutes"]'), pad2(snap.minutes));
