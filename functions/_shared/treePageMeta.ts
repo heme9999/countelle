@@ -2,9 +2,10 @@
  * `?tree=` share links on the three tree pages (/christmas-tree/, /fr/sapin-de-noel-texte/, /es/arbol-de-navidad-texto/).
  *
  * Clean URLs pass straight through to the static page (indexable, canonical intact). A `?tree=` URL is a private,
- * user-generated share: it always gets `X-Robots-Tag: noindex, nofollow` + a robots meta, loses its canonical, and —
- * when the payload decodes — its og:url / og:image / titles point at this tree so chat apps show a personalized card.
- * Nothing is stored: the payload is decoded in memory for this response only.
+ * user-generated share: it always gets `X-Robots-Tag: noindex, nofollow` + one robots meta, and its canonical points at
+ * the same-language clean URL. The <title>, hreflang links and JSON-LD stay exactly as built (static, never
+ * personalized). When the payload decodes, only og:title / og:url / og:image (+ twitter:image, og:image:alt) point
+ * at this tree so chat apps show a personalized card. Nothing is stored: the payload is decoded in memory only.
  */
 import { MAX_ENCODED_LENGTH, decodeTree } from '../../src/lib/christmasTree/hash';
 import { formatSignature, type TreeLang } from '../../src/lib/christmasTree/model';
@@ -26,27 +27,39 @@ function setMeta(html: string, attr: 'property' | 'name', key: string, value: st
   return html.replace(re, () => tag);
 }
 
+/** The three tree pages' clean paths; anything else (e.g. `/christmas-tree` without slash) maps onto one of them. */
+const TREE_PATHS = ['/christmas-tree/', '/fr/sapin-de-noel-texte/', '/es/arbol-de-navidad-texto/'] as const;
+export function cleanTreePath(pathname: string): string {
+  const withSlash = pathname.endsWith('/') ? pathname : `${pathname}/`;
+  return TREE_PATHS.find((p) => p === withSlash.toLowerCase()) ?? TREE_PATHS[0];
+}
+
+const ROBOTS_META = '<meta name="robots" content="noindex, nofollow">';
+
 /** Pure HTML rewrite (exported for tests). `payload` is the raw `tree` query value. */
 export function rewriteTreePageHtml(html: string, pathname: string, payload: string): string {
   const state = payload && payload.length <= MAX_ENCODED_LENGTH ? decodeTree(payload) : null;
-  let out = html.replace(/<link rel="canonical" href="[^"]*">/, '<meta name="robots" content="noindex, nofollow">');
-  if (!out.includes('<meta name="robots" content="noindex, nofollow">')) {
-    out = out.replace('</head>', '<meta name="robots" content="noindex, nofollow"></head>');
+  const clean = cleanTreePath(pathname);
+  const canonical = `<link rel="canonical" href="${SITE}${clean}">`;
+  // Exactly one canonical (same-language clean URL) followed by exactly one robots meta; nothing else in the head moves.
+  let out = html.replace(/<meta name="robots" content="[^"]*">/g, '');
+  if (/<link rel="canonical" href="[^"]*">/.test(out)) {
+    out = out.replace(/<link rel="canonical" href="[^"]*">/, () => `${canonical}${ROBOTS_META}`);
+  } else {
+    out = out.replace('</head>', () => `${canonical}${ROBOTS_META}</head>`);
   }
   if (!state) return out.replace(/<meta property="og:url" content="[^"]*">/, '');
   const encoded = encodeURIComponent(payload);
-  const shareUrl = `${SITE}${pathname}?tree=${encoded}`;
+  const shareUrl = `${SITE}${clean}?tree=${encoded}`;
   const imageUrl = `${SITE}/api/og/christmas-tree?tree=${encoded}`;
   const signature = formatSignature(state.from, state.lang as TreeLang);
-  const title = `${state.title || signature} · ${signature} | Countelle`;
+  const ogTitle = `${state.title || signature} · ${signature} | Countelle`;
   out = setMeta(out, 'property', 'og:url', shareUrl);
   out = setMeta(out, 'property', 'og:image', imageUrl);
   out = setMeta(out, 'name', 'twitter:image', imageUrl);
-  out = setMeta(out, 'property', 'og:title', title);
-  out = setMeta(out, 'name', 'twitter:title', title);
+  out = setMeta(out, 'property', 'og:title', ogTitle);
   out = setMeta(out, 'property', 'og:image:alt', `${state.title} — ${signature}`);
-  const titleTag = `<title>${escapeHtml(title)}</title>`;
-  out = out.replace(/<title>[^<]*<\/title>/, () => titleTag);
+  // <title> and twitter:title deliberately stay the page's static title: names never reach <title>.
   return out;
 }
 

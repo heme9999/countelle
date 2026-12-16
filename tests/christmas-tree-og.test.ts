@@ -127,7 +127,7 @@ describe('?tree= page rewrite (noindex + personalized card)', () => {
     expect(res.headers.get('X-Robots-Tag')).toBeNull();
   });
 
-  it('a valid ?tree= link is noindex,nofollow (header + meta), drops canonical, and points og:url / og:image at this tree', async () => {
+  it('a valid ?tree= link is noindex,nofollow (header + meta), canonical → clean URL, og:url / og:image at this tree', async () => {
     const p = payload(alex('fr'));
     const res = await handleTreePageRequest(
       ctx(`https://countelle.com/fr/sapin-de-noel-texte/?tree=${p}`, assetsEnv(), async () => new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })),
@@ -135,19 +135,69 @@ describe('?tree= page rewrite (noindex + personalized card)', () => {
     expect(res.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
     const out = await res.text();
     expect(out).toContain('<meta name="robots" content="noindex, nofollow">');
-    expect(out).not.toContain('rel="canonical"');
+    expect(out).toContain('<link rel="canonical" href="https://countelle.com/fr/sapin-de-noel-texte/">');
     expect(out).toContain(`<meta property="og:url" content="https://countelle.com/fr/sapin-de-noel-texte/?tree=${p}">`);
     expect(out).toContain(`<meta property="og:image" content="https://countelle.com/api/og/christmas-tree?tree=${p}">`);
     expect(out).toContain(`<meta name="twitter:image" content="https://countelle.com/api/og/christmas-tree?tree=${p}">`);
-    expect(out).toContain('<title>Joyeux Noël 2026 · — De la part d&#39;Alex — | Countelle</title>');
+    // Personalization lives in og:title only; <title> stays the static page title.
+    expect(out).toContain('<meta property="og:title" content="Joyeux Noël 2026 · — De la part d&#39;Alex — | Countelle">');
+    expect(out).toContain('<title>Générateur de Sapin de Noël Texte — Affiche Gratuite</title>');
   });
 
-  it('an invalid ?tree= link is still noindex and loses og:url, keeping the static image', () => {
+  it('an invalid ?tree= link is still noindex, keeps the clean canonical, loses og:url, keeps the static image', () => {
     const out = rewriteTreePageHtml(html, '/fr/sapin-de-noel-texte/', '%%%');
     expect(out).toContain('<meta name="robots" content="noindex, nofollow">');
     expect(out).not.toContain('og:url');
-    expect(out).not.toContain('rel="canonical"');
+    expect(out.match(/rel="canonical"/g)).toHaveLength(1);
+    expect(out).toContain('<link rel="canonical" href="https://countelle.com/fr/sapin-de-noel-texte/">');
     expect(out).toContain('content="https://countelle.com/og/og-christmas.png"');
+  });
+
+  // Owner r4 P1: ?tree= head on all three pages — canonical to the same-language clean URL, one robots meta,
+  // static <title> with no To / From / tree title, and hreflang + JSON-LD untouched (no duplicates).
+  describe.each([
+    ['en', '/christmas-tree/', 'Text Christmas Tree Generator — Free Shareable Tree Poster'],
+    ['fr', '/fr/sapin-de-noel-texte/', 'Générateur de Sapin de Noël Texte — Affiche Gratuite'],
+    ['es', '/es/arbol-de-navidad-texto/', 'Generador de Árbol de Navidad de Texto — Póster Gratis'],
+  ] as const)('%s ?tree= head', (lang, page, staticTitle) => {
+    const src = readFileSync(resolve(`dist${page}index.html`), 'utf8');
+    const state = { ...alex(lang), to: 'Zelda Secret', from: 'Quentin Hidden', title: 'Tannenbaum Privé' };
+    const out = rewriteTreePageHtml(src, page, payload(state));
+    const h = out.slice(0, out.indexOf('</head>') + 7);
+    const count = (re: RegExp) => (h.match(re) ?? []).length;
+
+    it('canonical = clean same-language URL, exactly one robots noindex,nofollow meta', () => {
+      expect(count(/<link rel="canonical"/g)).toBe(1);
+      expect(h).toContain(`<link rel="canonical" href="https://countelle.com${page}">`);
+      expect(count(/<meta name="robots"/g)).toBe(1);
+      expect(h).toContain('<meta name="robots" content="noindex, nofollow">');
+    });
+
+    it('keeps the static <title> and twitter:title; no name or tree title leaks into <title>', () => {
+      expect(count(/<title>/g)).toBe(1);
+      expect(decode(h.match(/<title>([^<]*)<\/title>/)![1]!)).toBe(staticTitle);
+      expect(decode(h.match(/<meta name="twitter:title" content="([^"]*)">/)![1]!)).toBe(staticTitle);
+      for (const secret of ['Zelda', 'Quentin', 'Tannenbaum']) expect(h.match(/<title>[^<]*<\/title>/)![0]).not.toContain(secret);
+      expect(decode(h.match(/<meta property="og:title" content="([^"]*)">/)![1]!)).toContain('Tannenbaum Privé');
+      expect(h).toContain('/api/og/christmas-tree?tree=');
+    });
+
+    it('hreflang (en, fr, es, x-default) and JSON-LD are complete and not duplicated', () => {
+      for (const hl of ['en', 'fr', 'es', 'x-default']) expect(count(new RegExp(`<link rel="alternate" hreflang="${hl}"`, 'g')), hl).toBe(1);
+      const srcHead = src.slice(0, src.indexOf('</head>'));
+      expect(count(/<link rel="alternate" hreflang=/g)).toBe((srcHead.match(/<link rel="alternate" hreflang=/g) ?? []).length);
+      const ld = (x: string) => [...x.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+      expect(ld(out)).toEqual(ld(src));
+      const types = ld(out).map((j) => JSON.parse(j!)['@type']);
+      expect(new Set(types).size).toBe(types.length);
+    });
+
+    it('is idempotent: rewriting twice never double-inserts canonical / robots', () => {
+      const twice = rewriteTreePageHtml(out, page, payload(state));
+      const h2 = twice.slice(0, twice.indexOf('</head>'));
+      expect((h2.match(/<link rel="canonical"/g) ?? []).length).toBe(1);
+      expect((h2.match(/<meta name="robots"/g) ?? []).length).toBe(1);
+    });
   });
 
   it('escapes hostile titles in the rewritten head', () => {
@@ -181,15 +231,17 @@ describe('?tree= page rewrite (noindex + personalized card)', () => {
       // The <head> keeps its exact structure: one <title>, one of each rewritten meta, no injected tags.
       expect(h.match(/<title>/g)).toHaveLength(1);
       expect(h.match(/<\/head>/g)).toHaveLength(1);
+      expect(h.match(/<link rel="canonical"/g)).toHaveLength(1);
       for (const key of ['og:title', 'twitter:title', 'og:image:alt', 'og:url', 'og:image', 'twitter:image']) {
         expect(h.match(new RegExp(`<meta (?:property|name)="${key}" content="`, 'g')), key).toHaveLength(1);
       }
       expect(h).not.toMatch(/<script>|<b>|<meta x=/);
-      expect(h.match(/<meta /g)?.length).toBe(head(src).match(/<meta /g)!.length + 1 - (src.includes('rel="canonical"') ? 1 : 0) + 1);
+      // Exactly one extra <meta> (robots); canonical stays.
+      expect(h.match(/<meta /g)?.length).toBe(head(src).match(/<meta /g)!.length + 1);
       // Attribute values round-trip to exactly the user's text (no `$` expansion).
       const ogTitle = decode(h.match(/<meta property="og:title" content="([^"]*)">/)![1]!);
       const title = decode(h.match(/<title>([^<]*)<\/title>/)![1]!);
-      expect(title).toBe(ogTitle);
+      expect(title).toBe(decode(head(src).match(/<title>([^<]*)<\/title>/)![1]!));
       expect(ogTitle).toContain(field === 'title' ? text.trim() : text.trim().slice(0, 5));
       expect(ogTitle.endsWith(' | Countelle')).toBe(true);
       expect(decode(h.match(/<meta property="og:image:alt" content="([^"]*)">/)![1]!)).toContain(text.trim().slice(0, 5));

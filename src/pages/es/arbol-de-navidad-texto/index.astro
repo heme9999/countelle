@@ -41,9 +41,19 @@ const faqs: FaqItem[] = [
       'Cada frase tiene que caber en su piso del árbol. Las frases largas se encogen solas hasta que caben y, si siguen siendo demasiado anchas en el tamaño más pequeño legible, terminan en puntos suspensivos en vez de salirse de las ramas.',
   },
   {
+    question: '¿Puedo usar emojis y caracteres especiales?',
+    answer:
+      'Sí. Los emojis, las tildes y la ñ, los signos ¡ ¿ y símbolos como & o < funcionan en la vista previa, en el póster y en el enlace compartido. El aspecto de los emojis depende de las fuentes del dispositivo de quien abre el árbol.',
+  },
+  {
     question: '¿De qué tamaño es el póster?',
     answer:
       'El PNG mide 1080 × 1440 píxeles, un formato vertical 3:4 que se ve nítido en historias de Instagram, en el estado de WhatsApp o enviado por mensaje.',
+  },
+  {
+    question: '¿Puedo enviarlo como tarjeta de Navidad digital?',
+    answer:
+      'Sí. Cada árbol funciona como una tarjeta de Navidad digital para compartir: copia el enlace para enviarlo por chat o correo, donde se abre a pantalla completa como una tarjeta electrónica, o descarga el póster para imprimirlo en casa.',
   },
   {
     question: '¿Puedo cambiar un árbol que me enviaron?',
@@ -91,7 +101,8 @@ const breadcrumbSchema = buildBreadcrumbSchema('es', 'Árbol de Navidad de texto
   <p class="lead">
     Escribe nueve frases cortas y mira cómo se apilan en un árbol de Navidad luminoso, la más corta en la punta y la
     más larga en la base. Empieza con una plantilla lista, cambia las palabras que quieras y descarga el póster o
-    envía un enlace que abre el árbol terminado.
+    envía un enlace que abre el árbol terminado. Cada árbol es también una tarjeta de Navidad digital para
+    compartir (o imprimir).
   </p>
 
   <ChristmasTreeTool lang="es" path={PATH} />
@@ -125,8 +136,8 @@ const breadcrumbSchema = buildBreadcrumbSchema('es', 'Árbol de Navidad de texto
     centrada bajo las cajas, y la marca countelle.com queda discreta en el borde inferior.
   </p>
   <p>
-    «Descargar póster» dibuja el árbol en tu navegador a 1080 × 1440 píxeles. «Copiar enlace para compartir» mete tus
-    palabras dentro del propio enlace: quien lo abre ve el árbol a pantalla completa con luces que parpadean, y las
+    «Descargar póster» dibuja el árbol en tu navegador a 1080 × 1440 píxeles. «Copiar enlace» mete tus palabras dentro
+    del propio enlace, y el árbol llega como una tarjeta de Navidad digital: quien lo abre ve el árbol a pantalla completa con luces que parpadean, y las
     apps de mensajería muestran una vista previa a juego. Countelle no guarda nada en ninguna base de datos.
   </p>
 

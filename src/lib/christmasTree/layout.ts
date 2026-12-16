@@ -3,7 +3,7 @@
  * and text fitting (auto-shrink, then ellipsis) against an injectable text-measure function.
  * The browser passes a Canvas `measureText` based measure; tests pass a deterministic mock.
  */
-import { LINE_COUNT, graphemes, type LineOrder } from './model';
+import { LIMITS, LINE_COUNT, graphemes, type LineOrder } from './model';
 
 export const POSTER_WIDTH = 1080;
 export const POSTER_HEIGHT = 1440;
@@ -194,3 +194,12 @@ export function layoutPresents(labels: readonly string[], measure: MeasureFn): P
     return { ...s, top, bottom: GROUND_Y, tag, label, labelBaseline: tag.y + tag.h / 2 + label.size * 0.36 };
   });
 }
+
+/**
+ * Soft, reference-only character counters in the editor ("18/36"). Tier i comfortably holds about
+ * textWidth / (0.56em × 28px) characters of the line font before it starts shrinking; presents about 12 at ~22px.
+ * Nothing truncates at these numbers: the hard caps stay LIMITS.line / LIMITS.present (maxlength) and fitText's
+ * shrink-then-ellipsis protects the poster layout.
+ */
+export const RECOMMENDED_LINE_LENGTHS: readonly number[] = buildTiers(LINE_COUNT).map((t) => Math.min(LIMITS.line, Math.round(t.textWidth / (0.56 * 28))));
+export const RECOMMENDED_PRESENT_LENGTH = 12;

@@ -44,9 +44,19 @@ const faqs: FaqItem[] = [
       'Chaque ligne doit tenir dans son étage du sapin. Une ligne longue rétrécit automatiquement jusqu’à rentrer, et si elle reste trop large à la plus petite taille lisible, elle se termine par des points de suspension au lieu de déborder des branches.',
   },
   {
+    question: 'Puis-je utiliser des emoji et des caractères spéciaux ?',
+    answer:
+      'Oui. Les emoji, les lettres accentuées (é, ç, œ…), les guillemets « » et des symboles comme & ou < fonctionnent dans l’aperçu, l’affiche et le lien partagé. L’apparence des emoji dépend des polices de l’appareil de la personne qui ouvre le sapin.',
+  },
+  {
     question: 'Quelle est la taille de l’affiche ?',
     answer:
       'Le PNG mesure 1080 × 1440 pixels, un format portrait 3:4 qui reste net en story Instagram, en statut WhatsApp ou envoyé par message.',
+  },
+  {
+    question: 'Puis-je l’envoyer comme carte de Noël numérique ?',
+    answer:
+      'Oui. Chaque sapin devient une carte de Noël numérique à partager : copiez le lien pour l’envoyer par message ou par e-mail, il s’ouvre en plein écran comme une e-carte, ou téléchargez l’affiche pour l’imprimer chez vous.',
   },
   {
     question: 'Puis-je modifier un sapin qu’on m’a envoyé ?',
@@ -94,7 +104,8 @@ const breadcrumbSchema = buildBreadcrumbSchema('fr', 'Sapin de Noël texte', PAT
   <p class="lead">
     Écrivez neuf courtes lignes et regardez-les s’empiler en un sapin de Noël lumineux, la plus courte au sommet et
     la plus longue à la base. Partez d’un modèle prêt à l’emploi, changez les mots qui vous plaisent, puis
-    téléchargez l’affiche ou envoyez un lien qui ouvre le sapin terminé.
+    téléchargez l’affiche ou envoyez un lien qui ouvre le sapin terminé. Chaque sapin est aussi une carte de Noël
+    numérique à partager, ou à imprimer.
   </p>
 
   <ChristmasTreeTool lang="fr" path={PATH} />
@@ -128,8 +139,8 @@ const breadcrumbSchema = buildBreadcrumbSchema('fr', 'Sapin de Noël texte', PAT
     règle. La signature se place au centre, sous les paquets, et la mention countelle.com reste discrète tout en bas.
   </p>
   <p>
-    « Télécharger l’affiche » dessine le sapin dans votre navigateur en 1080 × 1440 pixels. « Copier le lien à
-    partager » glisse vos mots dans le lien lui-même : la personne qui l’ouvre découvre le sapin en plein écran
+    « Télécharger l’affiche » dessine le sapin dans votre navigateur en 1080 × 1440 pixels. « Copier le lien »
+    glisse vos mots dans le lien lui-même, et le sapin arrive comme une carte de Noël numérique : la personne qui l’ouvre découvre le sapin en plein écran
     avec ses guirlandes qui scintillent, et les messageries affichent un aperçu assorti. Countelle n’enregistre rien
     dans une base de données.
   </p>

@@ -32,6 +32,11 @@ const faqs: FaqItem[] = [
       'Nowhere. Your tree lives inside the link itself and is never saved in any database. When you share it, the words travel in the link, and Countelle only reads them for a moment to draw the preview picture that chat apps show, then forgets them. Anyone who has the link can read the tree, so send it only to people you choose.',
   },
   {
+    question: 'How do the To and From fields work?',
+    answer:
+      'Both are optional. To goes in front of the subtitle (“For Sarah · Wishing you warmth, peace & joy”). From becomes a gold signature under the presents: “— From Alex —”. Leave From empty and the poster signs off with “Warmest Holiday Wishes”.',
+  },
+  {
     question: 'Why does one of my lines look smaller than the others?',
     answer:
       'Each line has to fit inside its tier of the tree. Long lines shrink automatically until they fit, and a line that is still too wide at the smallest readable size is shortened with an ellipsis instead of spilling past the branches.',
@@ -45,6 +50,11 @@ const faqs: FaqItem[] = [
     question: 'What size is the poster image?',
     answer:
       'The PNG is 1080 × 1440 pixels, a 3:4 portrait size that stays sharp in Instagram Stories, WhatsApp status, WeChat Moments and Xiaohongshu posts.',
+  },
+  {
+    question: 'Can I send it as a digital Christmas card?',
+    answer:
+      'Yes. Each tree works as a printable & shareable digital Christmas card: copy the link to send it in a chat or e-mail, where it opens full-screen as an e-card, or download the poster and print it at home.',
   },
   {
     question: 'Can I change a tree someone sent me?',
@@ -90,7 +100,7 @@ const breadcrumbSchema = buildBreadcrumbSchema('en', 'Text Christmas Tree Genera
   <p class="lead">
     Write nine short lines and watch them stack into a glowing Christmas tree, shortest at the top and longest at
     the base. Start from a ready-made preset, change any word, then download a poster image or send a link that
-    opens the finished tree.
+    opens the finished tree. Every tree doubles as a printable &amp; shareable digital Christmas card.
   </p>
   <ChristmasTreeTool lang="en" path={CHRISTMAS_TREE_ROUTE} />
 
@@ -98,8 +108,7 @@ const breadcrumbSchema = buildBreadcrumbSchema('en', 'Text Christmas Tree Genera
   <p>
     The page opens on Warm Wishes so you can see a finished tree straight away. Tap any of the five presets above,
     or press 🎲 Random Preset to step through them, then edit any word. Each has a title, a subtitle, nine lines
-    and three labels for the boxes under the trunk. Fill in To and the subtitle reads “For Mom · Merry Christmas
-    {year}”; fill in From and a gold “— From Alex —” signature appears under the presents.
+    and three labels for the boxes under the trunk. Fill in To and the subtitle reads “For Mom · {`Merry Christmas ${year}`}”; fill in From and a gold “— From Alex —” signature appears under the presents.
   </p>
   {presetSamples.map((p) => (
     <section class="xt-preset-info" aria-label={p.label}>
@@ -122,8 +131,8 @@ const breadcrumbSchema = buildBreadcrumbSchema('en', 'Text Christmas Tree Genera
     ellipsis. The title, subtitle and present labels follow the same rule.
   </p>
   <p>
-    Download Poster Image draws the tree in your browser at 1080 × 1440 pixels. Copy Shareable Link packs your
-    words into the link itself; whoever opens it sees the finished tree full-screen with twinkling lights, and chat
+    Download Poster draws the tree in your browser at 1080 × 1440 pixels, ready to print as a card. Copy Link
+    packs your words into the link itself, so the tree arrives as a digital Christmas card; whoever opens it sees the finished tree full-screen with twinkling lights, and chat
     apps show a matching preview picture. Nothing is saved in a database by Countelle.
   </p>
 

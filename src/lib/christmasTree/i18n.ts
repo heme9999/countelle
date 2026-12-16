@@ -31,10 +31,28 @@ export interface TreeUi {
   presentLabel: string;
   /** "Label {n}" (placeholder). */
   presentPlaceholder: string;
+  /** Form step labels (bold <legend>s, never headings). */
+  step1: string;
+  step2: string;
+  step3: string;
+  /** Hint under Step 2 explaining the soft counters. */
+  countHint: string;
+  /** title attribute of a counter: "{count} characters, about {max} recommended". */
+  countTitle: string;
   download: string;
   copy: string;
+  /** Share button: native share sheet, or WhatsApp where the browser has none. */
+  share: string;
+  /** Share button label on browsers without a native share sheet. */
   whatsapp: string;
-  nativeShare: string;
+  /** Note shown next to the disabled buttons when all nine lines are blank. */
+  emptyNote: string;
+  /** How-it-works / privacy box under the editor. */
+  howTitle: string;
+  howItems: string[];
+  /** Mobile sticky bar. */
+  stickyAria: string;
+  previewUp: string;
   linkLabel: string;
   sharedAria: string;
   sharedKicker: string;
@@ -54,9 +72,8 @@ export interface TreeRuntimeUi {
   tooLong: string;
   editCopy: string;
   shareTitle: string;
+  /** Prefilled share / WhatsApp text (the link follows after one space); {year} is the Christmas season year. */
   shareText: string;
-  /** WhatsApp message; {url} is replaced by the share link. */
-  whatsappText: string;
   randomConfirm: string;
   filename: string;
 }
@@ -85,10 +102,24 @@ export const TREE_UI: Record<TreeLang, TreeUi> = {
     presentsLegend: 'Presents under the tree',
     presentLabel: 'Present label {n}',
     presentPlaceholder: 'Label {n}',
-    download: 'Download Poster Image (PNG)',
-    copy: 'Copy Shareable Link',
+    step1: 'Step 1 · Choose a Preset & Personalize',
+    step2: 'Step 2 · Write Your 9 Tree Lines',
+    step3: 'Step 3 · Customize the 3 Presents',
+    countHint: 'The small counters show characters / a comfortable length for each tier. They are only a guide: longer lines shrink to fit.',
+    countTitle: '{count} characters, about {max} fit comfortably',
+    download: 'Download Poster (PNG)',
+    copy: 'Copy Link',
+    share: 'Share',
     whatsapp: 'Share on WhatsApp',
-    nativeShare: 'Share…',
+    emptyNote: 'Add at least one line to share or download your tree.',
+    howTitle: 'How it works & your privacy',
+    howItems: [
+      'Your tree is drawn 100% in your browser, including the poster image.',
+      'Countelle’s servers never save any of your text.',
+      'The ?tree= share link contains the words you typed, so anyone with the link can read them. Only send it to people you trust.',
+    ],
+    stickyAria: 'Quick tree actions',
+    previewUp: 'Preview Tree ↑',
     linkLabel: 'Shareable link',
     sharedAria: 'Shared Christmas tree',
     sharedKicker: 'Someone made you a text Christmas tree',
@@ -104,8 +135,7 @@ export const TREE_UI: Record<TreeLang, TreeUi> = {
       tooLong: 'This tree is too long to fit in a link. Shorten a few lines and try again.',
       editCopy: 'This is your copy. Edit anything, then share your own link.',
       shareTitle: 'My text Christmas tree',
-      shareText: 'I made you a text Christmas tree 🎄',
-      whatsappText: 'I made you a text Christmas tree 🎄 {url}',
+      shareText: 'Merry Christmas {year}! 🎄 I made you a text Christmas tree:',
       randomConfirm: 'Replace your current tree text with this preset?',
       filename: 'text-christmas-tree.png',
     },
@@ -133,10 +163,24 @@ export const TREE_UI: Record<TreeLang, TreeUi> = {
     presentsLegend: 'Les paquets au pied du sapin',
     presentLabel: 'Étiquette du paquet {n}',
     presentPlaceholder: 'Étiquette {n}',
+    step1: 'Étape 1 · Choisissez un modèle et personnalisez',
+    step2: 'Étape 2 · Écrivez les 9 lignes du sapin',
+    step3: 'Étape 3 · Personnalisez les 3 paquets',
+    countHint: 'Les petits compteurs indiquent le nombre de caractères / la longueur conseillée pour chaque étage. Ce n’est qu’un repère : une ligne plus longue rétrécit pour tenir.',
+    countTitle: '{count} caractères, environ {max} conseillés',
     download: 'Télécharger l’affiche (PNG)',
-    copy: 'Copier le lien à partager',
+    copy: 'Copier le lien',
+    share: 'Partager',
     whatsapp: 'Partager sur WhatsApp',
-    nativeShare: 'Partager…',
+    emptyNote: 'Ajoutez au moins une ligne pour partager ou télécharger votre sapin.',
+    howTitle: 'Comment ça marche et confidentialité',
+    howItems: [
+      'Votre sapin est dessiné à 100 % dans votre navigateur, affiche comprise.',
+      'Countelle n’enregistre aucun de vos textes sur ses serveurs.',
+      'Le lien de partage ?tree= contient les mots que vous avez saisis : toute personne qui a le lien peut les lire. Envoyez-le seulement à des personnes de confiance.',
+    ],
+    stickyAria: 'Actions rapides du sapin',
+    previewUp: 'Voir le sapin ↑',
     linkLabel: 'Lien à partager',
     sharedAria: 'Sapin de Noël partagé',
     sharedKicker: 'Quelqu’un vous a préparé un sapin de Noël en texte',
@@ -152,8 +196,7 @@ export const TREE_UI: Record<TreeLang, TreeUi> = {
       tooLong: 'Ce sapin est trop long pour tenir dans un lien. Raccourcissez quelques lignes et réessayez.',
       editCopy: 'Voici votre copie. Modifiez ce que vous voulez, puis partagez votre propre lien.',
       shareTitle: 'Mon sapin de Noël en texte',
-      shareText: 'Je t’ai préparé un sapin de Noël en texte 🎄',
-      whatsappText: 'Je t’ai préparé un sapin de Noël en texte 🎄 {url}',
+      shareText: 'Joyeux Noël {year} ! 🎄 Je t’ai préparé un sapin de Noël en texte :',
       randomConfirm: 'Remplacer le texte de votre sapin par ce modèle ?',
       filename: 'sapin-de-noel-texte.png',
     },
@@ -181,10 +224,24 @@ export const TREE_UI: Record<TreeLang, TreeUi> = {
     presentsLegend: 'Las cajas bajo el árbol',
     presentLabel: 'Etiqueta de la caja {n}',
     presentPlaceholder: 'Etiqueta {n}',
+    step1: 'Paso 1 · Elige una plantilla y personaliza',
+    step2: 'Paso 2 · Escribe las 9 frases del árbol',
+    step3: 'Paso 3 · Personaliza las 3 cajas',
+    countHint: 'Los pequeños contadores muestran caracteres / la longitud recomendada para cada nivel. Son solo una guía: las frases más largas se encogen para caber.',
+    countTitle: '{count} caracteres, unos {max} recomendados',
     download: 'Descargar póster (PNG)',
-    copy: 'Copiar enlace para compartir',
+    copy: 'Copiar enlace',
+    share: 'Compartir',
     whatsapp: 'Compartir en WhatsApp',
-    nativeShare: 'Compartir…',
+    emptyNote: 'Añade al menos una frase para compartir o descargar tu árbol.',
+    howTitle: 'Cómo funciona y tu privacidad',
+    howItems: [
+      'Tu árbol se dibuja al 100 % en tu navegador, incluido el póster.',
+      'Countelle no guarda ninguno de tus textos en sus servidores.',
+      'El enlace para compartir ?tree= contiene las palabras que escribiste, así que quien tenga el enlace puede leerlas. Envíalo solo a personas de confianza.',
+    ],
+    stickyAria: 'Acciones rápidas del árbol',
+    previewUp: 'Ver el árbol ↑',
     linkLabel: 'Enlace para compartir',
     sharedAria: 'Árbol de Navidad compartido',
     sharedKicker: 'Alguien te ha hecho un árbol de Navidad de texto',
@@ -200,13 +257,18 @@ export const TREE_UI: Record<TreeLang, TreeUi> = {
       tooLong: 'Este árbol es demasiado largo para caber en un enlace. Acorta algunas frases y vuelve a intentarlo.',
       editCopy: 'Esta es tu copia. Cambia lo que quieras y comparte tu propio enlace.',
       shareTitle: 'Mi árbol de Navidad de texto',
-      shareText: 'Te hice un árbol de Navidad de texto 🎄',
-      whatsappText: 'Te hice un árbol de Navidad de texto 🎄 {url}',
+      shareText: '¡Feliz Navidad {year}! 🎄 Te hice un árbol de Navidad de texto:',
       randomConfirm: '¿Reemplazar el texto de tu árbol con esta plantilla?',
       filename: 'arbol-de-navidad-texto.png',
     },
   },
 };
+
+/** Prefilled WhatsApp / native-share message: the localized greeting, one space, then the link. */
+export function shareMessage(ui: Pick<TreeRuntimeUi, 'shareText'>, year: number, url?: string): string {
+  const text = fill(ui.shareText, { year: String(year) }).trim();
+  return url ? `${text} ${url}` : text;
+}
 
 export const fill = (template: string, vars: Record<string, string | number>): string =>
   template.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));

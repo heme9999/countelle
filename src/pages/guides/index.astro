@@ -101,6 +101,19 @@ const breadcrumbSchema = buildBreadcrumbSchema('en', 'Holiday Guides', GUIDES_RO
     </section>
   ))}
 
+  <aside class="guide-tool-card" aria-label="Text Christmas Tree Generator">
+    <p class="guide-tool-label"><span aria-hidden="true">🎄</span> Free tool</p>
+    <p class="guide-tool-copy">
+      <a href={TRILINGUAL_ROUTES.christmasTree.en}><strong>Text Christmas Tree Generator</strong></a> — turn nine short
+      lines into a glowing tree poster, then download it or send it as a digital Christmas card.
+    </p>
+    <p class="guide-tool-langs">
+      Also in French and Spanish:{' '}
+      <a href={TRILINGUAL_ROUTES.christmasTree.fr} hreflang="fr" lang="fr">Sapin de Noël en Texte</a> ·{' '}
+      <a href={TRILINGUAL_ROUTES.christmasTree.es} hreflang="es" lang="es">Árbol de Navidad de Texto</a>
+    </p>
+  </aside>
+
   <h2>Live countdowns</h2>
   <p>
     For the timers themselves, start with the{' '}
@@ -110,3 +123,29 @@ const breadcrumbSchema = buildBreadcrumbSchema('en', 'Holiday Guides', GUIDES_RO
     countdown is listed in the footer of each page.
   </p>
 </BaseLayout>
+
+<style>
+  .guide-tool-card {
+    margin: 1.5rem 0;
+    padding: 0.9rem 1.1rem;
+    border: 1px solid rgba(240, 207, 115, 0.45);
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, rgba(31, 122, 87, 0.22), rgba(240, 207, 115, 0.08));
+  }
+  .guide-tool-label {
+    margin: 0 0 0.3rem;
+    color: #f0cf73;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .guide-tool-copy,
+  .guide-tool-langs {
+    margin: 0.2rem 0 0;
+  }
+  .guide-tool-langs {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+  }
+</style>

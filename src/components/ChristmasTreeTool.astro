@@ -4,8 +4,8 @@
  * shared by /christmas-tree/ (en), /fr/sapin-de-noel-texte/ (fr) and /es/arbol-de-navidad-texto/ (es).
  * All visible copy comes from TREE_UI[lang]; presets from TREE_PRESETS[lang].
  */
-import { DEFAULT_PRESET, LIMITS, LINE_COUNT, PRESENT_COUNT, TREE_PRESETS, buildPreset, christmasSeasonYear, type TreeLang } from '../lib/christmasTree/model';
-import { estimateMeasure } from '../lib/christmasTree/layout';
+import { DEFAULT_PRESET, LIMITS, LINE_COUNT, PRESENT_COUNT, TREE_PRESETS, buildPreset, christmasSeasonYear, graphemes, type TreeLang } from '../lib/christmasTree/model';
+import { RECOMMENDED_LINE_LENGTHS, RECOMMENDED_PRESENT_LENGTH, estimateMeasure } from '../lib/christmasTree/layout';
 import { buildScene } from '../lib/christmasTree/scene';
 import { renderSvgString } from '../lib/christmasTree/render';
 import { TREE_UI, fill } from '../lib/christmasTree/i18n';
@@ -25,7 +25,8 @@ const initial = buildPreset(DEFAULT_PRESET, year, lang);
 const initialSvg = renderSvgString(buildScene(initial, estimateMeasure));
 const lineIndexes = Array.from({ length: LINE_COUNT }, (_, i) => i);
 const presentIndexes = Array.from({ length: PRESENT_COUNT }, (_, i) => i);
-const runtimeJson = JSON.stringify({ ...t.runtime, presetLabels: Object.fromEntries(presets.map((p) => [p.key, p.label])) }).replace(/</g, '\\u003c');
+const count = (v: string | undefined) => graphemes((v ?? '').trim()).length;
+const runtimeJson = JSON.stringify({ ...t.runtime, countTitle: t.countTitle, whatsappLabel: t.whatsapp, copyLabel: t.copy, presetLabels: Object.fromEntries(presets.map((p) => [p.key, p.label])) }).replace(/</g, '\\u003c');
 ---
 <p id="xt-notice" class="xt-notice" role="status" hidden>
   {t.notice}
@@ -33,23 +34,22 @@ const runtimeJson = JSON.stringify({ ...t.runtime, presetLabels: Object.fromEntr
 
 <div class="xt-app" id="xt-app" data-year={year} data-lang={lang} data-path={path}>
   <script type="application/json" id="xt-i18n" set:html={runtimeJson} />
-  <div class="xt-presets" role="group" aria-label={t.presetsAria}>
-    {presets.map((p) => (
-      <button type="button" class="xt-preset" data-preset={p.key} aria-pressed={p.key === DEFAULT_PRESET ? 'true' : 'false'}>
-        {p.label}
-      </button>
-    ))}
-    <button type="button" class="xt-preset xt-random" id="xt-random" title={t.randomTitle}>{t.random}</button>
-  </div>
-
   <div class="xt-workspace">
     <div class="xt-poster" id="xt-preview" aria-live="off">
       <Fragment set:html={initialSvg} />
     </div>
 
     <div class="xt-editor" id="xt-form">
-      <fieldset class="xt-fieldset xt-personalize">
-        <legend>{t.personalizeLegend}</legend>
+      <fieldset class="xt-fieldset xt-step" id="xt-step-1">
+        <legend class="xt-step-label">{t.step1}</legend>
+        <div class="xt-presets" role="group" aria-label={t.presetsAria}>
+          {presets.map((p) => (
+            <button type="button" class="xt-preset" data-preset={p.key} aria-pressed={p.key === DEFAULT_PRESET ? 'true' : 'false'}>
+              {p.label}
+            </button>
+          ))}
+          <button type="button" class="xt-preset xt-random" id="xt-random" title={t.randomTitle}>{t.random}</button>
+        </div>
         <div class="xt-personalize-row">
           <div>
             <label class="xt-label" for="xt-to">{t.toLabel} <span class="xt-optional">{t.optional}</span></label>
@@ -60,22 +60,23 @@ const runtimeJson = JSON.stringify({ ...t.runtime, presetLabels: Object.fromEntr
             <input class="xt-input" id="xt-from" name="from" type="text" autocomplete="off" maxlength={LIMITS.from + 14} placeholder={t.fromPlaceholder} />
           </div>
         </div>
-      </fieldset>
-      <fieldset class="xt-fieldset">
-        <legend>{t.titleLegend}</legend>
         <label class="xt-label" for="xt-title">{t.titleLabel}</label>
         <input class="xt-input" id="xt-title" name="title" type="text" autocomplete="off" maxlength={LIMITS.title} value={initial.title} placeholder={t.titlePlaceholder} />
         <label class="xt-label" for="xt-subtitle">{t.subtitleLabel}</label>
         <input class="xt-input" id="xt-subtitle" name="subtitle" type="text" autocomplete="off" maxlength={LIMITS.subtitle} value={initial.subtitle} placeholder={buildPreset('custom', year, lang).subtitle} />
       </fieldset>
 
-      <fieldset class="xt-fieldset">
-        <legend>{t.linesLegend}</legend>
+      <fieldset class="xt-fieldset xt-step" id="xt-step-2">
+        <legend class="xt-step-label">{t.step2}</legend>
+        <p class="xt-hint" id="xt-count-hint">{t.countHint}</p>
         <ol class="xt-lines">
           {lineIndexes.map((i) => (
             <li>
               <label class="xt-sr" for={`xt-line-${i}`}>{fill(t.line, { n: i + 1 })}</label>
-              <input class="xt-input" id={`xt-line-${i}`} name={`line-${i}`} type="text" autocomplete="off" maxlength={LIMITS.line} value={initial.lines[i]} placeholder={fill(t.line, { n: i + 1 })} />
+              <span class="xt-counted">
+                <input class="xt-input" id={`xt-line-${i}`} name={`line-${i}`} type="text" autocomplete="off" maxlength={LIMITS.line} value={initial.lines[i]} placeholder={fill(t.line, { n: i + 1 })} aria-describedby={`xt-line-${i}-count`} />
+                <span class={`xt-count${count(initial.lines[i]) > RECOMMENDED_LINE_LENGTHS[i]! ? ' xt-count-over' : ''}`} id={`xt-line-${i}-count`} data-count-for={`xt-line-${i}`} data-max={RECOMMENDED_LINE_LENGTHS[i]} title={fill(t.countTitle, { count: count(initial.lines[i]), max: RECOMMENDED_LINE_LENGTHS[i]! })}>{count(initial.lines[i])}/{RECOMMENDED_LINE_LENGTHS[i]}</span>
+              </span>
             </li>
           ))}
         </ol>
@@ -85,13 +86,14 @@ const runtimeJson = JSON.stringify({ ...t.runtime, presetLabels: Object.fromEntr
         </div>
       </fieldset>
 
-      <fieldset class="xt-fieldset">
-        <legend>{t.presentsLegend}</legend>
+      <fieldset class="xt-fieldset xt-step" id="xt-step-3">
+        <legend class="xt-step-label">{t.step3}</legend>
         <div class="xt-present-row">
           {presentIndexes.map((i) => (
             <span class="xt-present-field">
               <label class="xt-sr" for={`xt-present-${i}`}>{fill(t.presentLabel, { n: i + 1 })}</label>
-              <input class="xt-input" id={`xt-present-${i}`} name={`present-${i}`} type="text" autocomplete="off" maxlength={LIMITS.present} value={initial.presents[i]} placeholder={fill(t.presentPlaceholder, { n: i + 1 })} />
+              <input class="xt-input" id={`xt-present-${i}`} name={`present-${i}`} type="text" autocomplete="off" maxlength={LIMITS.present} value={initial.presents[i]} placeholder={fill(t.presentPlaceholder, { n: i + 1 })} aria-describedby={`xt-present-${i}-count`} />
+              <span class={`xt-count${count(initial.presents[i]) > RECOMMENDED_PRESENT_LENGTH ? ' xt-count-over' : ''}`} id={`xt-present-${i}-count`} data-count-for={`xt-present-${i}`} data-max={RECOMMENDED_PRESENT_LENGTH} title={fill(t.countTitle, { count: count(initial.presents[i]), max: RECOMMENDED_PRESENT_LENGTH })}>{count(initial.presents[i])}/{RECOMMENDED_PRESENT_LENGTH}</span>
             </span>
           ))}
         </div>
@@ -99,17 +101,29 @@ const runtimeJson = JSON.stringify({ ...t.runtime, presetLabels: Object.fromEntr
     </div>
   </div>
 
-  <div class="xt-actions">
-    <button type="button" class="xt-btn xt-btn-primary" id="xt-download">{t.download}</button>
-    <button type="button" class="xt-btn" id="xt-copy">{t.copy}</button>
-    <button type="button" class="xt-btn" id="xt-whatsapp">{t.whatsapp}</button>
-    <button type="button" class="xt-btn" id="xt-native-share" hidden>{t.nativeShare}</button>
+  <div class="xt-actions" id="xt-actions">
+    <button type="button" class="xt-btn xt-btn-primary" id="xt-copy" aria-describedby="xt-empty-note">{t.copy}</button>
+    <button type="button" class="xt-btn" id="xt-share" aria-describedby="xt-empty-note">{t.share}</button>
+    <button type="button" class="xt-btn xt-btn-outline" id="xt-download" aria-describedby="xt-empty-note">{t.download}</button>
   </div>
+  <p class="xt-empty-note" id="xt-empty-note" role="status" hidden>{t.emptyNote}</p>
   <div class="xt-link-row" id="xt-link-row" hidden>
     <label class="xt-sr" for="xt-link">{t.linkLabel}</label>
     <input class="xt-input" id="xt-link" type="text" readonly />
   </div>
   <p class="xt-status" id="xt-status" role="status" aria-live="polite"></p>
+
+  <aside class="xt-how" aria-labelledby="xt-how-title">
+    <p class="xt-how-title" id="xt-how-title"><strong>{t.howTitle}</strong></p>
+    <ul>
+      {t.howItems.map((item) => <li>{item}</li>)}
+    </ul>
+  </aside>
+</div>
+
+<div class="xt-sticky" id="xt-sticky" role="region" aria-label={t.stickyAria} hidden>
+  <button type="button" class="xt-sticky-up" id="xt-sticky-up">{t.previewUp}</button>
+  <button type="button" class="xt-btn xt-btn-primary xt-sticky-copy" id="xt-sticky-copy">{t.copy}</button>
 </div>
 
 <section class="xt-shared" id="xt-shared" aria-label={t.sharedAria} hidden>
@@ -143,7 +157,113 @@ const runtimeJson = JSON.stringify({ ...t.runtime, presetLabels: Object.fromEntr
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    margin-bottom: 1rem;
+    margin: 0.2rem 0 0.8rem;
+  }
+  .xt-step-label {
+    font-size: 1rem;
+  }
+  .xt-hint {
+    margin: 0.1rem 0 0.5rem;
+    color: #cbd5e1;
+    font-size: 0.85rem;
+  }
+  .xt-counted {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .xt-count {
+    flex: none;
+    min-width: 3.2em;
+    color: #cbd5e1;
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .xt-present-field .xt-count {
+    display: block;
+    margin-top: 0.2rem;
+  }
+  .xt-count-over {
+    color: #f0cf73;
+  }
+  .xt-empty-note {
+    margin: 0.6rem 0 0;
+    color: #f4e4b6;
+    font-size: 0.92rem;
+  }
+  .xt-btn:disabled,
+  .xt-btn[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .xt-btn-outline {
+    background: transparent;
+    border-width: 2px;
+  }
+  .xt-how {
+    margin-top: 1rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid rgba(244, 228, 182, 0.22);
+    border-radius: var(--radius-md);
+    background: rgba(2, 12, 10, 0.45);
+    color: #e2e8f0;
+    font-size: 0.9rem;
+  }
+  .xt-how-title {
+    margin: 0 0 0.35rem;
+    color: #f0cf73;
+  }
+  .xt-how ul {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+
+  /* Mobile sticky bar: shown by the script only while the editor is on screen, the live tree is not, and the
+     footer is not; it never covers the copyright line. */
+  .xt-sticky {
+    display: none;
+  }
+  @media (max-width: 767px) {
+    .xt-sticky:not([hidden]) {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      box-sizing: content-box;
+      height: 52px;
+      padding: 0 0.8rem env(safe-area-inset-bottom);
+      border-top: 1px solid rgba(240, 207, 115, 0.35);
+      background: rgba(7, 25, 23, 0.96);
+      box-shadow: 0 -10px 24px -12px rgba(0, 0, 0, 0.8);
+    }
+    html.xt-sticky-on body {
+      padding-bottom: calc(52px + env(safe-area-inset-bottom));
+    }
+  }
+  html.xt-shared-open .xt-sticky {
+    display: none;
+  }
+  .xt-sticky-up {
+    padding: 0.45rem 0.2rem;
+    border: 0;
+    background: none;
+    color: #f4e4b6;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .xt-sticky-copy {
+    padding: 0.5rem 1.1rem;
+  }
+  .xt-sticky-up:focus-visible {
+    outline: 3px solid #f0cf73;
+    outline-offset: 2px;
   }
   .xt-preset {
     flex: 1 1 9rem;
@@ -414,11 +534,17 @@ const runtimeJson = JSON.stringify({ ...t.runtime, presetLabels: Object.fromEntr
   import { buildScene } from '../lib/christmasTree/scene';
   import { renderCanvas, renderSvgElement, type Ctx2D } from '../lib/christmasTree/render';
   import { buildShareUrl, readTreeLocation } from '../lib/christmasTree/hash';
-  import { fill, type TreeRuntimeUi } from '../lib/christmasTree/i18n';
+  import { fill, shareMessage, type TreeRuntimeUi } from '../lib/christmasTree/i18n';
+  import { graphemes } from '../lib/christmasTree/model';
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const app = $('xt-app');
-  const ui = JSON.parse($('xt-i18n').textContent || '{}') as TreeRuntimeUi & { presetLabels: Record<string, string> };
+  const ui = JSON.parse($('xt-i18n').textContent || '{}') as TreeRuntimeUi & {
+    presetLabels: Record<string, string>;
+    countTitle: string;
+    whatsappLabel: string;
+    copyLabel: string;
+  };
   const lang = normalizeLang(app.dataset.lang);
   const PATH = app.dataset.path || '/christmas-tree/';
   const preview = $('xt-preview');
@@ -429,7 +555,12 @@ const runtimeJson = JSON.stringify({ ...t.runtime, presetLabels: Object.fromEntr
   const sharedPoster = $('xt-shared-poster');
   const linkRow = $('xt-link-row');
   const linkInput = $<HTMLInputElement>('xt-link');
-  const nativeShare = $<HTMLButtonElement>('xt-native-share');
+  const copyBtn = $<HTMLButtonElement>('xt-copy');
+  const shareBtn = $<HTMLButtonElement>('xt-share');
+  const downloadBtn = $<HTMLButtonElement>('xt-download');
+  const emptyNote = $('xt-empty-note');
+  const sticky = $('xt-sticky');
+  const stickyCopy = $<HTMLButtonElement>('xt-sticky-copy');
   const year = Number(app.dataset.year) || christmasSeasonYear();
 
   // Exact text metrics from Canvas, so the preview and the PNG shrink lines identically.
@@ -440,6 +571,7 @@ const runtimeJson = JSON.stringify({ ...t.runtime, presetLabels: Object.fromEntr
     return measureCtx.measureText(text).width;
   };
 
+  let stickyHook: () => void = () => {};
   let state: TreeState = buildPreset(DEFAULT_PRESET, year, lang);
   let sharedState: TreeState | null = null;
 
@@ -475,6 +607,29 @@ const runtimeJson = JSON.stringify({ ...t.runtime, presetLabels: Object.fromEntr
     target.replaceChildren(renderSvgElement(document, buildScene(s, measure), prefix));
   }
 
+  /** Soft counters: characters / recommended length. Reference only — nothing is cut at the recommendation. */
+  function updateCounters() {
+    for (const el of app.querySelectorAll<HTMLElement>('[data-count-for]')) {
+      const input = document.getElementById(el.dataset.countFor || '') as HTMLInputElement | null;
+      const max = Number(el.dataset.max) || 0;
+      const n = graphemes((input?.value ?? '').trim()).length;
+      el.textContent = `${n}/${max}`;
+      el.title = fill(ui.countTitle, { count: n, max });
+      el.classList.toggle('xt-count-over', n > max);
+    }
+  }
+
+  /** Empty tree (all nine lines blank after trim): Copy Link, Share and Download Poster are disabled, with a note. */
+  function isEmptyTree(s: TreeState): boolean {
+    return s.lines.every((l) => !l.trim());
+  }
+  function updateEmptyState() {
+    const empty = isEmptyTree(state);
+    for (const b of [copyBtn, shareBtn, downloadBtn, stickyCopy]) b.disabled = empty;
+    emptyNote.hidden = !empty;
+    if (empty) linkRow.hidden = true;
+  }
+
   let frame = 0;
   function scheduleRender() {
     cancelAnimationFrame(frame);
@@ -486,6 +641,7 @@ const runtimeJson = JSON.stringify({ ...t.runtime, presetLabels: Object.fromEntr
   }
 
   async function downloadPng(s: TreeState, button: HTMLButtonElement) {
+    if (isEmptyTree(s)) return;
     button.disabled = true;
     try {
       if (document.fonts?.ready) await document.fonts.ready;
@@ -510,6 +666,7 @@ const runtimeJson = JSON.stringify({ ...t.runtime, presetLabels: Object.fromEntr
       say(ui.downloadFailed);
     } finally {
       button.disabled = false;
+      updateEmptyState();
     }
   }
 
@@ -518,6 +675,7 @@ const runtimeJson = JSON.stringify({ ...t.runtime, presetLabels: Object.fromEntr
     renderInto(sharedPoster, s, 's-');
     shared.hidden = false;
     document.documentElement.classList.add('xt-shared-open');
+    stickyHook();
     $('xt-shared-kicker').focus();
   }
 
@@ -525,6 +683,7 @@ const runtimeJson = JSON.stringify({ ...t.runtime, presetLabels: Object.fromEntr
     sharedState = null;
     shared.hidden = true;
     document.documentElement.classList.remove('xt-shared-open');
+    stickyHook();
     sharedPoster.replaceChildren();
   }
 
@@ -542,6 +701,8 @@ const runtimeJson = JSON.stringify({ ...t.runtime, presetLabels: Object.fromEntr
     fillForm(state);
     linkRow.hidden = true;
     say(fill(ui.presetLoaded, { label: ui.presetLabels[key] ?? key }));
+    updateCounters();
+    updateEmptyState();
     scheduleRender();
   }
 
@@ -560,10 +721,12 @@ const runtimeJson = JSON.stringify({ ...t.runtime, presetLabels: Object.fromEntr
   form.addEventListener('input', () => {
     state = readForm();
     linkRow.hidden = true;
+    updateCounters();
+    updateEmptyState();
     scheduleRender();
   });
 
-  $<HTMLButtonElement>('xt-download').addEventListener('click', (e) => downloadPng(state, e.currentTarget as HTMLButtonElement));
+  downloadBtn.addEventListener('click', () => downloadPng(state, downloadBtn));
   $<HTMLButtonElement>('xt-shared-download').addEventListener('click', (e) => {
     if (sharedState) downloadPng(sharedState, e.currentTarget as HTMLButtonElement);
   });
@@ -573,12 +736,15 @@ const runtimeJson = JSON.stringify({ ...t.runtime, presetLabels: Object.fromEntr
     fillForm(state);
     history.replaceState(null, '', PATH);
     hideShared();
+    updateCounters();
+    updateEmptyState();
     renderInto(preview, state, 'p-');
     app.scrollIntoView({ block: 'start' });
     say(ui.editCopy);
   });
 
   function currentLink(): string | null {
+    if (isEmptyTree(state)) return null;
     const res = buildShareUrl(location.origin, PATH, state);
     if (!res.ok) {
       say(ui.tooLong);
@@ -587,43 +753,85 @@ const runtimeJson = JSON.stringify({ ...t.runtime, presetLabels: Object.fromEntr
     return res.value;
   }
 
-  $<HTMLButtonElement>('xt-copy').addEventListener('click', async () => {
+  async function copyLink(): Promise<boolean> {
     const url = currentLink();
-    if (!url) return;
+    if (!url) return false;
     linkInput.value = url;
     linkRow.hidden = false;
     try {
       await navigator.clipboard.writeText(url);
       say(ui.copied);
+      return true;
     } catch {
       linkInput.focus();
       linkInput.select();
       say(ui.copyFallback);
+      return false;
     }
-  });
+  }
+  copyBtn.addEventListener('click', () => void copyLink());
 
-  $<HTMLButtonElement>('xt-whatsapp').addEventListener('click', () => {
+  // One Share button: the native share sheet where the browser has one, otherwise WhatsApp.
+  const hasNativeShare = typeof navigator.share === 'function';
+  if (!hasNativeShare) shareBtn.textContent = ui.whatsappLabel;
+  shareBtn.addEventListener('click', async () => {
     const url = currentLink();
     if (!url) return;
-    window.open(`https://wa.me/?text=${encodeURIComponent(fill(ui.whatsappText, { url }))}`, '_blank', 'noopener,noreferrer');
-  });
-
-  if (typeof navigator.share === 'function') {
-    nativeShare.hidden = false;
-    nativeShare.addEventListener('click', async () => {
-      const url = currentLink();
-      if (!url) return;
+    if (hasNativeShare) {
       try {
-        await navigator.share({ title: ui.shareTitle, text: ui.shareText, url });
+        // The link travels inside the text (after one space) so no share target glues it onto the greeting.
+        await navigator.share({ title: ui.shareTitle, text: shareMessage(ui, year, url) });
       } catch {
         /* share sheet dismissed */
       }
-    });
+      return;
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(shareMessage(ui, year, url))}`, '_blank', 'noopener,noreferrer');
+  });
+
+  // Mobile sticky bar (≤ 767px): visible while the editor is on screen but the live tree is not, hidden while the
+  // site footer is in view so the copyright line is never covered.
+  const mobile = window.matchMedia('(max-width: 767px)');
+  const seen = { preview: true, form: false, actions: false, footer: false };
+  function updateSticky() {
+    const on: boolean = mobile.matches && !seen.preview && (seen.form || seen.actions) && !seen.footer && shared.hidden === true;
+    sticky.hidden = !on;
+    document.documentElement.classList.toggle('xt-sticky-on', on);
   }
+  stickyHook = updateSticky;
+  if ('IntersectionObserver' in window) {
+    const footer = document.querySelector('footer.site-footer');
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.target === preview) seen.preview = e.isIntersecting;
+        else if (e.target === footer) seen.footer = e.isIntersecting;
+        else if (e.target === form) seen.form = e.isIntersecting;
+        else seen.actions = e.isIntersecting;
+      }
+      updateSticky();
+    });
+    io.observe(preview);
+    io.observe(form);
+    io.observe($('xt-actions'));
+    if (footer) io.observe(footer);
+    mobile.addEventListener('change', updateSticky);
+  }
+  $<HTMLButtonElement>('xt-sticky-up').addEventListener('click', () => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    preview.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  });
+  stickyCopy.addEventListener('click', async () => {
+    if (await copyLink()) {
+      stickyCopy.textContent = `✓ ${ui.copyLabel}`;
+      setTimeout(() => (stickyCopy.textContent = ui.copyLabel), 2000);
+    }
+  });
 
   window.addEventListener('hashchange', applyLocation);
   window.addEventListener('popstate', applyLocation);
   fillForm(state);
+  updateCounters();
+  updateEmptyState();
   renderInto(preview, state, 'p-');
   applyLocation();
 </script>
