@@ -1,0 +1,24 @@
+---
+/**
+ * Homepage dual-tool buttons (/, /fr/, /es/): two compact cards side by side on desktop, two single-line pills
+ * on mobile. Sits inside <div class="fold-hero fold-hero--home"> right after the live countdown; no headings.
+ * Layout rules live in src/styles/fold-hero.css (.fold-dual), scoped to .fold-hero--home.
+ */
+import { HOME_TOOLS_UI } from '../lib/homeToolsI18n';
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  lang: Locale;
+}
+const ui = HOME_TOOLS_UI[Astro.props.lang];
+---
+<nav class="fold-dual" data-fold-dual aria-label={ui.aria}>
+  <a class="fold-dual-card fold-dual-card--tree" href={ui.tree.href} data-fold-cta-link>
+    <span class="fold-dual-sub">{ui.tree.sub}</span>
+    <span class="fold-dual-label"><span class="fold-dual-emoji" aria-hidden="true">🎄</span> {ui.tree.label}</span>
+  </a>
+  <a class="fold-dual-card fold-dual-card--capsule" href={ui.capsule.href} data-fold-cta-link>
+    <span class="fold-dual-sub">{ui.capsule.sub}</span>
+    <span class="fold-dual-label"><span class="fold-dual-emoji" aria-hidden="true">💌</span> {ui.capsule.label}</span>
+  </a>
+</nav>

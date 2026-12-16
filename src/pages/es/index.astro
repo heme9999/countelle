@@ -2,6 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Countdown from '../../components/Countdown.astro';
 import FestiveOrnament from '../../components/FestiveOrnament.astro';
+import HomeToolsCta from '../../components/HomeToolsCta.astro';
+import '../../styles/fold-hero.css';
 import {
   ES_HOLIDAYS_2027_ROUTE,
   HOLIDAYS_2027_ROUTE,
@@ -40,25 +42,28 @@ const featuredDaysAway = LOCALE_COPY.es.daysAwayLabel(featuredSnap.calendarDays)
   routeGroup="home"
   jsonLd={[websiteSchema, organizationSchema]}
 >
-  <h1>Cuenta regresiva de fiestas 2027 — Navidad y San Valentín</h1>
-  <p class="lead">
-    Countelle sigue las fechas clave del calendario con relojes en tiempo real. Próxima fecha destacada:{' '}
-    <a href={featuredHref} data-next-link><strong data-next-name>{featuredName}</strong></a>, el{' '}
-    <span data-live-next-date>{featuredDate}</span> (<span data-live-days-away>{featuredDaysAway}</span>).
-  </p>
+  <div class="fold-hero fold-hero--home">
+    <h1>Cuenta regresiva de fiestas 2027 — Navidad y San Valentín</h1>
+    <p class="lead">
+      Countelle sigue las fechas clave del calendario con relojes en tiempo real. Próxima fecha destacada:{' '}
+      <a href={featuredHref} data-next-link><strong data-next-name>{featuredName}</strong></a>, el{' '}
+      <span data-live-next-date>{featuredDate}</span> (<span data-live-days-away>{featuredDaysAway}</span>).
+    </p>
 
-  <FestiveOrnament variant="auto" />
-  <Countdown mode="next" locale="es" />
-  <p class="countdown-context-note">
-    Nota: el reloj superior siempre muestra la próxima fecha destacada del calendario, mientras que
-    las fechas de 2027 siguen disponibles abajo.
-    {featured.target.year < 2027 && (
-      <>
-        {' '}Por ahora, esa fecha destacada todavía es de {featured.target.year}; el calendario de
-        2027 comienza el viernes 1 de enero de 2027.
-      </>
-    )}
-  </p>
+    <FestiveOrnament variant="auto" />
+    <Countdown mode="next" locale="es" />
+    <HomeToolsCta lang="es" />
+    <p class="countdown-context-note">
+      Nota: el reloj superior siempre muestra la próxima fecha destacada del calendario, mientras que
+      las fechas de 2027 siguen disponibles abajo.
+      {featured.target.year < 2027 && (
+        <>
+          {' '}Por ahora, esa fecha destacada todavía es de {featured.target.year}; el calendario de
+          2027 comienza el viernes 1 de enero de 2027.
+        </>
+      )}
+    </p>
+  </div>
 
   <section aria-label="Cuentas regresivas disponibles en español">
     <div class="card-grid">

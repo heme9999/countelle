@@ -1,8 +1,9 @@
 /*
- * Above-the-fold tightening for /christmas/ and /valentines-day/ (owner spec 2026-12-16).
- * Imported only by those two pages, and every selector is scoped under .fold-hero (a wrapper that exists only
- * on those two pages), so the other countdown pages (incl. /fr/noel/, /es/navidad/, etc.) render unchanged.
- * Per-page colours come from --fold-* custom properties set in each page's scoped <style>.
+ * Above-the-fold tightening (owner specs 2026-12-16: above-fold-r1 + trilingual-r1).
+ * Imported only by 9 pages: /christmas/, /valentines-day/, /fr/noel/, /es/navidad/, /fr/saint-valentin/,
+ * /es/dia-de-san-valentin/ (wrapper .fold-hero) and /, /fr/, /es/ (wrapper .fold-hero.fold-hero--home).
+ * Every selector is scoped under .fold-hero, so all other pages render unchanged.
+ * Per-page colours come from --fold-* custom properties (page <style> or FoldCtaStrip.astro).
  */
 
 /* ---------- Desktop / shared: compress hero whitespace (~70px) ---------- */
@@ -181,5 +182,143 @@
     padding: 0.4rem 0.75rem;
     line-height: 1.25;
     white-space: normal;
+  }
+}
+
+/* ---------- Homepages (/, /fr/, /es/): dual-tool group below the countdown ---------- */
+.fold-hero--home .fold-dual {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 1.1rem;
+}
+
+.fold-hero--home .fold-dual-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  color: var(--text);
+}
+
+.fold-hero--home .fold-dual-card--tree {
+  border: 1px solid rgba(240, 207, 115, 0.45);
+  background: radial-gradient(circle at 15% 20%, rgba(13, 43, 38, 0.95), rgba(7, 25, 23, 0.85));
+}
+
+.fold-hero--home .fold-dual-card--capsule {
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  background: linear-gradient(135deg, rgba(251, 113, 133, 0.16), rgba(11, 17, 32, 0.6));
+}
+
+.fold-hero--home .fold-dual-sub {
+  font-size: 0.84rem;
+  line-height: 1.3;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fold-hero--home .fold-dual-label {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.fold-hero--home .fold-dual-card--tree .fold-dual-label {
+  color: #f0cf73;
+}
+
+.fold-hero--home .fold-dual-card--capsule .fold-dual-label {
+  color: var(--accent);
+}
+
+.fold-hero--home .fold-dual-card:hover,
+.fold-hero--home .fold-dual-card:focus-visible {
+  filter: brightness(1.12);
+}
+
+.fold-hero--home .countdown-context-note {
+  margin: 0.75rem 0 1.25rem;
+}
+
+@media (max-width: 767.98px) {
+  .fold-hero--home h1 {
+    font-size: 1.42rem;
+    line-height: 1.12;
+    margin-block-end: 0.35rem;
+  }
+
+  .fold-hero--home .lead {
+    font-size: 0.92rem;
+    line-height: 1.36;
+    margin-block-end: 0.3rem;
+  }
+
+  .fold-hero--home .countdown-card {
+    margin-block: 0.35rem 0.6rem;
+    padding: 0.72rem;
+  }
+
+  .fold-hero--home .countdown-tile {
+    padding: 0.45rem 0.35rem;
+  }
+
+  .fold-hero--home .countdown-value {
+    font-size: clamp(1.7rem, 5.5vw, 2.2rem);
+  }
+
+  .fold-hero--home .countdown-summary {
+    margin-block-start: 0.45rem;
+    font-size: 0.82rem;
+  }
+
+  .fold-hero--home .fold-dual {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin: 0 0 0.9rem;
+  }
+
+  .fold-hero--home .fold-dual-card {
+    display: block;
+    min-height: 44px;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    line-height: 44px;
+    text-align: center;
+    box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.6);
+  }
+
+  .fold-hero--home .fold-dual-sub {
+    display: none;
+  }
+
+  .fold-hero--home .fold-dual-label {
+    font-size: clamp(0.84rem, 3.6vw, 0.96rem);
+    line-height: 44px;
+  }
+
+  .fold-hero--home .fold-dual-card--tree {
+    border-color: #c99a3a;
+    background: linear-gradient(180deg, #f6d98a, #c99a3a);
+  }
+
+  .fold-hero--home .fold-dual-card--tree .fold-dual-label {
+    color: #1d1405;
+  }
+
+  .fold-hero--home .fold-dual-card--capsule {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  .fold-hero--home .fold-dual-card--capsule .fold-dual-label {
+    color: var(--accent-contrast);
   }
 }

@@ -2,6 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Countdown from '../components/Countdown.astro';
 import FestiveOrnament from '../components/FestiveOrnament.astro';
+import HomeToolsCta from '../components/HomeToolsCta.astro';
+import '../styles/fold-hero.css';
 import {
   CLOSURES_2027_ROUTE,
   FAQ_ROUTE,
@@ -46,26 +48,29 @@ const featuredDaysAway = LOCALE_COPY.en.daysAwayLabel(featuredSnap.calendarDays)
   routeGroup="home"
   jsonLd={[websiteSchema, organizationSchema]}
 >
-  <h1>Holiday Countdowns &amp; 2027 Calendar Guides</h1>
-  <p class="lead">
-    Live countdowns calculated to your local midnight, paired with verified federal holiday
-    schedules, observed-day rules, and long-weekend planning guides. Next up:{' '}
-    <a href={featuredHref} data-next-link><strong data-next-name>{featuredName}</strong></a> on{' '}
-    <span data-live-next-date>{featuredDate}</span> (<span data-live-days-away>{featuredDaysAway}</span>).
-  </p>
+  <div class="fold-hero fold-hero--home">
+    <h1>Holiday Countdowns &amp; 2027 Calendar Guides</h1>
+    <p class="lead">
+      Live countdowns calculated to your local midnight, paired with verified federal holiday
+      schedules, observed-day rules, and long-weekend planning guides. Next up:{' '}
+      <a href={featuredHref} data-next-link><strong data-next-name>{featuredName}</strong></a> on{' '}
+      <span data-live-next-date>{featuredDate}</span> (<span data-live-days-away>{featuredDaysAway}</span>).
+    </p>
 
-  <FestiveOrnament variant="auto" />
-  <Countdown mode="next" locale="en" />
-  <p class="countdown-context-note">
-    Automatically synced to your device's local time zone. The timer always shows the next upcoming
-    holiday and rolls over to the following one at midnight after each holiday ends.
-    {featured.target.year < 2027 && (
-      <>
-        {' '}Right now that holiday is still a {featured.target.year} date; the 2027 calendar begins
-        on Friday, January 1, 2027.
-      </>
-    )}
-  </p>
+    <FestiveOrnament variant="auto" />
+    <Countdown mode="next" locale="en" />
+    <HomeToolsCta lang="en" />
+    <p class="countdown-context-note">
+      Automatically synced to your device's local time zone. The timer always shows the next upcoming
+      holiday and rolls over to the following one at midnight after each holiday ends.
+      {featured.target.year < 2027 && (
+        <>
+          {' '}Right now that holiday is still a {featured.target.year} date; the 2027 calendar begins
+          on Friday, January 1, 2027.
+        </>
+      )}
+    </p>
+  </div>
 
   <h2>Popular Holiday Countdowns</h2>
   <p>

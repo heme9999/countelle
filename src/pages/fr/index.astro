@@ -2,6 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Countdown from '../../components/Countdown.astro';
 import FestiveOrnament from '../../components/FestiveOrnament.astro';
+import HomeToolsCta from '../../components/HomeToolsCta.astro';
+import '../../styles/fold-hero.css';
 import {
   FR_HOLIDAYS_2027_ROUTE,
   HOLIDAYS_2027_ROUTE,
@@ -40,26 +42,29 @@ const featuredDaysAway = LOCALE_COPY.fr.daysAwayLabel(featuredSnap.calendarDays)
   routeGroup="home"
   jsonLd={[websiteSchema, organizationSchema]}
 >
-  <h1>Compte à rebours des fêtes 2027 — Noël et Saint-Valentin</h1>
-  <p class="lead">
-    Countelle suit les grandes dates du calendrier avec des comptes à rebours en temps réel.
-    Prochaine grande échéance :{' '}
-    <a href={featuredHref} data-next-link><strong data-next-name>{featuredName}</strong></a>, le{' '}
-    <span data-live-next-date>{featuredDate}</span> (<span data-live-days-away>{featuredDaysAway}</span>).
-  </p>
+  <div class="fold-hero fold-hero--home">
+    <h1>Compte à rebours des fêtes 2027 — Noël et Saint-Valentin</h1>
+    <p class="lead">
+      Countelle suit les grandes dates du calendrier avec des comptes à rebours en temps réel.
+      Prochaine grande échéance :{' '}
+      <a href={featuredHref} data-next-link><strong data-next-name>{featuredName}</strong></a>, le{' '}
+      <span data-live-next-date>{featuredDate}</span> (<span data-live-days-away>{featuredDaysAway}</span>).
+    </p>
 
-  <FestiveOrnament variant="auto" />
-  <Countdown mode="next" locale="fr" />
-  <p class="countdown-context-note">
-    Remarque : le compteur ci-dessus affiche toujours la prochaine grande fête à venir, tandis que
-    les dates 2027 restent accessibles ci-dessous.
-    {featured.target.year < 2027 && (
-      <>
-        {' '}Pour l’instant, cette fête tombe encore en {featured.target.year} ; le calendrier 2027
-        commence le vendredi 1er janvier 2027.
-      </>
-    )}
-  </p>
+    <FestiveOrnament variant="auto" />
+    <Countdown mode="next" locale="fr" />
+    <HomeToolsCta lang="fr" />
+    <p class="countdown-context-note">
+      Remarque : le compteur ci-dessus affiche toujours la prochaine grande fête à venir, tandis que
+      les dates 2027 restent accessibles ci-dessous.
+      {featured.target.year < 2027 && (
+        <>
+          {' '}Pour l’instant, cette fête tombe encore en {featured.target.year} ; le calendrier 2027
+          commence le vendredi 1er janvier 2027.
+        </>
+      )}
+    </p>
+  </div>
 
   <section aria-label="Comptes à rebours disponibles en français">
     <div class="card-grid">

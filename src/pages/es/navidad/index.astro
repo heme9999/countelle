@@ -2,6 +2,8 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Countdown from '../../../components/Countdown.astro';
 import FestiveOrnament from '../../../components/FestiveOrnament.astro';
+import FoldCtaStrip from '../../../components/FoldCtaStrip.astro';
+import '../../../styles/fold-hero.css';
 import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
 import { HOLIDAYS_2027_ROUTE, LOCALE_COPY, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
 import {
@@ -93,20 +95,24 @@ const faqSchema = {
   ogImage="/og/og-christmas.png"
   jsonLd={[webAppSchema, faqSchema, breadcrumbSchema]}
 >
-  <h1>¿Cuántos días faltan para Navidad?</h1>
-  <p class="lead">
-    La Navidad se celebra cada año el <strong>25 de diciembre</strong>, y la próxima llegará el{' '}
-    <strong><span data-live-next-date>{nextDateText}</span></strong>. Según tu zona horaria local,{' '}
-    <strong data-live-days-remaining>{daysRemainingText}</strong>. Sigue la cuenta regresiva al segundo aquí abajo.
-  </p>
+  <div class="fold-hero">
+    <h1>¿Cuántos días faltan para Navidad?</h1>
+    <p class="lead">
+      La Navidad se celebra cada año el <strong>25 de diciembre</strong>, y la próxima llegará el{' '}
+      <strong><span data-live-next-date>{nextDateText}</span></strong>. Según tu zona horaria local,{' '}
+      <strong data-live-days-remaining>{daysRemainingText}</strong>. Sigue la cuenta regresiva al segundo aquí abajo.
+    </p>
 
-  <FestiveOrnament variant="christmas" />
-  <Countdown
-    mode="christmas"
-    locale="es"
-    badgeLabel="Cuenta regresiva de Navidad"
-    initialTargetText={nextDateText}
-  />
+    <FestiveOrnament variant="christmas" />
+    <Countdown
+      mode="christmas"
+      locale="es"
+      badgeLabel="Cuenta regresiva de Navidad"
+      initialTargetText={nextDateText}
+    />
+
+    <FoldCtaStrip kind="tree" lang="es" />
+  </div>
 
   <h2>Cuenta regresiva para Navidad</h2>
   <p>

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Above-the-fold check for /christmas/ and /valentines-day/ (owner spec 2026-12-16).
+ * Above-the-fold check (owner specs 2026-12-16: above-fold-r1 + trilingual-r1) for 9 pages:
+ * the 6 countdown pages with one CTA strip, and the 3 homepages with two tool buttons (`dual`).
  *
  * Serves dist/ on a local port (or uses FOLD_BASE_URL, e.g. https://countelle.com after deploy) and, in headless
  * Chromium, asserts at 1440x900, 1366x768 and 390x844 that the visible CTA's getBoundingClientRect().bottom
@@ -19,9 +20,18 @@ const args = process.argv.slice(2);
 const shotDir = args.includes('--screenshots') ? args[args.indexOf('--screenshots') + 1] : null;
 
 const PAGES = [
-  { slug: 'christmas', path: '/christmas/', href: '/christmas-tree/' },
-  { slug: 'valentines', path: '/valentines-day/', href: '/valentine-love-notes/' },
+  { slug: 'home', path: '/', hrefs: ['/christmas-tree/', '/valentine-love-notes/'], dual: true },
+  { slug: 'fr', path: '/fr/', hrefs: ['/fr/sapin-de-noel-texte/', '/fr/capsule-mots-doux-saint-valentin/'], dual: true },
+  { slug: 'es', path: '/es/', hrefs: ['/es/arbol-de-navidad-texto/', '/es/capsula-mensajes-san-valentin/'], dual: true },
+  { slug: 'christmas', path: '/christmas/', hrefs: ['/christmas-tree/'] },
+  { slug: 'valentines', path: '/valentines-day/', hrefs: ['/valentine-love-notes/'] },
+  { slug: 'fr-noel', path: '/fr/noel/', hrefs: ['/fr/sapin-de-noel-texte/'] },
+  { slug: 'es-navidad', path: '/es/navidad/', hrefs: ['/es/arbol-de-navidad-texto/'] },
+  { slug: 'fr-saint-valentin', path: '/fr/saint-valentin/', hrefs: ['/fr/capsule-mots-doux-saint-valentin/'] },
+  { slug: 'es-san-valentin', path: '/es/dia-de-san-valentin/', hrefs: ['/es/capsula-mensajes-san-valentin/'] },
 ];
+// Mobile safety margin for browser bottom toolbars on the homepages (hard limit stays innerHeight).
+const MOBILE_SOFT_LIMIT = 810;
 const VIEWPORTS = [
   { width: 1440, height: 900 },
   { width: 1366, height: 768 },
@@ -77,65 +87,81 @@ try {
       const page = await ctx.newPage();
       await page.goto(base + pg.path, { waitUntil: 'load' });
       await page.evaluate(() => document.fonts?.ready);
-      const m = await page.evaluate((href) => {
+      const m = await page.evaluate(({ hrefs, dual }) => {
         const visible = (el) => {
           const r = el.getBoundingClientRect();
           const cs = getComputedStyle(el);
           return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none';
         };
-        const ctas = [...document.querySelectorAll(`main a[href="${href}"]`)].filter(visible);
-        const first = ctas.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0];
-        const card = first?.closest('[data-fold-cta]') ?? first;
+        const oneLine = (el) => {
+          if (el.scrollWidth > el.clientWidth) return false;
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          return new Set([...range.getClientRects()].map((r) => Math.round(r.bottom))).size <= 1;
+        };
+        const ctas = hrefs.map((href) => {
+          const scope = dual ? 'main [data-fold-dual] ' : 'main ';
+          const links = [...document.querySelectorAll(`${scope}a[href="${href}"]`)].filter(visible);
+          const first = links.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0];
+          const card = dual ? first : (first?.closest('[data-fold-cta]') ?? first);
+          const label = dual ? first?.querySelector('.fold-dual-label') : first;
+          const r = first?.getBoundingClientRect();
+          const cr = card?.getBoundingClientRect();
+          return {
+            href,
+            count: links.length,
+            text: first?.textContent.replace(/\s+/g, ' ').trim() ?? null,
+            top: r?.top ?? null,
+            bottom: r?.bottom ?? null,
+            height: r?.height ?? null,
+            cardBottom: cr?.bottom ?? null,
+            cardHeight: cr?.height ?? null,
+            singleLine: label ? oneLine(label) : null,
+          };
+        });
         const tiles = [...document.querySelectorAll('main .countdown-tile')].map((t) => {
           const r = t.getBoundingClientRect();
           return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
         });
-        return {
-          innerHeight: window.innerHeight,
-          innerWidth: window.innerWidth,
-          scrollY: window.scrollY,
-          ctaText: first?.textContent.replace(/\s+/g, ' ').trim() ?? null,
-          ctaBottom: first?.getBoundingClientRect().bottom ?? null,
-          ctaHeight: first?.getBoundingClientRect().height ?? null,
-          // Single full line: no overflow, and every text fragment shares one line box.
-          ctaTruncated: first
-            ? first.scrollWidth > first.clientWidth ||
-              (() => {
-                const range = document.createRange();
-                range.selectNodeContents(first);
-                return new Set([...range.getClientRects()].map((r) => Math.round(r.bottom))).size > 1;
-              })()
-            : null,
-          cardBottom: card?.getBoundingClientRect().bottom ?? null,
-          cardHeight: card?.getBoundingClientRect().height ?? null,
-          visibleCtas: ctas.length,
-          tiles,
-        };
-      }, pg.href);
+        return { innerHeight: window.innerHeight, innerWidth: window.innerWidth, ctas, tiles };
+      }, { hrefs: pg.hrefs, dual: !!pg.dual });
       const problems = [];
-      if (m.ctaBottom == null) problems.push('no visible CTA link');
-      else {
-        if (m.ctaBottom > m.innerHeight) problems.push(`CTA bottom ${m.ctaBottom} > ${m.innerHeight}`);
-        if (m.cardBottom > m.innerHeight) problems.push(`CTA card bottom ${m.cardBottom} > ${m.innerHeight}`);
+      for (const c of m.ctas) {
+        if (c.bottom == null) {
+          problems.push(`no visible CTA link to ${c.href}`);
+          continue;
+        }
+        if (c.count !== 1) problems.push(`${c.count} visible CTA links to ${c.href} (want 1)`);
+        if (c.bottom > m.innerHeight) problems.push(`CTA ${c.href} bottom ${c.bottom} > ${m.innerHeight}`);
+        if (c.cardBottom > m.innerHeight) problems.push(`CTA card ${c.href} bottom ${c.cardBottom} > ${m.innerHeight}`);
+        if (vp.mobile) {
+          if (c.height < 44) problems.push(`mobile pill ${c.href} only ${c.height}px tall`);
+          if (!c.singleLine) problems.push(`mobile pill ${c.href} text is clipped or wraps (not a full single line)`);
+          if (pg.dual && c.bottom > MOBILE_SOFT_LIMIT) problems.push(`mobile pill ${c.href} bottom ${c.bottom} > ${MOBILE_SOFT_LIMIT} (toolbar margin)`);
+        } else {
+          if (c.cardHeight > 84) problems.push(`desktop card ${c.href} ${c.cardHeight}px tall (> 84)`);
+        }
       }
-      if (m.visibleCtas !== 1) problems.push(`${m.visibleCtas} visible CTA links (want 1)`);
+      if (pg.dual && !vp.mobile && m.ctas.length === 2 && m.ctas.every((c) => c.top != null)) {
+        if (Math.abs(m.ctas[0].top - m.ctas[1].top) > 2) problems.push('desktop tool cards are not side by side');
+      }
       if (vp.mobile) {
         if (m.tiles.length !== 4) problems.push(`${m.tiles.length} countdown tiles`);
         m.tiles.forEach((t, i) => {
           if (t.top < 0 || t.bottom > m.innerHeight || t.left < 0 || t.right > m.innerWidth)
             problems.push(`tile ${i} not fully visible (${JSON.stringify(t)})`);
         });
-        if (m.ctaHeight != null && m.ctaHeight < 44) problems.push(`mobile pill only ${m.ctaHeight}px tall`);
-        if (m.ctaTruncated) problems.push('mobile pill text is clipped or wraps (not a full single line)');
-      } else if (m.cardHeight > 84) problems.push(`desktop card ${m.cardHeight}px tall (> 84)`);
+      }
       if (shotDir) await page.screenshot({ path: join(shotDir, `countelle-fold-${pg.slug}-${vp.width}.png`) });
       const ok = problems.length === 0;
       if (!ok) failed++;
+      const maxBottom = Math.max(...m.ctas.map((c) => c.cardBottom ?? Infinity));
+      const maxCard = Math.max(...m.ctas.map((c) => c.cardHeight ?? 0));
       rows.push(
-        `${ok ? 'PASS' : 'FAIL'} ${pg.path} ${vp.width}x${vp.height}: ctaBottom=${m.ctaBottom?.toFixed(1)} ` +
-          `cardBottom=${m.cardBottom?.toFixed(1)} cardHeight=${m.cardHeight?.toFixed(1)} innerHeight=${m.innerHeight}` +
+        `${ok ? 'PASS' : 'FAIL'} ${pg.path} ${vp.width}x${vp.height}: ctaMaxBottom=${maxBottom.toFixed(1)} ` +
+          `cardMaxHeight=${maxCard.toFixed(1)} innerHeight=${m.innerHeight}` +
           (vp.mobile ? ` tilesMaxBottom=${Math.max(...m.tiles.map((t) => t.bottom)).toFixed(1)}` : '') +
-          ` cta="${m.ctaText}"` +
+          ` ctas=${JSON.stringify(m.ctas.map((c) => c.text))}` +
           (ok ? '' : `\n    ${problems.join('\n    ')}`),
       );
       await ctx.close();

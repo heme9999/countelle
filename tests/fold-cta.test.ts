@@ -1,5 +1,6 @@
 /**
- * Above-the-fold CTA round for /christmas/ and /valentines-day/ (owner spec 2026-12-16), static-HTML gate.
+ * Above-the-fold CTAs (owner specs 2026-12-16: above-fold-r1 + trilingual-r1), static-HTML gate:
+ * single CTA strips on the 6 countdown pages, dual tool buttons on the 3 homepages.
  * Layout (CTA bottom <= innerHeight at 1440x900 / 1366x768 / 390x844, 4 tiles visible on 390x844) is measured in a
  * real browser by scripts/check-fold.mjs; this file pins the copy, link structure and scoping.
  */
@@ -7,6 +8,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import baseline from './fixtures/seo-baseline.json';
+import { FOLD_CTA_UI } from '../src/lib/foldCtaI18n';
+import { HOME_TOOLS_UI } from '../src/lib/homeToolsI18n';
 
 const dist = resolve('dist');
 const file = (route: string) => join(dist, route, 'index.html');
@@ -40,7 +43,16 @@ const CASES = [
     emoji: '💌',
     pill: 'Turn this countdown into a daily love-note capsule →',
   },
-] as const;
+  ...([
+    ['/fr/noel/', 'fr', 'tree', 'Compte à rebours de Noël', '🎄'],
+    ['/es/navidad/', 'es', 'tree', 'Cuenta regresiva para Navidad', '🎄'],
+    ['/fr/saint-valentin/', 'fr', 'capsule', 'Compte à rebours de la Saint-Valentin', '💌'],
+    ['/es/dia-de-san-valentin/', 'es', 'capsule', 'Cuenta regresiva para el Día de San Valentín', '💌'],
+  ] as const).map(([route, lang, kind, firstH2, emoji]) => {
+    const c = FOLD_CTA_UI[lang][kind];
+    return { route, href: c.href, firstH2, label: c.label, sentence: c.copy, button: c.button, emoji, pill: c.pill };
+  }),
+];
 
 describe.each(CASES)('$route above-the-fold CTA', (c) => {
   const html = readFileSync(file(c.route), 'utf8');
@@ -97,10 +109,55 @@ describe.each(CASES)('$route above-the-fold CTA', (c) => {
   });
 });
 
-describe('fold styles stay scoped to the two pages', () => {
+describe.each([
+  ['/', 'en'],
+  ['/fr/', 'fr'],
+  ['/es/', 'es'],
+] as const)('%s dual tool buttons', (route, lang) => {
+  const html = readFileSync(route === '/' ? join(dist, 'index.html') : file(route), 'utf8');
+  const ui = HOME_TOOLS_UI[lang];
+  const start = html.indexOf('data-fold-dual');
+  const open = html.lastIndexOf('<nav', start);
+  const group = html.slice(open, html.indexOf('</nav>', start));
+
+  it('keeps title / meta description / h1 / h2s identical to the baseline', () => {
+    const want = pages[route]!;
+    expect(decode(html.match(/<title>([^<]*)<\/title>/)![1]!)).toBe(want.title);
+    expect(decode(html.match(/<meta\s+name="description"\s+content="([^"]*)"/)![1]!)).toBe(want.description);
+    expect(headings(html, 'h1')).toEqual([want.h1]);
+    expect(headings(html, 'h2')).toEqual(want.h2s);
+  });
+
+  it('has exactly two tool links with the owner labels, right after the countdown, inside .fold-hero--home, no headings', () => {
+    expect(html.match(/data-fold-dual/g)).toHaveLength(1);
+    expect(start).toBeGreaterThan(html.indexOf('data-countdown-summary'));
+    expect(start).toBeLessThan(html.indexOf('class="countdown-context-note'));
+    expect(html.indexOf('class="fold-hero fold-hero--home"')).toBeGreaterThan(-1);
+    expect(html.indexOf('class="fold-hero fold-hero--home"')).toBeLessThan(html.indexOf('<h1'));
+    expect(group).not.toMatch(/<h[1-6]\b/);
+    const links = [...group.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
+    expect(links).toHaveLength(2);
+    expect(links[0]![1]).toContain(`href="${ui.tree.href}"`);
+    expect(links[1]![1]).toContain(`href="${ui.capsule.href}"`);
+    expect(text(links[0]![2]!)).toContain(ui.tree.label);
+    expect(text(links[1]![2]!)).toContain(ui.capsule.label);
+    expect(links[0]![2]).toMatch(/<span[^>]*aria-hidden="true"[^>]*>🎄<\/span>/);
+    expect(links[1]![2]).toMatch(/<span[^>]*aria-hidden="true"[^>]*>💌<\/span>/);
+  });
+
+  it('owner labels are exact', () => {
+    expect([HOME_TOOLS_UI.en.tree.label, HOME_TOOLS_UI.en.capsule.label]).toEqual(['Make a Text Christmas Tree →', 'Create Love Notes Capsule →']);
+    expect([HOME_TOOLS_UI.fr.tree.label, HOME_TOOLS_UI.fr.capsule.label]).toEqual(['Créer un Sapin Texte →', 'Créer une Capsule Saint-Valentin →']);
+    expect([HOME_TOOLS_UI.es.tree.label, HOME_TOOLS_UI.es.capsule.label]).toEqual(['Crear Árbol de Navidad →', 'Crear Cápsula de Amor →']);
+  });
+});
+
+const FOLD_ROUTES = ['/', '/fr/', '/es/', '/christmas/', '/valentines-day/', '/fr/noel/', '/es/navidad/', '/fr/saint-valentin/', '/es/dia-de-san-valentin/'];
+
+describe('fold styles stay scoped to the nine fold pages', () => {
   it('no other baseline route references .fold-hero / data-fold-cta', () => {
     for (const route of Object.keys(pages)) {
-      if (route === '/christmas/' || route === '/valentines-day/') continue;
+      if (FOLD_ROUTES.includes(route)) continue;
       const html = readFileSync(route === '/' ? join(dist, 'index.html') : file(route), 'utf8');
       expect(html, route).not.toMatch(/fold-hero|data-fold-cta|fold-cta/);
     }

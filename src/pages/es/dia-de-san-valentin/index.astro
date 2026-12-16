@@ -2,6 +2,8 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Countdown from '../../../components/Countdown.astro';
 import FestiveOrnament from '../../../components/FestiveOrnament.astro';
+import FoldCtaStrip from '../../../components/FoldCtaStrip.astro';
+import '../../../styles/fold-hero.css';
 import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
 import { HOLIDAYS_2027_ROUTE, LOCALE_COPY, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
 import {
@@ -94,20 +96,24 @@ const faqSchema = {
   ogImage="/og/og-valentines.png"
   jsonLd={[webAppSchema, faqSchema, breadcrumbSchema]}
 >
-  <h1>¿Cuántos días faltan para el Día de San Valentín?</h1>
-  <p class="lead">
-    El Día de San Valentín 2027 se celebrará el <strong>domingo 14 de febrero de 2027</strong>. Según tu zona
-    horaria local, <strong data-live-days-remaining>{daysRemainingText}</strong>. Sigue la cuenta regresiva al segundo
-    aquí abajo.
-  </p>
+  <div class="fold-hero">
+    <h1>¿Cuántos días faltan para el Día de San Valentín?</h1>
+    <p class="lead">
+      El Día de San Valentín 2027 se celebrará el <strong>domingo 14 de febrero de 2027</strong>. Según tu zona
+      horaria local, <strong data-live-days-remaining>{daysRemainingText}</strong>. Sigue la cuenta regresiva al segundo
+      aquí abajo.
+    </p>
 
-  <FestiveOrnament variant="valentines" />
-  <Countdown
-    mode="valentines"
-    locale="es"
-    badgeLabel="Día de San Valentín 2027"
-    initialTargetText={targetDateText}
-  />
+    <FestiveOrnament variant="valentines" />
+    <Countdown
+      mode="valentines"
+      locale="es"
+      badgeLabel="Día de San Valentín 2027"
+      initialTargetText={targetDateText}
+    />
+
+    <FoldCtaStrip kind="capsule" lang="es" />
+  </div>
 
   <h2>Cuenta regresiva para el Día de San Valentín</h2>
   <p>

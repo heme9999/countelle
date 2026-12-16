@@ -1,0 +1,45 @@
+---
+/**
+ * Above-the-fold CTA strip for the FR / ES countdown pages (same pattern as /christmas/ and /valentines-day/):
+ * desktop compact row (label + sentence + button), mobile single-line pill. No headings; must sit inside
+ * <div class="fold-hero"> (rules in src/styles/fold-hero.css), between the countdown and the first h2.
+ */
+import { FOLD_CTA_UI } from '../lib/foldCtaI18n';
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  kind: 'tree' | 'capsule';
+  lang: Locale;
+}
+const { kind, lang } = Astro.props;
+const c = FOLD_CTA_UI[lang][kind];
+const emoji = kind === 'tree' ? '🎄' : '💌';
+---
+<aside class="fold-cta" data-fold-cta data-kind={kind} aria-label={c.aria}>
+  <div class="fold-cta-text">
+    <p class="fold-cta-label">{c.label}</p>
+    <p class="fold-cta-copy">{c.copy}</p>
+  </div>
+  <a class="fold-cta-button" href={c.href}>{c.button}</a>
+  <a class="fold-cta-pill" href={c.href}><span aria-hidden="true">{emoji}</span> {c.pill}</a>
+</aside>
+
+<style>
+  /* Colours for the shared .fold-hero rules: evergreen + gold for the tree, rose for the capsule. */
+  .fold-cta[data-kind='tree'] {
+    --fold-label: #f0cf73;
+    --fold-cta-border: rgba(240, 207, 115, 0.45);
+    --fold-cta-bg: radial-gradient(circle at 15% 20%, rgba(13, 43, 38, 0.95), rgba(7, 25, 23, 0.85));
+    --fold-btn-bg: linear-gradient(180deg, #f6d98a, #c99a3a);
+    --fold-btn-ink: #1d1405;
+    --fold-pill-size: clamp(0.72rem, 3.3vw, 1rem);
+  }
+  .fold-cta[data-kind='capsule'] {
+    --fold-label: var(--accent);
+    --fold-cta-border: rgba(251, 113, 133, 0.45);
+    --fold-cta-bg: linear-gradient(135deg, rgba(251, 113, 133, 0.16), rgba(11, 17, 32, 0.6));
+    --fold-btn-bg: var(--accent);
+    --fold-btn-ink: var(--accent-contrast);
+    --fold-pill-size: clamp(0.72rem, 3.1vw, 1rem);
+  }
+</style>
