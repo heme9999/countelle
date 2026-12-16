@@ -11,8 +11,11 @@ import {
   PRESETS,
   buildPreset,
   christmasSeasonYear,
+  DEFAULT_PRESET,
   cleanText,
   normalizeTree,
+  resolvePresetId,
+  type PresetKey,
   type TreeState,
 } from '../src/lib/christmasTree/model';
 import { MAX_ENCODED_LENGTH, buildShareUrl, decodeTree, encodeTree, readTreeHash } from '../src/lib/christmasTree/hash';
@@ -30,6 +33,7 @@ import {
 } from '../src/lib/christmasTree/layout';
 import { buildScene } from '../src/lib/christmasTree/scene';
 import { renderCanvas, renderSvgElement, renderSvgString, type Ctx2D } from '../src/lib/christmasTree/render';
+import legacyV1 from './fixtures/christmas-tree-legacy-v1.json';
 
 const XSS = `<img src=x onerror="alert(1)">`;
 const BREAKOUT = `</text></svg><script>alert('x')</script>`;
@@ -53,24 +57,41 @@ function rawPayload(obj: unknown): string {
 }
 
 describe('presets', () => {
-  it('has the 4 presets, each with 9 lines and 3 present labels; Corporate Survival is the default', () => {
-    expect(PRESETS.map((p) => p.key)).toEqual(['corporate', 'warm', 'tech', 'custom']);
+  it('has the 4 presets in order, each with 9 lines and 3 present labels; Warm Wishes is the default', () => {
+    expect(PRESETS.map((p) => p.key)).toEqual(['warm', 'partner', 'humor', 'custom']);
+    expect(PRESETS.map((p) => p.label)).toEqual(['Warm Wishes', 'For My Partner', 'Holiday Humor', 'Custom']);
+    expect(DEFAULT_PRESET).toBe('warm');
     for (const p of PRESETS) {
       const s = p.build(2026);
       expect(s.lines).toHaveLength(LINE_COUNT);
       expect(s.presents).toHaveLength(3);
-      expect(normalizeTree(s)).toEqual(s); // presets are already within every limit
+      expect(normalizeTree(s)).toEqual(s); // presets are already within every limit (no truncation)
     }
-    const corp = buildPreset('corporate', 2026);
-    expect(corp.title).toBe('Corporate Holiday Tree');
-    expect(corp.subtitle).toBe('Merry Christmas 2026');
-    expect(corp.presents).toEqual(['Bonus', 'PTO', 'On-Time Exit']);
-    expect(corp.lines[0]).toBe('Yes');
-    expect(corp.lines[1]).toBe('Noted');
-    expect(corp.lines.at(-1)).toBe('Looking forward to circling back next year');
-    const tech = buildPreset('tech', 2026);
-    expect(tech.lines).toEqual(expect.arrayContaining(['LGTM', 'Works locally']));
-    expect(tech.presents.slice(0, 2)).toEqual(['Zero Bugs', 'No On-Call']);
+    expect(buildPreset('warm', 2026)).toEqual({
+      preset: 'warm',
+      title: 'Merry Christmas 2026',
+      subtitle: 'Wishing you warmth, peace & joy',
+      lines: ['Joy', 'Peace', 'Hot cocoa', 'Warmth and light', 'Thank you for this year', 'Laughter around the table', 'May your days be merry and bright', 'Wishing you rest, love and good news', 'Every wish on this tree is for you, all year'],
+      presents: ['Hugs', 'Good Health', 'Time Together'],
+      order: 'length',
+    });
+    expect(buildPreset('partner', 2026)).toEqual({
+      preset: 'partner',
+      title: 'My Favorite Gift Is You',
+      subtitle: 'Merry Christmas, my love',
+      lines: ['You', 'Us', 'Cozy nights', 'Every laugh we share', 'Thank you for being my home', 'More adventures in the new year', 'Every memory we made this year', 'You make ordinary days feel magical', 'All I want under the tree this year is you'],
+      presents: ['Date Night', 'Road Trip', 'Forever'],
+      order: 'length',
+    });
+    expect(buildPreset('humor', 2026)).toEqual({
+      preset: 'humor',
+      title: 'Surviving December',
+      subtitle: 'Powered by cocoa & holiday spirit',
+      lines: ['Nap', 'Cookies', 'No plans', 'Cozy socks on', 'Out of office mode', 'Batteries not included', "Calories don't count in December", "Still haven't wrapped a single gift", 'All I want for Christmas is eight hours of sleep'],
+      presents: ['Sleep', 'Leftovers', 'Zero Stress'],
+      order: 'length',
+    });
+    expect(buildPreset('warm', 2027).title).toBe('Merry Christmas 2027');
     expect(buildPreset('custom', 2026).lines.every((l) => l === '')).toBe(true);
   });
 
@@ -80,13 +101,17 @@ describe('presets', () => {
   });
 
   it('auto-sorted presets keep their long anchor lines at the base of the tree', () => {
-    const corp = buildPreset('corporate', 2026);
-    const ordered = orderLines(corp.lines, corp.order, estimateMeasure);
-    expect(ordered[0]).toBe('Yes');
-    expect(ordered[8]).toBe('Looking forward to circling back next year');
-    const tech = buildPreset('tech', 2026);
-    expect(orderLines(tech.lines, 'length', estimateMeasure)[0]).toBe('LGTM');
-    expect(orderLines(tech.lines, 'length', estimateMeasure)[8]).toBe('No Friday deployments, please');
+    const anchors: Record<string, [string, string]> = {
+      warm: ['Joy', 'Every wish on this tree is for you, all year'],
+      partner: ['Us', 'All I want under the tree this year is you'],
+      humor: ['Nap', 'All I want for Christmas is eight hours of sleep'],
+    };
+    for (const [key, [top, base]] of Object.entries(anchors)) {
+      const s = buildPreset(key as PresetKey, 2026);
+      const ordered = orderLines(s.lines, s.order, estimateMeasure);
+      expect(ordered[0], key).toBe(top);
+      expect(ordered[8], key).toBe(base);
+    }
   });
 });
 
@@ -123,7 +148,9 @@ describe('#tree= hash codec', () => {
     const hash = new URL(url.value).hash;
     expect(readTreeHash(hash)).toEqual({ status: 'ok', state: intl });
     expect(readTreeHash(hash.slice(1))).toEqual({ status: 'ok', state: intl });
-    expect(readTreeHash(`#utm=x&${hash.slice(1)}`)).toEqual({ status: 'ok', state: intl });
+    expect(readTreeHash(`${hash}&utm=x`)).toEqual({ status: 'ok', state: intl });
+    // Only a hash that starts with #tree= is a tree link.
+    expect(readTreeHash(`#utm=x&${hash.slice(1)}`)).toEqual({ status: 'none' });
   });
 
   it('carries a schema version and rejects unknown versions', () => {
@@ -139,6 +166,10 @@ describe('#tree= hash codec', () => {
     expect(readTreeHash('')).toEqual({ status: 'none' });
     expect(readTreeHash('#')).toEqual({ status: 'none' });
     expect(readTreeHash('#preset=sweet')).toEqual({ status: 'none' });
+    // Non-tree hashes never trigger the "damaged link" notice, even if they look broken.
+    for (const other of ['#faq-heading', '#top', '#tree', '#treex=abc', '#x=1&tree=%%%', '#TREE=abc', '#%%%']) {
+      expect(readTreeHash(other), other).toEqual({ status: 'none' });
+    }
     for (const bad of ['#tree=', '#tree=%%%', '#tree=abc', '#tree=!!!!', `#tree=${rawPayload('not json')}`, `#tree=${rawPayload('[1,2,3]')}`, `#tree=${rawPayload('null')}`, `#tree=${rawPayload({ v: 1 })}`, `#tree=${btoa('\xff\xfe\xfd')}`]) {
       expect(readTreeHash(bad), bad).toEqual({ status: 'invalid' });
     }
@@ -265,6 +296,50 @@ describe('9-line layout ordering', () => {
   });
 });
 
+describe('backward compatibility: #tree= links from the 8cd6cd0 encoder', () => {
+  // Fixtures were produced by the live encoder at 8cd6cd0, one per old preset (corporate, warm, tech, custom)
+  // plus an edited corporate tree in keep order. Retired preset ids must decode, never error.
+  const fixtures = legacyV1 as Record<string, { hash: string; state: TreeState }>;
+
+  it('has a fixture for every old preset id', () => {
+    expect(Object.keys(fixtures)).toEqual(expect.arrayContaining(['corporate', 'warm', 'tech', 'custom', 'corporate-edited-keep']));
+  });
+
+  it.each(Object.keys(legacyV1))('decodes and renders the old "%s" link with its original text', (name) => {
+    const { hash, state: old } = fixtures[name]!;
+    const res = readTreeHash(hash);
+    expect(res.status).toBe('ok');
+    if (res.status !== 'ok') return;
+    // Text and order come through exactly; only the preset id is mapped to a current one.
+    expect({ ...res.state, preset: old.preset }).toEqual(old);
+    expect(res.state.preset).toBe(resolvePresetId(old.preset));
+    const scene = buildScene(res.state, estimateMeasure);
+    expect(scene.title.text).toBe(old.title);
+    const drawn = scene.crown.map((l) => l.source).filter(Boolean);
+    expect([...drawn].sort()).toEqual(old.lines.filter(Boolean).sort());
+    const svg = renderSvgString(scene);
+    expect(svg).toContain('<svg');
+  });
+
+  it('maps retired preset ids (corporate, tech) and unknown ids to Custom; current ids pass through', () => {
+    expect(resolvePresetId('corporate')).toBe('custom');
+    expect(resolvePresetId('tech')).toBe('custom');
+    expect(resolvePresetId('warm')).toBe('warm');
+    expect(resolvePresetId('humor')).toBe('humor');
+    expect(resolvePresetId('__proto__')).toBe('custom');
+    expect(resolvePresetId(42)).toBe('custom');
+    expect(readTreeHash(fixtures.corporate!.hash)).toMatchObject({ status: 'ok', state: { preset: 'custom', title: 'Corporate Holiday Tree' } });
+    expect(readTreeHash(fixtures.tech!.hash)).toMatchObject({ status: 'ok', state: { preset: 'custom', title: 'Dev Team Holiday Tree' } });
+    expect(readTreeHash(fixtures.warm!.hash)).toMatchObject({ status: 'ok', state: { preset: 'warm', title: 'Our Family Christmas Tree' } });
+  });
+
+  it('new links still use wire version 1 (old pages can open links made today)', () => {
+    const p = payloadOf(buildPreset('humor', 2026));
+    expect(decodeTree(p)).toEqual(buildPreset('humor', 2026));
+    expect(p.startsWith('eyJ2IjoxL')).toBe(true); // {"v":1,
+  });
+});
+
 describe('Canvas layout fit: text never exceeds its tier', () => {
   // A deliberately different metric than the estimator (wider glyphs) to prove fitting uses the injected measure.
   const wideMeasure: MeasureFn = (text, size) => [...text].reduce((w, ch) => w + (/[^\x00-\x7f]/.test(ch) ? 1.1 : 0.66), 0) * size;
@@ -274,12 +349,12 @@ describe('Canvas layout fit: text never exceeds its tier', () => {
   ];
 
   it('fitText shrinks to fit, never below the minimum, and ellipsizes when needed', () => {
-    const fit = fitText('Looking forward to circling back next year', 600, wideMeasure, 'line', LINE_FONT);
+    const fit = fitText('All I want for Christmas is eight hours of sleep', 600, wideMeasure, 'line', LINE_FONT);
     expect(fit.width).toBeLessThanOrEqual(600);
     expect(fit.size).toBeLessThan(LINE_FONT.max);
     expect(fit.size).toBeGreaterThanOrEqual(LINE_FONT.min);
     expect(fit.truncated).toBe(false);
-    const tiny = fitText('Looking forward to circling back next year', 120, wideMeasure, 'line', LINE_FONT);
+    const tiny = fitText('All I want for Christmas is eight hours of sleep to circling back next year', 120, wideMeasure, 'line', LINE_FONT);
     expect(tiny.size).toBe(LINE_FONT.min);
     expect(tiny.truncated).toBe(true);
     expect(tiny.text.endsWith('…')).toBe(true);
@@ -315,8 +390,22 @@ describe('Canvas layout fit: text never exceeds its tier', () => {
     }
   });
 
+  it.each(measures)('the longest new preset line fits inside the tree at a readable size, untruncated (%s metrics)', (_name, measure) => {
+    const longest = 'All I want for Christmas is eight hours of sleep';
+    const all = PRESETS.flatMap((p) => p.build(2026).lines);
+    expect(Math.max(...all.map((l) => l.length))).toBe(longest.length);
+    const scene = buildScene(buildPreset('humor', 2026), measure);
+    const line = scene.crown.find((l) => l.source === longest)!;
+    expect(line.text).toBe(longest);
+    expect(line.truncated).toBe(false);
+    expect(line.width).toBeLessThanOrEqual(line.tier.textWidth);
+    expect(measure(line.text, line.size, 'line')).toBeLessThanOrEqual(line.tier.textWidth);
+    expect(line.size).toBeGreaterThanOrEqual(LINE_FONT.min);
+    expect(line.tier).toBe(scene.crown.at(-1)!.tier); // it sits on the widest (bottom) tier
+  });
+
   it('scene is a centered 1080×1440 poster: all text is center-anchored on x = 540', () => {
-    const scene = buildScene(buildPreset('corporate', 2026), estimateMeasure);
+    const scene = buildScene(buildPreset(DEFAULT_PRESET, 2026), estimateMeasure);
     expect([scene.width, scene.height]).toEqual([POSTER_WIDTH, POSTER_HEIGHT]);
     const texts = scene.items.filter((i) => i.k === 'text');
     const crownTexts = texts.filter((t) => t.k === 'text' && t.role !== 'present');

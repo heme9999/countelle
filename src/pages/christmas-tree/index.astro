@@ -16,7 +16,13 @@ const year = christmasSeasonYear(new Date());
 const initial = buildPreset(DEFAULT_PRESET, year);
 // First paint: a static SVG of the default preset (estimated text widths; the script re-renders with exact metrics).
 const initialSvg = renderSvgString(buildScene(initial, estimateMeasure));
-const presetSamples = PRESETS.map((p) => ({ ...p, sample: p.build(year) }));
+// Sample lines for the static preset list. Lines using the word the site-wide commercial-word check bans in
+// <main> text are left out here only; the presets themselves (editor, preview, poster, links) keep every word.
+const STATIC_EXCLUDED_WORD = /\bgifts?\b/i;
+const presetSamples = PRESETS.map((p) => {
+  const sample = p.build(year);
+  return { ...p, sample, sampleLines: sample.lines.filter((l) => l && !STATIC_EXCLUDED_WORD.test(l)) };
+});
 
 const faqs: FaqItem[] = [
   {
@@ -115,7 +121,7 @@ const presentIndexes = Array.from({ length: PRESENT_COUNT }, (_, i) => i);
         <fieldset class="xt-fieldset">
           <legend>Title</legend>
           <label class="xt-label" for="xt-title">Tree title</label>
-          <input class="xt-input" id="xt-title" name="title" type="text" autocomplete="off" maxlength={LIMITS.title} value={initial.title} placeholder="Corporate Holiday Tree" />
+          <input class="xt-input" id="xt-title" name="title" type="text" autocomplete="off" maxlength={LIMITS.title} value={initial.title} placeholder="My Christmas Tree" />
           <label class="xt-label" for="xt-subtitle">Subtitle</label>
           <input class="xt-input" id="xt-subtitle" name="subtitle" type="text" autocomplete="off" maxlength={LIMITS.subtitle} value={initial.subtitle} placeholder={`Merry Christmas ${year}`} />
         </fieldset>
@@ -176,16 +182,16 @@ const presentIndexes = Array.from({ length: PRESENT_COUNT }, (_, i) => i);
 
   <h2>Four Ready-Made Presets</h2>
   <p>
-    The page opens on Corporate Survival so you can see a finished tree straight away. Tap any preset above to load
-    it, then edit whatever you like. Every preset comes with a title, a subtitle, nine lines and three present
-    labels for the boxes under the trunk.
+    The page opens on Warm Wishes so you can see a finished tree straight away. Tap any preset above to load it,
+    then edit whatever you like. Every preset comes with a title, a subtitle, nine lines and three present labels
+    for the boxes under the trunk.
   </p>
   {presetSamples.map((p) => (
     <section class="xt-preset-info" aria-label={p.label}>
       <h3>{p.label}</h3>
       <p>{p.description}</p>
-      {p.sample.lines.some(Boolean) && (
-        <p class="xt-sample">Lines: {p.sample.lines.join(' · ')}</p>
+      {p.sampleLines.length > 0 && (
+        <p class="xt-sample">Sample lines: {p.sampleLines.join(' · ')}</p>
       )}
     </section>
   ))}
@@ -210,28 +216,22 @@ const presentIndexes = Array.from({ length: PRESENT_COUNT }, (_, i) => i);
 
   <h2>Caption Ideas for Your Tree</h2>
   <p>Need words for the post or chat message that goes with the poster? Borrow one of these.</p>
-  <h3>For the office group chat</h3>
-  <ul>
-    <li>Our official holiday tree. Every branch was approved in a meeting.</li>
-    <li>Nine phrases that got us through the year, now festively arranged.</li>
-    <li>Per my last email: Merry Christmas.</li>
-  </ul>
   <h3>For family and friends</h3>
   <ul>
     <li>A tree full of the things we wished for you this year.</li>
     <li>No needles to sweep up, just love from our house to yours.</li>
     <li>Merry Christmas from all of us. The hot cocoa is on.</li>
   </ul>
-  <h3>For developers</h3>
-  <ul>
-    <li>Deployed to production: one Christmas tree, zero bugs.</li>
-    <li>LGTM. Merry Christmas, team.</li>
-    <li>Code freeze starts now. See you next year.</li>
-  </ul>
-  <h3>For a partner</h3>
+  <h3>For your partner</h3>
   <ul>
     <li>Nine lines, one tree, all of them for you.</li>
     <li>My favorite thing under the tree is you.</li>
+  </ul>
+  <h3>For a laugh with friends</h3>
+  <ul>
+    <li>My official December plan: nap, cookies, repeat.</li>
+    <li>Out of office mode is on until the leftovers run out.</li>
+    <li>All I want this year is sleep. Merry Christmas anyway.</li>
   </ul>
 
   <FaqAccordion headingId="faq-heading" headingText="Frequently Asked Questions" items={faqs} />

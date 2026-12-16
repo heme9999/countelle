@@ -3,7 +3,7 @@
  * any malformed, oversized, or unknown-version payload decodes to `null` so the page can fall back
  * to the default preset. Decoded values are always re-normalized (plain text, fixed lengths).
  */
-import { TREE_SCHEMA_VERSION, isPresetKey, normalizeTree, type TreeState } from './model';
+import { TREE_SCHEMA_VERSION, normalizeTree, resolvePresetId, type TreeState } from './model';
 
 export const HASH_KEY = 'tree';
 /** Max length of the encoded payload (characters after `#tree=`). Far above any realistic tree. */
@@ -66,7 +66,8 @@ export function decodeTree(encoded: string): TreeState | null {
   if (w.v !== TREE_SCHEMA_VERSION) return null;
   if (!Array.isArray(w.l)) return null;
   return normalizeTree({
-    preset: isPresetKey(w.p) ? w.p : 'custom',
+    // Retired ids from older links (corporate, tech) and unknown ids map to a current preset.
+    preset: resolvePresetId(w.p),
     title: w.t as string,
     subtitle: w.s as string,
     lines: w.l as string[],
@@ -77,16 +78,18 @@ export function decodeTree(encoded: string): TreeState | null {
 
 export type HashReadResult = { status: 'none' } | { status: 'ok'; state: TreeState } | { status: 'invalid' };
 
-/** Read `location.hash` (with or without the leading '#'). Other hash params are ignored. */
+/**
+ * Read `location.hash` (with or without the leading '#').
+ * Only a hash that starts with `tree=` is a tree link: anything else (no hash, `#top`, `#faq-heading`,
+ * `#x=1&tree=…`) is `none`, so the page opens the default tree silently. A `#tree=` hash that fails to
+ * decode is `invalid` (the page shows the "incomplete or damaged" notice). Trailing `&key=value`
+ * parameters after the payload (e.g. added by messaging apps) are ignored.
+ */
 export function readTreeHash(hash: string): HashReadResult {
   const raw = (hash ?? '').replace(/^#/, '');
-  if (!raw) return { status: 'none' };
-  let payload: string | null = null;
-  for (const part of raw.split('&')) {
-    const eq = part.indexOf('=');
-    if (eq > 0 && part.slice(0, eq) === HASH_KEY) payload = part.slice(eq + 1);
-  }
-  if (payload === null) return { status: 'none' };
+  const prefix = `${HASH_KEY}=`;
+  if (!raw.startsWith(prefix)) return { status: 'none' };
+  const payload = raw.slice(prefix.length).split('&')[0]!;
   const state = decodeTree(payload);
   return state ? { status: 'ok', state } : { status: 'invalid' };
 }

@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import baseline from './fixtures/seo-baseline.json';
-import { PRESETS } from '../src/lib/christmasTree/model';
+import { PRESETS, christmasSeasonYear } from '../src/lib/christmasTree/model';
 
 const dist = resolve('dist');
 const file = (route: string) => join(dist, route, 'index.html');
@@ -34,19 +34,51 @@ describe('/christmas-tree/ static HTML', () => {
     expect(html).not.toMatch(/name="robots"\s+content="noindex/i);
   });
 
-  it('contains every preset name and description in the static HTML', () => {
+  it('contains every preset name and description in the static HTML, buttons in order with Warm Wishes pressed', () => {
     for (const p of PRESETS) {
       expect(text).toContain(p.label);
       expect(text).toContain(p.description);
     }
+    const buttons = [...html.matchAll(/<button type="button" class="xt-preset" data-preset="([^"]+)" aria-pressed="(true|false)"[^>]*>\s*([^<]*?)\s*<\/button>/g)].map((m) => [m[1], m[2], m[3]]);
+    expect(buttons).toEqual([
+      ['warm', 'true', 'Warm Wishes'],
+      ['partner', 'false', 'For My Partner'],
+      ['humor', 'false', 'Holiday Humor'],
+      ['custom', 'false', 'Custom'],
+    ]);
   });
 
-  it('renders the default Corporate Survival tree as static SVG for first paint', () => {
+  it('has no retired preset copy and no banned commercial word in <main> text', () => {
+    for (const gone of ['Corporate Survival', 'Per my last email', 'Tech & Dev', 'Corporate Holiday Tree', 'LGTM']) expect(text).not.toContain(gone);
+    expect(text).not.toMatch(/\bgifts?\b/i);
+  });
+
+  it('keeps the heading hierarchy: h2s unchanged, h3s for presets and caption groups', () => {
+    expect(headings(main, 'h3')).toEqual([
+      'Warm Wishes',
+      'For My Partner',
+      'Holiday Humor',
+      'Custom',
+      'For family and friends',
+      'For your partner',
+      'For a laugh with friends',
+    ]);
+  });
+
+  it('hides the damaged-link notice in static HTML; the script only shows it for an invalid #tree= hash', () => {
+    expect(html).toMatch(/<p id="xt-notice"[^>]*hidden/);
+    const src = readFileSync(resolve('src/pages/christmas-tree/index.astro'), 'utf8');
+    expect(src).toContain("notice.hidden = result.status !== 'invalid';");
+  });
+
+  it('renders the default Warm Wishes tree as static SVG for first paint', () => {
     const preview = html.match(/<div class="xt-poster" id="xt-preview"[^>]*>([\s\S]*?)<\/div>/)![1]!;
     expect(preview).toContain('<svg');
     expect(preview).toContain('viewBox="0 0 1080 1440"');
     const svgText = [...preview.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => decode(m[1]!));
-    expect(svgText).toEqual(expect.arrayContaining(['Corporate Holiday Tree', 'Yes', 'Noted', 'Bonus', 'PTO', 'On-Time Exit', 'countelle.com/christmas-tree']));
+    expect(svgText).toEqual(expect.arrayContaining([`Merry Christmas ${christmasSeasonYear()}`, 'Wishing you warmth, peace & joy', 'Joy', 'Peace', 'Hugs', 'Good Health', 'Time Together', 'countelle.com/christmas-tree']));
+    expect(svgText.join(' ')).not.toMatch(/Corporate|Per my last email/);
+    expect(html).toContain('id="xt-title" name="title" type="text" autocomplete="off" maxlength="40" value="Merry Christmas');
   });
 
   it('has the editor, sharing controls, and the hidden recipient view with its CTA', () => {

@@ -12,11 +12,11 @@ export const PRESENT_COUNT = 3;
 export const LIMITS = {
   title: 40,
   subtitle: 48,
-  line: 44,
+  line: 50,
   present: 14,
 } as const;
 
-export type PresetKey = 'corporate' | 'warm' | 'tech' | 'custom';
+export type PresetKey = 'warm' | 'partner' | 'humor' | 'custom';
 export type LineOrder = 'length' | 'keep';
 
 export interface TreeState {
@@ -46,74 +46,76 @@ export function christmasSeasonYear(now: Date = new Date()): number {
 
 export const PRESETS: readonly PresetDefinition[] = [
   {
-    key: 'corporate',
-    label: 'Corporate Survival',
-    description:
-      'Nine office catchphrases, from a one-word "Yes" to "Looking forward to circling back next year", with Bonus, PTO and On-Time Exit waiting under the tree.',
-    build: (year) => ({
-      preset: 'corporate',
-      title: 'Corporate Holiday Tree',
-      subtitle: `Merry Christmas ${year}`,
-      lines: [
-        'Yes',
-        'Noted',
-        'Quick sync?',
-        'Per my last email',
-        "Let's take this offline",
-        'Can we put a pin in it?',
-        'Circling back on this one',
-        "Let's align before the holidays",
-        'Looking forward to circling back next year',
-      ],
-      presents: ['Bonus', 'PTO', 'On-Time Exit'],
-      order: 'length',
-    }),
-  },
-  {
     key: 'warm',
     label: 'Warm Wishes',
     description:
-      'Gentle Christmas wishes for family, a partner or old friends — joy, peace and a seat at the table — with Hugs, Cookies and Time Together as the presents.',
+      'Gentle Christmas wishes for family and friends, from a one-word "Joy" to "Every wish on this tree is for you, all year", with Hugs, Good Health and Time Together waiting under the tree.',
     build: (year) => ({
       preset: 'warm',
-      title: 'Our Family Christmas Tree',
-      subtitle: `With love, Christmas ${year}`,
+      title: `Merry Christmas ${year}`,
+      subtitle: 'Wishing you warmth, peace & joy',
       lines: [
         'Joy',
         'Peace',
         'Hot cocoa',
-        'Home for the holidays',
+        'Warmth and light',
         'Thank you for this year',
         'Laughter around the table',
         'May your days be merry and bright',
-        'Wishing you warmth, rest and good news',
+        'Wishing you rest, love and good news',
         'Every wish on this tree is for you, all year',
       ],
-      presents: ['Hugs', 'Cookies', 'Time Together'],
+      presents: ['Hugs', 'Good Health', 'Time Together'],
       order: 'length',
     }),
   },
   {
-    key: 'tech',
-    label: 'Tech & Dev',
+    key: 'partner',
+    label: 'For My Partner',
+    // Static-page copy: deliberately avoids the word the site-wide commercial-word check bans;
+    // the preset data below keeps the owner's exact wording.
     description:
-      'Developer one-liners from "LGTM" and "Works locally" down to "No Friday deployments, please", with Zero Bugs, No On-Call and Green CI as the presents.',
-    build: (year) => ({
-      preset: 'tech',
-      title: 'Dev Team Holiday Tree',
-      subtitle: `Merry Christmas ${year}`,
+      'A love note in tree form for your other half, from a simple "You" and "Us" to "All I want under the tree this year is you", with Date Night, Road Trip and Forever as the presents.',
+    build: () => ({
+      preset: 'partner',
+      title: 'My Favorite Gift Is You',
+      subtitle: 'Merry Christmas, my love',
       lines: [
-        'LGTM',
-        'Ship it',
-        'Works locally',
-        "It's a feature",
-        'Rebase and pray',
-        'Just one more commit',
-        'Did you clear the cache?',
-        'Merge conflicts resolved',
-        'No Friday deployments, please',
+        'You',
+        'Us',
+        'Cozy nights',
+        'Every laugh we share',
+        'Thank you for being my home',
+        'More adventures in the new year',
+        'Every memory we made this year',
+        'You make ordinary days feel magical',
+        'All I want under the tree this year is you',
       ],
-      presents: ['Zero Bugs', 'No On-Call', 'Green CI'],
+      presents: ['Date Night', 'Road Trip', 'Forever'],
+      order: 'length',
+    }),
+  },
+  {
+    key: 'humor',
+    label: 'Holiday Humor',
+    description:
+      'Light-hearted December truths, from "Nap" and "Cookies" to "All I want for Christmas is eight hours of sleep", with Sleep, Leftovers and Zero Stress as the presents.',
+    build: () => ({
+      preset: 'humor',
+      title: 'Surviving December',
+      subtitle: 'Powered by cocoa & holiday spirit',
+      lines: [
+        'Nap',
+        'Cookies',
+        'No plans',
+        'Cozy socks on',
+        'Out of office mode',
+        'Batteries not included',
+        "Calories don't count in December",
+        "Still haven't wrapped a single gift",
+        'All I want for Christmas is eight hours of sleep',
+      ],
+      presents: ['Sleep', 'Leftovers', 'Zero Stress'],
       order: 'length',
     }),
   },
@@ -133,7 +135,24 @@ export const PRESETS: readonly PresetDefinition[] = [
   },
 ];
 
-export const DEFAULT_PRESET: PresetKey = 'corporate';
+/**
+ * Preset ids used by earlier versions of the page (still present in shared #tree= links).
+ * A shared link always carries its own title/lines/presents, so a retired id only affects which
+ * preset button is highlighted after "Edit a copy": it maps to Custom, and the text renders unchanged.
+ */
+export const LEGACY_PRESET_IDS: Readonly<Record<string, PresetKey>> = {
+  corporate: 'custom',
+  tech: 'custom',
+};
+
+/** Map any wire preset id (current, retired, or garbage) onto a current PresetKey. */
+export function resolvePresetId(v: unknown): PresetKey {
+  if (isPresetKey(v)) return v;
+  if (typeof v === 'string' && Object.prototype.hasOwnProperty.call(LEGACY_PRESET_IDS, v)) return LEGACY_PRESET_IDS[v]!;
+  return 'custom';
+}
+
+export const DEFAULT_PRESET: PresetKey = 'warm';
 
 export function isPresetKey(v: unknown): v is PresetKey {
   return typeof v === 'string' && PRESETS.some((p) => p.key === v);
@@ -174,7 +193,7 @@ function fixedLength(values: unknown, count: number, max: number): string[] {
 export function normalizeTree(input: Partial<TreeState> | null | undefined): TreeState {
   const src = input ?? {};
   return {
-    preset: isPresetKey(src.preset) ? src.preset : 'custom',
+    preset: resolvePresetId(src.preset),
     title: cleanText(src.title, LIMITS.title),
     subtitle: cleanText(src.subtitle, LIMITS.subtitle),
     lines: fixedLength(src.lines, LINE_COUNT, LIMITS.line),

@@ -736,7 +736,7 @@ for (const srcPath of [
   const treeText = decodeHtmlEntities(
     treeMain.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '),
   );
-  for (const s of ['Text Christmas Tree Generator', 'Corporate Survival', 'Warm Wishes', 'Tech & Dev', 'Custom', 'Frequently Asked Questions', 'Create Your Own Text Christmas Tree →', 'Download Poster Image (PNG)', 'Copy Shareable Link']) {
+  for (const s of ['Text Christmas Tree Generator', 'Warm Wishes', 'For My Partner', 'Holiday Humor', 'Custom', 'Frequently Asked Questions', 'Create Your Own Text Christmas Tree →', 'Download Poster Image (PNG)', 'Copy Shareable Link']) {
     if (!treeText.includes(s)) failures.push(`${CHRISTMAS_TREE_ROUTE}: static HTML missing "${s}"`);
   }
   const treeWords = treeText.split(/\s+/).filter(Boolean).length;

@@ -1,0 +1,127 @@
+{
+  "corporate": {
+    "hash": "#tree=eyJ2IjoxLCJwIjoiY29ycG9yYXRlIiwidCI6IkNvcnBvcmF0ZSBIb2xpZGF5IFRyZWUiLCJzIjoiTWVycnkgQ2hyaXN0bWFzIDIwMjYiLCJsIjpbIlllcyIsIk5vdGVkIiwiUXVpY2sgc3luYz8iLCJQZXIgbXkgbGFzdCBlbWFpbCIsIkxldCdzIHRha2UgdGhpcyBvZmZsaW5lIiwiQ2FuIHdlIHB1dCBhIHBpbiBpbiBpdD8iLCJDaXJjbGluZyBiYWNrIG9uIHRoaXMgb25lIiwiTGV0J3MgYWxpZ24gYmVmb3JlIHRoZSBob2xpZGF5cyIsIkxvb2tpbmcgZm9yd2FyZCB0byBjaXJjbGluZyBiYWNrIG5leHQgeWVhciJdLCJnIjpbIkJvbnVzIiwiUFRPIiwiT24tVGltZSBFeGl0Il0sIm8iOiJsZW5ndGgifQ",
+    "state": {
+      "preset": "corporate",
+      "title": "Corporate Holiday Tree",
+      "subtitle": "Merry Christmas 2026",
+      "lines": [
+        "Yes",
+        "Noted",
+        "Quick sync?",
+        "Per my last email",
+        "Let's take this offline",
+        "Can we put a pin in it?",
+        "Circling back on this one",
+        "Let's align before the holidays",
+        "Looking forward to circling back next year"
+      ],
+      "presents": [
+        "Bonus",
+        "PTO",
+        "On-Time Exit"
+      ],
+      "order": "length"
+    }
+  },
+  "warm": {
+    "hash": "#tree=eyJ2IjoxLCJwIjoid2FybSIsInQiOiJPdXIgRmFtaWx5IENocmlzdG1hcyBUcmVlIiwicyI6IldpdGggbG92ZSwgQ2hyaXN0bWFzIDIwMjYiLCJsIjpbIkpveSIsIlBlYWNlIiwiSG90IGNvY29hIiwiSG9tZSBmb3IgdGhlIGhvbGlkYXlzIiwiVGhhbmsgeW91IGZvciB0aGlzIHllYXIiLCJMYXVnaHRlciBhcm91bmQgdGhlIHRhYmxlIiwiTWF5IHlvdXIgZGF5cyBiZSBtZXJyeSBhbmQgYnJpZ2h0IiwiV2lzaGluZyB5b3Ugd2FybXRoLCByZXN0IGFuZCBnb29kIG5ld3MiLCJFdmVyeSB3aXNoIG9uIHRoaXMgdHJlZSBpcyBmb3IgeW91LCBhbGwgeWVhciJdLCJnIjpbIkh1Z3MiLCJDb29raWVzIiwiVGltZSBUb2dldGhlciJdLCJvIjoibGVuZ3RoIn0",
+    "state": {
+      "preset": "warm",
+      "title": "Our Family Christmas Tree",
+      "subtitle": "With love, Christmas 2026",
+      "lines": [
+        "Joy",
+        "Peace",
+        "Hot cocoa",
+        "Home for the holidays",
+        "Thank you for this year",
+        "Laughter around the table",
+        "May your days be merry and bright",
+        "Wishing you warmth, rest and good news",
+        "Every wish on this tree is for you, all year"
+      ],
+      "presents": [
+        "Hugs",
+        "Cookies",
+        "Time Together"
+      ],
+      "order": "length"
+    }
+  },
+  "tech": {
+    "hash": "#tree=eyJ2IjoxLCJwIjoidGVjaCIsInQiOiJEZXYgVGVhbSBIb2xpZGF5IFRyZWUiLCJzIjoiTWVycnkgQ2hyaXN0bWFzIDIwMjYiLCJsIjpbIkxHVE0iLCJTaGlwIGl0IiwiV29ya3MgbG9jYWxseSIsIkl0J3MgYSBmZWF0dXJlIiwiUmViYXNlIGFuZCBwcmF5IiwiSnVzdCBvbmUgbW9yZSBjb21taXQiLCJEaWQgeW91IGNsZWFyIHRoZSBjYWNoZT8iLCJNZXJnZSBjb25mbGljdHMgcmVzb2x2ZWQiLCJObyBGcmlkYXkgZGVwbG95bWVudHMsIHBsZWFzZSJdLCJnIjpbIlplcm8gQnVncyIsIk5vIE9uLUNhbGwiLCJHcmVlbiBDSSJdLCJvIjoibGVuZ3RoIn0",
+    "state": {
+      "preset": "tech",
+      "title": "Dev Team Holiday Tree",
+      "subtitle": "Merry Christmas 2026",
+      "lines": [
+        "LGTM",
+        "Ship it",
+        "Works locally",
+        "It's a feature",
+        "Rebase and pray",
+        "Just one more commit",
+        "Did you clear the cache?",
+        "Merge conflicts resolved",
+        "No Friday deployments, please"
+      ],
+      "presents": [
+        "Zero Bugs",
+        "No On-Call",
+        "Green CI"
+      ],
+      "order": "length"
+    }
+  },
+  "custom": {
+    "hash": "#tree=eyJ2IjoxLCJwIjoiY3VzdG9tIiwidCI6Ik15IENocmlzdG1hcyBUcmVlIiwicyI6Ik1lcnJ5IENocmlzdG1hcyAyMDI2IiwibCI6WyIiLCIiLCIiLCIiLCIiLCIiLCIiLCIiLCIiXSwiZyI6WyIiLCIiLCIiXSwibyI6Imxlbmd0aCJ9",
+    "state": {
+      "preset": "custom",
+      "title": "My Christmas Tree",
+      "subtitle": "Merry Christmas 2026",
+      "lines": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "presents": [
+        "",
+        "",
+        ""
+      ],
+      "order": "length"
+    }
+  },
+  "corporate-edited-keep": {
+    "hash": "#tree=eyJ2IjoxLCJwIjoiY29ycG9yYXRlIiwidCI6IkNvcnAg8J-OhCAmIDxiPiIsInMiOiJNZXJyeSBDaHJpc3RtYXMgMjAyNiIsImwiOlsiTG9va2luZyBmb3J3YXJkIHRvIGNpcmNsaW5nIGJhY2sgbmV4dCB5ZWFyIiwiTGV0J3MgYWxpZ24gYmVmb3JlIHRoZSBob2xpZGF5cyIsIkNpcmNsaW5nIGJhY2sgb24gdGhpcyBvbmUiLCJDYW4gd2UgcHV0IGEgcGluIGluIGl0PyIsIkxldCdzIHRha2UgdGhpcyBvZmZsaW5lIiwiUGVyIG15IGxhc3QgZW1haWwiLCJRdWljayBzeW5jPyIsIk5vdGVkIiwiWWVzIl0sImciOlsiQm9udXMiLCJQVE8iLCJPbi1UaW1lIEV4aXQiXSwibyI6ImtlZXAifQ",
+    "state": {
+      "preset": "corporate",
+      "title": "Corp 🎄 & <b>",
+      "subtitle": "Merry Christmas 2026",
+      "lines": [
+        "Looking forward to circling back next year",
+        "Let's align before the holidays",
+        "Circling back on this one",
+        "Can we put a pin in it?",
+        "Let's take this offline",
+        "Per my last email",
+        "Quick sync?",
+        "Noted",
+        "Yes"
+      ],
+      "presents": [
+        "Bonus",
+        "PTO",
+        "On-Time Exit"
+      ],
+      "order": "keep"
+    }
+  }
+}
