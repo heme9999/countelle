@@ -73,7 +73,9 @@ const COUNTDOWN_PAGES = [
   routesConfig.enOnlyRoutes.veteransDay,
   routesConfig.enOnlyRoutes.newYearsEve,
 ];
-const APP_PAGES = [...COUNTDOWN_PAGES, HOLIDAYS_2027_ROUTE];
+// Text Christmas tree generator (2026-12-16): pure front-end tool; state lives only in the #tree= hash.
+const CHRISTMAS_TREE_ROUTE = routesConfig.enOnlyRoutes.christmasTree;
+const APP_PAGES = [...COUNTDOWN_PAGES, HOLIDAYS_2027_ROUTE, CHRISTMAS_TREE_ROUTE];
 // Love Notes Capsule pages (2026-12-15): the only routes allowed to use commercial words
 // (free vs. paid table, "Date Night Coupons" templates). /c/* capsule pages are dynamic
 // Pages Functions, never in the sitemap, and always noindex.
@@ -656,10 +658,10 @@ for (const srcPath of [
       decodeEntities(m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()),
     );
 
-  // 53 pre-capsule pages: title / meta description / h1 / h2s unchanged vs tests/fixtures/seo-baseline.json.
+  // 55 existing pages (53 pre-capsule + 2 capsule pages): title / meta description / h1 / h2s unchanged vs tests/fixtures/seo-baseline.json.
   const baseline = JSON.parse(readFileSync(resolve('tests/fixtures/seo-baseline.json'), 'utf8'));
   const baselineRoutes = Object.keys(baseline.pages);
-  if (baselineRoutes.length !== 53) failures.push(`seo-baseline.json must cover 53 routes (has ${baselineRoutes.length})`);
+  if (baselineRoutes.length !== 55) failures.push(`seo-baseline.json must cover 55 routes (has ${baselineRoutes.length})`);
   for (const route of baselineRoutes) {
     const want = baseline.pages[route];
     const html = readFileSync(routeToFile(route), 'utf8');
@@ -725,6 +727,32 @@ for (const srcPath of [
   if (!/'Referrer-Policy': 'no-referrer'/.test(typesSrc)) failures.push('functions/_shared/types.ts: capsuleHtmlResponse must set Referrer-Policy: no-referrer');
   const robots = readFileSync(join(distRoot, 'robots.txt'), 'utf8');
   if (/^\s*Disallow:\s*\/c\//im.test(robots)) failures.push('robots.txt must not Disallow /c/ (crawlers must see noindex)');
+}
+
+// 3e. Text Christmas tree generator (/christmas-tree/) and its guide card on /christmas/.
+{
+  const treeHtml = readFileSync(routeToFile(CHRISTMAS_TREE_ROUTE), 'utf8');
+  const treeMain = treeHtml.match(/<main[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? '';
+  const treeText = decodeHtmlEntities(
+    treeMain.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '),
+  );
+  for (const s of ['Text Christmas Tree Generator', 'Corporate Survival', 'Warm Wishes', 'Tech & Dev', 'Custom', 'Frequently Asked Questions', 'Create Your Own Text Christmas Tree →', 'Download Poster Image (PNG)', 'Copy Shareable Link']) {
+    if (!treeText.includes(s)) failures.push(`${CHRISTMAS_TREE_ROUTE}: static HTML missing "${s}"`);
+  }
+  const treeWords = treeText.split(/\s+/).filter(Boolean).length;
+  if (treeWords < 500) failures.push(`${CHRISTMAS_TREE_ROUTE}: <main> word count ${treeWords} is below 500`);
+  if (/name="robots"\s+content="noindex/i.test(treeHtml)) failures.push(`${CHRISTMAS_TREE_ROUTE}: must be indexable`);
+  for (const srcPath of ['src/pages/christmas-tree/index.astro', 'src/lib/christmasTree/render.ts', 'src/lib/christmasTree/scene.ts', 'src/lib/christmasTree/hash.ts', 'src/lib/christmasTree/model.ts', 'src/lib/christmasTree/layout.ts']) {
+    const src = readFileSync(resolve(srcPath), 'utf8');
+    if (/\.innerHTML\s*=|insertAdjacentHTML|outerHTML\s*=|document\.write\(/.test(src)) failures.push(`${srcPath}: user text must never be written as HTML`);
+    if (/fetch\(|XMLHttpRequest|sendBeacon|localStorage/.test(src)) failures.push(`${srcPath}: the tree generator must not send or store data`);
+  }
+  const xmas = readFileSync(routeToFile(routesConfig.trilingualRoutes.christmas.en), 'utf8');
+  const cardIdx = xmas.indexOf('class="tree-guide-card');
+  const summaryIdx = xmas.indexOf('data-countdown-summary');
+  const firstH2 = xmas.search(/<h2[^>]*>Christmas Countdown<\/h2>/);
+  if (cardIdx === -1 || !(cardIdx > summaryIdx && cardIdx < firstH2)) failures.push('/christmas/: tree guide card must sit after the countdown and before the first h2');
+  if (!xmas.includes(`href="${CHRISTMAS_TREE_ROUTE}"`)) failures.push('/christmas/: missing link to /christmas-tree/');
 }
 
 // 4. Exact H2 order on /valentines-day/ and /christmas/

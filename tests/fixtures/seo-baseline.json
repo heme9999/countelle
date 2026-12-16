@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-15",
-  "routeCount": 53,
+  "generatedAt": "2026-12-16",
+  "routeCount": 55,
   "pages": {
     "/": {
       "title": "Holiday Countdown 2027 — Christmas, Valentine's Day & US Holidays",
@@ -732,6 +732,40 @@
         "4. Tus derechos (EEE, Reino Unido y Suiza)",
         "5. Resumen de cookies",
         "6. Contacto"
+      ]
+    },
+    "/valentine-love-notes/": {
+      "title": "Valentine's Day Love Notes Capsule — Online, No Print Needed",
+      "description": "Create a 3-, 7-, or 14-day Valentine's Day 2027 love notes countdown online — no printing needed. Unlock one daily digital envelope through February 14.",
+      "h1": "Valentine's Day Love Notes Capsule — Online, No Print Needed",
+      "h2s": [
+        "Step 1 — Choose how many days",
+        "Step 2 — Pick a theme",
+        "Step 3 — Names and notes",
+        "Step 4 — Custom link and PIN (optional)",
+        "Your capsule is ready",
+        "How the Love Notes Capsule Works",
+        "The 2027 Love Notes Schedule",
+        "Free vs. Full Unlock",
+        "Writing Notes Your Partner Will Keep",
+        "Privacy",
+        "Frequently Asked Questions"
+      ]
+    },
+    "/14-days-of-love-notes/": {
+      "title": "14 Days of Love Notes for Valentine's Day 2027 (Ready Templates)",
+      "description": "56 ready-to-use Valentine’s Day love note templates across Sweet, Funny, Long-Distance, and Date Night Coupons. Copy any note or load all 14 online.",
+      "h1": "14 Days of Love Notes for Valentine's Day 2027",
+      "h2s": [
+        "How a 14-Day Love Notes Countdown Works",
+        "Love Notes Ideas and Examples",
+        "Sweet Love Notes",
+        "Funny Love Notes",
+        "Long-Distance Love Notes",
+        "Date Night Coupons Love Notes",
+        "Tips for Writing Your Own Love Notes",
+        "Paper Envelopes or an Online Capsule?",
+        "Frequently Asked Questions"
       ]
     }
   },

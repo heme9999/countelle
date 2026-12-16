@@ -1,0 +1,336 @@
+// @vitest-environment jsdom
+/**
+ * /christmas-tree/ text Christmas tree generator — pure-logic tests:
+ * `#tree=` codec (UTF-8 Base64URL JSON, versioned, size-capped), XSS safety of every renderer,
+ * 9-line ordering, and the Canvas/SVG layout fit (no line ever wider than its tier).
+ */
+import { describe, expect, it } from 'vitest';
+import {
+  LIMITS,
+  LINE_COUNT,
+  PRESETS,
+  buildPreset,
+  christmasSeasonYear,
+  cleanText,
+  normalizeTree,
+  type TreeState,
+} from '../src/lib/christmasTree/model';
+import { MAX_ENCODED_LENGTH, buildShareUrl, decodeTree, encodeTree, readTreeHash } from '../src/lib/christmasTree/hash';
+import {
+  LINE_FONT,
+  POSTER_HEIGHT,
+  POSTER_WIDTH,
+  PRESENT_FONT,
+  buildTiers,
+  estimateMeasure,
+  fitText,
+  layoutCrown,
+  orderLines,
+  type MeasureFn,
+} from '../src/lib/christmasTree/layout';
+import { buildScene } from '../src/lib/christmasTree/scene';
+import { renderCanvas, renderSvgElement, renderSvgString, type Ctx2D } from '../src/lib/christmasTree/render';
+
+const XSS = `<img src=x onerror="alert(1)">`;
+const BREAKOUT = `</text></svg><script>alert('x')</script>`;
+
+function tree(overrides: Partial<TreeState> = {}): TreeState {
+  return { ...buildPreset('custom', 2026), ...overrides };
+}
+
+function payloadOf(state: TreeState): string {
+  const enc = encodeTree(state);
+  if (!enc.ok) throw new Error('encode failed');
+  return enc.value;
+}
+
+/** Base64URL-encode arbitrary JSON (to craft hostile payloads). */
+function rawPayload(obj: unknown): string {
+  const bytes = new TextEncoder().encode(typeof obj === 'string' ? obj : JSON.stringify(obj));
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+describe('presets', () => {
+  it('has the 4 presets, each with 9 lines and 3 present labels; Corporate Survival is the default', () => {
+    expect(PRESETS.map((p) => p.key)).toEqual(['corporate', 'warm', 'tech', 'custom']);
+    for (const p of PRESETS) {
+      const s = p.build(2026);
+      expect(s.lines).toHaveLength(LINE_COUNT);
+      expect(s.presents).toHaveLength(3);
+      expect(normalizeTree(s)).toEqual(s); // presets are already within every limit
+    }
+    const corp = buildPreset('corporate', 2026);
+    expect(corp.title).toBe('Corporate Holiday Tree');
+    expect(corp.subtitle).toBe('Merry Christmas 2026');
+    expect(corp.presents).toEqual(['Bonus', 'PTO', 'On-Time Exit']);
+    expect(corp.lines[0]).toBe('Yes');
+    expect(corp.lines[1]).toBe('Noted');
+    expect(corp.lines.at(-1)).toBe('Looking forward to circling back next year');
+    const tech = buildPreset('tech', 2026);
+    expect(tech.lines).toEqual(expect.arrayContaining(['LGTM', 'Works locally']));
+    expect(tech.presents.slice(0, 2)).toEqual(['Zero Bugs', 'No On-Call']);
+    expect(buildPreset('custom', 2026).lines.every((l) => l === '')).toBe(true);
+  });
+
+  it('season year: January still counts as the previous Christmas', () => {
+    expect(christmasSeasonYear(new Date(2027, 0, 3))).toBe(2026);
+    expect(christmasSeasonYear(new Date(2026, 11, 16))).toBe(2026);
+  });
+
+  it('auto-sorted presets keep their long anchor lines at the base of the tree', () => {
+    const corp = buildPreset('corporate', 2026);
+    const ordered = orderLines(corp.lines, corp.order, estimateMeasure);
+    expect(ordered[0]).toBe('Yes');
+    expect(ordered[8]).toBe('Looking forward to circling back next year');
+    const tech = buildPreset('tech', 2026);
+    expect(orderLines(tech.lines, 'length', estimateMeasure)[0]).toBe('LGTM');
+    expect(orderLines(tech.lines, 'length', estimateMeasure)[8]).toBe('No Friday deployments, please');
+  });
+});
+
+describe('#tree= hash codec', () => {
+  const intl: TreeState = tree({
+    title: '🎄 圣诞快乐 & メリークリスマス',
+    subtitle: `Tom & Jerry's "<Holiday>" 'Party'`,
+    lines: [
+      '🎅',
+      '雪',
+      'Café ☕ & crème brûlée',
+      '圣诞快乐，新年快乐！',
+      'メリークリスマス🎁',
+      '<b>bold?</b> & "quotes" \'single\'',
+      '👨‍👩‍👧‍👦 family emoji (ZWJ)',
+      'naïve façade — ümlaut',
+      'a < b > c && d',
+    ],
+    presents: ['🎁 Bonus', '休假', '定時退社'],
+    order: 'keep',
+  });
+
+  it('round-trips Emoji, Chinese, Japanese and &<>"\' without mojibake', () => {
+    const payload = payloadOf(intl);
+    expect(payload).toMatch(/^[A-Za-z0-9_-]+$/); // Base64URL alphabet, no padding
+    expect(decodeTree(payload)).toEqual(intl);
+  });
+
+  it('readTreeHash / buildShareUrl round-trip through a full URL', () => {
+    const url = buildShareUrl('https://countelle.com', '/christmas-tree/', intl);
+    expect(url.ok).toBe(true);
+    if (!url.ok) return;
+    expect(url.value.startsWith('https://countelle.com/christmas-tree/#tree=')).toBe(true);
+    const hash = new URL(url.value).hash;
+    expect(readTreeHash(hash)).toEqual({ status: 'ok', state: intl });
+    expect(readTreeHash(hash.slice(1))).toEqual({ status: 'ok', state: intl });
+    expect(readTreeHash(`#utm=x&${hash.slice(1)}`)).toEqual({ status: 'ok', state: intl });
+  });
+
+  it('carries a schema version and rejects unknown versions', () => {
+    const p = payloadOf(intl);
+    const b64 = p.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (p.length % 4)) % 4);
+    const json = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))));
+    expect(json.v).toBe(1);
+    expect(decodeTree(rawPayload({ ...json, v: 2 }))).toBeNull();
+    expect(decodeTree(rawPayload({ ...json, v: '1' }))).toBeNull();
+  });
+
+  it('invalid hashes fall back gracefully (status "invalid" / "none", never a throw)', () => {
+    expect(readTreeHash('')).toEqual({ status: 'none' });
+    expect(readTreeHash('#')).toEqual({ status: 'none' });
+    expect(readTreeHash('#preset=sweet')).toEqual({ status: 'none' });
+    for (const bad of ['#tree=', '#tree=%%%', '#tree=abc', '#tree=!!!!', `#tree=${rawPayload('not json')}`, `#tree=${rawPayload('[1,2,3]')}`, `#tree=${rawPayload('null')}`, `#tree=${rawPayload({ v: 1 })}`, `#tree=${btoa('\xff\xfe\xfd')}`]) {
+      expect(readTreeHash(bad), bad).toEqual({ status: 'invalid' });
+    }
+  });
+
+  it('enforces the size cap on decode and encode', () => {
+    expect(decodeTree('A'.repeat(MAX_ENCODED_LENGTH + 4))).toBeNull();
+    // Fields are capped before encoding, so even a hostile state stays a sane length.
+    const huge = tree({ title: 'x'.repeat(10_000), lines: Array(9).fill('🎄'.repeat(5000)), presents: Array(3).fill('y'.repeat(999)) });
+    const enc = encodeTree(huge);
+    expect(enc.ok).toBe(true);
+    if (enc.ok) expect(enc.value.length).toBeLessThanOrEqual(MAX_ENCODED_LENGTH);
+  });
+
+  it('decoded payloads are re-normalized: lengths capped, controls stripped, wrong types dropped', () => {
+    const s = decodeTree(
+      rawPayload({ v: 1, p: '__proto__', t: 'T'.repeat(500), s: 42, l: ['a\u0000b‮c', { x: 1 }, ...Array(20).fill('z')], g: ['g'.repeat(99)], o: 'evil', __proto__: { polluted: true } }),
+    )!;
+    expect(s.preset).toBe('custom');
+    expect(s.title).toHaveLength(LIMITS.title);
+    expect(s.subtitle).toBe('');
+    expect(s.lines).toHaveLength(9);
+    expect(s.lines[0]).toBe('abc');
+    expect(s.lines[1]).toBe('');
+    expect(s.presents).toEqual(['g'.repeat(LIMITS.present), '', '']);
+    expect(s.order).toBe('length');
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+  });
+
+  it('cleanText never splits an emoji grapheme when truncating', () => {
+    const family = '👨‍👩‍👧‍👦';
+    expect(cleanText(family.repeat(20), 3)).toBe(family.repeat(3));
+  });
+});
+
+describe('malicious hash cannot inject markup', () => {
+  const hostile = tree({ title: XSS, subtitle: BREAKOUT, lines: [XSS, BREAKOUT, '<svg onload=alert(1)>', '', '', '', '', '', ''], presents: ['<a href="javascript:alert(1)">x</a>', '&amp;', '"><'] });
+  const decoded = readTreeHash(`#tree=${payloadOf(hostile)}`);
+
+  it('decodes to the same inert strings', () => {
+    expect(decoded.status).toBe('ok');
+  });
+
+  it('live SVG renderer creates only SVG shapes and plain text nodes', () => {
+    if (decoded.status !== 'ok') throw new Error('decode failed');
+    const host = document.createElement('div');
+    host.appendChild(renderSvgElement(document, buildScene(decoded.state, estimateMeasure), 'p-'));
+    expect(host.querySelectorAll('img, script, a, foreignObject, iframe').length).toBe(0);
+    expect(host.querySelectorAll('svg').length).toBe(1);
+    for (const el of host.querySelectorAll('*')) {
+      for (const attr of el.getAttributeNames()) expect(attr.startsWith('on'), `${el.tagName}[${attr}]`).toBe(false);
+    }
+    const texts = [...host.querySelectorAll('text')].map((t) => t.textContent);
+    expect(texts).toContain(XSS);
+    expect(texts).toContain(BREAKOUT);
+    expect(host.querySelector('svg')!.getAttribute('aria-label')).toContain(XSS);
+  });
+
+  it('static SVG string renderer escapes every value', () => {
+    if (decoded.status !== 'ok') throw new Error('decode failed');
+    const svg = renderSvgString(buildScene(decoded.state, estimateMeasure));
+    expect(svg).not.toContain('<img');
+    expect(svg).not.toContain('<script');
+    expect(svg).not.toContain('<a ');
+    expect(svg).toContain('&lt;img src=x onerror=&quot;alert(1)&quot;&gt;');
+    const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+    expect(doc.querySelector('parsererror')).toBeNull();
+    expect(doc.querySelectorAll('script, img, a').length).toBe(0);
+    expect([...doc.querySelectorAll('text')].map((t) => t.textContent)).toContain(BREAKOUT);
+  });
+
+  it('Canvas renderer passes user text to fillText verbatim', () => {
+    if (decoded.status !== 'ok') throw new Error('decode failed');
+    const drawn: string[] = [];
+    const grad = { addColorStop() {} } as unknown as CanvasGradient;
+    const ctx = new Proxy({} as Record<string, unknown>, {
+      get(target, prop: string) {
+        if (prop === 'fillText') return (t: string) => drawn.push(t);
+        if (prop === 'createLinearGradient' || prop === 'createRadialGradient') return () => grad;
+        if (prop in target) return target[prop];
+        return () => undefined;
+      },
+      set(target, prop: string, v) {
+        target[prop] = v;
+        return true;
+      },
+    }) as unknown as Ctx2D;
+    renderCanvas(ctx, buildScene(decoded.state, estimateMeasure), () => ({}) as Path2D);
+    expect(drawn).toContain(XSS);
+    expect(drawn).toContain(BREAKOUT);
+    expect(drawn).toContain('countelle.com/christmas-tree');
+  });
+});
+
+describe('9-line layout ordering', () => {
+  const lines = ['Looking forward to circling back next year', 'Yes', 'Per my last email', 'Noted', 'ab', 'cd', '圣诞', '', 'Quick sync?'];
+
+  it("'length' sorts short → long by measured width, stable for ties, empties first", () => {
+    const out = orderLines(lines, 'length', estimateMeasure);
+    expect(out).toHaveLength(9);
+    expect(out[0]).toBe('');
+    expect(out.indexOf('ab')).toBeLessThan(out.indexOf('cd')); // tie keeps input order
+    expect(out.at(-1)).toBe('Looking forward to circling back next year');
+    const widths = out.map((l) => estimateMeasure(l, 100, 'line'));
+    for (let i = 1; i < widths.length; i++) expect(widths[i]).toBeGreaterThanOrEqual(widths[i - 1]!);
+  });
+
+  it("'keep' preserves the user's order exactly", () => {
+    expect(orderLines(lines, 'keep', estimateMeasure)).toEqual(lines);
+  });
+
+  it('wide CJK characters count wider than Latin letters when sorting', () => {
+    expect(orderLines(['abcd', '圣诞快乐'], 'length', estimateMeasure)).toEqual(['abcd', '圣诞快乐']);
+  });
+
+  it('layoutCrown places ordered lines on tiers top → bottom with widening tiers', () => {
+    const crown = layoutCrown(lines, 'length', estimateMeasure);
+    expect(crown.map((c) => c.source)).toEqual(orderLines(lines, 'length', estimateMeasure));
+    const tiers = buildTiers();
+    for (let i = 1; i < tiers.length; i++) {
+      expect(tiers[i]!.textWidth).toBeGreaterThan(tiers[i - 1]!.textWidth);
+      expect(tiers[i]!.yTop).toBeGreaterThan(tiers[i - 1]!.yTop);
+    }
+  });
+});
+
+describe('Canvas layout fit: text never exceeds its tier', () => {
+  // A deliberately different metric than the estimator (wider glyphs) to prove fitting uses the injected measure.
+  const wideMeasure: MeasureFn = (text, size) => [...text].reduce((w, ch) => w + (/[^\x00-\x7f]/.test(ch) ? 1.1 : 0.66), 0) * size;
+  const measures: [string, MeasureFn][] = [
+    ['estimate', estimateMeasure],
+    ['wide', wideMeasure],
+  ];
+
+  it('fitText shrinks to fit, never below the minimum, and ellipsizes when needed', () => {
+    const fit = fitText('Looking forward to circling back next year', 600, wideMeasure, 'line', LINE_FONT);
+    expect(fit.width).toBeLessThanOrEqual(600);
+    expect(fit.size).toBeLessThan(LINE_FONT.max);
+    expect(fit.size).toBeGreaterThanOrEqual(LINE_FONT.min);
+    expect(fit.truncated).toBe(false);
+    const tiny = fitText('Looking forward to circling back next year', 120, wideMeasure, 'line', LINE_FONT);
+    expect(tiny.size).toBe(LINE_FONT.min);
+    expect(tiny.truncated).toBe(true);
+    expect(tiny.text.endsWith('…')).toBe(true);
+    expect(tiny.width).toBeLessThanOrEqual(120);
+    expect(fitText('Yes', 300, wideMeasure, 'line', LINE_FONT).size).toBe(LINE_FONT.max);
+  });
+
+  it.each(measures)('every preset and worst-case input fits every tier (%s metrics)', (_name, measure) => {
+    const cases: TreeState[] = [
+      ...PRESETS.map((p) => p.build(2026)),
+      tree({ lines: Array(9).fill('W'.repeat(LIMITS.line)), order: 'keep' }),
+      tree({ lines: Array(9).fill('圣'.repeat(LIMITS.line)) }),
+      tree({ lines: Array(9).fill('🎄'.repeat(LIMITS.line)), title: '圣'.repeat(LIMITS.title), subtitle: 'M'.repeat(LIMITS.subtitle), presents: Array(3).fill('W'.repeat(LIMITS.present)) }),
+    ];
+    for (const s of cases) {
+      const scene = buildScene(s, measure);
+      for (const line of scene.crown) {
+        expect(line.width, line.text).toBeLessThanOrEqual(line.tier.textWidth);
+        if (line.text) {
+          expect(measure(line.text, line.size, 'line')).toBeLessThanOrEqual(line.tier.textWidth);
+          expect(line.size).toBeGreaterThanOrEqual(LINE_FONT.min);
+          expect(line.size).toBeLessThanOrEqual(LINE_FONT.max);
+        }
+        // Tier text box sits inside the poster and inside the band.
+        expect(line.tier.textWidth).toBeLessThan(line.tier.topWidth + 1e-9 + (line.tier.bottomWidth - line.tier.topWidth));
+      }
+      for (const b of scene.presents) {
+        expect(b.label.width).toBeLessThanOrEqual(b.tag.w - 16);
+        expect(b.label.size).toBeGreaterThanOrEqual(PRESENT_FONT.min);
+      }
+      expect(scene.title.width).toBeLessThanOrEqual(960);
+      expect(scene.subtitle.width).toBeLessThanOrEqual(900);
+    }
+  });
+
+  it('scene is a centered 1080×1440 poster: all text is center-anchored on x = 540', () => {
+    const scene = buildScene(buildPreset('corporate', 2026), estimateMeasure);
+    expect([scene.width, scene.height]).toEqual([POSTER_WIDTH, POSTER_HEIGHT]);
+    const texts = scene.items.filter((i) => i.k === 'text');
+    const crownTexts = texts.filter((t) => t.k === 'text' && t.role !== 'present');
+    for (const t of crownTexts) if (t.k === 'text') expect(t.x).toBe(540);
+    // Presents are mirrored around the center.
+    const xs = scene.presents.map((p) => p.cx);
+    expect(xs[0]! + xs[2]!).toBe(1080);
+    expect(xs[1]).toBe(540);
+    // Every primitive lies within the poster.
+    for (const it of scene.items) {
+      if (it.k === 'circle' || it.k === 'ellipse') {
+        expect(it.cx).toBeGreaterThanOrEqual(0);
+        expect(it.cx).toBeLessThanOrEqual(POSTER_WIDTH);
+      }
+    }
+  });
+});

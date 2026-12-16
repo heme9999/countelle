@@ -1,8 +1,9 @@
 /**
  * SEO regression gate. Runs against the built site in dist/ (npm run verify builds before testing).
- * - All 53 pre-capsule routes keep their exact <title>, meta description, <h1>, and every <h2> (tests/fixtures/seo-baseline.json;
- *   h2s captured from origin/main 12ee6bd before the round-2 capsule fixes).
- * - sitemap.xml has exactly 55 URLs (53 + 2 capsule pages) and never any /c/* URL.
+ * - All 55 existing routes keep their exact <title>, meta description, <h1>, and every <h2> (tests/fixtures/seo-baseline.json;
+ *   the 53 pre-capsule h2s were captured from origin/main 12ee6bd before the round-2 capsule fixes; the 2 capsule pages
+ *   were added from origin/main 0b66132 before the /christmas-tree/ build).
+ * - sitemap.xml has exactly 56 URLs (55 + /christmas-tree/) and never any /c/* URL.
  * - No built page loads AdSense; /valentines-day/ keeps its countdown and gains the capsule card.
  * - Legal pages carry the capsule data, payment, and refund terms.
  */
@@ -48,10 +49,10 @@ function flatText(html: string): string {
 
 const pages = baseline.pages as Record<string, { title: string; description: string; h1: string; h2s: string[] }>;
 
-describe('53 existing pages: zero title / description / h1 / h2 regression', () => {
-  it('baseline covers 53 routes', () => {
-    expect(Object.keys(pages)).toHaveLength(53);
-    expect(baseline.routeCount).toBe(53);
+describe('55 existing pages: zero title / description / h1 / h2 regression', () => {
+  it('baseline covers 55 routes', () => {
+    expect(Object.keys(pages)).toHaveLength(55);
+    expect(baseline.routeCount).toBe(55);
   });
 
   it.each(Object.keys(pages))('%s', (route) => {
@@ -73,12 +74,12 @@ describe('sitemap.xml', () => {
   const xml = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!);
 
-  it('has exactly 55 URLs: the 53 baseline routes + the 2 capsule pages', () => {
-    expect(locs).toHaveLength(55);
-    expect(new Set(locs).size).toBe(55);
-    const expected = [...Object.keys(pages), '/valentine-love-notes/', '/14-days-of-love-notes/'].map((p) => `https://countelle.com${p}`);
+  it('has exactly 56 URLs: the 55 baseline routes + /christmas-tree/', () => {
+    expect(locs).toHaveLength(56);
+    expect(new Set(locs).size).toBe(56);
+    const expected = [...Object.keys(pages), '/christmas-tree/'].map((p) => `https://countelle.com${p}`);
     expect([...locs].sort()).toEqual(expected.sort());
-    expect(routes.sitemapPaths).toHaveLength(55);
+    expect(routes.sitemapPaths).toHaveLength(56);
   });
 
   it('never lists /c/* capsule URLs', () => {

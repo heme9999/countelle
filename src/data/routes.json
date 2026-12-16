@@ -37,7 +37,8 @@
     "fixedVsFloating": "/fixed-vs-floating-holidays-explained/",
     "federalVsState": "/us-federal-vs-state-holidays/",
     "valentineLoveNotes": "/valentine-love-notes/",
-    "loveNotesLibrary": "/14-days-of-love-notes/"
+    "loveNotesLibrary": "/14-days-of-love-notes/",
+    "christmasTree": "/christmas-tree/"
   },
   "trilingualRoutes": {
     "home": {
@@ -80,6 +81,7 @@
     "/valentine-love-notes/",
     "/14-days-of-love-notes/",
     "/christmas/",
+    "/christmas-tree/",
     "/new-years-day/",
     "/easter/",
     "/mothers-day/",

@@ -5,7 +5,7 @@ import FestiveOrnament from '../../components/FestiveOrnament.astro';
 import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
 import SourcesNote from '../../components/SourcesNote.astro';
 import { CONTENT_REVIEWED_ISO } from '../../lib/editorial';
-import { HOLIDAYS_2027_ROUTE, LOCALE_COPY, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../lib/i18n';
+import { CHRISTMAS_TREE_ROUTE, HOLIDAYS_2027_ROUTE, LOCALE_COPY, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../lib/i18n';
 import {
   computeCountdown,
   formatPlainDate,
@@ -115,6 +115,17 @@ const faqSchema = {
     badgeLabel="Christmas Countdown"
     initialTargetText={nextDateText}
   />
+
+  <aside class="tree-guide-card" aria-label="Text Christmas Tree Generator">
+    <p class="tree-guide-eyebrow">New · Text Christmas Tree</p>
+    <p class="tree-guide-copy">
+      While you wait, turn nine short lines into a glowing text Christmas tree poster to share with your team,
+      family, or friends.
+    </p>
+    <p class="tree-guide-cta">
+      <a href={CHRISTMAS_TREE_ROUTE}>Make a Text Christmas Tree →</a>
+    </p>
+  </aside>
 
   <h2>Christmas Countdown</h2>
   <p>
@@ -226,3 +237,40 @@ const faqSchema = {
     <a href="/how-holiday-countdowns-work/">How Time Zones &amp; DST Work</a>
   </div>
 </BaseLayout>
+
+<style>
+  .tree-guide-card {
+    margin: 1.5rem 0 2rem;
+    padding: 1.1rem 1.3rem;
+    border: 1px solid rgba(240, 207, 115, 0.4);
+    border-radius: var(--radius-md);
+    background: radial-gradient(circle at 15% 20%, rgba(13, 43, 38, 0.95), rgba(7, 25, 23, 0.85));
+  }
+  .tree-guide-eyebrow {
+    margin: 0 0 0.35rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #f0cf73;
+  }
+  .tree-guide-copy {
+    margin: 0 0 0.85rem;
+    color: var(--text);
+  }
+  .tree-guide-cta {
+    margin: 0;
+  }
+  .tree-guide-cta a {
+    display: inline-block;
+    padding: 0.55rem 1.1rem;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #f6d98a, #c99a3a);
+    color: #1d1405;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .tree-guide-cta a:hover,
+  .tree-guide-cta a:focus-visible {
+    filter: brightness(1.08);
+  }
+</style>

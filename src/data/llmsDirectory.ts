@@ -44,6 +44,7 @@ export const LLMS_SECTIONS: LlmsSection[] = [
       { path: '/veterans-day/', name: 'Veterans Day countdown', summary: 'November 11: weekend observed dates, closures, and Armistice Day history.' },
       { path: '/thanksgiving/', name: 'Thanksgiving countdown', summary: 'Fourth Thursday in November: upcoming dates and calendar history.' },
       { path: '/christmas/', name: 'Christmas countdown', summary: 'Live countdown to December 25.' },
+      { path: '/christmas-tree/', name: 'Text Christmas Tree Generator', summary: 'Turn nine short lines into a text Christmas tree poster (1080×1440 PNG) or a shareable link; runs entirely in the browser, nothing stored on a server.' },
     ],
   },
   {

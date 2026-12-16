@@ -41,6 +41,7 @@ export const METHODOLOGY_ROUTE = routesConfig.enOnlyRoutes.methodology;
 export const FAQ_ROUTE = routesConfig.enOnlyRoutes.faq;
 export const VALENTINE_LOVE_NOTES_ROUTE = routesConfig.enOnlyRoutes.valentineLoveNotes;
 export const LOVE_NOTES_LIBRARY_ROUTE = routesConfig.enOnlyRoutes.loveNotesLibrary;
+export const CHRISTMAS_TREE_ROUTE = routesConfig.enOnlyRoutes.christmasTree;
 export const SINGLE_LOCALE_ROUTES: Record<SingleLocaleRouteKey, { locale: Locale; path: string }> =
   routesConfig.singleLocaleRoutes as Record<SingleLocaleRouteKey, { locale: Locale; path: string }>;
 export const FR_HOLIDAYS_2027_ROUTE = routesConfig.singleLocaleRoutes.frHolidays2027.path;
