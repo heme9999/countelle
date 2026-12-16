@@ -1,0 +1,185 @@
+/*
+ * Above-the-fold tightening for /christmas/ and /valentines-day/ (owner spec 2026-12-16).
+ * Imported only by those two pages, and every selector is scoped under .fold-hero (a wrapper that exists only
+ * on those two pages), so the other countdown pages (incl. /fr/noel/, /es/navidad/, etc.) render unchanged.
+ * Per-page colours come from --fold-* custom properties set in each page's scoped <style>.
+ */
+
+/* ---------- Desktop / shared: compress hero whitespace (~70px) ---------- */
+.fold-hero {
+  margin-block-start: -0.75rem; /* main has 2rem top padding globally */
+}
+
+.fold-hero h1 {
+  margin-block-end: 0.5rem;
+}
+
+.fold-hero .lead {
+  margin-block-end: 0.4rem;
+}
+
+.fold-hero .ornament-strip {
+  margin-block: 0.25rem 0;
+}
+
+.fold-hero .countdown-card {
+  margin-block: 0.6rem 0.9rem;
+  padding: 1.1rem 1.5rem;
+}
+
+.fold-hero .countdown-meta {
+  margin-block-end: 0.8rem;
+}
+
+.fold-hero .countdown-tile {
+  padding-block: 0.85rem;
+}
+
+.fold-hero .countdown-summary {
+  margin-block-start: 0.7rem;
+}
+
+/* ---------- CTA card: compact row at >= 768px ---------- */
+.fold-hero .fold-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 1.5rem;
+  padding: 14px 20px;
+  border: 1px solid var(--fold-cta-border);
+  border-radius: var(--radius-md);
+  background: var(--fold-cta-bg);
+}
+
+.fold-hero .fold-cta-text {
+  min-width: 0;
+}
+
+.fold-hero .fold-cta-label {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  color: var(--fold-label);
+}
+
+.fold-hero .fold-cta-copy {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.fold-hero .fold-cta-button,
+.fold-hero .fold-cta-pill {
+  border-radius: 999px;
+  background: var(--fold-btn-bg);
+  color: var(--fold-btn-ink);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.fold-hero .fold-cta-button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1.15rem;
+}
+
+.fold-hero .fold-cta-pill {
+  display: none;
+}
+
+.fold-hero .fold-cta-button:hover,
+.fold-hero .fold-cta-button:focus-visible,
+.fold-hero .fold-cta-pill:hover,
+.fold-hero .fold-cta-pill:focus-visible {
+  filter: brightness(1.08);
+}
+
+/* ---------- Mobile (< 768px): smaller h1, tighter 2x2 grid, single-line pill ---------- */
+@media (max-width: 767.98px) {
+  .fold-hero {
+    margin-block-start: -0.9rem;
+  }
+
+  .fold-hero h1 {
+    margin-block-end: 0.4rem;
+    font-size: 1.6rem;
+  }
+
+  .fold-hero .lead {
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+
+  .fold-hero .ornament-strip {
+    margin-block: 0.15rem 0;
+  }
+
+  .fold-hero .countdown-card {
+    margin-block: 0.45rem 0.7rem;
+    padding: 0.85rem;
+  }
+
+  .fold-hero .countdown-meta {
+    margin-block-end: 0.6rem;
+  }
+
+  .fold-hero .countdown-grid {
+    gap: 0.55rem;
+  }
+
+  .fold-hero .countdown-tile {
+    padding: 0.55rem 0.4rem;
+  }
+
+  .fold-hero .countdown-summary {
+    margin-block-start: 0.55rem;
+    font-size: 0.88rem;
+  }
+
+  /* The desktop card collapses to just the pill; the hidden desktop link is display:none, so screen readers
+     only ever meet one link here. */
+  .fold-hero .fold-cta {
+    display: block;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .fold-hero .fold-cta-text,
+  .fold-hero .fold-cta-button {
+    display: none;
+  }
+
+  .fold-hero .fold-cta-pill {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    padding: 0 0.5rem;
+    /* Per-page: the Valentine sentence is longer, so it sets a slightly smaller --fold-pill-size. */
+    font-size: var(--fold-pill-size, clamp(0.75rem, 3.6vw, 1rem));
+    letter-spacing: -0.01em;
+    line-height: 46px;
+    text-align: center;
+    box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.6);
+  }
+}
+
+/* Very narrow phones: let the pill wrap to two lines rather than clip its text. */
+@media (max-width: 379.98px) {
+  .fold-hero .fold-cta-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.4rem 0.75rem;
+    line-height: 1.25;
+    white-space: normal;
+  }
+}

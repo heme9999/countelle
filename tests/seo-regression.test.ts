@@ -195,7 +195,8 @@ describe('/valentines-day/ upgrade', () => {
     expect(cardIdx).toBeGreaterThan(countdownIdx);
     expect(cardIdx).toBeLessThan(firstH2Idx);
     expect(decode(html)).toContain(
-      'Turn this countdown into a 3-, 7-, or 14-day Love Notes Capsule for your partner — online, no print needed.',
+      // Card copy replaced by the above-the-fold round (owner spec 2026-12-16); see tests/fold-cta.test.ts.
+      'Turn this countdown into a daily unlockable love-note capsule for your partner—online, no print needed.',
     );
     expect(html).toContain('href="/valentine-love-notes/"');
   });

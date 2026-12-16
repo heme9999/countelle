@@ -4,6 +4,7 @@ import Countdown from '../../components/Countdown.astro';
 import FestiveOrnament from '../../components/FestiveOrnament.astro';
 import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
 import SourcesNote from '../../components/SourcesNote.astro';
+import '../../styles/fold-hero.css';
 import { CONTENT_REVIEWED_ISO } from '../../lib/editorial';
 import { CHRISTMAS_TREE_ROUTE, HOLIDAYS_2027_ROUTE, LOCALE_COPY, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../lib/i18n';
 import {
@@ -101,31 +102,33 @@ const faqSchema = {
   ogImage="/og/og-christmas.png"
   jsonLd={[webAppSchema, faqSchema, breadcrumbSchema]}
 >
-  <h1>How Many Days Until Christmas?</h1>
-  <p class="lead">
-    Christmas Day falls on <strong>December 25</strong> every year, arriving next on{' '}
-    <strong><span data-live-next-date>{nextDateText}</span></strong>. In your local time zone,{' '}
-    <strong data-live-days-remaining>{daysRemainingText}</strong>. Follow the live clock below.
-  </p>
-
-  <FestiveOrnament variant="christmas" />
-  <Countdown
-    mode="christmas"
-    locale="en"
-    badgeLabel="Christmas Countdown"
-    initialTargetText={nextDateText}
-  />
-
-  <aside class="tree-guide-card" aria-label="Text Christmas Tree Generator">
-    <p class="tree-guide-eyebrow">New · Text Christmas Tree</p>
-    <p class="tree-guide-copy">
-      While you wait, turn nine short lines into a glowing text Christmas tree poster to share with your team,
-      family, or friends.
+  <div class="fold-hero">
+    <h1>How Many Days Until Christmas?</h1>
+    <p class="lead">
+      Christmas Day falls on <strong>December 25</strong> every year, arriving next on{' '}
+      <strong><span data-live-next-date>{nextDateText}</span></strong>. In your local time zone,{' '}
+      <strong data-live-days-remaining>{daysRemainingText}</strong>. Follow the live clock below.
     </p>
-    <p class="tree-guide-cta">
-      <a href={CHRISTMAS_TREE_ROUTE}>Make a Text Christmas Tree →</a>
-    </p>
-  </aside>
+
+    <FestiveOrnament variant="christmas" />
+    <Countdown
+      mode="christmas"
+      locale="en"
+      badgeLabel="Christmas Countdown"
+      initialTargetText={nextDateText}
+    />
+
+    <aside class="tree-guide-card fold-cta" data-fold-cta aria-label="Text Christmas Tree Generator">
+      <div class="fold-cta-text">
+        <p class="fold-cta-label">TEXT CHRISTMAS TREE</p>
+        <p class="fold-cta-copy">
+          Turn 9 short lines into a glowing Christmas tree poster to share with family, friends, or someone special.
+        </p>
+      </div>
+      <a class="fold-cta-button" href={CHRISTMAS_TREE_ROUTE}>Make Your Tree →</a>
+      <a class="fold-cta-pill" href={CHRISTMAS_TREE_ROUTE}><span aria-hidden="true">🎄</span> Turn 9 lines into a glowing Christmas tree →</a>
+    </aside>
+  </div>
 
   <h2>Christmas Countdown</h2>
   <p>
@@ -239,38 +242,12 @@ const faqSchema = {
 </BaseLayout>
 
 <style>
-  .tree-guide-card {
-    margin: 1.5rem 0 2rem;
-    padding: 1.1rem 1.3rem;
-    border: 1px solid rgba(240, 207, 115, 0.4);
-    border-radius: var(--radius-md);
-    background: radial-gradient(circle at 15% 20%, rgba(13, 43, 38, 0.95), rgba(7, 25, 23, 0.85));
-  }
-  .tree-guide-eyebrow {
-    margin: 0 0 0.35rem;
-    font-size: 0.78rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #f0cf73;
-  }
-  .tree-guide-copy {
-    margin: 0 0 0.85rem;
-    color: var(--text);
-  }
-  .tree-guide-cta {
-    margin: 0;
-  }
-  .tree-guide-cta a {
-    display: inline-block;
-    padding: 0.55rem 1.1rem;
-    border-radius: 999px;
-    background: linear-gradient(180deg, #f6d98a, #c99a3a);
-    color: #1d1405;
-    font-weight: 700;
-    text-decoration: none;
-  }
-  .tree-guide-cta a:hover,
-  .tree-guide-cta a:focus-visible {
-    filter: brightness(1.08);
+  /* Above-the-fold round: colours for the shared .fold-hero rules (src/styles/fold-hero.css). */
+  .fold-hero {
+    --fold-label: #f0cf73;
+    --fold-cta-border: rgba(240, 207, 115, 0.45);
+    --fold-cta-bg: radial-gradient(circle at 15% 20%, rgba(13, 43, 38, 0.95), rgba(7, 25, 23, 0.85));
+    --fold-btn-bg: linear-gradient(180deg, #f6d98a, #c99a3a);
+    --fold-btn-ink: #1d1405;
   }
 </style>
