@@ -37,7 +37,9 @@ function shell(opts: { title: string; page: 'recipient' | 'manage' | 'missing'; 
       <a href="${e(ui.shell.countdownHref)}">${e(ui.shell.countdownLink)}</a>
     </header>
     <main id="main" class="cap-main">
+<!--email_off-->
 ${opts.body}
+<!--/email_off-->
     </main>
     <footer class="cap-footer">
       <p>© 2026 Countelle · <a href="${e(ui.shell.privacyHref)}">${e(ui.shell.privacy)}</a> · <a href="/terms/">${e(ui.shell.terms)}</a></p>

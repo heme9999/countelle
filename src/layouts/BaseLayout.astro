@@ -359,7 +359,10 @@ const trustLinks: [string, string][] = [
     </header>
     {festiveTheme !== 'none' && <FestiveChrome position="lights" />}
     <main id="main-content" class="shell">
+      {/* Cloudflare Email Address Obfuscation would rewrite mailto links into /cdn-cgi/l/email-protection (404 in GSC). */}
+      <Fragment set:html="<!--email_off-->" />
       <slot />
+      <Fragment set:html="<!--/email_off-->" />
     </main>
     {festiveTheme !== 'none' && <FestiveChrome position="scenery" />}
     <footer class="site-footer">
