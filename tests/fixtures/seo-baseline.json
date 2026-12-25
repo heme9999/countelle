@@ -100,11 +100,11 @@
     },
     "/privacy/": {
       "title": "Privacy Policy | Countelle",
-      "description": "Countelle privacy policy: no registration, cookieless Cloudflare Web Analytics, third-party advertising cookies (Google AdSense), opt-out links, and contact.",
+      "description": "Countelle privacy policy: no registration, Cloudflare Web Analytics, Microsoft Clarity, third-party ad cookies (Google AdSense), opt-out links, and contact.",
       "h1": "Privacy Policy",
       "h2s": [
         "1. Information We Do Not Collect",
-        "2. Cookieless Website Analytics",
+        "2. Website Analytics",
         "3. Third-Party Advertising and Cookies",
         "4. Regional Privacy Rights (EEA, UK, and California)",
         "5. Contact and Updates",
@@ -710,11 +710,11 @@
     },
     "/fr/confidentialite/": {
       "title": "Politique de confidentialité | Countelle",
-      "description": "Confidentialité chez Countelle : aucun compte, mesure d’audience sans cookie (Cloudflare), cookies publicitaires tiers, refus et contact.",
+      "description": "Confidentialité chez Countelle : aucun compte, statistiques Cloudflare Web Analytics et Microsoft Clarity, cookies publicitaires tiers, refus et contact.",
       "h1": "Politique de confidentialité",
       "h2s": [
         "1. Les informations que nous ne collectons pas",
-        "2. Mesure d’audience sans cookie : Cloudflare Web Analytics",
+        "2. Statistiques du site",
         "3. Publicité tierce et cookies",
         "4. Vos droits (EEE, Royaume-Uni et Suisse)",
         "5. Récapitulatif des cookies",
@@ -723,11 +723,11 @@
     },
     "/es/privacidad/": {
       "title": "Política de privacidad | Countelle",
-      "description": "Política de privacidad de Countelle: sin cuentas, medición de audiencia sin cookies (Cloudflare), cookies publicitarias de terceros, exclusión y contacto.",
+      "description": "Política de privacidad de Countelle: sin cuentas, Cloudflare Web Analytics y Microsoft Clarity, cookies publicitarias de terceros, exclusión y contacto.",
       "h1": "Política de privacidad",
       "h2s": [
         "1. Información que no recopilamos",
-        "2. Medición sin cookies: Cloudflare Web Analytics",
+        "2. Analítica del sitio",
         "3. Publicidad de terceros y cookies",
         "4. Tus derechos (EEE, Reino Unido y Suiza)",
         "5. Resumen de cookies",
