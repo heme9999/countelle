@@ -27,7 +27,7 @@ const breadcrumbSchema = buildBreadcrumbSchema('fr', 'Politique de confidentiali
   <div class="fact-box">
     <ul class="fact-list">
       <li><strong>Date d’entrée en vigueur :</strong> 6 décembre 2026</li>
-      <li><strong>Dernière mise à jour :</strong> 9 décembre 2026</li>
+      <li><strong>Dernière mise à jour :</strong> 25 décembre 2026</li>
       <li>
         <strong>Contact confidentialité :</strong>{' '}
         <a href="mailto:contact@countelle.com">contact@countelle.com</a>
@@ -50,6 +50,29 @@ const breadcrumbSchema = buildBreadcrumbSchema('fr', 'Politique de confidentiali
     pages vues, les sites référents, les familles de navigateurs et les performances de chargement.
     Ce service ne dépose pas de cookie de suivi, n’utilise pas le stockage local du navigateur pour
     un suivi entre sites et ne constitue pas de profil individuel.
+  </p>
+  <p>
+    Countelle utilise également <strong>Microsoft Clarity</strong> sur toutes ses pages pour
+    comprendre comment le site est utilisé (par exemple les compteurs, tableaux et liens sur lesquels
+    on appuie, ou les passages difficiles à lire), grâce à des cartes de chaleur et à des
+    enregistrements de sessions agrégés. Contrairement à Cloudflare Web Analytics, Clarity
+    <strong>dépose des cookies</strong> : les cookies internes <code>_clck</code> (identifiant
+    Clarity conservé environ un an) et <code>_clsk</code> (regroupe les pages vues d’une même
+    session, environ un jour), ainsi que le cookie <code>MUID</code> de Microsoft sur clarity.ms.
+    Clarity enregistre les interactions avec la page (clics, défilement, mouvements de la souris),
+    masque le texte saisi dans les champs de formulaire et traite ces données pour le compte de
+    Microsoft, comme le décrivent la{' '}
+    <a href="https://privacy.microsoft.com/fr-fr/privacystatement" rel="noopener noreferrer" target="_blank">
+      déclaration de confidentialité de Microsoft
+    </a>{' '}
+    et la{' '}
+    <a href="https://learn.microsoft.com/fr-fr/clarity/setup-and-installation/privacy-disclosure" rel="noopener noreferrer" target="_blank">
+      page de confidentialité de Clarity
+    </a>. Pour refuser ce suivi, bloquez les cookies de <code>clarity.ms</code> dans les réglages de
+    votre navigateur ou avec un bloqueur de contenu ; vos choix publicitaires Microsoft se gèrent sur{' '}
+    <a href="https://choice.microsoft.com/fr-fr" rel="noopener noreferrer" target="_blank">
+      choice.microsoft.com
+    </a>.
   </p>
 
   <h2>3. Publicité tierce et cookies</h2>
@@ -85,9 +108,10 @@ const breadcrumbSchema = buildBreadcrumbSchema('fr', 'Politique de confidentiali
     Si vous consultez Countelle depuis l’Espace économique européen, le Royaume-Uni ou la Suisse, les
     cookies publicitaires non essentiels et la mesure personnalisée des annonces dépendent de votre
     consentement. Vous pouvez retirer ou modifier vos choix à tout moment via les outils de
-    consentement affichés ou les réglages de votre navigateur. Lorsque des cookies publicitaires sont
-    actifs, Countelle utilise une plateforme de gestion du consentement (CMP) certifiée par Google et
-    conforme au cadre IAB Transparency and Consent Framework (TCF).
+    consentement affichés ou les réglages de votre navigateur. Avant d’afficher la moindre publicité
+    personnalisée, Countelle mettra en place une plateforme de gestion du consentement (CMP)
+    certifiée par Google et conforme au cadre IAB Transparency and Consent Framework (TCF). Aucune
+    publicité n’est encore affichée sur Countelle.
   </p>
   <p>
     Comme Countelle ne gère ni comptes ni listes de contacts, nous ne détenons aucun fichier de
@@ -113,13 +137,19 @@ const breadcrumbSchema = buildBreadcrumbSchema('fr', 'Politique de confidentiali
           <th scope="row">Google AdSense (si activé)</th>
           <td data-label="Cookies / identifiants">Cookies publicitaires et DoubleClick (par ex. <code>__gads</code>, <code>IDE</code>)</td>
           <td data-label="Finalité">Diffuser, plafonner et mesurer les annonces (personnalisées seulement si autorisé)</td>
-          <td data-label="Comment refuser">Paramètres des annonces Google, Your Online Choices ou bandeau de consentement</td>
+          <td data-label="Comment refuser">Paramètres des annonces Google, Your Online Choices ou bandeau de consentement (dès l’activation des annonces)</td>
         </tr>
         <tr>
           <th scope="row">Cloudflare Web Analytics</th>
           <td data-label="Cookies / identifiants">Aucun</td>
           <td data-label="Finalité">Performances de chargement et nombre de visites agrégé</td>
           <td data-label="Comment refuser">Aucun cookie de suivi n’est déposé</td>
+        </tr>
+        <tr>
+          <th scope="row">Microsoft Clarity</th>
+          <td data-label="Cookies / identifiants"><code>_clck</code>, <code>_clsk</code> (internes) et <code>MUID</code> (clarity.ms)</td>
+          <td data-label="Finalité">Cartes de chaleur et enregistrements de sessions pour améliorer la mise en page et l’ergonomie</td>
+          <td data-label="Comment refuser">Bloquer les cookies de <code>clarity.ms</code> dans votre navigateur</td>
         </tr>
       </tbody>
     </table>

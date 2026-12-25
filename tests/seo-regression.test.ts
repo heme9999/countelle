@@ -244,7 +244,7 @@ describe('legal pages', () => {
 
   it('/privacy/ covers D1 storage, 2027-05-15 deletion, localStorage, Creem, and the new date', () => {
     const t = text('/privacy/');
-    for (const s of ['Love Notes Capsules', 'Cloudflare D1', 'May 15, 2027', 'localStorage', 'Creem', 'Merchant of Record', '$9.99', '14-day', 'Last updated: December 15, 2026']) {
+    for (const s of ['Love Notes Capsules', 'Cloudflare D1', 'May 15, 2027', 'localStorage', 'Creem', 'Merchant of Record', '$9.99', '14-day', 'Last updated: December 25, 2026']) {
       expect(t).toContain(s);
     }
   });

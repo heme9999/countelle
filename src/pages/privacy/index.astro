@@ -35,7 +35,7 @@ const breadcrumbSchema = buildBreadcrumbSchema('en', 'Privacy Policy', PRIVACY_R
   <div class="fact-box">
     <ul class="fact-list">
       <li><strong>Effective date:</strong> December 6, 2026</li>
-      <li><strong>Last updated:</strong> December 15, 2026</li>
+      <li><strong>Last updated:</strong> December 25, 2026</li>
       <li>
         <strong>Privacy contact:</strong>{' '}
         <a href="mailto:contact@countelle.com">contact@countelle.com</a>
@@ -58,6 +58,27 @@ const breadcrumbSchema = buildBreadcrumbSchema('en', 'Privacy Policy', PRIVACY_R
     referrer domains, browser families, and page load performance. Cloudflare Web Analytics is
     privacy-first and cookieless: it does not set tracking cookies, does not use browser local
     storage for cross-site tracking, and does not build individual visitor profiles.
+  </p>
+  <p>
+    Countelle also uses <strong>Microsoft Clarity</strong> on every page to understand how visitors
+    use the site—for example which countdown tiles, tables, and links are tapped and where pages are
+    hard to read—through aggregated heatmaps and session replays. Unlike Cloudflare Web Analytics,
+    Clarity <strong>does set cookies</strong>: first-party cookies such as <code>_clck</code> (keeps a
+    Clarity user ID, about one year) and <code>_clsk</code> (links page views into one session, about
+    one day), plus Microsoft's <code>MUID</code> cookie on clarity.ms. Clarity records page
+    interactions such as clicks, scrolling, and mouse movement, masks text typed into form fields, and
+    processes the data on Microsoft's behalf as described in the{' '}
+    <a href="https://privacy.microsoft.com/privacystatement" rel="noopener noreferrer" target="_blank">
+      Microsoft Privacy Statement
+    </a>{' '}
+    and the{' '}
+    <a href="https://learn.microsoft.com/en-us/clarity/setup-and-installation/privacy-disclosure" rel="noopener noreferrer" target="_blank">
+      Clarity privacy disclosure
+    </a>. You can opt out by blocking cookies for <code>clarity.ms</code> in your browser settings
+    or with a content blocker, and you can manage Microsoft advertising choices at{' '}
+    <a href="https://choice.microsoft.com/" rel="noopener noreferrer" target="_blank">
+      choice.microsoft.com
+    </a>.
   </p>
 
   <h2>3. Third-Party Advertising and Cookies</h2>
@@ -132,16 +153,17 @@ const breadcrumbSchema = buildBreadcrumbSchema('en', 'Privacy Policy', PRIVACY_R
   </p>
   <p>
     For visitors located in the European Economic Area (EEA), the United Kingdom, and Switzerland,
-    Countelle deploys a Google-certified Consent Management Platform (CMP) aligned with the IAB
-    Transparency and Consent Framework (TCF) whenever advertising cookies are active, allowing
-    visitors to grant, customize, or withdraw consent at any time.
+    Countelle will deploy a Google-certified Consent Management Platform (CMP) aligned with the IAB
+    Transparency and Consent Framework (TCF) before any personalized ads are shown, allowing
+    visitors to grant, customize, or withdraw consent at any time. No advertising is shown on
+    Countelle yet.
   </p>
 
   <h2>7. Summary of Cookies and Opt-Out Controls</h2>
   <p>
-    Countelle no longer uses Google Analytics; site traffic is measured only with Cloudflare Web
-    Analytics, which sets no cookies. The table below summarizes each third-party service, why it is
-    used, and how you can opt out:
+    Countelle no longer uses Google Analytics. Site traffic is measured with cookieless Cloudflare
+    Web Analytics, and site usage is studied with Microsoft Clarity, which does set cookies. The
+    table below summarizes each third-party service, why it is used, and how you can opt out:
   </p>
   <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cookies-summary-caption">
     <table>
@@ -165,7 +187,7 @@ const breadcrumbSchema = buildBreadcrumbSchema('en', 'Privacy Policy', PRIVACY_R
             </a>,{' '}
             <a href="https://www.aboutads.info/choices/" rel="noopener noreferrer" target="_blank">
               aboutads.info/choices
-            </a>, or CMP consent banner (EEA/UK)
+            </a>, or the CMP consent banner (EEA/UK/Switzerland, once ads are enabled)
           </td>
         </tr>
         <tr>
@@ -173,6 +195,17 @@ const breadcrumbSchema = buildBreadcrumbSchema('en', 'Privacy Policy', PRIVACY_R
           <td data-label="Cookies / Identifiers">None (no cookies or local storage)</td>
           <td data-label="Purpose">Aggregate page-load performance and basic visit counts</td>
           <td data-label="How to Opt Out">No tracking cookies are set</td>
+        </tr>
+        <tr>
+          <th scope="row">Microsoft Clarity</th>
+          <td data-label="Cookies / Identifiers"><code>_clck</code>, <code>_clsk</code> (first-party) and <code>MUID</code> (clarity.ms)</td>
+          <td data-label="Purpose">Heatmaps and session replays to improve page layout and usability</td>
+          <td data-label="How to Opt Out">
+            Block cookies for <code>clarity.ms</code> in your browser;{' '}
+            <a href="https://privacy.microsoft.com/privacystatement" rel="noopener noreferrer" target="_blank">
+              Microsoft Privacy Statement
+            </a>
+          </td>
         </tr>
       </tbody>
     </table>
