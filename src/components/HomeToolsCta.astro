@@ -15,7 +15,7 @@ const ui = HOME_TOOLS_UI[Astro.props.lang];
 <nav class="fold-dual" data-fold-dual aria-label={ui.aria}>
   <a class="fold-dual-card fold-dual-card--tree" href={ui.tree.href} data-fold-cta-link>
     <span class="fold-dual-sub">{ui.tree.sub}</span>
-    <span class="fold-dual-label"><span class="fold-dual-emoji" aria-hidden="true">🎄</span> {ui.tree.label}</span>
+    <span class="fold-dual-label"><span class="fold-dual-emoji" aria-hidden="true">{ui.tree.emoji}</span> {ui.tree.label}</span>
   </a>
   <a class="fold-dual-card fold-dual-card--capsule" href={ui.capsule.href} data-fold-cta-link>
     <span class="fold-dual-sub">{ui.capsule.sub}</span>

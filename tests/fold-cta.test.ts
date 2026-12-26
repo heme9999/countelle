@@ -141,14 +141,14 @@ describe.each([
     expect(links[1]![1]).toContain(`href="${ui.capsule.href}"`);
     expect(text(links[0]![2]!)).toContain(ui.tree.label);
     expect(text(links[1]![2]!)).toContain(ui.capsule.label);
-    expect(links[0]![2]).toMatch(/<span[^>]*aria-hidden="true"[^>]*>🎄<\/span>/);
+    expect(links[0]![2]).toMatch(/<span[^>]*aria-hidden="true"[^>]*>✨<\/span>/);
     expect(links[1]![2]).toMatch(/<span[^>]*aria-hidden="true"[^>]*>💌<\/span>/);
   });
 
   it('owner labels are exact', () => {
-    expect([HOME_TOOLS_UI.en.tree.label, HOME_TOOLS_UI.en.capsule.label]).toEqual(['Make a Text Christmas Tree →', 'Create Love Notes Capsule →']);
-    expect([HOME_TOOLS_UI.fr.tree.label, HOME_TOOLS_UI.fr.capsule.label]).toEqual(['Créer un Sapin Texte →', 'Créer une Capsule Saint-Valentin →']);
-    expect([HOME_TOOLS_UI.es.tree.label, HOME_TOOLS_UI.es.capsule.label]).toEqual(['Crear Árbol de Navidad →', 'Crear Cápsula de Amor →']);
+    expect([HOME_TOOLS_UI.en.tree.label, HOME_TOOLS_UI.en.capsule.label]).toEqual(['Make a 2027 New Year Tree Card →', 'Create Love Notes Capsule →']);
+    expect([HOME_TOOLS_UI.fr.tree.label, HOME_TOOLS_UI.fr.capsule.label]).toEqual(['Créer ma carte sapin du Nouvel An 2027 →', 'Créer une Capsule Saint-Valentin →']);
+    expect([HOME_TOOLS_UI.es.tree.label, HOME_TOOLS_UI.es.capsule.label]).toEqual(['Crear tarjeta árbol de Año Nuevo 2027 →', 'Crear Cápsula de Amor →']);
   });
 });
 

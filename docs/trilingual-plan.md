@@ -360,9 +360,9 @@ New component `src/components/HomeToolsCta.astro` placed directly after `<Countd
 
 | Locale | Tree Tool CTA (`href`) | Capsule Tool CTA (`href`) |
 | --- | --- | --- |
-| `en` (`/`) | `Make a Text Christmas Tree →` (`/christmas-tree/`) | `Create Love Notes Capsule →` (`/valentine-love-notes/`) |
-| `fr` (`/fr/`) | `Créer un Sapin Texte →` (`/fr/sapin-de-noel-texte/`) | `Créer une Capsule Saint-Valentin →` (`/fr/capsule-mots-doux-saint-valentin/`) |
-| `es` (`/es/`) | `Crear Árbol de Navidad →` (`/es/arbol-de-navidad-texto/`) | `Crear Cápsula de Amor →` (`/es/capsula-mensajes-san-valentin/`) |
+| `en` (`/`) | `✨ Make a 2027 New Year Tree Card →` (`/christmas-tree/`) | `Create Love Notes Capsule →` (`/valentine-love-notes/`) |
+| `fr` (`/fr/`) | `✨ Créer ma carte sapin du Nouvel An 2027 →` (`/fr/sapin-de-noel-texte/`) | `Créer une Capsule Saint-Valentin →` (`/fr/capsule-mots-doux-saint-valentin/`) |
+| `es` (`/es/`) | `✨ Crear tarjeta árbol de Año Nuevo 2027 →` (`/es/arbol-de-navidad-texto/`) | `Crear Cápsula de Amor →` (`/es/capsula-mensajes-san-valentin/`) |
 
 - **Desktop (`>= 768px`)**: `.fold-dual` uses `display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 1.1rem;`. Each card is a compact clickable `<a class="fold-dual-card" data-fold-cta-link>` (height ≤ 80 px, subtle evergreen/gold tint for Tree and rose tint for Capsule, concise 1-line subtitle + bold CTA label). Projected bottom: ~`640–660 px` (fits inside both `1440×900` AND `1366×768`).
 - **Mobile (`< 768px`, `390×844`)**:
