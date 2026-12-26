@@ -235,6 +235,14 @@
   color: #f0cf73;
 }
 
+/* Tablet / narrow desktop: two cards side by side are too narrow for the longer FR/ES labels, so let them wrap. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .fold-hero--home .fold-dual-label {
+    white-space: normal;
+    text-wrap: balance;
+  }
+}
+
 .fold-hero--home .fold-dual-card--capsule .fold-dual-label {
   color: var(--accent);
 }
