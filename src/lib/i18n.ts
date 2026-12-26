@@ -235,7 +235,7 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
     featured: {
       badgePrefix: 'Prochaine fête',
       christmas: { inline: 'Noël', badge: 'Noël' },
-      newYear: { inline: "le Jour de l'An", badge: "Jour de l'An" },
+      newYear: { inline: 'le Jour de l’An', badge: 'Jour de l’An' },
       valentines: { inline: 'la Saint-Valentin', badge: 'Saint-Valentin' },
       note: (name, date) => `Pour l’instant, cette fête est ${name}, le ${date}.`,
     },

@@ -67,7 +67,7 @@ function rawPayload(obj: unknown): string {
 }
 
 describe('presets', () => {
-  it('has the 5 presets + Custom in order, each with 9 lines and 3 present labels; Warm Wishes is the default', () => {
+  it('has the 5 presets + Custom in order, each with 9 lines and 3 present labels; 2027 New Year is the default', () => {
     expect(PRESETS.map((p) => p.key)).toEqual(['warm', 'partner', 'family', 'humor', 'newyear', 'custom']);
     expect(PRESETS.map((p) => p.label)).toEqual(['Warm Wishes', 'For My Partner', 'Family & Home', 'Holiday Humor', '2027 New Year', 'Custom']);
     expect(DEFAULT_PRESET).toBe('newyear');

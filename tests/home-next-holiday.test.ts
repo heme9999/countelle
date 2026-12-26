@@ -75,7 +75,7 @@ describe('home next-holiday resolver across the 2026 → 2027 rollover', () => {
       "Right now that holiday is New Year's Day, Friday, January 1, 2027.",
     );
     expect(LOCALE_COPY.fr.featured.note(LOCALE_COPY.fr.featured.newYear.inline, formatPlainDate(ny, 'fr'))).toBe(
-      "Pour l’instant, cette fête est le Jour de l'An, le vendredi 1 janvier 2027.",
+      'Pour l’instant, cette fête est le Jour de l’An, le vendredi 1er janvier 2027.',
     );
     expect(LOCALE_COPY.es.featured.note(LOCALE_COPY.es.featured.newYear.inline, formatPlainDate(ny, 'es'))).toBe(
       'Por ahora, esa fecha destacada es Año Nuevo, el viernes 1 de enero de 2027.',
@@ -83,7 +83,13 @@ describe('home next-holiday resolver across the 2026 → 2027 rollover', () => {
     expect(LOCALE_COPY.en.featured.note(LOCALE_COPY.en.featured.valentines.inline, formatPlainDate(vd, 'en'))).toBe(
       "Right now that holiday is Valentine's Day, Sunday, February 14, 2027.",
     );
-    expect(LOCALE_COPY.fr.featured.newYear.badge).toBe("Jour de l'An");
+    expect(LOCALE_COPY.fr.featured.newYear.badge).toBe('Jour de l’An');
+    // Only day 1 takes the French ordinal; other days and other locales are unchanged.
+    expect(formatPlainDate(ny, 'fr')).toBe('vendredi 1er janvier 2027');
+    expect(formatPlainDate({ year: 2027, month: 5, day: 1 }, 'fr')).toBe('samedi 1er mai 2027');
+    expect(formatPlainDate(vd, 'fr')).toBe('dimanche 14 février 2027');
+    expect(formatPlainDate({ year: 2027, month: 1, day: 11 }, 'fr')).toBe('lundi 11 janvier 2027');
+    expect(formatPlainDate({ year: 2027, month: 1, day: 21 }, 'fr')).toBe('jeudi 21 janvier 2027');
     expect(LOCALE_COPY.es.featured.newYear.badge).toBe('Año Nuevo');
     expect(featuredCardTheme('newYear')).toBe('holidays');
     expect(featuredCardTheme('christmas')).toBe('christmas');

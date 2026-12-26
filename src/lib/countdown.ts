@@ -311,6 +311,10 @@ export function formatPlainDate(target: PlainDateParts, locale: Locale): string 
   if (locale === 'en') {
     return `${weekday}, ${datePart}`;
   }
+  // French writes the first day of a month as an ordinal: « vendredi 1er janvier 2027 ».
+  if (locale === 'fr' && target.day === 1) {
+    return `${weekday} ${datePart.replace(/^1(?=\s)/, '1er')}`;
+  }
   return `${weekday} ${datePart}`;
 }
 
