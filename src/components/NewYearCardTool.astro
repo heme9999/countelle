@@ -1,0 +1,654 @@
+---
+/**
+ * 2027 New Year Wish Card Maker (editor, live SVG preview, PNG download, ?card= share link, full-screen shared view),
+ * shared by /new-year-card/ (en), /fr/carte-de-voeux-2027/ (fr) and /es/tarjeta-ano-nuevo-2027/ (es).
+ * Copy comes from CARD_UI[lang]; presets from CARD_PRESETS[lang]. Nothing is stored: the card lives in the link.
+ */
+import { BADGE_COUNT, CARD_LIMITS, CARD_PRESETS, DEFAULT_CARD_PRESET, WISH_COUNT, buildCardPreset, type CardLang } from '../lib/newYearCard/model';
+import { buildCardScene } from '../lib/newYearCard/scene';
+import { estimateMeasure } from '../lib/christmasTree/layout';
+import { renderSvgString } from '../lib/christmasTree/render';
+import { CARD_UI, fillCard } from '../lib/newYearCard/i18n';
+
+interface Props {
+  lang: CardLang;
+  /** This page's own path (share links point back to it). */
+  path: string;
+}
+
+const { lang, path } = Astro.props;
+const t = CARD_UI[lang];
+const presets = CARD_PRESETS[lang];
+const initial = buildCardPreset(DEFAULT_CARD_PRESET, lang);
+// First paint: static SVG of the default preset (estimated widths; the script re-renders with exact metrics).
+const initialSvg = renderSvgString(buildCardScene(initial, estimateMeasure)).replace('class="xt-svg"', () => 'class="xt-svg ny-svg"');
+const wishIndexes = Array.from({ length: WISH_COUNT }, (_, i) => i);
+const badgeIndexes = Array.from({ length: BADGE_COUNT }, (_, i) => i);
+const runtimeJson = JSON.stringify({
+  ...t.runtime,
+  whatsappLabel: t.whatsapp,
+  copyLabel: t.copy,
+  presetLabels: Object.fromEntries(presets.map((p) => [p.key, p.label])),
+}).replace(/</g, '\\u003c');
+---
+<p id="ny-notice" class="ny-notice" role="status" hidden>{t.notice}</p>
+
+<div class="ny-app" id="ny-app" data-lang={lang} data-path={path}>
+  <script type="application/json" id="ny-i18n" set:html={runtimeJson} />
+  <div class="ny-actions" id="ny-actions" role="group" aria-label={t.actionsAria}>
+    <button type="button" class="ny-btn ny-btn-primary" id="ny-download" aria-describedby="ny-empty-note">{t.download}</button>
+    <button type="button" class="ny-btn" id="ny-copy" aria-describedby="ny-empty-note">{t.copy}</button>
+    <button type="button" class="ny-btn" id="ny-share" aria-describedby="ny-empty-note">{t.share}</button>
+  </div>
+  <p class="ny-empty-note" id="ny-empty-note" role="status" hidden>{t.emptyNote}</p>
+  <div class="ny-link-row" id="ny-link-row" hidden>
+    <label class="ny-sr" for="ny-link">{t.linkLabel}</label>
+    <input class="ny-input" id="ny-link" type="text" readonly />
+  </div>
+  <p class="ny-status" id="ny-status" role="status" aria-live="polite"></p>
+
+  <div class="ny-workspace">
+    <div class="ny-poster" id="ny-preview" aria-live="off">
+      <Fragment set:html={initialSvg} />
+    </div>
+
+    <div class="ny-editor" id="ny-form">
+      <fieldset class="ny-fieldset">
+        <legend>{t.step1}</legend>
+        <div class="ny-presets" role="group" aria-label={t.presetsAria}>
+          {presets.map((p) => (
+            <button type="button" class="ny-preset" data-preset={p.key} aria-pressed={p.key === DEFAULT_CARD_PRESET ? 'true' : 'false'}>
+              {p.label}
+            </button>
+          ))}
+          <button type="button" class="ny-preset ny-inspire" id="ny-inspire" title={t.inspireTitle}>{t.inspire}</button>
+        </div>
+        <div class="ny-row">
+          <div>
+            <label class="ny-label" for="ny-to">{t.toLabel} <span class="ny-optional">{t.optional}</span></label>
+            <input class="ny-input" id="ny-to" type="text" autocomplete="off" maxlength={CARD_LIMITS.to + 6} placeholder={t.toPlaceholder} />
+          </div>
+          <div>
+            <label class="ny-label" for="ny-from">{t.fromLabel} <span class="ny-optional">{t.optional}</span></label>
+            <input class="ny-input" id="ny-from" type="text" autocomplete="off" maxlength={CARD_LIMITS.from + 14} placeholder={t.fromPlaceholder} />
+          </div>
+        </div>
+        <label class="ny-label" for="ny-title">{t.titleLabel}</label>
+        <input class="ny-input" id="ny-title" type="text" autocomplete="off" maxlength={CARD_LIMITS.title} value={initial.title} />
+        <label class="ny-label" for="ny-subtitle">{t.subtitleLabel}</label>
+        <input class="ny-input" id="ny-subtitle" type="text" autocomplete="off" maxlength={CARD_LIMITS.subtitle} value={initial.subtitle} />
+      </fieldset>
+
+      <fieldset class="ny-fieldset">
+        <legend>{t.step2}</legend>
+        <p class="ny-hint">{t.wishHint}</p>
+        <ol class="ny-wishes">
+          {wishIndexes.map((i) => (
+            <li>
+              <label class="ny-sr" for={`ny-wish-${i}`}>{fillCard(t.wish, { n: i + 1 })}</label>
+              <input class="ny-input" id={`ny-wish-${i}`} type="text" autocomplete="off" maxlength={CARD_LIMITS.wish} value={initial.wishes[i]} placeholder={fillCard(t.wish, { n: i + 1 })} />
+            </li>
+          ))}
+        </ol>
+      </fieldset>
+
+      <fieldset class="ny-fieldset">
+        <legend>{t.step3}</legend>
+        <div class="ny-badges">
+          {badgeIndexes.map((i) => (
+            <span>
+              <label class="ny-sr" for={`ny-badge-${i}`}>{fillCard(t.badge, { n: i + 1 })}</label>
+              <input class="ny-input" id={`ny-badge-${i}`} type="text" autocomplete="off" maxlength={CARD_LIMITS.badge} value={initial.badges[i]} placeholder={fillCard(t.badge, { n: i + 1 })} />
+            </span>
+          ))}
+        </div>
+      </fieldset>
+    </div>
+  </div>
+
+  <aside class="ny-how" aria-labelledby="ny-how-title">
+    <p class="ny-how-title" id="ny-how-title"><strong>{t.howTitle}</strong></p>
+    <ul>
+      {t.howItems.map((item) => <li>{item}</li>)}
+    </ul>
+  </aside>
+</div>
+
+<section class="ny-shared" id="ny-shared" aria-label={t.sharedAria} hidden>
+  <p class="ny-shared-kicker" id="ny-shared-kicker" tabindex="-1">{t.sharedKicker}</p>
+  <div class="ny-shared-poster" id="ny-shared-poster"></div>
+  <div class="ny-shared-actions">
+    <a class="ny-btn ny-btn-primary ny-cta" href={path}>{t.createOwn}</a>
+    <div class="ny-shared-secondary">
+      <button type="button" class="ny-btn ny-btn-small" id="ny-shared-download">{t.sharedDownload}</button>
+      <button type="button" class="ny-btn ny-btn-small" id="ny-shared-edit">{t.sharedEdit}</button>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .ny-notice {
+    padding: 0.7rem 1rem;
+    border: 1px solid rgba(243, 212, 138, 0.45);
+    border-radius: var(--radius-sm);
+    background: rgba(243, 212, 138, 0.1);
+    color: #f4e4b6;
+  }
+  .ny-app {
+    margin: 1rem 0 2.5rem;
+    padding: 1rem;
+    border: 1px solid rgba(243, 212, 138, 0.3);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(180deg, #0d152e, #070b19 70%);
+  }
+  .ny-actions,
+  .ny-shared-secondary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+  .ny-btn {
+    display: inline-block;
+    padding: 0.65rem 1.15rem;
+    border: 1px solid rgba(243, 212, 138, 0.55);
+    border-radius: 999px;
+    background: rgba(7, 11, 25, 0.85);
+    color: #f4e4b6;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .ny-btn-primary {
+    background: linear-gradient(180deg, #f8dd94, #c99a3a);
+    border-color: #f3d48a;
+    color: #1d1405;
+  }
+  .ny-btn-small {
+    padding: 0.45rem 0.9rem;
+    font-size: 0.9rem;
+  }
+  .ny-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .ny-btn:focus-visible,
+  .ny-preset:focus-visible,
+  .ny-input:focus-visible {
+    outline: 3px solid #f3d48a;
+    outline-offset: 2px;
+  }
+  .ny-empty-note,
+  .ny-status {
+    margin: 0.5rem 0 0;
+    color: #f4e4b6;
+    font-size: 0.92rem;
+  }
+  .ny-status:empty {
+    display: none;
+  }
+  .ny-link-row {
+    margin-top: 0.6rem;
+  }
+  .ny-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: 1.1rem;
+    align-items: start;
+    margin-top: 0.9rem;
+  }
+  @media (max-width: 760px) {
+    .ny-workspace {
+      grid-template-columns: 1fr;
+    }
+  }
+  .ny-poster {
+    aspect-ratio: 3 / 4;
+    width: 100%;
+    max-width: 460px;
+    justify-self: center;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: #070b19;
+    box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.85);
+  }
+  .ny-poster .xt-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .ny-editor {
+    display: grid;
+    gap: 0.9rem;
+  }
+  .ny-fieldset {
+    margin: 0;
+    padding: 0.8rem 0.9rem 0.9rem;
+    border: 1px solid rgba(244, 228, 182, 0.18);
+    border-radius: var(--radius-md);
+  }
+  .ny-fieldset legend {
+    padding: 0 0.35rem;
+    color: #f3d48a;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .ny-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0.2rem 0 0.7rem;
+  }
+  .ny-preset {
+    flex: 1 1 8.5rem;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid rgba(243, 212, 138, 0.4);
+    border-radius: 999px;
+    background: rgba(7, 11, 25, 0.7);
+    color: #f4e4b6;
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .ny-preset[aria-pressed='true'] {
+    background: linear-gradient(180deg, #f3d48a, #c99a3a);
+    border-color: #f3d48a;
+    color: #1d1405;
+  }
+  .ny-inspire {
+    border-style: dashed;
+  }
+  .ny-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+  .ny-label {
+    display: block;
+    margin: 0.35rem 0 0.25rem;
+    font-size: 0.88rem;
+    color: #e2e8f0;
+  }
+  .ny-optional {
+    color: #cbd5e1;
+    font-weight: 400;
+  }
+  .ny-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid rgba(244, 228, 182, 0.25);
+    border-radius: var(--radius-sm);
+    background: rgba(6, 9, 19, 0.7);
+    color: #fff8e7;
+    font: inherit;
+    font-size: 0.95rem;
+  }
+  .ny-input::placeholder {
+    color: #94a3b8;
+  }
+  .ny-hint {
+    margin: 0.1rem 0 0.5rem;
+    color: #cbd5e1;
+    font-size: 0.85rem;
+  }
+  .ny-wishes {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0.2rem 0 0;
+    padding-left: 1.6rem;
+    color: #cbd5e1;
+    font-size: 0.85rem;
+  }
+  .ny-badges {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .ny-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .ny-how {
+    margin-top: 1rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid rgba(244, 228, 182, 0.22);
+    border-radius: var(--radius-md);
+    background: rgba(6, 9, 19, 0.5);
+    color: #e2e8f0;
+    font-size: 0.9rem;
+  }
+  .ny-how-title {
+    margin: 0 0 0.35rem;
+    color: #f3d48a;
+  }
+  .ny-how ul {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+  .ny-preset-info .ny-sample {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  /* Recipient view: full-screen card with a subtle firework shimmer. */
+  html.ny-shared-open,
+  html.ny-shared-open body {
+    overflow: hidden;
+  }
+  .ny-shared {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    padding: max(0.8rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+    background: radial-gradient(circle at 50% 30%, #0d152e, #060913 78%);
+  }
+  .ny-shared[hidden] {
+    display: none;
+  }
+  .ny-shared-kicker {
+    margin: 0;
+    color: #f4e4b6;
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+  }
+  .ny-shared-kicker:focus {
+    outline: none;
+  }
+  .ny-shared-poster {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    container-type: size;
+  }
+  .ny-shared-poster .xt-svg {
+    display: block;
+    width: min(100cqw, 75cqh);
+    height: min(100cqh, 133.333cqw);
+    border-radius: 14px;
+    box-shadow: 0 0 60px -10px rgba(243, 212, 138, 0.35), 0 20px 50px -20px rgba(0, 0, 0, 0.9);
+  }
+  .ny-shared-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 30rem;
+  }
+  .ny-cta {
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+    font-size: 1.05rem;
+    padding: 0.85rem 1.2rem;
+  }
+  .ny-shared-secondary {
+    justify-content: center;
+    margin-top: 0.6rem;
+  }
+  .ny-shared .xt-svg .ny-spark,
+  .ny-shared .xt-svg .ny-trail {
+    animation: ny-shimmer 3.2s ease-in-out infinite;
+  }
+  .ny-poster .xt-svg .ny-spark {
+    animation: ny-shimmer 4s ease-in-out infinite;
+  }
+  @keyframes ny-shimmer {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.25;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ny-shared .xt-svg .ny-spark,
+    .ny-shared .xt-svg .ny-trail,
+    .ny-poster .xt-svg .ny-spark {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import { buildCardPreset, isCardPresetKey, isEmptyCard, normalizeCardLang, randomInspiration, wishesEdited, type CardPresetKey, type CardState } from '../lib/newYearCard/model';
+  import { buildCardScene, fontString, type MeasureFn } from '../lib/newYearCard/scene';
+  import { renderCanvas, renderSvgElement, type Ctx2D } from '../lib/christmasTree/render';
+  import { buildCardShareUrl, readCardLocation } from '../lib/newYearCard/codec';
+  import { cardShareMessage, fillCard, type CardRuntimeUi } from '../lib/newYearCard/i18n';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const app = $('ny-app');
+  const ui = JSON.parse($('ny-i18n').textContent || '{}') as CardRuntimeUi & { presetLabels: Record<string, string>; whatsappLabel: string; copyLabel: string };
+  const lang = normalizeCardLang(app.dataset.lang);
+  const PATH = app.dataset.path || '/new-year-card/';
+  const preview = $('ny-preview');
+  const form = $('ny-form');
+  const status = $('ny-status');
+  const notice = $('ny-notice');
+  const shared = $('ny-shared');
+  const sharedPoster = $('ny-shared-poster');
+  const linkRow = $('ny-link-row');
+  const linkInput = $<HTMLInputElement>('ny-link');
+  const copyBtn = $<HTMLButtonElement>('ny-copy');
+  const shareBtn = $<HTMLButtonElement>('ny-share');
+  const downloadBtn = $<HTMLButtonElement>('ny-download');
+  const emptyNote = $('ny-empty-note');
+
+  const measureCtx = document.createElement('canvas').getContext('2d');
+  const measure: MeasureFn = (text, size, role) => {
+    if (!measureCtx) return text.length * size * 0.56;
+    measureCtx.font = fontString(role, size);
+    return measureCtx.measureText(text).width;
+  };
+
+  let state: CardState = buildCardPreset('fresh', lang);
+  let sharedState: CardState | null = null;
+  const field = (name: string) => $<HTMLInputElement>(`ny-${name}`);
+
+  function fillForm(s: CardState) {
+    field('to').value = s.to;
+    field('from').value = s.from;
+    field('title').value = s.title;
+    field('subtitle').value = s.subtitle;
+    s.wishes.forEach((v, i) => (field(`wish-${i}`).value = v));
+    s.badges.forEach((v, i) => (field(`badge-${i}`).value = v));
+    for (const b of app.querySelectorAll<HTMLButtonElement>('[data-preset]')) b.setAttribute('aria-pressed', String(b.dataset.preset === s.preset));
+  }
+
+  function readForm(): CardState {
+    return {
+      preset: state.preset,
+      lang,
+      to: field('to').value,
+      from: field('from').value,
+      title: field('title').value,
+      subtitle: field('subtitle').value,
+      wishes: state.wishes.map((_, i) => field(`wish-${i}`).value),
+      badges: state.badges.map((_, i) => field(`badge-${i}`).value),
+    };
+  }
+
+  function renderInto(target: HTMLElement, s: CardState, prefix: string) {
+    const svg = renderSvgElement(document, buildCardScene(s, measure), prefix);
+    svg.classList.add('ny-svg');
+    target.replaceChildren(svg);
+  }
+
+  function updateEmptyState() {
+    const empty = isEmptyCard(state);
+    for (const b of [copyBtn, shareBtn, downloadBtn]) b.disabled = empty;
+    emptyNote.hidden = !empty;
+    if (empty) linkRow.hidden = true;
+  }
+
+  let frame = 0;
+  function scheduleRender() {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => renderInto(preview, state, 'p-'));
+  }
+  const say = (msg: string) => (status.textContent = msg);
+
+  async function downloadPng(s: CardState, button: HTMLButtonElement) {
+    if (isEmptyCard(s)) return;
+    button.disabled = true;
+    try {
+      if (document.fonts?.ready) await document.fonts.ready;
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1440;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('no 2d context');
+      renderCanvas(ctx as unknown as Ctx2D, buildCardScene(s, measure), (d) => new Path2D(d));
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('toBlob failed');
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = ui.filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      say(ui.downloaded);
+    } catch {
+      say(ui.downloadFailed);
+    } finally {
+      button.disabled = false;
+      updateEmptyState();
+    }
+  }
+
+  function showShared(s: CardState) {
+    sharedState = s;
+    renderInto(sharedPoster, s, 's-');
+    shared.hidden = false;
+    document.documentElement.classList.add('ny-shared-open');
+    $('ny-shared-kicker').focus();
+  }
+
+  function hideShared() {
+    sharedState = null;
+    shared.hidden = true;
+    document.documentElement.classList.remove('ny-shared-open');
+    sharedPoster.replaceChildren();
+  }
+
+  function applyLocation() {
+    const result = readCardLocation(location.search);
+    notice.hidden = result.status !== 'invalid';
+    if (result.status === 'ok') showShared(result.state);
+    else hideShared();
+  }
+
+  function refresh() {
+    linkRow.hidden = true;
+    updateEmptyState();
+    scheduleRender();
+  }
+
+  function loadPreset(key: CardPresetKey) {
+    const keep = readForm();
+    // To / From and an edited title / subtitle are not part of a preset: switching keeps them.
+    state = { ...buildCardPreset(key, lang), to: keep.to, from: keep.from, title: keep.title, subtitle: keep.subtitle };
+    fillForm(state);
+    say(fillCard(ui.presetLoaded, { label: ui.presetLabels[key] ?? key }));
+    refresh();
+  }
+
+  for (const b of app.querySelectorAll<HTMLButtonElement>('[data-preset]')) {
+    b.addEventListener('click', () => {
+      const key = b.dataset.preset;
+      if (isCardPresetKey(key)) loadPreset(key);
+    });
+  }
+  $<HTMLButtonElement>('ny-inspire').addEventListener('click', () => {
+    state = readForm();
+    if (wishesEdited(state) && !window.confirm(ui.inspireConfirm)) return;
+    state = { ...state, wishes: randomInspiration(lang) };
+    fillForm(state);
+    for (const b of app.querySelectorAll<HTMLButtonElement>('[data-preset]')) b.setAttribute('aria-pressed', 'false');
+    say(ui.inspired);
+    refresh();
+  });
+  form.addEventListener('input', () => {
+    state = readForm();
+    refresh();
+  });
+
+  downloadBtn.addEventListener('click', () => downloadPng(state, downloadBtn));
+  $<HTMLButtonElement>('ny-shared-download').addEventListener('click', (e) => {
+    if (sharedState) downloadPng(sharedState, e.currentTarget as HTMLButtonElement);
+  });
+  $<HTMLButtonElement>('ny-shared-edit').addEventListener('click', () => {
+    if (!sharedState) return;
+    state = { ...sharedState, lang };
+    fillForm(state);
+    history.replaceState(null, '', PATH);
+    hideShared();
+    updateEmptyState();
+    renderInto(preview, state, 'p-');
+    app.scrollIntoView({ block: 'start' });
+    say(ui.editCopy);
+  });
+
+  function currentLink(): string | null {
+    if (isEmptyCard(state)) return null;
+    const res = buildCardShareUrl(location.origin, PATH, state);
+    if (!res.ok) {
+      say(ui.tooLong);
+      return null;
+    }
+    return res.value;
+  }
+
+  copyBtn.addEventListener('click', async () => {
+    const url = currentLink();
+    if (!url) return;
+    linkInput.value = url;
+    linkRow.hidden = false;
+    try {
+      await navigator.clipboard.writeText(url);
+      say(ui.copied);
+    } catch {
+      linkInput.focus();
+      linkInput.select();
+      say(ui.copyFallback);
+    }
+  });
+
+  const hasNativeShare = typeof navigator.share === 'function';
+  if (!hasNativeShare) shareBtn.textContent = ui.whatsappLabel;
+  shareBtn.addEventListener('click', async () => {
+    const url = currentLink();
+    if (!url) return;
+    if (hasNativeShare) {
+      try {
+        await navigator.share({ title: ui.shareTitle, text: cardShareMessage(ui, url) });
+      } catch {
+        /* share sheet dismissed */
+      }
+      return;
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(cardShareMessage(ui, url))}`, '_blank', 'noopener,noreferrer');
+  });
+
+  window.addEventListener('popstate', applyLocation);
+  fillForm(state);
+  updateEmptyState();
+  renderInto(preview, state, 'p-');
+  applyLocation();
+</script>

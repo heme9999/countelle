@@ -81,6 +81,7 @@ export const FOOTER_GUIDE_LABELS: Record<string, L10n> = {
   loveNotes: { en: 'Valentine Love Notes Capsule', fr: 'Capsule de mots doux', es: 'Cápsula de mensajes de amor' },
   loveNotesLibrary: { en: '14 Days of Love Notes', fr: '14 jours de mots doux', es: '14 días de mensajes de amor' },
   christmasTree: { en: 'Text Christmas Tree Generator', fr: 'Sapin de Noël texte', es: 'Árbol de Navidad de texto' },
+  newYearCard: { en: '2027 New Year Wish Card Maker', fr: 'Créateur de carte de vœux 2027', es: 'Creador de tarjetas de Año Nuevo 2027' },
   allGuides: { en: 'All Guides', fr: 'Tous les guides', es: 'Todas las guías' },
 };
 
@@ -96,6 +97,7 @@ export const FOOTER_FR_LABELS: Record<string, L10n> = {
   holidays2027: { en: 'Jours fériés 2027 (FR)', fr: 'Jours fériés 2027 en France', es: 'Días festivos 2027 en Francia' },
   ponts2027: { en: 'Ponts 2027 (FR)', fr: 'Ponts 2027 en France', es: 'Puentes 2027 en Francia' },
   christmasTree: { en: 'Sapin de Noël texte', fr: 'Sapin de Noël texte', es: 'Árbol de Navidad de texto' },
+  newYearCard: { en: 'Carte de vœux 2027', fr: 'Carte de vœux 2027', es: 'Tarjeta de felicitación 2027 en francés' },
   valentineLoveNotes: { en: 'Capsule de mots doux', fr: 'Capsule de mots doux', es: 'Cápsula de mensajes de amor' },
   loveNotesLibrary: { en: '14 jours de mots doux', fr: '14 jours de mots doux', es: '14 días de mensajes de amor' },
   privacy: { en: 'Confidentialité (FR)', fr: 'Confidentialité', es: 'Privacidad en francés' },
@@ -109,6 +111,7 @@ export const FOOTER_ES_LABELS: Record<string, L10n> = {
   holidays2027: { en: 'Días festivos 2027 (ES)', fr: 'Jours fériés 2027 en Espagne', es: 'Días festivos 2027 en España' },
   puentes2027: { en: 'Puentes 2027 (ES)', fr: 'Ponts 2027 en Espagne', es: 'Puentes 2027 en España' },
   christmasTree: { en: 'Árbol de Navidad de texto', fr: 'Sapin de Noël texte', es: 'Árbol de Navidad de texto' },
+  newYearCard: { en: 'Tarjeta de Año Nuevo 2027', fr: 'Carte du Nouvel An 2027 en espagnol', es: 'Tarjeta de Año Nuevo 2027' },
   valentineLoveNotes: { en: 'Cápsula de mensajes de amor', fr: 'Capsule de mots doux', es: 'Cápsula de mensajes de amor' },
   loveNotesLibrary: { en: '14 días de mensajes de amor', fr: '14 jours de mots doux', es: '14 días de mensajes de amor' },
   privacy: { en: 'Privacidad (ES)', fr: 'Confidentialité en espagnol', es: 'Privacidad' },

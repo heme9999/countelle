@@ -2,8 +2,9 @@
  * SEO regression gate. Runs against the built site in dist/ (npm run verify builds before testing).
  * - All 55 existing routes keep their exact <title>, meta description, <h1>, and every <h2> (tests/fixtures/seo-baseline.json;
  *   the 53 pre-capsule h2s were captured from origin/main 12ee6bd before the round-2 capsule fixes; the 2 capsule pages
- *   were added from origin/main 0b66132 before the /christmas-tree/ build).
- * - sitemap.xml has exactly 62 URLs (55 baseline + /christmas-tree/ + 6 FR/ES tool pages), no params, never any /c/* URL.
+ *   were added from origin/main 0b66132 before the /christmas-tree/ build). The 3 New Year wish card pages were added
+ *   on 2026-12-26 (the 55 earlier entries are byte-identical).
+ * - sitemap.xml has exactly 65 URLs (58 baseline + /christmas-tree/ + 6 FR/ES tool pages), no params, never any /c/* URL.
  * - No built page loads AdSense; /valentines-day/ keeps its countdown and gains the capsule card.
  * - Legal pages carry the capsule data, payment, and refund terms.
  */
@@ -49,10 +50,11 @@ function flatText(html: string): string {
 
 const pages = baseline.pages as Record<string, { title: string; description: string; h1: string; h2s: string[] }>;
 
-describe('55 existing pages: zero title / description / h1 / h2 regression', () => {
-  it('baseline covers 55 routes', () => {
-    expect(Object.keys(pages)).toHaveLength(55);
-    expect(baseline.routeCount).toBe(55);
+describe('58 baseline pages: zero title / description / h1 / h2 regression', () => {
+  it('baseline covers 58 routes (55 earlier + the 3 New Year wish card pages)', () => {
+    expect(Object.keys(pages)).toHaveLength(58);
+    expect(baseline.routeCount).toBe(58);
+    for (const r of ['/new-year-card/', '/fr/carte-de-voeux-2027/', '/es/tarjeta-ano-nuevo-2027/']) expect(pages[r], r).toBeTruthy();
   });
 
   it.each(Object.keys(pages))('%s', (route) => {
@@ -74,9 +76,9 @@ describe('sitemap.xml', () => {
   const xml = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!);
 
-  it('has exactly 62 URLs: the 55 baseline routes + /christmas-tree/ + the 6 FR/ES tool pages', () => {
-    expect(locs).toHaveLength(62);
-    expect(new Set(locs).size).toBe(62);
+  it('has exactly 65 URLs: the 58 baseline routes + /christmas-tree/ + the 6 FR/ES tool pages', () => {
+    expect(locs).toHaveLength(65);
+    expect(new Set(locs).size).toBe(65);
     const expected = [
       ...Object.keys(pages),
       '/christmas-tree/',
@@ -88,7 +90,7 @@ describe('sitemap.xml', () => {
       '/es/14-dias-de-mensajes-de-amor/',
     ].map((p) => `https://countelle.com${p}`);
     expect([...locs].sort()).toEqual(expected.sort());
-    expect(routes.sitemapPaths).toHaveLength(62);
+    expect(routes.sitemapPaths).toHaveLength(65);
   });
 
   it('never lists parameter URLs (e.g. ?tree=)', () => {

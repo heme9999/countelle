@@ -72,6 +72,11 @@
       "en": "/14-days-of-love-notes/",
       "fr": "/fr/14-jours-de-mots-doux/",
       "es": "/es/14-dias-de-mensajes-de-amor/"
+    },
+    "newYearCard": {
+      "en": "/new-year-card/",
+      "fr": "/fr/carte-de-voeux-2027/",
+      "es": "/es/tarjeta-ano-nuevo-2027/"
     }
   },
   "sitemapPaths": [
@@ -95,6 +100,7 @@
     "/christmas/",
     "/christmas-tree/",
     "/new-years-day/",
+    "/new-year-card/",
     "/easter/",
     "/mothers-day/",
     "/thanksgiving/",
@@ -126,6 +132,7 @@
     "/fr/sapin-de-noel-texte/",
     "/fr/capsule-mots-doux-saint-valentin/",
     "/fr/14-jours-de-mots-doux/",
+    "/fr/carte-de-voeux-2027/",
     "/es/",
     "/es/dia-de-san-valentin/",
     "/es/navidad/",
@@ -135,6 +142,7 @@
     "/es/arbol-de-navidad-texto/",
     "/es/capsula-mensajes-san-valentin/",
     "/es/14-dias-de-mensajes-de-amor/",
+    "/es/tarjeta-ano-nuevo-2027/",
     "/fr/confidentialite/",
     "/es/privacidad/"
   ],

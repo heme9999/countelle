@@ -42,7 +42,7 @@ interface Base {
   opacity?: number;
   glow?: Glow;
   /** Animation class for the web preview only (ignored by Canvas). */
-  cls?: 'xt-light' | 'xt-twinkle' | 'xt-star';
+  cls?: 'xt-light' | 'xt-twinkle' | 'xt-star' | 'ny-spark' | 'ny-trail';
   delay?: number;
 }
 
@@ -68,6 +68,9 @@ export interface Scene {
   subtitle: { text: string; size: number; width: number };
   signature: { text: string; size: number; width: number };
 }
+
+/** The part of a scene the renderers draw (the New Year card scene reuses render.ts through this). */
+export type RenderableScene = Pick<Scene, 'width' | 'height' | 'gradients' | 'items' | 'label'>;
 
 /** Accessible-label wording per tree language (the SVG's aria-label is read aloud on FR/ES pages too). */
 const LABEL_COPY: Record<TreeLang, { tree: string; presents: string; colon: string }> = {

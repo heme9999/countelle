@@ -1,0 +1,158 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
+import NewYearCardTool from '../../../components/NewYearCardTool.astro';
+import { ES_HOLIDAYS_2027_ROUTE, NEW_YEARS_EVE_ROUTE, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
+import { CARD_PRESETS } from '../../../lib/newYearCard/model';
+
+const PATH = TRILINGUAL_ROUTES.newYearCard.es;
+const title = 'Tarjeta de Año Nuevo 2027 gratis — Póster personalizado para compartir';
+const description =
+  'Crea un póster personalizado de Año Nuevo 2027 en segundos. Elige una plantilla o escribe tus deseos con nombre, descárgalo en PNG o compártelo por enlace.';
+const presets = CARD_PRESETS.es;
+
+const faqs: FaqItem[] = [
+  {
+    question: '¿El creador de tarjetas de Año Nuevo es gratis?',
+    answer:
+      'Sí. No hace falta cuenta ni registro. La única marca es una pequeña línea countelle.com al pie del póster, y todo funciona en tu navegador.',
+  },
+  {
+    question: '¿Dónde se guardan mis deseos?',
+    answer:
+      'En ningún sitio de nuestra parte. La tarjeta se dibuja en tu dispositivo y, si la compartes, las palabras viajan dentro del propio enlace. Quien tenga el enlace puede leer la tarjeta, así que envíalo solo a quien tú elijas.',
+  },
+  {
+    question: '¿Cómo funcionan los campos Para y De parte de?',
+    answer:
+      'Los dos son opcionales. El nombre del destinatario aparece delante del subtítulo: «Para Sara · Todo lo que te deseo». Tu nombre se convierte en una firma dorada, «— De parte de Alex —». Sin firma, la tarjeta termina con «Que tu 2027 brille».',
+  },
+  {
+    question: '¿Por qué un deseo se ve más pequeño que los demás?',
+    answer:
+      'Cada deseo tiene su propio marco dorado. Un deseo largo se encoge hasta caber y, si sigue siendo demasiado ancho con el tamaño mínimo legible, se acorta con puntos suspensivos.',
+  },
+  {
+    question: '¿Puedo usar emojis u otro idioma?',
+    answer:
+      'Sí. Tildes, eñes, emojis, chino, japonés y símbolos como & funcionan en la vista previa, en el PNG y en el enlace. Los emojis cambian un poco según el dispositivo.',
+  },
+  {
+    question: '¿Puedo cambiar una tarjeta que me enviaron?',
+    answer:
+      'Sí. Abre el enlace, elige «Editar una copia» y la tarjeta se carga en el editor. Cambia lo que quieras y comparte tu versión; el enlace original nunca cambia.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Creador de tarjetas de Año Nuevo 2027 de Countelle',
+  url: `${SITE_ORIGIN}${PATH}`,
+  inLanguage: 'es',
+  applicationCategory: 'DesignApplication',
+  operatingSystem: 'All',
+  publisher: PUBLISHER_ORGANIZATION,
+  dateModified: '2026-12-26',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+};
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: 'es',
+  mainEntity: faqs.map((item) => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })),
+};
+const breadcrumbSchema = buildBreadcrumbSchema('es', 'Creador de tarjetas de Año Nuevo 2027', PATH);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="es"
+  routeGroup="newYearCard"
+  ogImage="/og/og-new-year-card.png"
+  ogImageAlt="Countelle — tarjeta de Año Nuevo 2027 en negro y dorado"
+  jsonLd={[webAppSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>Creador de tarjetas de Año Nuevo 2027</h1>
+  <p class="lead">Escribe siete deseos, añade un nombre y consigue un póster 2027 en negro y dorado para descargar o enviar por enlace.</p>
+  <NewYearCardTool lang="es" path={PATH} />
+
+  <h2>Cinco plantillas de deseos listas para usar</h2>
+  <p>
+    La tarjeta se abre con Nuevo comienzo para que veas enseguida un póster terminado. Toca otra plantilla para cambiar
+    los siete deseos y las tres insignias doradas, o pulsa ✨ Inspiración al azar para una mezcla sacada de todas. El
+    título, el subtítulo y los nombres se mantienen cuando cambias de plantilla.
+  </p>
+  {presets.map((p) => (
+    <section class="ny-preset-info" aria-label={p.label}>
+      <h3>{p.label}</h3>
+      <p>{p.description}</p>
+      <p class="ny-sample">Insignias: {p.badges.join(' · ')}</p>
+    </section>
+  ))}
+
+  <h2>Cómo funciona el creador de tarjetas</h2>
+  <p>
+    El póster mide 1080 × 1440 píxeles. Arriba, un gran «2027» dorado color champán brilla sobre un cielo de
+    medianoche con polvo de estrellas y finas estelas de fuegos artificiales. Debajo van el título y el subtítulo,
+    luego los siete deseos, cada uno centrado en su fino marco dorado, y al final tres insignias doradas y la firma.
+  </p>
+  <p>
+    Cada cambio aparece al instante en la vista previa. Los deseos largos se encogen para caber; los vacíos se omiten y
+    el resto sigue centrado, así que una tarjeta con cuatro deseos también queda equilibrada. «Descargar PNG» dibuja la
+    misma imagen a tamaño completo en tu navegador. «Copiar enlace» mete las palabras en la dirección: quien la abra
+    verá la tarjeta a pantalla completa, con un brillo suave, y podrá crear la suya, descargar el PNG o editar una copia.
+  </p>
+
+  <h2>Costumbres de las felicitaciones de Año Nuevo</h2>
+  <h3>En España: Nochevieja y las doce uvas</h3>
+  <p>
+    En España, el gran momento es la Nochevieja, el 31 de diciembre. Con las doce campanadas de medianoche se comen
+    doce uvas, una por cada mes del año que empieza, y justo después los mensajes vuelan por WhatsApp. Lo ideal es
+    tener la tarjeta lista antes de las campanadas y enviarla en cuanto termine la última uva. En muchos países de
+    Latinoamérica la costumbre es parecida y las felicitaciones siguen llegando durante los primeros días de enero.
+  </p>
+  <h3>En Francia: la carte de vœux durante todo enero</h3>
+  <p>
+    En Francia, felicitar el año es una tradición de enero. La carte de vœux se envía durante todo el mes y se puede
+    decir «Bonne année» hasta el 31 de enero sin quedar mal. La <a href={TRILINGUAL_ROUTES.newYearCard.fr} hreflang="fr">versión francesa</a> escribe la tarjeta en francés.
+  </p>
+  <h3>En los países de habla inglesa</h3>
+  <p>
+    En Estados Unidos, el Reino Unido, Canadá o Australia, las felicitaciones suelen enviarse entre los últimos días de
+    diciembre y la primera semana de enero. Un mensaje breve y cálido, con un detalle personal, se recuerda más que un
+    texto largo. La <a href={TRILINGUAL_ROUTES.newYearCard.en} hreflang="en">versión en inglés</a> escribe la tarjeta en inglés.
+  </p>
+
+  <h2>El tamaño ideal para Instagram, WhatsApp y X</h2>
+  <p>
+    El formato vertical 3:4 funciona casi en todas partes. En una historia de Instagram ocupa casi todo el marco 9:16 y
+    deja sitio para un sticker. WhatsApp y Telegram lo muestran grande, sin recortes, tanto en los chats como en los
+    estados. En X o Facebook aparece como imagen vertical en el muro. Para un correo o para imprimir, el mismo PNG tiene
+    nitidez suficiente.
+  </p>
+
+  <h2>Tu tarjeta se queda en tu dispositivo</h2>
+  <p>
+    El editor, la vista previa y el PNG se crean en tu navegador. Countelle no guarda ninguna copia de tus palabras en
+    una base de datos y no hay que crear ninguna cuenta. El texto solo viaja dentro del enlace para compartir; por eso
+    conviene enviarlo solo a personas de confianza.
+  </p>
+
+  <h2>Consejos para imprimir</h2>
+  <ul>
+    <li>Imprime a 10 × 13,5 cm para un resultado nítido, unos 270 puntos por pulgada.</li>
+    <li>Elige papel fotográfico mate o satinado: el fondo azul noche marca las huellas en el papel brillante.</li>
+    <li>Desactiva «ajustar a la página» si la impresora añade bordes blancos, o recórtalos después.</li>
+    <li>Pega la copia sobre una cartulina dorada o crema doblada por la mitad y tendrás una tarjeta clásica.</li>
+  </ul>
+
+  <FaqAccordion headingId="faq-heading" headingText="Preguntas frecuentes" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.newYear.es}>Cuenta regresiva para Año Nuevo</a>
+    <a href={NEW_YEARS_EVE_ROUTE} hreflang="en">Nochevieja: cuenta regresiva (página en inglés)</a>
+    <a href={ES_HOLIDAYS_2027_ROUTE}>Días festivos 2027 en España</a>
+  </div>
+</BaseLayout>

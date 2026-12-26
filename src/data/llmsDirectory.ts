@@ -45,6 +45,7 @@ export const LLMS_SECTIONS: LlmsSection[] = [
       { path: '/thanksgiving/', name: 'Thanksgiving countdown', summary: 'Fourth Thursday in November: upcoming dates and calendar history.' },
       { path: '/christmas/', name: 'Christmas countdown', summary: 'Live countdown to December 25.' },
       { path: '/christmas-tree/', name: 'Text Christmas Tree Generator', summary: 'Turn nine short lines into a text Christmas tree poster (1080×1440 PNG) or a shareable link; runs entirely in the browser, nothing stored on a server.' },
+      { path: '/new-year-card/', name: '2027 New Year Wish Card Maker', summary: 'Seven short wishes with optional To/From names become a black & gold 2027 New Year poster (1080×1440 PNG) or a shareable link; runs entirely in the browser, nothing stored on a server.' },
     ],
   },
   {
@@ -71,6 +72,7 @@ export const LLMS_SECTIONS: LlmsSection[] = [
       { path: '/fr/confidentialite/', name: 'Politique de confidentialité', summary: 'Version française de la politique de confidentialité et des cookies.' },
       { path: '/fr/jours-feries-2027/', name: 'Jours fériés 2027 en France', summary: 'Les 11 jours fériés de 2027, les ponts, l’Alsace-Moselle et les Outre-mer.' },
       { path: '/fr/sapin-de-noel-texte/', name: 'Générateur de sapin de Noël texte', summary: 'Neuf courtes lignes deviennent un sapin de Noël lumineux : affiche PNG 1080×1440 ou lien à partager, signature « De la part de… » en option.' },
+      { path: '/fr/carte-de-voeux-2027/', name: 'Créateur de carte de vœux 2027', summary: 'Sept vœux et un prénom deviennent une affiche noir et or du Nouvel An 2027 : image PNG 1080×1440 ou lien à partager, rien n’est enregistré sur un serveur.' },
       { path: '/fr/capsule-mots-doux-saint-valentin/', name: 'Capsule de mots doux pour la Saint-Valentin', summary: 'Capsule en ligne de 3, 7 ou 14 mots doux : une enveloppe numérique s’ouvre chaque jour jusqu’au 14 février 2027 ; 3 jours gratuits, rien à imprimer.' },
       { path: '/fr/14-jours-de-mots-doux/', name: '14 jours de mots doux', summary: '56 modèles de mots doux (romantiques, complices, à distance, bons pour un rendez-vous) calés sur le 1er–14 février 2027.' },
       { path: '/fr/ponts-2027/', name: 'Ponts 2027 en France', summary: 'Chaque jour férié de 2027 en France, les week-ends prolongés sans poser de jour et les congés ou RTT à poser.' },
@@ -86,6 +88,7 @@ export const LLMS_SECTIONS: LlmsSection[] = [
       { path: '/es/dias-festivos-2027/', name: 'Días festivos 2027 en México y España', summary: 'Días de descanso obligatorio en México, fiestas nacionales en España y puentes.' },
       { path: '/es/privacidad/', name: 'Política de privacidad', summary: 'Versión en español de la política de privacidad y cookies.' },
       { path: '/es/arbol-de-navidad-texto/', name: 'Generador de árbol de Navidad de texto', summary: 'Nueve frases cortas se convierten en un árbol de Navidad luminoso: póster PNG de 1080×1440 o enlace para compartir, con firma «De parte de…» opcional.' },
+      { path: '/es/tarjeta-ano-nuevo-2027/', name: 'Creador de tarjetas de Año Nuevo 2027', summary: 'Siete deseos y un nombre se convierten en un póster negro y dorado de Año Nuevo 2027: PNG de 1080×1440 o enlace para compartir, sin guardar nada en un servidor.' },
       { path: '/es/capsula-mensajes-san-valentin/', name: 'Cápsula de mensajes de amor para San Valentín', summary: 'Cápsula online de 3, 7 o 14 mensajes: se abre un sobre digital cada día hasta el 14 de febrero de 2027; 3 días gratis, sin imprimir.' },
       { path: '/es/14-dias-de-mensajes-de-amor/', name: '14 días de mensajes de amor', summary: '56 mensajes de amor listos (románticos, divertidos, a distancia y vales para citas) para el 1 al 14 de febrero de 2027.' },
       { path: '/es/puentes-2027/', name: 'Puentes 2027 en México y España', summary: 'Cada puente de 2027, cuántos días libres da y cuántos días de vacaciones hay que pedir.' },

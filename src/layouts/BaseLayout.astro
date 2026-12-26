@@ -6,6 +6,7 @@ import { getBuildReferenceDate, resolveFeaturedHoliday } from '../lib/countdown'
 import {
   ABOUT_ROUTE,
   CHRISTMAS_TREE_ROUTE,
+  NEW_YEAR_CARD_ROUTE,
   CLOSURES_2027_ROUTE,
   FEDERAL_VS_STATE_ROUTE,
   FIXED_VS_FLOATING_ROUTE,
@@ -197,6 +198,7 @@ const guideLinks: [string, string][] = (
     [VALENTINE_LOVE_NOTES_ROUTE, 'loveNotes'],
     [LOVE_NOTES_LIBRARY_ROUTE, 'loveNotesLibrary'],
     [CHRISTMAS_TREE_ROUTE, 'christmasTree'],
+    [NEW_YEAR_CARD_ROUTE, 'newYearCard'],
     [GUIDES_ROUTE, 'allGuides'],
   ] as const
 ).map(([href, key]) => [href, FOOTER_GUIDE_LABELS[key]![locale]]);
@@ -209,6 +211,7 @@ const frLinks: [string, string][] = (
     [FR_HOLIDAYS_2027_ROUTE, 'holidays2027'],
     [FR_PONTS_2027_ROUTE, 'ponts2027'],
     [TRILINGUAL_ROUTES.christmasTree.fr, 'christmasTree'],
+    [TRILINGUAL_ROUTES.newYearCard.fr, 'newYearCard'],
     [TRILINGUAL_ROUTES.valentineLoveNotes.fr, 'valentineLoveNotes'],
     [TRILINGUAL_ROUTES.loveNotesLibrary.fr, 'loveNotesLibrary'],
     [FR_PRIVACY_ROUTE, 'privacy'],
@@ -223,6 +226,7 @@ const esLinks: [string, string][] = (
     [ES_HOLIDAYS_2027_ROUTE, 'holidays2027'],
     [ES_PUENTES_2027_ROUTE, 'puentes2027'],
     [TRILINGUAL_ROUTES.christmasTree.es, 'christmasTree'],
+    [TRILINGUAL_ROUTES.newYearCard.es, 'newYearCard'],
     [TRILINGUAL_ROUTES.valentineLoveNotes.es, 'valentineLoveNotes'],
     [TRILINGUAL_ROUTES.loveNotesLibrary.es, 'loveNotesLibrary'],
     [ES_PRIVACY_ROUTE, 'privacy'],

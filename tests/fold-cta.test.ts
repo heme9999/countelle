@@ -146,9 +146,16 @@ describe.each([
   });
 
   it('owner labels are exact', () => {
-    expect([HOME_TOOLS_UI.en.tree.label, HOME_TOOLS_UI.en.capsule.label]).toEqual(['Make a 2027 New Year Tree Card →', 'Create Love Notes Capsule →']);
-    expect([HOME_TOOLS_UI.fr.tree.label, HOME_TOOLS_UI.fr.capsule.label]).toEqual(['Créer ma carte sapin du Nouvel An 2027 →', 'Créer une Capsule Saint-Valentin →']);
-    expect([HOME_TOOLS_UI.es.tree.label, HOME_TOOLS_UI.es.capsule.label]).toEqual(['Crear tarjeta árbol de Año Nuevo 2027 →', 'Crear Cápsula de Amor →']);
+    expect([HOME_TOOLS_UI.en.tree.label, HOME_TOOLS_UI.en.capsule.label]).toEqual(['Create a 2027 New Year Card →', 'Create Love Notes Capsule →']);
+    expect([HOME_TOOLS_UI.fr.tree.label, HOME_TOOLS_UI.fr.capsule.label]).toEqual(['Créer ma carte de vœux 2027 →', 'Créer une Capsule Saint-Valentin →']);
+    expect([HOME_TOOLS_UI.es.tree.label, HOME_TOOLS_UI.es.capsule.label]).toEqual(['Crear tarjeta de Año Nuevo 2027 →', 'Crear Cápsula de Amor →']);
+    // New Year wish card maker (owner, 2026-12-26): left card hrefs + subtitles.
+    expect([HOME_TOOLS_UI.en.tree.href, HOME_TOOLS_UI.fr.tree.href, HOME_TOOLS_UI.es.tree.href]).toEqual(['/new-year-card/', '/fr/carte-de-voeux-2027/', '/es/tarjeta-ano-nuevo-2027/']);
+    expect([HOME_TOOLS_UI.en.tree.sub, HOME_TOOLS_UI.fr.tree.sub, HOME_TOOLS_UI.es.tree.sub]).toEqual([
+      '7 custom wishes in a glowing black & gold poster',
+      '7 vœux personnalisés sur une affiche dorée 2027',
+      '7 deseos personalizados en un póster dorado 2027',
+    ]);
   });
 });
 

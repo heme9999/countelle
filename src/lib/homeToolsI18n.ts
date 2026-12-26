@@ -1,7 +1,7 @@
 /**
  * Homepage dual-tool buttons (/, /fr/, /es/), rendered by src/components/HomeToolsCta.astro
- * between the live countdown and the context note. Owner copy for the labels (trilingual-r1); tree card
- * reworded to the 2027 New Year wish tree (owner, 2026-12-26), href unchanged.
+ * between the live countdown and the context note. Owner copy for the labels (trilingual-r1). The left card (key
+ * `tree`, kept for the existing styles) points at the 2027 New Year Wish Card Maker since 2026-12-26 (owner copy).
  */
 import { TRILINGUAL_ROUTES, type Locale } from './i18n';
 
@@ -15,10 +15,10 @@ export const HOME_TOOLS_UI: Record<Locale, HomeToolsUi> = {
   en: {
     aria: 'Free holiday tools',
     tree: {
-      href: TRILINGUAL_ROUTES.christmasTree.en,
+      href: TRILINGUAL_ROUTES.newYearCard.en,
       emoji: '✨',
-      label: 'Make a 2027 New Year Tree Card →',
-      sub: '9 short lines become a 2027 New Year wish poster',
+      label: 'Create a 2027 New Year Card →',
+      sub: '7 custom wishes in a glowing black & gold poster',
     },
     capsule: {
       href: TRILINGUAL_ROUTES.valentineLoveNotes.en,
@@ -29,10 +29,10 @@ export const HOME_TOOLS_UI: Record<Locale, HomeToolsUi> = {
   fr: {
     aria: 'Outils de fêtes gratuits',
     tree: {
-      href: TRILINGUAL_ROUTES.christmasTree.fr,
+      href: TRILINGUAL_ROUTES.newYearCard.fr,
       emoji: '✨',
-      label: 'Créer ma carte sapin du Nouvel An 2027 →',
-      sub: '9 petites lignes, une affiche de vœux pour 2027',
+      label: 'Créer ma carte de vœux 2027 →',
+      sub: '7 vœux personnalisés sur une affiche dorée 2027',
     },
     capsule: {
       href: TRILINGUAL_ROUTES.valentineLoveNotes.fr,
@@ -43,10 +43,10 @@ export const HOME_TOOLS_UI: Record<Locale, HomeToolsUi> = {
   es: {
     aria: 'Herramientas gratis para las fiestas',
     tree: {
-      href: TRILINGUAL_ROUTES.christmasTree.es,
+      href: TRILINGUAL_ROUTES.newYearCard.es,
       emoji: '✨',
-      label: 'Crear tarjeta árbol de Año Nuevo 2027 →',
-      sub: '9 frases cortas, un póster de deseos para 2027',
+      label: 'Crear tarjeta de Año Nuevo 2027 →',
+      sub: '7 deseos personalizados en un póster dorado 2027',
     },
     capsule: {
       href: TRILINGUAL_ROUTES.valentineLoveNotes.es,

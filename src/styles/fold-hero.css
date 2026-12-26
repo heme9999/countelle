@@ -207,7 +207,7 @@
 
 .fold-hero--home .fold-dual-card--tree {
   border: 1px solid rgba(240, 207, 115, 0.45);
-  background: radial-gradient(circle at 15% 20%, rgba(13, 43, 38, 0.95), rgba(7, 25, 23, 0.85));
+  background: radial-gradient(circle at 15% 20%, rgba(13, 21, 46, 0.96), rgba(7, 11, 25, 0.9));
 }
 
 .fold-hero--home .fold-dual-card--capsule {
@@ -235,11 +235,20 @@
   color: #f0cf73;
 }
 
-/* Tablet / narrow desktop: two cards side by side are too narrow for the longer FR/ES labels, so let them wrap. */
+/* Tablet / narrow desktop: two cards side by side are too narrow for the longer FR/ES labels and subtitles, so both
+   wrap (balanced) instead of overflowing or being cut with an ellipsis. */
 @media (min-width: 768px) and (max-width: 1023.98px) {
+  .fold-hero--home .fold-dual-card {
+    min-width: 0;
+    padding: 10px 14px;
+  }
+  .fold-hero--home .fold-dual-sub,
   .fold-hero--home .fold-dual-label {
     white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
     text-wrap: balance;
+    overflow-wrap: anywhere;
   }
 }
 

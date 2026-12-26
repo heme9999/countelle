@@ -12,6 +12,8 @@ import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { TREE_UI } from '../src/lib/christmasTree/i18n';
 import { TREE_PRESETS } from '../src/lib/christmasTree/model';
+import { CARD_UI } from '../src/lib/newYearCard/i18n';
+import { CARD_DEFAULT_SIGNATURE, CARD_DEFAULT_TEXT, CARD_PRESETS } from '../src/lib/newYearCard/model';
 import { CAPSULE_CREATOR_UI } from '../src/lib/capsule/creatorI18n';
 import { CAPSULE_LIBRARY_UI } from '../src/lib/capsule/libraryI18n';
 import { CAPSULE_PRESETS, FOURTEEN_DAY_WORDING_BY_LOCALE, presetNotesForDuration } from '../src/lib/capsule/presets';
@@ -44,6 +46,10 @@ const DICTIONARIES: Record<string, Dict> = {
   CAPSULE_RUNTIME_UI: CAPSULE_RUNTIME_UI as unknown as Dict,
   HOME_TOOLS_UI,
   FOLD_CTA_UI,
+  CARD_UI,
+  CARD_PRESETS: CARD_PRESETS as unknown as Dict,
+  CARD_DEFAULT_TEXT,
+  CARD_DEFAULT_SIGNATURE,
 };
 
 /** Audited values that are legitimately the same in every language (proper nouns, formats, symbols). */
@@ -140,6 +146,8 @@ const NEW_PAGES = [
   '/es/capsula-mensajes-san-valentin/',
   '/fr/14-jours-de-mots-doux/',
   '/es/14-dias-de-mensajes-de-amor/',
+  '/fr/carte-de-voeux-2027/',
+  '/es/tarjeta-ano-nuevo-2027/',
 ];
 const CTA_PAGES = ['/fr/', '/es/', '/fr/noel/', '/es/navidad/', '/fr/saint-valentin/', '/es/dia-de-san-valentin/'];
 
@@ -153,7 +161,7 @@ describe('built FR / ES pages: zero untranslated English UI', () => {
     const main = html.match(/<main[^>]*>([\s\S]*?)<\/main>/i)![1]!;
     expect(englishLeaks(userFacingText(`${header}\n${main}`))).toEqual([]);
     // Runtime strings shipped as JSON for the client script are user-facing too.
-    for (const m of main.matchAll(/<script type="application\/json" id="(?:xt|lc)-i18n">([\s\S]*?)<\/script>/g)) {
+    for (const m of main.matchAll(/<script type="application\/json" id="(?:xt|lc|ny)-i18n">([\s\S]*?)<\/script>/g)) {
       const runtime = leaves(JSON.parse(m[1]!)).map((l) => l.value).join(' \n ');
       expect(englishLeaks(runtime), `${route} runtime JSON`).toEqual([]);
     }

@@ -91,7 +91,9 @@ const COUNTDOWN_PAGES = [
 // Text Christmas tree generator (2026-12-16): front-end tool in EN / FR / ES; state lives only in the ?tree= link.
 const CHRISTMAS_TREE_ROUTES = routesConfig.trilingualRoutes.christmasTree;
 const CHRISTMAS_TREE_ROUTE = CHRISTMAS_TREE_ROUTES.en;
-const APP_PAGES = [...COUNTDOWN_PAGES, HOLIDAYS_2027_ROUTE, ...Object.values(CHRISTMAS_TREE_ROUTES)];
+// 2027 New Year Wish Card Maker (2026-12-26): front-end tool in EN / FR / ES; state lives only in the ?card= link.
+const NEW_YEAR_CARD_ROUTES = routesConfig.trilingualRoutes.newYearCard;
+const APP_PAGES = [...COUNTDOWN_PAGES, HOLIDAYS_2027_ROUTE, ...Object.values(CHRISTMAS_TREE_ROUTES), ...Object.values(NEW_YEAR_CARD_ROUTES)];
 // Love Notes Capsule pages (2026-12-15): the only routes allowed to use commercial words
 // (free vs. paid table, "Date Night Coupons" templates). /c/* capsule pages are dynamic
 // Pages Functions, never in the sitemap, and always noindex.
@@ -678,10 +680,11 @@ for (const srcPath of [
       decodeEntities(m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()),
     );
 
-  // 55 existing pages (53 pre-capsule + 2 capsule pages): title / meta description / h1 / h2s unchanged vs tests/fixtures/seo-baseline.json.
+  // 55 existing pages (53 pre-capsule + 2 capsule pages) + the 3 New Year card pages (2026-12-26): title / meta
+  // description / h1 / h2s unchanged vs tests/fixtures/seo-baseline.json.
   const baseline = JSON.parse(readFileSync(resolve('tests/fixtures/seo-baseline.json'), 'utf8'));
   const baselineRoutes = Object.keys(baseline.pages);
-  if (baselineRoutes.length !== 55) failures.push(`seo-baseline.json must cover 55 routes (has ${baselineRoutes.length})`);
+  if (baselineRoutes.length !== 58) failures.push(`seo-baseline.json must cover 58 routes (has ${baselineRoutes.length})`);
   for (const route of baselineRoutes) {
     const want = baseline.pages[route];
     const html = readFileSync(routeToFile(route), 'utf8');
@@ -843,12 +846,62 @@ for (const srcPath of [
     if (at === -1 || at > html.search(/<h2[\s>]/) || at > html.indexOf('class="countdown-context-note')) {
       failures.push(`${route}: dual tool buttons must sit right after the countdown`);
     }
-    for (const href of [CHRISTMAS_TREE_ROUTES[locale], LOVE_NOTES_ROUTES[locale]]) {
+    for (const href of [NEW_YEAR_CARD_ROUTES[locale], LOVE_NOTES_ROUTES[locale]]) {
       if (!group.includes(`href="${href}"`)) failures.push(`${route}: dual tool buttons must link to ${href}`);
     }
   }
   const llms = readFileSync(join(distRoot, 'llms.txt'), 'utf8');
-  if (/\/c\/|\?tree=|#tree=/.test(llms)) failures.push('llms.txt must not list /c/* capsules or ?tree= links');
+  if (/\/c\/|\?tree=|#tree=|\?card=/.test(llms)) failures.push('llms.txt must not list /c/* capsules, ?tree= or ?card= links');
+}
+
+// 3g. 2027 New Year Wish Card Maker (EN / FR / ES): indexable, enough text, no seasonal winter-holiday words or imagery
+// in the tool, its poster or the page body, and no data sent or stored anywhere.
+{
+  const { CARD_UI } = await loadTs('src/lib/newYearCard/i18n.ts');
+  const { CARD_PRESETS } = await loadTs('src/lib/newYearCard/model.ts');
+  const H1 = { en: '2027 New Year Wish Card Maker', fr: 'Créateur de carte de vœux 2027', es: 'Creador de tarjetas de Año Nuevo 2027' };
+  const FAQ = { en: 'Frequently Asked Questions', fr: 'Questions fréquentes', es: 'Preguntas frecuentes' };
+  const SEASONAL_RE = /christmas|xmas|no[eë]l|navidad|navide|merry|santa|sapin|[aá]rbol|\btree\b|pine|reindeer|holiday wishes|🎄|🎅|🤶|🦌|🎁/i;
+  for (const locale of ['en', 'fr', 'es']) {
+    const route = NEW_YEAR_CARD_ROUTES[locale];
+    const ui = CARD_UI[locale];
+    const html = readFileSync(routeToFile(route), 'utf8');
+    const main = html.match(/<main[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? '';
+    const text = decodeHtmlEntities(
+      main.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '),
+    ).replace(/\s+/g, ' ');
+    for (const str of [H1[locale], ...CARD_PRESETS[locale].map((p) => p.label), FAQ[locale], ui.download, ui.copy, ui.toLabel, ui.fromLabel, ui.createOwn]) {
+      if (!text.includes(str.replace(/\s+/g, ' '))) failures.push(`${route}: static HTML missing "${str}"`);
+    }
+    const words = text.split(/\s+/).filter(Boolean).length;
+    if (words < 900) failures.push(`${route}: <main> word count ${words} is below 900`);
+    if (/name="robots"\s+content="noindex/i.test(html)) failures.push(`${route}: must be indexable`);
+    const seasonal = main.match(SEASONAL_RE);
+    if (seasonal) failures.push(`${route}: <main> must not use seasonal winter-holiday words or imagery ("${seasonal[0]}")`);
+    for (const l of ['en', 'fr', 'es']) {
+      if (!html.includes(`<link rel="alternate" hreflang="${l}" href="${SITE_ORIGIN}${NEW_YEAR_CARD_ROUTES[l]}">`)) failures.push(`${route}: missing hreflang ${l}`);
+    }
+    if (!html.includes(`<link rel="alternate" hreflang="x-default" href="${SITE_ORIGIN}${NEW_YEAR_CARD_ROUTES.en}">`)) failures.push(`${route}: missing hreflang x-default`);
+  }
+  for (const srcPath of [
+    'src/pages/new-year-card/index.astro',
+    'src/pages/fr/carte-de-voeux-2027/index.astro',
+    'src/pages/es/tarjeta-ano-nuevo-2027/index.astro',
+    'src/components/NewYearCardTool.astro',
+    'src/lib/newYearCard/model.ts',
+    'src/lib/newYearCard/codec.ts',
+    'src/lib/newYearCard/scene.ts',
+    'src/lib/newYearCard/i18n.ts',
+    'functions/_shared/cardPageMeta.ts',
+  ]) {
+    const src = readFileSync(resolve(srcPath), 'utf8');
+    if (/\.innerHTML\s*=|insertAdjacentHTML|outerHTML\s*=|document\.write\(/.test(src)) failures.push(`${srcPath}: user text must never be written as HTML`);
+    if (/fetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB/.test(src)) failures.push(`${srcPath}: the card maker must not send or store data`);
+    // Shared renderer imports live under ../christmasTree/; everything else must stay free of seasonal words.
+    const body = src.replace(/^\s*import[^;]*;/gm, '').replace(/\.\.\/christmasTree\//g, '');
+    const seasonal = body.match(SEASONAL_RE);
+    if (seasonal && !srcPath.startsWith('functions/')) failures.push(`${srcPath}: seasonal winter-holiday word "${seasonal[0]}"`);
+  }
 }
 
 // 4. Exact H2 order on /valentines-day/ and /christmas/

@@ -5,7 +5,7 @@
  *  - renderCanvas:     the downloadable PNG (Canvas fillText)
  */
 import { FONTS, fontString, type FontRole } from './layout';
-import type { GradientDef, Paint, Primitive, Scene } from './scene';
+import type { GradientDef, Paint, Primitive, RenderableScene as Scene } from './scene';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 

@@ -1,0 +1,159 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import NewYearCardTool from '../../components/NewYearCardTool.astro';
+import { HOLIDAYS_2027_ROUTE, NEW_YEARS_EVE_ROUTE, NEW_YEAR_CARD_ROUTE, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+import { CARD_PRESETS } from '../../lib/newYearCard/model';
+
+const PATH = NEW_YEAR_CARD_ROUTE;
+const title = '2027 New Year Wish Card Maker — Free Shareable Poster';
+const description =
+  'Create a custom 2027 New Year wish poster in seconds. Pick a preset or write 7 short wishes with To/From names, then download a 1080×1440 card or share a link.';
+const presets = CARD_PRESETS.en;
+
+const faqs: FaqItem[] = [
+  {
+    question: 'Is the New Year wish card maker free?',
+    answer:
+      'Yes. There is no account and no sign-up. The only branding is a small countelle.com line at the bottom of the poster, and everything runs in your browser.',
+  },
+  {
+    question: 'Where are my wishes saved?',
+    answer:
+      'Nowhere on our side. The card is drawn on your device, and a shared link carries the words inside the link itself. Anyone who has the link can read the card, so send it only to people you choose.',
+  },
+  {
+    question: 'How do the To and From fields work?',
+    answer:
+      'Both are optional. To goes in front of the subtitle, so it reads “For Sarah · Everything I’m wishing for you”. From becomes a gold signature, “— From Alex —”. Leave From empty and the card signs off with “Wishing You a Bright 2027”.',
+  },
+  {
+    question: 'Why does one wish look smaller than the others?',
+    answer:
+      'Each wish sits on its own gold-bordered card. A long wish shrinks until it fits, and one that is still too wide at the smallest readable size is shortened with an ellipsis.',
+  },
+  {
+    question: 'Can I write in another language or use emoji?',
+    answer:
+      'Yes. Accented letters, emoji, Chinese, Japanese and symbols such as & all work in the preview, the PNG and the link. Emoji look slightly different on each device.',
+  },
+  {
+    question: 'Can I change a card someone sent me?',
+    answer:
+      'Yes. Open the link, choose “Edit a copy”, and the card loads into the editor. Rewrite anything and share your own version; the original link never changes.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Countelle 2027 New Year Wish Card Maker',
+  url: `${SITE_ORIGIN}${PATH}`,
+  inLanguage: 'en',
+  applicationCategory: 'DesignApplication',
+  operatingSystem: 'All',
+  publisher: PUBLISHER_ORGANIZATION,
+  dateModified: '2026-12-26',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: 'en',
+  mainEntity: faqs.map((item) => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })),
+};
+const breadcrumbSchema = buildBreadcrumbSchema('en', '2027 New Year Wish Card Maker', PATH);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="newYearCard"
+  ogImage="/og/og-new-year-card.png"
+  ogImageAlt="Countelle — glowing gold 2027 New Year wish card"
+  jsonLd={[webAppSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>2027 New Year Wish Card Maker</h1>
+  <p class="lead">Write seven wishes for someone, add their name, and get a glowing black &amp; gold 2027 poster to download or send as a link.</p>
+  <NewYearCardTool lang="en" path={PATH} />
+
+  <h2>Five Ready-Made Wish Presets</h2>
+  <p>
+    The card opens on Fresh Start so you can see a finished poster straight away. Tap any preset to swap in seven new
+    wishes and three gold badges, or press ✨ Random inspiration for a mix drawn from all of them. Your title, subtitle
+    and names stay put when you switch.
+  </p>
+  {presets.map((p) => (
+    <section class="ny-preset-info" aria-label={p.label}>
+      <h3>{p.label}</h3>
+      <p>{p.description}</p>
+      <p class="ny-sample">Badges: {p.badges.join(' · ')}</p>
+    </section>
+  ))}
+
+  <h2>How the New Year Wish Card Maker Works</h2>
+  <p>
+    The poster is 1080 × 1440 pixels. At the top, a large champagne-gold “2027” glows over a midnight sky with gold
+    star dust and thin firework trails. Under it sit your title and subtitle, then the seven wishes, each centered on
+    its own thin gold-bordered card, then three gold badges and the signature line.
+  </p>
+  <p>
+    Everything you type updates the preview at once. Long wishes shrink to fit their card; empty wishes are simply
+    left out and the rest stay centered, so a card with four wishes still looks balanced. Download PNG draws the same
+    picture at full size in your browser. Copy Link packs the words into the address, and whoever opens it sees the
+    card full-screen with a soft shimmer and three choices: make their own, download the PNG, or edit a copy.
+  </p>
+
+  <h2>New Year Card Etiquette Around the World</h2>
+  <h3>English-speaking countries</h3>
+  <p>
+    In the US, the UK, Canada and Australia, New Year wishes usually go out between the last days of December and the
+    first week of January. A short, warm message beats a long one, and a personal touch, like the recipient’s name
+    or one wish only they would understand, is what people remember. For colleagues, keep it upbeat and general: good
+    health, a calm year, a big win.
+  </p>
+  <h3>France: la carte de vœux</h3>
+  <p>
+    In France, sending wishes is a January tradition. A carte de vœux is welcome all month, and it is still polite to
+    say “Bonne année” until January 31. Friends, family, neighbors and business contacts all exchange them, so a
+    poster sent on January 20 is perfectly on time. Our <a href={TRILINGUAL_ROUTES.newYearCard.fr} hreflang="fr">French version</a> writes the card in French.
+  </p>
+  <h3>Spain and Latin America: Nochevieja</h3>
+  <p>
+    In Spain, the big moment is Nochevieja, December 31, when families eat twelve grapes at the twelve chimes of
+    midnight, one for each month of the year ahead. Messages fly on WhatsApp in the minutes after midnight, so a card
+    ready to send before the chimes is ideal. The <a href={TRILINGUAL_ROUTES.newYearCard.es} hreflang="es">Spanish version</a> fits that moment.
+  </p>
+
+  <h2>The Right Size for Instagram Stories, WhatsApp and X</h2>
+  <p>
+    The 3:4 portrait size was chosen to work almost everywhere. In Instagram Stories it fills most of the 9:16 frame
+    with room for a sticker above or below. WhatsApp and Telegram show it large in chats and status updates without
+    cropping. On X and Facebook it appears as a tall image in the feed. For a printed card or e-mail, the same PNG is
+    sharp enough to use as is.
+  </p>
+
+  <h2>Your Card Stays on Your Device</h2>
+  <p>
+    The editor, the preview and the PNG are all made in your browser. Countelle does not keep a copy of your words in
+    any database, and there is no account to create. The only place the text travels is inside the share link, which
+    is why that link should go only to people you trust.
+  </p>
+
+  <h2>Printing Tips</h2>
+  <ul>
+    <li>Print at 4 × 5.3 in (10 × 13.5 cm) for a crisp result at about 270 dpi.</li>
+    <li>Choose matte or satin photo paper: the dark navy background shows fingerprints on gloss.</li>
+    <li>Turn off “fit to page” borders if your printer adds white edges, or trim them for a full-bleed look.</li>
+    <li>Fold a sheet of gold or cream card stock around the print for an easy greeting card.</li>
+  </ul>
+
+  <FaqAccordion headingId="faq-heading" headingText="Frequently Asked Questions" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.newYear.en}>New Year's Day Countdown</a>
+    <a href={NEW_YEARS_EVE_ROUTE}>New Year's Eve Countdown</a>
+    <a href={HOLIDAYS_2027_ROUTE}>2027 US Holidays</a>
+  </div>
+</BaseLayout>

@@ -67,4 +67,7 @@ export const SITEMAP_LASTMOD: Record<string, string> = {
   '/es/arbol-de-navidad-texto/': '2026-12-16',
   '/es/capsula-mensajes-san-valentin/': '2026-12-16',
   '/es/14-dias-de-mensajes-de-amor/': '2026-12-16',
+  '/new-year-card/': '2026-12-26',
+  '/fr/carte-de-voeux-2027/': '2026-12-26',
+  '/es/tarjeta-ano-nuevo-2027/': '2026-12-26',
 };

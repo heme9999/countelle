@@ -1,0 +1,160 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
+import NewYearCardTool from '../../../components/NewYearCardTool.astro';
+import { FR_HOLIDAYS_2027_ROUTE, NEW_YEARS_EVE_ROUTE, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
+import { CARD_PRESETS } from '../../../lib/newYearCard/model';
+
+const PATH = TRILINGUAL_ROUTES.newYearCard.fr;
+const title = 'Carte de vœux 2027 gratuite — Affiche personnalisée à partager';
+const description =
+  'Créez une affiche de vœux du Nouvel An 2027 en un instant. Choisissez un modèle ou écrivez vos souhaits avec prénom, téléchargez en PNG ou partagez par lien.';
+const presets = CARD_PRESETS.fr;
+
+const faqs: FaqItem[] = [
+  {
+    question: 'Le créateur de carte de vœux est-il gratuit ?',
+    answer:
+      'Oui. Aucun compte, aucune inscription. Seule une petite ligne countelle.com figure en bas de l’affiche, et tout se passe dans votre navigateur.',
+  },
+  {
+    question: 'Où mes vœux sont-ils enregistrés ?',
+    answer:
+      'Nulle part chez nous. La carte est dessinée sur votre appareil, et un lien partagé transporte les mots à l’intérieur du lien lui-même. Toute personne qui possède le lien peut lire la carte : envoyez-le seulement aux personnes choisies.',
+  },
+  {
+    question: 'À quoi servent les champs Pour et De la part de ?',
+    answer:
+      'Les deux sont facultatifs. Le prénom du destinataire s’affiche devant le sous-titre : « Pour Sarah · Tout ce que je te souhaite ». Votre prénom devient une signature dorée, « — De la part d’Alex — ». Sans signature, la carte se termine par « Une année 2027 lumineuse ».',
+  },
+  {
+    question: 'Pourquoi un vœu paraît-il plus petit que les autres ?',
+    answer:
+      'Chaque vœu a son propre cadre doré. Un vœu long rétrécit jusqu’à tenir dans son cadre, et s’il reste trop large à la plus petite taille lisible, il est raccourci par des points de suspension.',
+  },
+  {
+    question: 'Puis-je utiliser des émojis ou une autre langue ?',
+    answer:
+      'Oui. Accents, émojis, chinois, japonais et symboles comme & fonctionnent dans l’aperçu, l’image PNG et le lien. Les émojis changent un peu d’un appareil à l’autre.',
+  },
+  {
+    question: 'Puis-je modifier une carte reçue ?',
+    answer:
+      'Oui. Ouvrez le lien, choisissez « Modifier une copie » et la carte se charge dans l’éditeur. Réécrivez ce que vous voulez et partagez votre version ; le lien d’origine ne change jamais.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Créateur de carte de vœux 2027 Countelle',
+  url: `${SITE_ORIGIN}${PATH}`,
+  inLanguage: 'fr',
+  applicationCategory: 'DesignApplication',
+  operatingSystem: 'All',
+  publisher: PUBLISHER_ORGANIZATION,
+  dateModified: '2026-12-26',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+};
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: 'fr',
+  mainEntity: faqs.map((item) => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })),
+};
+const breadcrumbSchema = buildBreadcrumbSchema('fr', 'Créateur de carte de vœux 2027', PATH);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="fr"
+  routeGroup="newYearCard"
+  ogImage="/og/og-new-year-card.png"
+  ogImageAlt="Countelle — carte de vœux 2027 noir et or"
+  jsonLd={[webAppSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>Créateur de carte de vœux 2027</h1>
+  <p class="lead">Écrivez sept vœux, ajoutez un prénom et obtenez une affiche 2027 noir et or, à télécharger ou à envoyer par lien.</p>
+  <NewYearCardTool lang="fr" path={PATH} />
+
+  <h2>Cinq modèles de vœux prêts à l’emploi</h2>
+  <p>
+    La carte s’ouvre sur le modèle Nouveau départ pour que vous voyiez tout de suite une affiche terminée. Touchez un
+    autre modèle pour changer les sept vœux et les trois badges dorés, ou appuyez sur ✨ Inspiration au hasard pour un
+    mélange tiré de tous les modèles. Le titre, le sous-titre et les prénoms restent en place quand vous changez.
+  </p>
+  {presets.map((p) => (
+    <section class="ny-preset-info" aria-label={p.label}>
+      <h3>{p.label}</h3>
+      <p>{p.description}</p>
+      <p class="ny-sample">Badges : {p.badges.join(' · ')}</p>
+    </section>
+  ))}
+
+  <h2>Comment fonctionne le créateur de carte de vœux</h2>
+  <p>
+    L’affiche mesure 1080 × 1440 pixels. En haut, un grand « 2027 » doré couleur champagne brille sur un ciel de minuit
+    parsemé de poussière d’étoiles et de fines traînées de feux d’artifice. Viennent ensuite le titre et le sous-titre,
+    puis les sept vœux, chacun centré dans un fin cadre doré, puis trois badges dorés et la signature.
+  </p>
+  <p>
+    Chaque modification s’affiche aussitôt dans l’aperçu. Les vœux longs rétrécissent pour tenir dans leur cadre ; les
+    vœux vides disparaissent et les autres restent centrés, si bien qu’une carte de quatre vœux reste équilibrée.
+    « Télécharger en PNG » dessine la même image en grand dans votre navigateur. « Copier le lien » glisse les mots
+    dans l’adresse : la personne qui l’ouvre voit la carte en plein écran, avec un léger scintillement, et peut créer
+    sa propre carte, télécharger l’image ou modifier une copie.
+  </p>
+
+  <h2>Les usages des vœux de Nouvel An</h2>
+  <h3>En France : la carte de vœux tout le mois de janvier</h3>
+  <p>
+    En France, présenter ses vœux est une tradition de janvier. Une carte de vœux est bienvenue pendant tout le mois,
+    et l’on peut dire « Bonne année » jusqu’au 31 janvier sans être en retard. Famille, amis, voisins, collègues et
+    clients en échangent : une affiche envoyée le 20 janvier arrive donc parfaitement à temps. Le tutoiement des
+    modèles convient aux proches ; pour un client, remplacez « te » par « vous » dans le sous-titre.
+  </p>
+  <h3>Dans les pays anglophones</h3>
+  <p>
+    Aux États-Unis, au Royaume-Uni, au Canada ou en Australie, les vœux partent plutôt entre les derniers jours de
+    décembre et la première semaine de janvier. Un message court et chaleureux, avec une touche personnelle, marque
+    davantage qu’un long texte. La <a href={TRILINGUAL_ROUTES.newYearCard.en} hreflang="en">version anglaise</a> écrit la carte en anglais.
+  </p>
+  <h3>En Espagne : la Nochevieja</h3>
+  <p>
+    En Espagne, le grand moment est la Nochevieja, le 31 décembre : on avale douze raisins aux douze coups de minuit,
+    un pour chaque mois de l’année qui commence. Les messages partent sur WhatsApp juste après minuit, alors mieux vaut
+    préparer sa carte avant les douze coups. La <a href={TRILINGUAL_ROUTES.newYearCard.es} hreflang="es">version espagnole</a> est faite pour cela.
+  </p>
+
+  <h2>Le bon format pour Instagram, WhatsApp et X</h2>
+  <p>
+    Le format portrait 3:4 convient presque partout. Dans une story Instagram, il occupe l’essentiel du cadre 9:16 et
+    laisse de la place pour un autocollant. WhatsApp et Telegram l’affichent en grand, sans recadrage, dans les
+    discussions comme dans les statuts. Sur X ou Facebook, il apparaît en image verticale dans le fil. Pour un e-mail
+    ou une impression, le même PNG est assez net tel quel.
+  </p>
+
+  <h2>Votre carte reste sur votre appareil</h2>
+  <p>
+    L’éditeur, l’aperçu et l’image PNG sont créés dans votre navigateur. Countelle ne conserve aucune copie de vos mots
+    dans une base de données, et il n’y a aucun compte à créer. Le texte ne voyage que dans le lien de partage : c’est
+    pourquoi ce lien doit aller seulement à des personnes de confiance.
+  </p>
+
+  <h2>Conseils d’impression</h2>
+  <ul>
+    <li>Imprimez en 10 × 13,5 cm pour un résultat net, autour de 270 points par pouce.</li>
+    <li>Préférez un papier photo mat ou satiné : le fond bleu nuit marque les traces de doigts sur le brillant.</li>
+    <li>Désactivez l’option « ajuster à la page » si l’imprimante ajoute des marges blanches, ou rognez-les.</li>
+    <li>Collez le tirage sur un carton doré ou crème plié en deux pour une vraie carte à offrir.</li>
+  </ul>
+
+  <FaqAccordion headingId="faq-heading" headingText="Questions fréquentes" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.newYear.fr}>Compte à rebours du Jour de l’An</a>
+    <a href={NEW_YEARS_EVE_ROUTE} hreflang="en">Réveillon du 31 décembre (page en anglais)</a>
+    <a href={FR_HOLIDAYS_2027_ROUTE}>Jours fériés 2027 en France</a>
+  </div>
+</BaseLayout>

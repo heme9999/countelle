@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-16",
-  "routeCount": 55,
+  "routeCount": 58,
   "pages": {
     "/": {
       "title": "Holiday Countdown 2027 — Christmas, Valentine's Day & US Holidays",
@@ -766,6 +766,48 @@
         "Tips for Writing Your Own Love Notes",
         "Paper Envelopes or an Online Capsule?",
         "Frequently Asked Questions"
+      ]
+    },
+    "/new-year-card/": {
+      "title": "2027 New Year Wish Card Maker — Free Shareable Poster",
+      "description": "Create a custom 2027 New Year wish poster in seconds. Pick a preset or write 7 short wishes with To/From names, then download a 1080×1440 card or share a link.",
+      "h1": "2027 New Year Wish Card Maker",
+      "h2s": [
+        "Five Ready-Made Wish Presets",
+        "How the New Year Wish Card Maker Works",
+        "New Year Card Etiquette Around the World",
+        "The Right Size for Instagram Stories, WhatsApp and X",
+        "Your Card Stays on Your Device",
+        "Printing Tips",
+        "Frequently Asked Questions"
+      ]
+    },
+    "/fr/carte-de-voeux-2027/": {
+      "title": "Carte de vœux 2027 gratuite — Affiche personnalisée à partager",
+      "description": "Créez une affiche de vœux du Nouvel An 2027 en un instant. Choisissez un modèle ou écrivez vos souhaits avec prénom, téléchargez en PNG ou partagez par lien.",
+      "h1": "Créateur de carte de vœux 2027",
+      "h2s": [
+        "Cinq modèles de vœux prêts à l’emploi",
+        "Comment fonctionne le créateur de carte de vœux",
+        "Les usages des vœux de Nouvel An",
+        "Le bon format pour Instagram, WhatsApp et X",
+        "Votre carte reste sur votre appareil",
+        "Conseils d’impression",
+        "Questions fréquentes"
+      ]
+    },
+    "/es/tarjeta-ano-nuevo-2027/": {
+      "title": "Tarjeta de Año Nuevo 2027 gratis — Póster personalizado para compartir",
+      "description": "Crea un póster personalizado de Año Nuevo 2027 en segundos. Elige una plantilla o escribe tus deseos con nombre, descárgalo en PNG o compártelo por enlace.",
+      "h1": "Creador de tarjetas de Año Nuevo 2027",
+      "h2s": [
+        "Cinco plantillas de deseos listas para usar",
+        "Cómo funciona el creador de tarjetas",
+        "Costumbres de las felicitaciones de Año Nuevo",
+        "El tamaño ideal para Instagram, WhatsApp y X",
+        "Tu tarjeta se queda en tu dispositivo",
+        "Consejos para imprimir",
+        "Preguntas frecuentes"
       ]
     }
   },

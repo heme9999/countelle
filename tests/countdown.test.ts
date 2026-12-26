@@ -291,7 +291,7 @@ describe('countdown date logic', () => {
 
   it('keeps sitemap paths and trilingual route definitions consistent', () => {
     const uniquePaths = new Set(SITEMAP_PATHS);
-    expect(uniquePaths.size).toBe(62);
+    expect(uniquePaths.size).toBe(65);
     for (const route of [
       HOLIDAYS_2027_ROUTE,
       FEDERAL_HOLIDAYS_2027_ROUTE,
@@ -535,6 +535,7 @@ describe('countdown date logic', () => {
     ['christmasTree', '/christmas-tree/', '/fr/sapin-de-noel-texte/', '/es/arbol-de-navidad-texto/'],
     ['valentineLoveNotes', '/valentine-love-notes/', '/fr/capsule-mots-doux-saint-valentin/', '/es/capsula-mensajes-san-valentin/'],
     ['loveNotesLibrary', '/14-days-of-love-notes/', '/fr/14-jours-de-mots-doux/', '/es/14-dias-de-mensajes-de-amor/'],
+    ['newYearCard', '/new-year-card/', '/fr/carte-de-voeux-2027/', '/es/tarjeta-ano-nuevo-2027/'],
   ] as const)('emits symmetric en/fr/es/x-default hreflang for the %s group', (group, en, fr, es) => {
     expect(getHreflangLinks(group)).toEqual([
       { hreflang: 'en', href: `${SITE_ORIGIN}${en}` },

@@ -9,7 +9,7 @@ export const POSTER_WIDTH = 1080;
 export const POSTER_HEIGHT = 1440;
 export const CENTER_X = POSTER_WIDTH / 2;
 
-export type FontRole = 'title' | 'subtitle' | 'line' | 'present' | 'brand' | 'signature';
+export type FontRole = 'title' | 'subtitle' | 'line' | 'present' | 'brand' | 'signature' | 'year';
 
 const SERIF = 'Georgia, "Times New Roman", "Songti SC", "Noto Serif CJK SC", "Hiragino Mincho ProN", serif';
 const SANS =
@@ -22,6 +22,8 @@ export const FONTS: Record<FontRole, { style: 'normal' | 'italic'; weight: numbe
   present: { style: 'normal', weight: 700, family: SANS },
   brand: { style: 'normal', weight: 500, family: SANS },
   signature: { style: 'italic', weight: 600, family: SERIF },
+  /** Big lining-figure year on the New Year wish card (Georgia's old-style 7 would drop below the baseline). */
+  year: { style: 'normal', weight: 700, family: 'Didot, "Bodoni 72", "Bodoni MT", "Times New Roman", Times, serif' },
 };
 
 /** CSS / Canvas font shorthand for a role at a pixel size. */
