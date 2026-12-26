@@ -190,15 +190,15 @@ describe('countdown date logic', () => {
     expect(snap2028Jan2.calendarDays).toBe(365);
   });
 
-  it('features the nearer of Christmas and Valentine’s Day on the home pages', () => {
+  it('features the nearest of Christmas, New Year’s Day and Valentine’s Day on the home pages', () => {
     expect(resolveFeaturedHoliday(new Date(2026, 11, 6, 15, 0, 0))).toEqual({
       key: 'christmas',
       target: { year: 2026, month: 12, day: 25 },
     });
     expect(resolveFeaturedHoliday(new Date(2026, 11, 25, 23, 59, 0)).key).toBe('christmas');
     expect(resolveFeaturedHoliday(new Date(2026, 11, 26, 0, 0, 1))).toEqual({
-      key: 'valentines',
-      target: { year: 2027, month: 2, day: 14 },
+      key: 'newYear',
+      target: { year: 2027, month: 1, day: 1 },
     });
     expect(resolveFeaturedHoliday(new Date(2027, 1, 15, 9, 0, 0))).toEqual({
       key: 'christmas',

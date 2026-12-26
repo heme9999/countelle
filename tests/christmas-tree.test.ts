@@ -70,7 +70,7 @@ describe('presets', () => {
   it('has the 5 presets + Custom in order, each with 9 lines and 3 present labels; Warm Wishes is the default', () => {
     expect(PRESETS.map((p) => p.key)).toEqual(['warm', 'partner', 'family', 'humor', 'newyear', 'custom']);
     expect(PRESETS.map((p) => p.label)).toEqual(['Warm Wishes', 'For My Partner', 'Family & Home', 'Holiday Humor', '2027 New Year', 'Custom']);
-    expect(DEFAULT_PRESET).toBe('warm');
+    expect(DEFAULT_PRESET).toBe('newyear');
     for (const p of PRESETS) {
       const s = p.build(2026);
       expect(s.lines).toHaveLength(LINE_COUNT);

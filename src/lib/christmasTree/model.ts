@@ -238,7 +238,7 @@ export function resolvePresetId(v: unknown): PresetKey {
   return 'custom';
 }
 
-export const DEFAULT_PRESET: PresetKey = 'warm';
+export const DEFAULT_PRESET: PresetKey = 'newyear';
 
 export function isPresetKey(v: unknown): v is PresetKey {
   return typeof v === 'string' && PRESETS.some((p) => p.key === v);

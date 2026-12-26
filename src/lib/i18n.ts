@@ -138,7 +138,10 @@ export interface LocaleCopy {
   featured: {
     badgePrefix: string;
     christmas: { inline: string; badge: string };
+    newYear: { inline: string; badge: string };
     valentines: { inline: string; badge: string };
+    /** Sentence under the home countdown naming the currently featured holiday; recomputed live. */
+    note: (inlineName: string, formattedDate: string) => string;
   };
   weeksLabel: (wholeWeeks: number, remDays: number, decimalWeeks: string) => string;
 }
@@ -182,7 +185,9 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
     featured: {
       badgePrefix: 'Next holiday',
       christmas: { inline: 'Christmas Day', badge: 'Christmas' },
+      newYear: { inline: "New Year's Day", badge: "New Year's Day" },
       valentines: { inline: "Valentine's Day", badge: "Valentine's Day" },
+      note: (name, date) => `Right now that holiday is ${name}, ${date}.`,
     },
     weeksLabel: (wholeWeeks, remDays, decimalWeeks) => {
       const wWord = wholeWeeks === 1 ? 'week' : 'weeks';
@@ -230,7 +235,9 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
     featured: {
       badgePrefix: 'Prochaine fête',
       christmas: { inline: 'Noël', badge: 'Noël' },
+      newYear: { inline: "le Jour de l'An", badge: "Jour de l'An" },
       valentines: { inline: 'la Saint-Valentin', badge: 'Saint-Valentin' },
+      note: (name, date) => `Pour l’instant, cette fête est ${name}, le ${date}.`,
     },
     weeksLabel: (wholeWeeks, remDays, decimalWeeks) => {
       const wWord = wholeWeeks < 2 ? 'semaine' : 'semaines';
@@ -280,7 +287,9 @@ export const LOCALE_COPY: Record<Locale, LocaleCopy> = {
     featured: {
       badgePrefix: 'Próxima fecha',
       christmas: { inline: 'Navidad', badge: 'Navidad' },
+      newYear: { inline: 'Año Nuevo', badge: 'Año Nuevo' },
       valentines: { inline: 'el Día de San Valentín', badge: 'San Valentín' },
+      note: (name, date) => `Por ahora, esa fecha destacada es ${name}, el ${date}.`,
     },
     weeksLabel: (wholeWeeks, remDays, decimalWeeks) => {
       const wWord = wholeWeeks === 1 ? 'semana' : 'semanas';

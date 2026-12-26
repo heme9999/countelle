@@ -138,21 +138,29 @@ export function resolveNewYearMidnightTarget(now: Date = new Date()): PlainDateP
   return { year: now.getFullYear() + 1, month: 1, day: 1 };
 }
 
-export type FeaturedHolidayKey = 'christmas' | 'valentines';
+export type FeaturedHolidayKey = 'christmas' | 'newYear' | 'valentines';
 
 /**
- * Picks whichever featured countdown (next Christmas or next Valentine's Day)
- * comes first on or after today's local date. On Christmas Day itself this
- * stays on Christmas; from Dec 26 it rolls to Valentine's Day.
+ * Picks whichever featured home-page countdown (next Christmas Day, next New Year's Day or
+ * next Valentine's Day — the holidays featured in the home page card list) comes first on or
+ * after today's local date. Each holiday stays featured through its own day and rolls over at
+ * the following local midnight: Christmas through Dec 25, New Year's Day from Dec 26 through
+ * Jan 1, then Valentine's Day from Jan 2 through Feb 14, then the next Christmas.
  */
 export function resolveFeaturedHoliday(
   now: Date = new Date(),
 ): { key: FeaturedHolidayKey; target: PlainDateParts } {
-  const christmas = resolveRollingDate(12, 25, now);
-  const valentines = resolveValentinesTarget(now);
-  return comparePlainDates(christmas, valentines) <= 0
-    ? { key: 'christmas', target: christmas }
-    : { key: 'valentines', target: valentines };
+  const candidates: { key: FeaturedHolidayKey; target: PlainDateParts }[] = [
+    { key: 'christmas', target: resolveRollingDate(12, 25, now) },
+    { key: 'newYear', target: resolveRollingDate(1, 1, now) },
+    { key: 'valentines', target: resolveValentinesTarget(now) },
+  ];
+  return candidates.reduce((best, c) => (comparePlainDates(c.target, best.target) < 0 ? c : best));
+}
+
+/** Countdown-card accent for a featured holiday (New Year's Day uses the neutral holiday accent). */
+export function featuredCardTheme(key: FeaturedHolidayKey): 'christmas' | 'valentines' | 'holidays' {
+  return key === 'newYear' ? 'holidays' : key;
 }
 
 /**

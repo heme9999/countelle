@@ -40,6 +40,7 @@ const featuredName = LOCALE_COPY.en.featured[featured.key].inline;
 const featuredHref = TRILINGUAL_ROUTES[featured.key].en;
 const featuredDate = formatPlainDate(featured.target, 'en');
 const featuredDaysAway = LOCALE_COPY.en.daysAwayLabel(featuredSnap.calendarDays);
+const featuredNote = LOCALE_COPY.en.featured.note(featuredName, featuredDate);
 ---
 <BaseLayout
   title={title}
@@ -63,12 +64,7 @@ const featuredDaysAway = LOCALE_COPY.en.daysAwayLabel(featuredSnap.calendarDays)
     <p class="countdown-context-note">
       Automatically synced to your device's local time zone. The timer always shows the next upcoming
       holiday and rolls over to the following one at midnight after each holiday ends.
-      {featured.target.year < 2027 && (
-        <>
-          {' '}Right now that holiday is still a {featured.target.year} date; the 2027 calendar begins
-          on Friday, January 1, 2027.
-        </>
-      )}
+      {' '}<span data-featured-note>{featuredNote}</span>
     </p>
   </div>
 

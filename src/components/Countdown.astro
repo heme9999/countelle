@@ -3,6 +3,7 @@ import { HOLIDAYS_2027 } from '../data/holidays2027';
 import { LOCALE_COPY, type Locale } from '../lib/i18n';
 import {
   computeCountdown,
+  featuredCardTheme,
   formatPlainDate,
   getBuildReferenceDate,
   isRuleHolidayKey,
@@ -18,7 +19,7 @@ import {
 } from '../lib/countdown';
 
 interface Props {
-  /** 'next' features whichever of Christmas / Valentine's Day comes first (home pages). */
+  /** 'next' features whichever of Christmas / New Year's Day / Valentine's Day comes first (home pages). */
   mode:
     | 'valentines'
     | 'christmas'
@@ -85,7 +86,7 @@ const initialSummaryText = initialSnap.isToday
   : copy.summaryLine(initialSnap.calendarDays, formattedInitialTarget);
 
 const theme = featured
-  ? featured.key
+  ? featuredCardTheme(featured.key)
   : mode === 'christmas'
     ? 'christmas'
     : mode === 'valentines'
@@ -132,6 +133,7 @@ const theme = featured
   import {
     computeCountdown,
     computeGregorianEaster,
+    featuredCardTheme,
     computeNthWeekdayOfMonth,
     formatPlainDate,
     getUpcomingFixedHolidayYears,
@@ -233,8 +235,8 @@ const theme = featured
           : copy.summaryLine(snap.calendarDays, formattedTarget),
       );
 
-      if (featuredKey && root.dataset.theme !== featuredKey) {
-        root.dataset.theme = featuredKey;
+      if (featuredKey && root.dataset.theme !== featuredCardTheme(featuredKey)) {
+        root.dataset.theme = featuredCardTheme(featuredKey);
       }
 
       if (root === primaryRoot) {
@@ -245,6 +247,8 @@ const theme = featured
           document.querySelectorAll<HTMLAnchorElement>('a[data-next-link]').forEach((el) => {
             if (el.getAttribute('href') !== featuredHref) el.setAttribute('href', featuredHref);
           });
+          const featuredNote = copy.featured.note(featuredName, formattedTarget);
+          document.querySelectorAll<HTMLElement>('[data-featured-note]').forEach((el) => setText(el, featuredNote));
         }
 
         // Sync page-level dynamic placeholders on the same page

@@ -115,7 +115,10 @@ const festiveTheme: 'christmas' | 'valentines' | 'none' =
     : routeGroup === 'valentines'
       ? 'valentines'
       : routeGroup === 'home'
-        ? resolveFeaturedHoliday(getBuildReferenceDate()).key
+        ? // Matches the inline head script: Christmas styling through Dec 25, Valentine's styling Dec 26–Feb 14.
+          resolveFeaturedHoliday(getBuildReferenceDate()).key === 'christmas'
+          ? 'christmas'
+          : 'valentines'
         : 'none';
 const festivePage: 'christmas' | 'valentines' | 'home' | 'none' =
   routeGroup === 'christmas' || routeGroup === 'valentines' || routeGroup === 'home'
