@@ -67,3 +67,54 @@ describe.skipIf(!existsSync(join(dist, 'index.html')))('built home pages', () =>
     });
   }
 });
+
+describe('handleHomeRequest conditional GETs', () => {
+  const STATIC = `<html lang="en" data-festive="christmas"><body><p>Next up: <a href="/christmas/" data-next-link><strong data-next-name>Christmas Day</strong></a> on <span data-live-next-date>Friday, December 25, 2026</span> (<span data-live-days-away>4 days away</span>).</p></body></html>`;
+
+  // Simulates the Pages ASSETS handler: honours If-None-Match / If-Modified-Since with a bodiless 304.
+  function fakeCtx(reqHeaders: Record<string, string>) {
+    const seen: Headers[] = [];
+    const ctx: { lastRequest?: Request; [k: string]: unknown } = {
+      request: new Request('https://countelle.com/', { headers: reqHeaders }),
+      env: {} as never,
+      params: {},
+      waitUntil() {},
+      async next(input?: Request | string) {
+        const req = input instanceof Request ? input : new Request('https://countelle.com/');
+        seen.push(req.headers);
+        ctx.lastRequest = req;
+        const validators = { ETag: '"static-dec21"', 'Last-Modified': 'Mon, 21 Dec 2026 12:00:00 GMT' };
+        if (req.headers.has('If-None-Match') || req.headers.has('If-Modified-Since')) {
+          return new Response(null, { status: 304, headers: validators });
+        }
+        return new Response(STATIC, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', ...validators } });
+      },
+    };
+    return { ctx, seen };
+  }
+
+  it('a revalidating client after a missed rebuild gets a fresh 200 with today’s holiday, never a stale 304', async () => {
+    const { handleHomeRequest } = await import('../functions/_shared/homeFeatured');
+    const { ctx, seen } = fakeCtx({ 'If-None-Match': '"static-dec21"', 'If-Modified-Since': 'Mon, 21 Dec 2026 12:00:00 GMT' });
+    const res = await handleHomeRequest(ctx as never, 'en', nyNoon(2026, 12, 29));
+    expect(seen[0]?.has('If-None-Match')).toBe(false);
+    expect(seen[0]?.has('If-Modified-Since')).toBe(false);
+    expect((ctx.lastRequest as Request | undefined)?.redirect).toBe('manual');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('ETag')).toBeNull();
+    expect(res.headers.get('Last-Modified')).toBeNull();
+    const body = await res.text();
+    expect(body).toContain("<strong data-next-name>New Year&#39;s Day</strong>");
+    expect(body).toContain('data-live-days-away>3 days away<');
+    expect(body).toContain('data-festive="valentines"');
+  });
+
+  it('a plain GET also drops the asset validators', async () => {
+    const { handleHomeRequest } = await import('../functions/_shared/homeFeatured');
+    const { ctx } = fakeCtx({});
+    const res = await handleHomeRequest(ctx as never, 'en', nyNoon(2026, 12, 21));
+    expect(res.status).toBe(200);
+    expect(res.headers.get('ETag')).toBeNull();
+    expect(res.headers.get('Last-Modified')).toBeNull();
+  });
+});

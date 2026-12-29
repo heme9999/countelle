@@ -100,21 +100,30 @@ export function rewriteHomeHtml(html: string, v: HomeFeaturedValues): string {
   return out;
 }
 
-export async function handleHomeRequest(ctx: PagesContext, locale: Locale): Promise<Response> {
-  const upstream = await ctx.next();
-  const type = upstream.headers.get('Content-Type') ?? '';
-  if (upstream.status !== 200 || !type.includes('text/html')) return upstream;
+/**
+ * The body changes with the New York date even when the static asset does not, so the asset's validators must never
+ * reach either side: conditional headers are stripped before ctx.next() (otherwise ASSETS answers a revalidating
+ * client with a stale 304 that skips the rewrite) and ETag / Last-Modified are dropped from every response.
+ * redirect: 'manual' keeps the asset 308 (/fr -> /fr/) a redirect instead of following it internally.
+ */
+export async function handleHomeRequest(ctx: PagesContext, locale: Locale, now: Date = new Date()): Promise<Response> {
+  const reqHeaders = new Headers(ctx.request.headers);
+  for (const h of ['If-None-Match', 'If-Modified-Since', 'If-Match', 'If-Unmodified-Since', 'If-Range']) reqHeaders.delete(h);
+  const upstream = await ctx.next(new Request(ctx.request.url, { method: ctx.request.method, headers: reqHeaders, redirect: 'manual' }));
+  const headers = new Headers(upstream.headers);
+  headers.delete('ETag');
+  headers.delete('Last-Modified');
+  const type = headers.get('Content-Type') ?? '';
+  if (upstream.status !== 200 || !type.includes('text/html')) {
+    return new Response(upstream.body, { status: upstream.status, statusText: upstream.statusText, headers });
+  }
   const html = await upstream.text();
   let out = html;
   try {
-    out = rewriteHomeHtml(html, homeFeaturedValues(locale));
+    out = rewriteHomeHtml(html, homeFeaturedValues(locale, now));
   } catch {
     out = html;
   }
-  const headers = new Headers(upstream.headers);
-  if (out !== html) {
-    headers.delete('Content-Length');
-    headers.delete('ETag');
-  }
+  headers.delete('Content-Length');
   return new Response(out, { status: upstream.status, headers });
 }
