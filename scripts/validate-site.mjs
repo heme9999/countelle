@@ -318,6 +318,30 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
   }
 
   // hreflang & language switcher checks
+  // Pages without a translation still show the EN | FR | ES header switcher (header parity): the current language
+  // links to the page itself (aria-current) and every target must be an existing built page.
+  function checkUntranslatedSwitcher(route, locale, html) {
+    const nav = html.match(/<nav class="lang-switcher"[^>]*>([\s\S]*?)<\/nav>/i)?.[1];
+    if (!nav) {
+      failures.push(`${route}: page must include the language switcher (header parity)`);
+      return;
+    }
+    const links = [...nav.matchAll(/<a href="([^"]+)" hreflang="([^"]+)"( aria-current="page")?>/g)].map((m) => ({
+      href: m[1],
+      lang: m[2],
+      current: Boolean(m[3]),
+    }));
+    if (links.map((l) => l.lang).join(',') !== 'en,fr,es') {
+      failures.push(`${route}: language switcher must list en, fr, es, got ${JSON.stringify(links)}`);
+    }
+    const self = links.find((l) => l.lang === locale);
+    if (!self || self.href !== route || !self.current) {
+      failures.push(`${route}: language switcher must link ${locale} to the page itself with aria-current="page"`);
+    }
+    for (const l of links) {
+      if (!EXPECTED_SITEMAP_PATHS.includes(l.href)) failures.push(`${route}: language switcher links to non-sitemap URL ${l.href}`);
+    }
+  }
   const headHtml = html.match(/<head>([\s\S]*?)<\/head>/i)?.[1] ?? '';
   const altLinks = [...headHtml.matchAll(/<link\s+rel="alternate"\s+hreflang="([^"]+)"\s+href="([^"]+)"/gi)].map(
     (m) => ({ hreflang: m[1], href: m[2] }),
@@ -330,9 +354,7 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
         `${route}: single-locale page must emit exactly one self hreflang="${singleLocale.locale}", got ${JSON.stringify(altLinks)}`,
       );
     }
-    if (/class="lang-switcher"/i.test(html)) {
-      failures.push(`${route}: single-locale page must hide the language switcher`);
-    }
+    checkUntranslatedSwitcher(route, singleLocale.locale, html);
     if (!new RegExp(`<html lang="${singleLocale.locale}`).test(html)) {
       failures.push(`${route}: expected <html lang="${singleLocale.locale}...">`);
     }
@@ -345,9 +367,7 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
         `${route}: EN-only page must emit exact en + x-default self hreflang alternates, got ${JSON.stringify(altLinks)}`,
       );
     }
-    if (/class="lang-switcher"/i.test(html)) {
-      failures.push(`${route}: EN-only page must hide the language switcher`);
-    }
+    checkUntranslatedSwitcher(route, 'en', html);
   } else {
     const group = TRILINGUAL_GROUPS.find((g) => Object.values(g).includes(route));
     if (!group) {

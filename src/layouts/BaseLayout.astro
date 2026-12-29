@@ -108,7 +108,9 @@ const hreflangLinks = getHreflangLinks(routeGroup);
 const ogImageUrl = new URL(ogImage, Astro.site ?? SITE_ORIGIN).href;
 const currentPath = Astro.url.pathname;
 const isSingleLangPage = routeGroup in EN_ONLY_ROUTES || routeGroup in SINGLE_LOCALE_ROUTES;
-const showLangSwitcher = !(hideLangSwitcher ?? isSingleLangPage);
+// Every page shows the EN | FR | ES header switcher (header parity). Pages without a translation link the current
+// language to themselves and the other languages to their home pages (privacy pages link to each other).
+const showLangSwitcher = !(hideLangSwitcher ?? false);
 
 const festiveTheme: 'christmas' | 'valentines' | 'none' =
   routeGroup === 'christmas'
@@ -152,7 +154,14 @@ const navLinks = [
 ];
 
 const switchTargets: { code: Locale; label: string; href: string }[] = (() => {
-  const map = isTrilingualRouteKey(routeGroup) ? TRILINGUAL_ROUTES[routeGroup] : TRILINGUAL_ROUTES.home;
+  const privacyMap = { en: PRIVACY_ROUTE, fr: FR_PRIVACY_ROUTE, es: ES_PRIVACY_ROUTE };
+  const map = isTrilingualRouteKey(routeGroup)
+    ? TRILINGUAL_ROUTES[routeGroup]
+    : Object.values(privacyMap).includes(currentPath)
+      ? privacyMap
+      : isSingleLangPage
+        ? { ...TRILINGUAL_ROUTES.home, [locale]: currentPath }
+        : TRILINGUAL_ROUTES.home;
   return [
     { code: 'en', label: 'EN', href: map.en },
     { code: 'fr', label: 'FR', href: map.fr },
