@@ -1,0 +1,62 @@
+name: IndexNow
+
+# Weekly: submit sitemap URLs whose <lastmod> changed since the last successful submission (all URLs on the first
+# run). State is kept as a workflow artifact, so this workflow never pushes to the repo (a push to main deploys).
+on:
+  schedule:
+    - cron: '23 7 * * 1'
+  workflow_dispatch:
+    inputs:
+      submit_all:
+        description: 'Submit every sitemap URL, ignoring the saved state'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/indexnow-submit.mjs
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Download state from the last successful run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN_ID=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow indexnow.yml --status success --limit 1 \
+            --json databaseId --jq '.[0].databaseId // empty')
+          if [ -n "$RUN_ID" ]; then
+            gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name indexnow-state --dir prev-state \
+              || echo "No state artifact on run $RUN_ID (expired?); submitting all URLs."
+          else
+            echo "No previous successful run; submitting all URLs."
+          fi
+
+      - name: Submit changed URLs to IndexNow
+        run: |
+          node scripts/indexnow-submit.mjs \
+            --state-in prev-state/indexnow-state.json \
+            --state-out indexnow-state.json \
+            ${{ inputs.submit_all && '--all' || '' }}
+
+      - name: Save state
+        uses: actions/upload-artifact@v4
+        with:
+          name: indexnow-state
+          path: indexnow-state.json
+          retention-days: 90
