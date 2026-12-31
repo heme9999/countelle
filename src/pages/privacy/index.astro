@@ -9,20 +9,29 @@ import {
   TERMS_ROUTE,
   TRILINGUAL_ROUTES,
 } from '../../lib/i18n';
-import { buildBreadcrumbSchema } from '../../lib/schema';
+import { buildBreadcrumbSchema, buildWebPageSchema } from '../../lib/schema';
+import { lastmodFor } from '../../data/sitemapLastmod';
 
 const title = 'Privacy Policy | Countelle';
 const description =
   'Countelle privacy policy: no registration, Cloudflare Web Analytics, Microsoft Clarity, third-party ad cookies (Google AdSense), opt-out links, and contact.';
 
 const breadcrumbSchema = buildBreadcrumbSchema('en', 'Privacy Policy', PRIVACY_ROUTE);
+
+const webPageSchema = buildWebPageSchema({
+  type: 'WebPage',
+  name: title,
+  path: '/privacy/',
+  locale: 'en',
+  dateModified: lastmodFor('/privacy/'),
+});
 ---
 <BaseLayout
   title={title}
   description={description}
   locale="en"
   routeGroup="privacy"
-  jsonLd={[breadcrumbSchema]}
+  jsonLd={[breadcrumbSchema, webPageSchema]}
 >
   <h1>Privacy Policy</h1>
   <p class="lead">

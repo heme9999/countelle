@@ -13,6 +13,7 @@ import {
   resolveValentinesTarget,
 } from '../../../lib/countdown';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
+import { lastmodFor } from '../../../data/sitemapLastmod';
 
 const buildNow = getBuildReferenceDate();
 const target = resolveValentinesTarget(buildNow);
@@ -70,6 +71,7 @@ const webAppSchema = {
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'All',
   publisher: PUBLISHER_ORGANIZATION,
+  dateModified: lastmodFor('/es/dia-de-san-valentin/'),
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 };
 

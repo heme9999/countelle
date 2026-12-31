@@ -16,6 +16,7 @@ import {
   TRILINGUAL_ROUTES,
 } from '../../lib/i18n';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+import { lastmodFor } from '../../data/sitemapLastmod';
 
 const title = 'Methodology: How Countelle Calculates and Checks Holiday Dates';
 const description =
@@ -45,7 +46,7 @@ const articleSchema = {
   inLanguage: 'en',
   mainEntityOfPage: `${SITE_ORIGIN}${METHODOLOGY_ROUTE}`,
   datePublished: '2026-12-07',
-  dateModified: '2026-12-07',
+  dateModified: lastmodFor('/methodology/'),
   author: PUBLISHER_ORGANIZATION,
   publisher: PUBLISHER_ORGANIZATION,
 };

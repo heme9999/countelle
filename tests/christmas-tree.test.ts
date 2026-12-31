@@ -67,10 +67,10 @@ function rawPayload(obj: unknown): string {
 }
 
 describe('presets', () => {
-  it('has the 5 presets + Custom in order, each with 9 lines and 3 present labels; 2027 New Year is the default', () => {
+  it('has the 5 presets + Custom in order, each with 9 lines and 3 present labels; Warm Wishes is the default (Hello 2027 stays selectable)', () => {
     expect(PRESETS.map((p) => p.key)).toEqual(['warm', 'partner', 'family', 'humor', 'newyear', 'custom']);
     expect(PRESETS.map((p) => p.label)).toEqual(['Warm Wishes', 'For My Partner', 'Family & Home', 'Holiday Humor', '2027 New Year', 'Custom']);
-    expect(DEFAULT_PRESET).toBe('newyear');
+    expect(DEFAULT_PRESET).toBe('warm');
     for (const p of PRESETS) {
       const s = p.build(2026);
       expect(s.lines).toHaveLength(LINE_COUNT);
@@ -390,6 +390,16 @@ describe('#tree= hash codec', () => {
     const payload = payloadOf(intl);
     expect(payload).toMatch(/^[A-Za-z0-9_-]+$/); // Base64URL alphabet, no padding
     expect(decodeTree(payload)).toEqual(intl);
+  });
+
+  it('links made while Hello 2027 was the default still open their own preset (the default preset never leaks in)', () => {
+    for (const preset of ['newyear', 'warm'] as const) {
+      const made = buildPreset(preset, 2026);
+      const payload = payloadOf(made);
+      expect(readTreeLocation(`?tree=${payload}`, '')).toEqual({ status: 'ok', state: made });
+      expect(readTreeLocation('', `#tree=${payload}`)).toEqual({ status: 'ok', state: made });
+    }
+    expect(DEFAULT_PRESET).toBe('warm');
   });
 
   it('new share links use ?tree= and round-trip through readTreeLocation (unrelated params are ignored)', () => {

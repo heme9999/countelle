@@ -18,7 +18,8 @@ import {
   getBuildReferenceDate,
   resolveFeaturedHoliday,
 } from '../../lib/countdown';
-import { buildOrganizationSchema, buildWebsiteSchema } from '../../lib/schema';
+import { buildOrganizationSchema, buildWebsiteSchema, buildWebPageSchema } from '../../lib/schema';
+import { lastmodFor } from '../../data/sitemapLastmod';
 
 const title = 'Compte à rebours des fêtes 2027 — Noël, Saint-Valentin & jours fériés';
 const description =
@@ -35,13 +36,21 @@ const featuredHref = TRILINGUAL_ROUTES[featured.key].fr;
 const featuredDate = formatPlainDate(featured.target, 'fr');
 const featuredDaysAway = LOCALE_COPY.fr.daysAwayLabel(featuredSnap.calendarDays);
 const featuredNote = LOCALE_COPY.fr.featured.note(featuredName, featuredDate);
+
+const webPageSchema = buildWebPageSchema({
+  type: 'WebPage',
+  name: title,
+  path: '/fr/',
+  locale: 'fr',
+  dateModified: lastmodFor('/fr/'),
+});
 ---
 <BaseLayout
   title={title}
   description={description}
   locale="fr"
   routeGroup="home"
-  jsonLd={[websiteSchema, organizationSchema]}
+  jsonLd={[websiteSchema, organizationSchema, webPageSchema]}
 >
   <div class="fold-hero fold-hero--home">
     <h1>Compte à rebours des fêtes 2027 — Noël et Saint-Valentin</h1>
@@ -85,7 +94,8 @@ const featuredNote = LOCALE_COPY.fr.featured.note(featuredName, featuredDate);
   <h2>Bascule automatique et calcul à minuit local</h2>
   <p>
     Le compteur principal ci-dessus sélectionne automatiquement la prochaine grande fête du
-    calendrier et passe de Noël au 14 février dès le 26 décembre à minuit. Chaque décompte calcule
+    calendrier et passe de Noël au 1er janvier dès le 26 décembre à minuit, puis au 14 février dès le
+    2 janvier à minuit. Chaque décompte calcule
     les jours, heures, minutes et secondes jusqu'à 00 h 00 dans le fuseau horaire de votre appareil,
     en tenant compte des changements d'heure saisonniers.
   </p>

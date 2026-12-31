@@ -92,3 +92,27 @@ export function buildHolidayItemListSchema(
     }),
   };
 }
+
+/**
+ * Plain WebPage node (or a WebPage subtype) for pages whose only other JSON-LD is a BreadcrumbList / WebSite, so
+ * they can carry a valid `dateModified` (taken from SITEMAP_LASTMOD via lastmodFor).
+ */
+export function buildWebPageSchema(options: {
+  type?: 'WebPage' | 'AboutPage' | 'ContactPage' | 'CollectionPage';
+  name: string;
+  path: string;
+  locale: Locale;
+  dateModified: string;
+}): Record<string, unknown> {
+  const { type = 'WebPage', name, path, locale, dateModified } = options;
+  return {
+    '@context': 'https://schema.org',
+    '@type': type,
+    name,
+    url: `${SITE_ORIGIN}${path}`,
+    inLanguage: locale,
+    isPartOf: { '@type': 'WebSite', name: 'Countelle', url: `${SITE_ORIGIN}${TRILINGUAL_ROUTES.home[locale]}` },
+    publisher: PUBLISHER_ORGANIZATION,
+    dateModified,
+  };
+}

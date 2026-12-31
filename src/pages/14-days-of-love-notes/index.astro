@@ -9,6 +9,7 @@ import {
 } from '../../lib/i18n';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
 import { PRESET_CATEGORIES, presetLinkHash } from '../../lib/capsule/presets';
+import { lastmodFor } from '../../data/sitemapLastmod';
 
 const title = "14 Days of Love Notes for Valentine's Day 2027 (Ready Templates)";
 const description =
@@ -56,7 +57,7 @@ const articleSchema = {
   inLanguage: 'en',
   mainEntityOfPage: `${SITE_ORIGIN}${LOVE_NOTES_LIBRARY_ROUTE}`,
   datePublished: '2026-12-15',
-  dateModified: '2026-12-15',
+  dateModified: lastmodFor('/14-days-of-love-notes/'),
   author: PUBLISHER_ORGANIZATION,
   publisher: PUBLISHER_ORGANIZATION,
 };

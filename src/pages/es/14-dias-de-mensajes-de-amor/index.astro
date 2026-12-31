@@ -6,6 +6,7 @@ import { SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
 import { CAPSULE_PRESETS } from '../../../lib/capsule/presets';
 import { CAPSULE_LIBRARY_UI } from '../../../lib/capsule/libraryI18n';
+import { lastmodFor } from '../../../data/sitemapLastmod';
 
 const PATH = TRILINGUAL_ROUTES.loveNotesLibrary.es;
 const CREATOR = TRILINGUAL_ROUTES.valentineLoveNotes.es;
@@ -50,7 +51,7 @@ const articleSchema = {
   inLanguage: 'es',
   mainEntityOfPage: `${SITE_ORIGIN}${PATH}`,
   datePublished: '2026-12-16',
-  dateModified: '2026-12-16',
+  dateModified: lastmodFor('/es/14-dias-de-mensajes-de-amor/'),
   author: PUBLISHER_ORGANIZATION,
   publisher: PUBLISHER_ORGANIZATION,
 };

@@ -23,7 +23,8 @@ import {
   getBuildReferenceDate,
   resolveFeaturedHoliday,
 } from '../lib/countdown';
-import { buildOrganizationSchema, buildWebsiteSchema } from '../lib/schema';
+import { buildOrganizationSchema, buildWebsiteSchema, buildWebPageSchema } from '../lib/schema';
+import { lastmodFor } from '../data/sitemapLastmod';
 
 const title = "Holiday Countdown 2027 — Christmas, Valentine's Day & US Holidays";
 const description =
@@ -41,13 +42,21 @@ const featuredHref = TRILINGUAL_ROUTES[featured.key].en;
 const featuredDate = formatPlainDate(featured.target, 'en');
 const featuredDaysAway = LOCALE_COPY.en.daysAwayLabel(featuredSnap.calendarDays);
 const featuredNote = LOCALE_COPY.en.featured.note(featuredName, featuredDate);
+
+const webPageSchema = buildWebPageSchema({
+  type: 'WebPage',
+  name: title,
+  path: '/',
+  locale: 'en',
+  dateModified: lastmodFor('/'),
+});
 ---
 <BaseLayout
   title={title}
   description={description}
   locale="en"
   routeGroup="home"
-  jsonLd={[websiteSchema, organizationSchema]}
+  jsonLd={[websiteSchema, organizationSchema, webPageSchema]}
 >
   <div class="fold-hero fold-hero--home">
     <h1>Holiday Countdowns &amp; 2027 Calendar Guides</h1>

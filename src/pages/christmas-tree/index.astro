@@ -5,6 +5,7 @@ import { CHRISTMAS_TREE_ROUTE, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../lib/
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
 import ChristmasTreeTool from '../../components/ChristmasTreeTool.astro';
 import { PRESETS, christmasSeasonYear } from '../../lib/christmasTree/model';
+import { lastmodFor } from '../../data/sitemapLastmod';
 
 const title = 'Text Christmas Tree Generator — Free Shareable Tree Poster';
 const description =
@@ -71,7 +72,7 @@ const webAppSchema = {
   applicationCategory: 'DesignApplication',
   operatingSystem: 'All',
   publisher: PUBLISHER_ORGANIZATION,
-  dateModified: '2026-12-16',
+  dateModified: lastmodFor('/christmas-tree/'),
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 };
 

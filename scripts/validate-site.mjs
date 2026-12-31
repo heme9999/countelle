@@ -179,6 +179,7 @@ for (const asset of [
 }
 
 // 1. Sitemap check (exact URL set from routes.json)
+const sitemapLastmodByLoc = new Map();
 const sitemapPath = join(distRoot, 'sitemap.xml');
 if (!existsSync(sitemapPath)) {
   failures.push('Missing dist/sitemap.xml');
@@ -186,6 +187,9 @@ if (!existsSync(sitemapPath)) {
   const sitemapXml = readFileSync(sitemapPath, 'utf8');
   const locs = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
   const lastmods = [...sitemapXml.matchAll(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/g)].map((m) => m[1]);
+  for (const m of sitemapXml.matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/g)) {
+    sitemapLastmodByLoc.set(m[1].trim(), m[2]);
+  }
   const expectedLocs = EXPECTED_SITEMAP_PATHS.map((p) => `${SITE_ORIGIN}${p}`);
   if (locs.length !== expectedLocs.length) {
     failures.push(`sitemap.xml must contain exactly ${expectedLocs.length} URLs, found ${locs.length}`);
@@ -394,6 +398,27 @@ for (const route of EXPECTED_SITEMAP_PATHS) {
   const schemas = [...html.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/gi)].map((m) =>
     JSON.parse(m[1]),
   );
+  // Every sitemap page's JSON-LD dateModified equals its sitemap <lastmod> (both read SITEMAP_LASTMOD).
+  {
+    const expectedLastmod = sitemapLastmodByLoc.get(`${SITE_ORIGIN}${route}`);
+    const modified = [];
+    const walk = (node) => {
+      if (Array.isArray(node)) return node.forEach(walk);
+      if (!node || typeof node !== 'object') return;
+      if (typeof node.dateModified === 'string') modified.push(node.dateModified);
+      Object.values(node).forEach(walk);
+    };
+    schemas.forEach(walk);
+    if (!expectedLastmod) {
+      failures.push(`${route}: no sitemap <lastmod> to compare JSON-LD dateModified against`);
+    } else if (modified.length === 0) {
+      failures.push(`${route}: JSON-LD must include dateModified (= sitemap lastmod ${expectedLastmod})`);
+    } else {
+      for (const d of modified) {
+        if (d !== expectedLastmod) failures.push(`${route}: JSON-LD dateModified ${d} != sitemap lastmod ${expectedLastmod}`);
+      }
+    }
+  }
   const expectedLogoUrl = `${SITE_ORIGIN}/logo.png`;
   if (HOME_PAGES.includes(route)) {
     const website = schemas.find((s) => s['@type'] === 'WebSite');

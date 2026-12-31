@@ -5,6 +5,7 @@ import NewYearCardTool from '../../components/NewYearCardTool.astro';
 import { HOLIDAYS_2027_ROUTE, NEW_YEARS_EVE_ROUTE, NEW_YEAR_CARD_ROUTE, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../lib/i18n';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
 import { CARD_PRESETS } from '../../lib/newYearCard/model';
+import { lastmodFor } from '../../data/sitemapLastmod';
 
 const PATH = NEW_YEAR_CARD_ROUTE;
 const title = '2027 New Year Wish Card Maker — Free Shareable Poster';
@@ -54,7 +55,7 @@ const webAppSchema = {
   applicationCategory: 'DesignApplication',
   operatingSystem: 'All',
   publisher: PUBLISHER_ORGANIZATION,
-  dateModified: '2026-12-26',
+  dateModified: lastmodFor('/new-year-card/'),
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 };
 const faqSchema = {

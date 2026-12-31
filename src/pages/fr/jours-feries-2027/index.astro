@@ -3,6 +3,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
 import { FR_HOLIDAYS_2027_ROUTE, FR_PONTS_2027_ROUTE, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
+import { lastmodFor } from '../../../data/sitemapLastmod';
 
 const title = 'Jours fériés 2027 en France : dates, ponts et calendrier';
 const description =
@@ -70,7 +71,7 @@ const articleSchema = {
   inLanguage: 'fr-FR',
   mainEntityOfPage: `${SITE_ORIGIN}${FR_HOLIDAYS_2027_ROUTE}`,
   datePublished: '2026-12-06',
-  dateModified: '2026-12-08',
+  dateModified: lastmodFor('/fr/jours-feries-2027/'),
   author: PUBLISHER_ORGANIZATION,
   publisher: PUBLISHER_ORGANIZATION,
 };

@@ -5,7 +5,6 @@ import FestiveOrnament from '../../components/FestiveOrnament.astro';
 import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
 import SourcesNote from '../../components/SourcesNote.astro';
 import '../../styles/fold-hero.css';
-import { CONTENT_REVIEWED_ISO } from '../../lib/editorial';
 import { CHRISTMAS_TREE_ROUTE, HOLIDAYS_2027_ROUTE, LOCALE_COPY, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../lib/i18n';
 import {
   computeCountdown,
@@ -16,6 +15,7 @@ import {
   resolveRollingDate,
 } from '../../lib/countdown';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+import { lastmodFor } from '../../data/sitemapLastmod';
 
 const buildNow = getBuildReferenceDate();
 const target = resolveRollingDate(12, 25, buildNow);
@@ -75,7 +75,7 @@ const webAppSchema = {
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'All',
   publisher: PUBLISHER_ORGANIZATION,
-  dateModified: CONTENT_REVIEWED_ISO,
+  dateModified: lastmodFor('/christmas/'),
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 };
 

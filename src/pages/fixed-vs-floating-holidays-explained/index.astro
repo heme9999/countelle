@@ -15,6 +15,7 @@ import {
   TRILINGUAL_ROUTES,
 } from '../../lib/i18n';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+import { lastmodFor } from '../../data/sitemapLastmod';
 
 const title = 'Fixed vs. Floating Holidays: How Holiday Dates Are Calculated';
 const description =
@@ -91,7 +92,7 @@ const articleSchema = {
   inLanguage: 'en',
   mainEntityOfPage: `${SITE_ORIGIN}${FIXED_VS_FLOATING_ROUTE}`,
   datePublished: '2026-12-09',
-  dateModified: '2026-12-09',
+  dateModified: lastmodFor('/fixed-vs-floating-holidays-explained/'),
   author: PUBLISHER_ORGANIZATION,
   publisher: PUBLISHER_ORGANIZATION,
 };

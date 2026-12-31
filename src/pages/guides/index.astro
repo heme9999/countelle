@@ -21,7 +21,8 @@ import {
   TRILINGUAL_ROUTES,
   US_LONG_WEEKENDS_2027_ROUTE,
 } from '../../lib/i18n';
-import { buildBreadcrumbSchema } from '../../lib/schema';
+import { buildBreadcrumbSchema, buildWebPageSchema } from '../../lib/schema';
+import { lastmodFor } from '../../data/sitemapLastmod';
 
 const title = 'Holiday Guides & Calendars — All Countelle Reference Pages';
 const description =
@@ -71,13 +72,21 @@ const sections = [
 ];
 
 const breadcrumbSchema = buildBreadcrumbSchema('en', 'Holiday Guides', GUIDES_ROUTE);
+
+const webPageSchema = buildWebPageSchema({
+  type: 'CollectionPage',
+  name: title,
+  path: '/guides/',
+  locale: 'en',
+  dateModified: lastmodFor('/guides/'),
+});
 ---
 <BaseLayout
   title={title}
   description={description}
   locale="en"
   routeGroup="guides"
-  jsonLd={[breadcrumbSchema]}
+  jsonLd={[breadcrumbSchema, webPageSchema]}
 >
   <h1>Holiday Guides &amp; Calendars</h1>
   <p class="lead">

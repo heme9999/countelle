@@ -11,6 +11,7 @@ import {
   TRILINGUAL_ROUTES,
 } from '../../lib/i18n';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+import { lastmodFor } from '../../data/sitemapLastmod';
 
 const title = 'US Federal Holidays Observed Rules (5 U.S.C. § 6103 Guide)';
 const description =
@@ -51,7 +52,7 @@ const articleSchema = {
   description,
   mainEntityOfPage: `${SITE_ORIGIN}${FEDERAL_OBSERVED_ROUTE}`,
   datePublished: '2026-12-06',
-  dateModified: '2026-12-06',
+  dateModified: lastmodFor('/federal-holidays-observed-rules/'),
   author: PUBLISHER_ORGANIZATION,
   publisher: PUBLISHER_ORGANIZATION,
 };

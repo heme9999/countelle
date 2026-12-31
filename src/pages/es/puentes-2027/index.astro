@@ -3,6 +3,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
 import { ES_HOLIDAYS_2027_ROUTE, ES_PUENTES_2027_ROUTE, SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
+import { lastmodFor } from '../../../data/sitemapLastmod';
 
 const title = 'Puentes 2027 en México y España: cuántos días de vacaciones pedir';
 const description =
@@ -147,7 +148,7 @@ const articleSchema = {
   inLanguage: 'es',
   mainEntityOfPage: `${SITE_ORIGIN}${ES_PUENTES_2027_ROUTE}`,
   datePublished: '2026-12-07',
-  dateModified: '2026-12-07',
+  dateModified: lastmodFor('/es/puentes-2027/'),
   author: PUBLISHER_ORGANIZATION,
   publisher: PUBLISHER_ORGANIZATION,
 };

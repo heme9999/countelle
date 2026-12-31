@@ -1,20 +1,29 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { FR_PRIVACY_ROUTE, PRIVACY_ROUTE, TRILINGUAL_ROUTES } from '../../../lib/i18n';
-import { buildBreadcrumbSchema } from '../../../lib/schema';
+import { buildBreadcrumbSchema, buildWebPageSchema } from '../../../lib/schema';
+import { lastmodFor } from '../../../data/sitemapLastmod';
 
 const title = 'Politique de confidentialité | Countelle';
 const description =
   'Confidentialité chez Countelle : aucun compte, statistiques Cloudflare Web Analytics et Microsoft Clarity, cookies publicitaires tiers, refus et contact.';
 
 const breadcrumbSchema = buildBreadcrumbSchema('fr', 'Politique de confidentialité', FR_PRIVACY_ROUTE);
+
+const webPageSchema = buildWebPageSchema({
+  type: 'WebPage',
+  name: title,
+  path: '/fr/confidentialite/',
+  locale: 'fr',
+  dateModified: lastmodFor('/fr/confidentialite/'),
+});
 ---
 <BaseLayout
   title={title}
   description={description}
   locale="fr"
   routeGroup="frPrivacy"
-  jsonLd={[breadcrumbSchema]}
+  jsonLd={[breadcrumbSchema, webPageSchema]}
 >
   <h1>Politique de confidentialité</h1>
   <p class="lead">

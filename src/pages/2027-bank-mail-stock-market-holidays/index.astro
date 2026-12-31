@@ -15,6 +15,7 @@ import {
   US_LONG_WEEKENDS_2027_ROUTE,
 } from '../../lib/i18n';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+import { lastmodFor } from '../../data/sitemapLastmod';
 
 const title = '2027 Holiday Closures: Banks, Mail, Stock Market & Federal Offices';
 const description =
@@ -82,7 +83,7 @@ const articleSchema = {
   inLanguage: 'en',
   mainEntityOfPage: `${SITE_ORIGIN}${CLOSURES_2027_ROUTE}`,
   datePublished: '2026-12-09',
-  dateModified: '2026-12-09',
+  dateModified: lastmodFor('/2027-bank-mail-stock-market-holidays/'),
   author: PUBLISHER_ORGANIZATION,
   publisher: PUBLISHER_ORGANIZATION,
 };

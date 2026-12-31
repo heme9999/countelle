@@ -11,6 +11,7 @@ import {
   TRILINGUAL_ROUTES,
 } from '../../lib/i18n';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+import { lastmodFor } from '../../data/sitemapLastmod';
 
 const title = 'How Time Zones & DST Affect Holiday Countdowns | Countelle';
 const description =
@@ -51,7 +52,7 @@ const articleSchema = {
   description,
   mainEntityOfPage: `${SITE_ORIGIN}${HOW_COUNTDOWNS_WORK_ROUTE}`,
   datePublished: '2026-12-06',
-  dateModified: '2026-12-06',
+  dateModified: lastmodFor('/how-holiday-countdowns-work/'),
   author: PUBLISHER_ORGANIZATION,
   publisher: PUBLISHER_ORGANIZATION,
 };

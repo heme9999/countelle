@@ -4,6 +4,7 @@ import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.ast
 import CapsuleCreatorTool from '../../../components/CapsuleCreatorTool.astro';
 import { SITE_ORIGIN, TERMS_ROUTE, TRILINGUAL_ROUTES } from '../../../lib/i18n';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
+import { lastmodFor } from '../../../data/sitemapLastmod';
 
 const PATH = TRILINGUAL_ROUTES.valentineLoveNotes.es;
 const LIBRARY = TRILINGUAL_ROUTES.loveNotesLibrary.es;
@@ -56,7 +57,7 @@ const webAppSchema = {
   applicationCategory: 'LifestyleApplication',
   operatingSystem: 'All',
   publisher: PUBLISHER_ORGANIZATION,
-  dateModified: '2026-12-16',
+  dateModified: lastmodFor('/es/capsula-mensajes-san-valentin/'),
   offers: [
     { '@type': 'Offer', name: 'Cápsula gratis de 3 días', price: '0', priceCurrency: 'USD' },
     { '@type': 'Offer', name: 'Versión completa (pago único)', price: DEFAULT_PRICE, priceCurrency: 'USD' },

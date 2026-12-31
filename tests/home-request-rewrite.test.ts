@@ -44,6 +44,9 @@ describe.skipIf(!existsSync(join(dist, 'index.html')))('built home pages', () =>
     it(`${locale}: a stale Dec 21 snapshot served on Dec 29 is rewritten to New Year’s Day`, () => {
       const stale = rewriteHomeHtml(html, homeFeaturedValues(locale, nyNoon(2026, 12, 21)));
       expect(stale).toContain(`data-next-link><strong data-next-name>`);
+      const staleV = homeFeaturedValues(locale, nyNoon(2026, 12, 21));
+      expect(staleV.key).toBe('christmas');
+      expect(stale).toContain(`<a class="countdown-badge countdown-badge-link" data-countdown-badge href="${staleV.href}">`);
       const fixed = rewriteHomeHtml(stale, homeFeaturedValues(locale, nyNoon(2026, 12, 29)));
       const v = homeFeaturedValues(locale, nyNoon(2026, 12, 29));
       expect(v.key).toBe('newYear');
@@ -52,6 +55,10 @@ describe.skipIf(!existsSync(join(dist, 'index.html')))('built home pages', () =>
       expect(fixed).toContain('data-theme="holidays"');
       expect(fixed).toContain('data-festive="valentines"');
       expect(fixed).not.toMatch(/data-next-link><strong data-next-name>(Christmas|Noël|Navidad)/);
+      // The countdown badge is a link to the featured holiday page and follows the rewrite.
+      expect(fixed).toContain(
+        `<a class="countdown-badge countdown-badge-link" data-countdown-badge href="${v.href}">${v.badge.replace(/'/g, '&#39;')}</a>`,
+      );
       // Round trip back to today's values reproduces the static file exactly (no collateral edits).
       expect(rewriteHomeHtml(fixed, homeFeaturedValues(locale))).toBe(html);
     });
@@ -63,6 +70,7 @@ describe.skipIf(!existsSync(join(dist, 'index.html')))('built home pages', () =>
         expect(pick(out, re)).toBe(pick(html, re));
       }
       expect(out).toContain('data-unit="days">43</span>');
+      expect(out).toMatch(/data-countdown-badge href="\/(fr\/saint-valentin|es\/dia-de-san-valentin|valentines-day)\/"/);
       expect(out.length - html.length).toBeLessThan(400);
     });
   }

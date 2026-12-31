@@ -11,6 +11,7 @@ import {
   TRILINGUAL_ROUTES,
 } from '../../lib/i18n';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+import { lastmodFor } from '../../data/sitemapLastmod';
 
 const title = 'Is Mail Delivered on Federal Holidays? 2027 Postal Holidays';
 const description =
@@ -76,7 +77,7 @@ const articleSchema = {
   description,
   mainEntityOfPage: `${SITE_ORIGIN}${MAIL_DELIVERY_ROUTE}`,
   datePublished: '2026-12-06',
-  dateModified: '2026-12-06',
+  dateModified: lastmodFor('/is-mail-delivered-on-federal-holidays/'),
   author: PUBLISHER_ORGANIZATION,
   publisher: PUBLISHER_ORGANIZATION,
 };

@@ -88,7 +88,11 @@ export function rewriteHomeHtml(html: string, v: HomeFeaturedValues): string {
     let c = card;
     c = c.replace(/(data-theme=")[^"]*(")/, (_m, a: string, b: string) => `${a}${v.theme}${b}`);
     c = c.replace(/(aria-label=")[^"]*(")/, (_m, a: string, b: string) => `${a}${escapeAttr(v.badge)}${b}`);
-    c = setText(c, /<span class="countdown-badge" data-countdown-badge/, v.badge);
+    c = c.replace(
+      /(<a class="countdown-badge countdown-badge-link" data-countdown-badge href=")[^"]*(")/,
+      (_m, a: string, b: string) => `${a}${escapeAttr(v.href)}${b}`,
+    );
+    c = setText(c, /<(?:span|a) class="countdown-badge[^"]*" data-countdown-badge/, v.badge);
     c = setText(c, /<span class="countdown-target-date" data-countdown-target-date/, v.date);
     c = setText(c, /<span class="countdown-value" data-unit="days"/, v.days);
     for (const unit of ['hours', 'minutes', 'seconds']) {

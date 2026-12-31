@@ -15,6 +15,7 @@ import {
   resolveRollingDate,
 } from '../../../lib/countdown';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
+import { lastmodFor } from '../../../data/sitemapLastmod';
 
 const buildNow = getBuildReferenceDate();
 const target = resolveRollingDate(12, 25, buildNow);
@@ -69,6 +70,7 @@ const webAppSchema = {
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'All',
   publisher: PUBLISHER_ORGANIZATION,
+  dateModified: lastmodFor('/fr/noel/'),
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 };
 

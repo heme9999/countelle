@@ -7,7 +7,7 @@
  * page look "changed" to crawlers and to the weekly IndexNow job, scripts/indexnow-submit.mjs).
  */
 export const SITEMAP_LASTMOD: Record<string, string> = {
-  '/': '2026-12-26',
+  '/': '2026-12-31',
   '/2027-bank-mail-stock-market-holidays/': '2026-12-09',
   '/fixed-vs-floating-holidays-explained/': '2026-12-09',
   '/us-federal-vs-state-holidays/': '2026-12-09',
@@ -28,7 +28,7 @@ export const SITEMAP_LASTMOD: Record<string, string> = {
   '/valentine-love-notes/': '2026-12-16',
   '/14-days-of-love-notes/': '2026-12-16',
   '/christmas/': '2026-12-16',
-  '/christmas-tree/': '2026-12-16',
+  '/christmas-tree/': '2026-12-31',
   '/new-years-day/': '2026-12-08',
   '/easter/': '2026-12-08',
   '/mothers-day/': '2026-12-08',
@@ -49,13 +49,13 @@ export const SITEMAP_LASTMOD: Record<string, string> = {
   '/how-holiday-countdowns-work/': '2026-12-06',
   '/are-banks-open-on-federal-holidays/': '2026-12-06',
   '/is-mail-delivered-on-federal-holidays/': '2026-12-06',
-  '/fr/': '2026-12-26',
+  '/fr/': '2026-12-31',
   '/fr/saint-valentin/': '2026-12-16',
   '/fr/noel/': '2026-12-16',
   '/fr/jour-de-lan/': '2026-12-06',
   '/fr/jours-feries-2027/': '2026-12-08',
   '/fr/ponts-2027/': '2026-12-08',
-  '/es/': '2026-12-26',
+  '/es/': '2026-12-31',
   '/es/dia-de-san-valentin/': '2026-12-16',
   '/es/navidad/': '2026-12-16',
   '/es/ano-nuevo/': '2026-12-06',
@@ -63,13 +63,30 @@ export const SITEMAP_LASTMOD: Record<string, string> = {
   '/es/puentes-2027/': '2026-12-07',
   '/fr/confidentialite/': '2026-12-25',
   '/es/privacidad/': '2026-12-25',
-  '/fr/sapin-de-noel-texte/': '2026-12-16',
+  '/fr/sapin-de-noel-texte/': '2026-12-31',
   '/fr/capsule-mots-doux-saint-valentin/': '2026-12-16',
   '/fr/14-jours-de-mots-doux/': '2026-12-16',
-  '/es/arbol-de-navidad-texto/': '2026-12-16',
+  '/es/arbol-de-navidad-texto/': '2026-12-31',
   '/es/capsula-mensajes-san-valentin/': '2026-12-16',
   '/es/14-dias-de-mensajes-de-amor/': '2026-12-16',
-  '/new-year-card/': '2026-12-26',
-  '/fr/carte-de-voeux-2027/': '2026-12-26',
-  '/es/tarjeta-ano-nuevo-2027/': '2026-12-26',
+  '/new-year-card/': '2026-12-31',
+  '/fr/carte-de-voeux-2027/': '2026-12-31',
+  '/es/tarjeta-ano-nuevo-2027/': '2026-12-31',
 };
+
+/**
+ * A sitemap page's last-modified date (YYYY-MM-DD). Pages use this for JSON-LD `dateModified` (and any visible
+ * "Last updated" line) so it can never drift from <lastmod>; scripts/validate-site.mjs enforces the match.
+ */
+export function lastmodFor(path: string): string {
+  const date = SITEMAP_LASTMOD[path];
+  if (!date) throw new Error(`No SITEMAP_LASTMOD entry for ${path}`);
+  return date;
+}
+
+/** lastmodFor(path) formatted for visible English copy, e.g. "December 25, 2026". */
+export function lastmodTextEn(path: string): string {
+  return new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(
+    new Date(`${lastmodFor(path)}T12:00:00Z`),
+  );
+}

@@ -1,6 +1,6 @@
 ---
 import { HOLIDAYS_2027 } from '../data/holidays2027';
-import { LOCALE_COPY, type Locale } from '../lib/i18n';
+import { LOCALE_COPY, TRILINGUAL_ROUTES, type Locale } from '../lib/i18n';
 import {
   computeCountdown,
   featuredCardTheme,
@@ -77,6 +77,9 @@ const badgeLabel = featured
   : (Astro.props.badgeLabel ??
     (next2027 ? `Next 2027 holiday · ${next2027.name}` : ''));
 
+/** Home 'Next up' badge links to the featured holiday page (kept in sync by homeFeatured.ts and the client script). */
+const featuredHref = featured ? TRILINGUAL_ROUTES[featured.key][locale] : null;
+
 const initialTargetText = featured
   ? formattedInitialTarget
   : (Astro.props.initialTargetText ?? formattedInitialTarget);
@@ -103,7 +106,11 @@ const theme = featured
   aria-label={badgeLabel}
 >
   <div class="countdown-meta">
-    <span class="countdown-badge" data-countdown-badge>{badgeLabel}</span>
+    {featuredHref ? (
+      <a class="countdown-badge countdown-badge-link" data-countdown-badge href={featuredHref}>{badgeLabel}</a>
+    ) : (
+      <span class="countdown-badge" data-countdown-badge>{badgeLabel}</span>
+    )}
     <span class="countdown-target-date" data-countdown-target-date>{initialTargetText}</span>
   </div>
 
@@ -234,6 +241,11 @@ const theme = featured
           ? copy.todayLine(formattedTarget)
           : copy.summaryLine(snap.calendarDays, formattedTarget),
       );
+
+      if (featuredKey && badgeEl instanceof HTMLAnchorElement) {
+        const badgeHref = TRILINGUAL_ROUTES[featuredKey][locale];
+        if (badgeEl.getAttribute('href') !== badgeHref) badgeEl.setAttribute('href', badgeHref);
+      }
 
       if (featuredKey && root.dataset.theme !== featuredCardTheme(featuredKey)) {
         root.dataset.theme = featuredCardTheme(featuredKey);

@@ -14,6 +14,7 @@ import {
   TRILINGUAL_ROUTES,
 } from '../../lib/i18n';
 import { buildBreadcrumbSchema } from '../../lib/schema';
+import { lastmodFor, lastmodTextEn } from '../../data/sitemapLastmod';
 
 const title = 'Who Runs Countelle — Author and Editorial Responsibility';
 const description =
@@ -24,6 +25,7 @@ const profileSchema = {
   '@type': 'ProfilePage',
   url: `${SITE_ORIGIN}${AUTHORS_ROUTE}`,
   inLanguage: 'en',
+  dateModified: lastmodFor('/authors/'),
   mainEntity: {
     '@type': 'Person',
     name: 'Peter',
@@ -47,7 +49,7 @@ const breadcrumbSchema = buildBreadcrumbSchema('en', 'Who Runs Countelle', AUTHO
     help of AI tools, and I check the content myself before it is published. It is a hobby project
     run on my own time—not a company, not an agency, and not connected to any government office.
   </p>
-  <p>Last updated: <time datetime="2026-12-15">December 15, 2026</time></p>
+  <p>Last updated: <time datetime={lastmodFor('/authors/')}>{lastmodTextEn('/authors/')}</time></p>
 
   <h2>What I do on this site</h2>
   <p>

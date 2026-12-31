@@ -14,6 +14,7 @@ import {
   VETERANS_DAY_ROUTE,
 } from '../../lib/i18n';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+import { lastmodFor } from '../../data/sitemapLastmod';
 
 const title = 'Are Banks Open on Federal Holidays? 2027 Bank Holiday Schedule';
 const description =
@@ -83,7 +84,7 @@ const articleSchema = {
   description,
   mainEntityOfPage: `${SITE_ORIGIN}${BANKS_OPEN_ROUTE}`,
   datePublished: '2026-12-06',
-  dateModified: '2026-12-06',
+  dateModified: lastmodFor('/are-banks-open-on-federal-holidays/'),
   author: PUBLISHER_ORGANIZATION,
   publisher: PUBLISHER_ORGANIZATION,
 };

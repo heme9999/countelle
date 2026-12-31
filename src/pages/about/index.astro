@@ -9,20 +9,29 @@ import {
   PRIVACY_ROUTE,
   TRILINGUAL_ROUTES,
 } from '../../lib/i18n';
-import { buildBreadcrumbSchema } from '../../lib/schema';
+import { buildBreadcrumbSchema, buildWebPageSchema } from '../../lib/schema';
+import { lastmodFor, lastmodTextEn } from '../../data/sitemapLastmod';
 
 const title = 'About Countelle — Verified Holiday Countdowns & Calendars';
 const description =
   'Learn how Countelle verifies EN, FR, and ES holiday countdowns and US federal dates using 5 U.S.C. § 6103, Gregorian Easter rules, and local clocks.';
 
 const breadcrumbSchema = buildBreadcrumbSchema('en', 'About', ABOUT_ROUTE);
+
+const webPageSchema = buildWebPageSchema({
+  type: 'AboutPage',
+  name: title,
+  path: '/about/',
+  locale: 'en',
+  dateModified: lastmodFor('/about/'),
+});
 ---
 <BaseLayout
   title={title}
   description={description}
   locale="en"
   routeGroup="about"
-  jsonLd={[breadcrumbSchema]}
+  jsonLd={[breadcrumbSchema, webPageSchema]}
 >
   <h1>About Countelle</h1>
   <p class="lead">
@@ -31,7 +40,7 @@ const breadcrumbSchema = buildBreadcrumbSchema('en', 'About', ABOUT_ROUTE);
     countdowns in English, French, and Spanish alongside a verified 2027 US federal and cultural
     holiday reference calendar.
   </p>
-  <p>Last updated: <time datetime="2026-12-07">December 7, 2026</time></p>
+  <p>Last updated: <time datetime={lastmodFor('/about/')}>{lastmodTextEn('/about/')}</time></p>
 
   <h2>What Countelle Covers</h2>
   <p>

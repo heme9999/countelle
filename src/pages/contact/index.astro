@@ -9,20 +9,29 @@ import {
   TERMS_ROUTE,
   TRILINGUAL_ROUTES,
 } from '../../lib/i18n';
-import { buildBreadcrumbSchema } from '../../lib/schema';
+import { buildBreadcrumbSchema, buildWebPageSchema } from '../../lib/schema';
+import { lastmodFor } from '../../data/sitemapLastmod';
 
 const title = 'Contact Countelle | Editorial & Calendar Support';
 const description =
   'Contact Countelle at contact@countelle.com for calendar date questions, French or Spanish localization feedback, or technical countdown reports.';
 
 const breadcrumbSchema = buildBreadcrumbSchema('en', 'Contact', CONTACT_ROUTE);
+
+const webPageSchema = buildWebPageSchema({
+  type: 'ContactPage',
+  name: title,
+  path: '/contact/',
+  locale: 'en',
+  dateModified: lastmodFor('/contact/'),
+});
 ---
 <BaseLayout
   title={title}
   description={description}
   locale="en"
   routeGroup="contact"
-  jsonLd={[breadcrumbSchema]}
+  jsonLd={[breadcrumbSchema, webPageSchema]}
 >
   <h1>Contact Countelle</h1>
   <p class="lead">

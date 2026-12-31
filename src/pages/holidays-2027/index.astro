@@ -20,6 +20,7 @@ import {
   buildBreadcrumbSchema,
   buildHolidayItemListSchema,
 } from '../../lib/schema';
+import { lastmodFor } from '../../data/sitemapLastmod';
 
 const title = '2027 Holidays Calendar and Countdowns | Countelle';
 const description =
@@ -91,6 +92,7 @@ const webAppSchema = {
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'All',
   publisher: PUBLISHER_ORGANIZATION,
+  dateModified: lastmodFor('/holidays-2027/'),
   offers: {
     '@type': 'Offer',
     price: '0',

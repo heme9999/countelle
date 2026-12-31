@@ -5,6 +5,7 @@ import ChristmasTreeTool from '../../../components/ChristmasTreeTool.astro';
 import { SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
 import { TREE_PRESETS, christmasSeasonYear } from '../../../lib/christmasTree/model';
+import { lastmodFor } from '../../../data/sitemapLastmod';
 
 const PATH = TRILINGUAL_ROUTES.christmasTree.fr;
 const title = 'Générateur de Sapin de Noël Texte — Affiche Gratuite';
@@ -74,7 +75,7 @@ const webAppSchema = {
   applicationCategory: 'DesignApplication',
   operatingSystem: 'All',
   publisher: PUBLISHER_ORGANIZATION,
-  dateModified: '2026-12-16',
+  dateModified: lastmodFor('/fr/sapin-de-noel-texte/'),
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
 };
 

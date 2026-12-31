@@ -1,4 +1,4 @@
-import { CONTENT_REVIEWED_ISO } from './editorial';
+import { lastmodFor } from '../data/sitemapLastmod';
 import {
   RULE_HOLIDAYS,
   computeCountdown,
@@ -64,7 +64,7 @@ export function buildRuleHolidayPage(options: {
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'All',
     publisher: PUBLISHER_ORGANIZATION,
-    dateModified: CONTENT_REVIEWED_ISO,
+    dateModified: lastmodFor(route),
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   };
 

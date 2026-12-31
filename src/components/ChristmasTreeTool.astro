@@ -107,6 +107,7 @@ const runtimeJson = JSON.stringify({ ...t.runtime, countTitle: t.countTitle, wha
     <button type="button" class="xt-btn xt-btn-outline" id="xt-download" aria-describedby="xt-empty-note">{t.download}</button>
   </div>
   <p class="xt-empty-note" id="xt-empty-note" role="status" hidden>{t.emptyNote}</p>
+  <noscript><p class="xt-noscript">{t.noscript}</p></noscript>
   <div class="xt-link-row" id="xt-link-row" hidden>
     <label class="xt-sr" for="xt-link">{t.linkLabel}</label>
     <input class="xt-input" id="xt-link" type="text" readonly />
@@ -187,7 +188,8 @@ const runtimeJson = JSON.stringify({ ...t.runtime, countTitle: t.countTitle, wha
   .xt-count-over {
     color: #f0cf73;
   }
-  .xt-empty-note {
+  .xt-empty-note,
+  .xt-noscript {
     margin: 0.6rem 0 0;
     color: #f4e4b6;
     font-size: 0.92rem;

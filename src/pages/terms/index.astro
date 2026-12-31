@@ -9,20 +9,29 @@ import {
   TERMS_ROUTE,
   TRILINGUAL_ROUTES,
 } from '../../lib/i18n';
-import { buildBreadcrumbSchema } from '../../lib/schema';
+import { buildBreadcrumbSchema, buildWebPageSchema } from '../../lib/schema';
+import { lastmodFor } from '../../data/sitemapLastmod';
 
 const title = 'Terms of Use | Countelle';
 const description =
   'Terms of Use for Countelle: informational calendar reference rules, acceptable use, intellectual property, service availability, and contact details.';
 
 const breadcrumbSchema = buildBreadcrumbSchema('en', 'Terms of Use', TERMS_ROUTE);
+
+const webPageSchema = buildWebPageSchema({
+  type: 'WebPage',
+  name: title,
+  path: '/terms/',
+  locale: 'en',
+  dateModified: lastmodFor('/terms/'),
+});
 ---
 <BaseLayout
   title={title}
   description={description}
   locale="en"
   routeGroup="terms"
-  jsonLd={[breadcrumbSchema]}
+  jsonLd={[breadcrumbSchema, webPageSchema]}
 >
   <h1>Terms of Use</h1>
   <p class="lead">

@@ -335,6 +335,21 @@ a {
   font-weight: 600;
 }
 
+a.countdown-badge-link {
+  text-decoration: none;
+}
+
+a.countdown-badge-link:hover,
+a.countdown-badge-link:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+a.countdown-badge-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
 .countdown-target-date {
   font-size: 0.95rem;
   font-weight: 600;

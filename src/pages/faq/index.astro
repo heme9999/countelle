@@ -14,6 +14,7 @@ import {
   TRILINGUAL_ROUTES,
 } from '../../lib/i18n';
 import { buildBreadcrumbSchema } from '../../lib/schema';
+import { lastmodFor } from '../../data/sitemapLastmod';
 
 const title = 'Countelle FAQ — Countdowns, Time Zones, and Holiday Dates';
 const description =
@@ -122,6 +123,7 @@ const faqSchema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
   inLanguage: 'en',
+  dateModified: lastmodFor('/faq/'),
   mainEntity: allFaqs.map((item) => ({
     '@type': 'Question',
     name: item.question,

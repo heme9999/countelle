@@ -11,6 +11,7 @@ import {
   VALENTINE_LOVE_NOTES_ROUTE,
 } from '../../lib/i18n';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+import { lastmodFor } from '../../data/sitemapLastmod';
 
 const title = "Valentine's Day Love Notes Capsule — Online, No Print Needed";
 const description =
@@ -58,7 +59,7 @@ const webAppSchema = {
   applicationCategory: 'LifestyleApplication',
   operatingSystem: 'All',
   publisher: PUBLISHER_ORGANIZATION,
-  dateModified: '2026-12-15',
+  dateModified: lastmodFor('/valentine-love-notes/'),
   offers: [
     { '@type': 'Offer', name: 'Free 3-day capsule', price: '0', priceCurrency: 'USD' },
     { '@type': 'Offer', name: 'Full unlock (one-time)', price: DEFAULT_PRICE, priceCurrency: 'USD' },

@@ -10,20 +10,29 @@ import {
   TERMS_ROUTE,
   TRILINGUAL_ROUTES,
 } from '../../lib/i18n';
-import { buildBreadcrumbSchema } from '../../lib/schema';
+import { buildBreadcrumbSchema, buildWebPageSchema } from '../../lib/schema';
+import { lastmodFor } from '../../data/sitemapLastmod';
 
 const title = 'Disclaimer | Countelle';
 const description =
   'Countelle calendar disclaimer: independent verification from Gregorian rules and 5 U.S.C. § 6103, non-government status, and local device clock notes.';
 
 const breadcrumbSchema = buildBreadcrumbSchema('en', 'Disclaimer', DISCLAIMER_ROUTE);
+
+const webPageSchema = buildWebPageSchema({
+  type: 'WebPage',
+  name: title,
+  path: '/disclaimer/',
+  locale: 'en',
+  dateModified: lastmodFor('/disclaimer/'),
+});
 ---
 <BaseLayout
   title={title}
   description={description}
   locale="en"
   routeGroup="disclaimer"
-  jsonLd={[breadcrumbSchema]}
+  jsonLd={[breadcrumbSchema, webPageSchema]}
 >
   <h1>Calendar &amp; Editorial Disclaimer</h1>
   <p class="lead">

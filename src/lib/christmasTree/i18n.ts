@@ -47,6 +47,8 @@ export interface TreeUi {
   whatsapp: string;
   /** Note shown next to the disabled buttons when all nine lines are blank. */
   emptyNote: string;
+  /** <noscript> note under the action buttons. */
+  noscript: string;
   /** How-it-works / privacy box under the editor. */
   howTitle: string;
   howItems: string[];
@@ -112,6 +114,7 @@ export const TREE_UI: Record<TreeLang, TreeUi> = {
     share: 'Share',
     whatsapp: 'Share on WhatsApp',
     emptyNote: 'Add at least one line to share or download your tree.',
+    noscript: 'JavaScript is needed to edit, copy or download the poster. Please turn it on in your browser.',
     howTitle: 'How it works & your privacy',
     howItems: [
       'Your tree is drawn 100% in your browser, including the poster image.',
@@ -173,6 +176,7 @@ export const TREE_UI: Record<TreeLang, TreeUi> = {
     share: 'Partager',
     whatsapp: 'Partager sur WhatsApp',
     emptyNote: 'Ajoutez au moins une ligne pour partager ou télécharger votre sapin.',
+    noscript: 'JavaScript est nécessaire pour modifier, copier ou télécharger l’affiche. Activez-le dans votre navigateur.',
     howTitle: 'Comment ça marche et confidentialité',
     howItems: [
       'Votre sapin est dessiné à 100 % dans votre navigateur, affiche comprise.',
@@ -234,6 +238,7 @@ export const TREE_UI: Record<TreeLang, TreeUi> = {
     share: 'Compartir',
     whatsapp: 'Compartir en WhatsApp',
     emptyNote: 'Añade al menos una frase para compartir o descargar tu árbol.',
+    noscript: 'Se necesita JavaScript para editar, copiar o descargar el póster. Actívalo en tu navegador.',
     howTitle: 'Cómo funciona y tu privacidad',
     howItems: [
       'Tu árbol se dibuja al 100 % en tu navegador, incluido el póster.',

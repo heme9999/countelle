@@ -3,7 +3,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Countdown from '../../components/Countdown.astro';
 import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
 import SourcesNote from '../../components/SourcesNote.astro';
-import { CONTENT_REVIEWED_ISO } from '../../lib/editorial';
 import {
   computeCountdown,
   computeNthWeekdayOfMonth,
@@ -23,6 +22,7 @@ import {
   TRILINGUAL_ROUTES,
 } from '../../lib/i18n';
 import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+import { lastmodFor } from '../../data/sitemapLastmod';
 
 const buildNow = getBuildReferenceDate();
 const target = resolveNthWeekdayTarget(5, 0, 2, buildNow);
@@ -88,7 +88,7 @@ const webAppSchema = {
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'All',
   publisher: PUBLISHER_ORGANIZATION,
-  dateModified: CONTENT_REVIEWED_ISO,
+  dateModified: lastmodFor('/mothers-day/'),
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 };
 

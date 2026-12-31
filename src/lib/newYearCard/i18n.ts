@@ -47,6 +47,8 @@ export interface CardUi {
   share: string;
   whatsapp: string;
   emptyNote: string;
+  /** <noscript> note under the action buttons. */
+  noscript: string;
   howTitle: string;
   howItems: string[];
   linkLabel: string;
@@ -83,6 +85,7 @@ export const CARD_UI: Record<CardLang, CardUi> = {
     share: 'Share',
     whatsapp: 'Share on WhatsApp',
     emptyNote: 'Write at least one wish to share or download your card.',
+    noscript: 'JavaScript is needed to edit, copy or download the card. Please turn it on in your browser.',
     howTitle: 'How it works & your privacy',
     howItems: [
       'Your card is drawn entirely in your browser, including the PNG.',
@@ -134,6 +137,7 @@ export const CARD_UI: Record<CardLang, CardUi> = {
     share: 'Partager',
     whatsapp: 'Partager sur WhatsApp',
     emptyNote: 'Écrivez au moins un vœu pour partager ou télécharger votre carte.',
+    noscript: 'JavaScript est nécessaire pour modifier, copier ou télécharger la carte. Activez-le dans votre navigateur.',
     howTitle: 'Fonctionnement et confidentialité',
     howItems: [
       'Votre carte est dessinée entièrement dans votre navigateur, image PNG comprise.',
@@ -185,6 +189,7 @@ export const CARD_UI: Record<CardLang, CardUi> = {
     share: 'Compartir',
     whatsapp: 'Compartir en WhatsApp',
     emptyNote: 'Escribe al menos un deseo para compartir o descargar tu tarjeta.',
+    noscript: 'Se necesita JavaScript para editar, copiar o descargar la tarjeta. Actívalo en tu navegador.',
     howTitle: 'Cómo funciona y tu privacidad',
     howItems: [
       'Tu tarjeta se dibuja por completo en tu navegador, incluido el PNG.',

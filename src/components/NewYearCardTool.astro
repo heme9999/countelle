@@ -41,6 +41,7 @@ const runtimeJson = JSON.stringify({
     <button type="button" class="ny-btn" id="ny-share" aria-describedby="ny-empty-note">{t.share}</button>
   </div>
   <p class="ny-empty-note" id="ny-empty-note" role="status" hidden>{t.emptyNote}</p>
+  <noscript><p class="ny-noscript">{t.noscript}</p></noscript>
   <div class="ny-link-row" id="ny-link-row" hidden>
     <label class="ny-sr" for="ny-link">{t.linkLabel}</label>
     <input class="ny-input" id="ny-link" type="text" readonly />
@@ -179,6 +180,7 @@ const runtimeJson = JSON.stringify({
     outline-offset: 2px;
   }
   .ny-empty-note,
+  .ny-noscript,
   .ny-status {
     margin: 0.5rem 0 0;
     color: #f4e4b6;

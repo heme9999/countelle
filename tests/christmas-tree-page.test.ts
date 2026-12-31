@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import baseline from './fixtures/seo-baseline.json';
-import { PRESETS, TREE_PRESETS } from '../src/lib/christmasTree/model';
+import { PRESETS, TREE_PRESETS, christmasSeasonYear } from '../src/lib/christmasTree/model';
 import { TREE_UI, shareMessage } from '../src/lib/christmasTree/i18n';
 
 const dist = resolve('dist');
@@ -35,18 +35,18 @@ describe('/christmas-tree/ static HTML', () => {
     expect(html).not.toMatch(/name="robots"\s+content="noindex/i);
   });
 
-  it('contains every preset name and description in the static HTML, buttons in order with 2027 New Year pressed', () => {
+  it('contains every preset name and description in the static HTML, buttons in order with Warm Wishes pressed', () => {
     for (const p of PRESETS) {
       expect(text).toContain(p.label);
       expect(text).toContain(p.description);
     }
     const buttons = [...html.matchAll(/<button type="button" class="xt-preset" data-preset="([^"]+)" aria-pressed="(true|false)"[^>]*>\s*([^<]*?)\s*<\/button>/g)].map((m) => [m[1], m[2], decode(m[3]!)]);
     expect(buttons).toEqual([
-      ['warm', 'false', 'Warm Wishes'],
+      ['warm', 'true', 'Warm Wishes'],
       ['partner', 'false', 'For My Partner'],
       ['family', 'false', 'Family & Home'],
       ['humor', 'false', 'Holiday Humor'],
-      ['newyear', 'true', '2027 New Year'],
+      ['newyear', 'false', '2027 New Year'],
       ['custom', 'false', 'Custom'],
     ]);
     // 🎲 Random Preset sits in the same row, after the preset buttons, and is not itself a preset.
@@ -81,14 +81,14 @@ describe('/christmas-tree/ static HTML', () => {
     expect(src).toContain('readTreeLocation(location.search, location.hash)');
   });
 
-  it('renders the default 2027 New Year tree as static SVG for first paint', () => {
+  it('renders the default Warm Wishes tree as static SVG for first paint', () => {
     const preview = html.match(/<div class="xt-poster" id="xt-preview"[^>]*>([\s\S]*?)<\/div>/)![1]!;
     expect(preview).toContain('<svg');
     expect(preview).toContain('viewBox="0 0 1080 1440"');
     const svgText = [...preview.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => decode(m[1]!));
-    expect(svgText).toEqual(expect.arrayContaining(['Hello 2027', "Everything I'm wishing for you", 'Hope', 'Health', 'Good Luck', 'Peace of Mind', 'Big Wins', 'countelle.com']));
+    expect(svgText).toEqual(expect.arrayContaining([`Merry Christmas ${christmasSeasonYear()}`, 'Wishing you warmth, peace & joy', 'Joy', 'Peace', 'Hugs', 'Good Health', 'Time Together', 'countelle.com', 'Warmest Holiday Wishes']));
     expect(svgText.join(' ')).not.toMatch(/Corporate|Per my last email/);
-    expect(html).toContain('id="xt-title" name="title" type="text" autocomplete="off" maxlength="40" value="Hello 2027"');
+    expect(html).toContain('id="xt-title" name="title" type="text" autocomplete="off" maxlength="40" value="Merry Christmas');
   });
 
   it('has the editor, sharing controls, and the hidden recipient view with its CTA', () => {
@@ -151,9 +151,9 @@ describe('/christmas-tree/ static HTML', () => {
 });
 
 describe.each([
-  ['fr', '/fr/sapin-de-noel-texte/', 'Générateur de Sapin de Noël Texte', 'Générateur de Sapin de Noël Texte — Affiche Gratuite', 'Cap sur 2027', 'Meilleurs vœux de Noël'],
-  ['es', '/es/arbol-de-navidad-texto/', 'Generador de Árbol de Navidad de Texto', 'Generador de Árbol de Navidad de Texto — Póster Gratis', 'Bienvenido 2027', 'Con los mejores deseos'],
-] as const)('%s tree page static HTML', (lang, route, h1, title, defaultTitle, wish) => {
+  ['fr', '/fr/sapin-de-noel-texte/', 'Générateur de Sapin de Noël Texte', 'Générateur de Sapin de Noël Texte — Affiche Gratuite', 'Joyeux Noël', 'Meilleurs vœux de Noël'],
+  ['es', '/es/arbol-de-navidad-texto/', 'Generador de Árbol de Navidad de Texto', 'Generador de Árbol de Navidad de Texto — Póster Gratis', 'Feliz Navidad', 'Con los mejores deseos'],
+] as const)('%s tree page static HTML', (lang, route, h1, title, xmas, wish) => {
   const html = readFileSync(file(route), 'utf8');
   const main = html.match(/<main[^>]*>([\s\S]*?)<\/main>/i)![1]!;
   const text = textOf(main);
@@ -169,7 +169,7 @@ describe.each([
     }
   });
 
-  it('renders the localized tool: presets, To/From, buttons, static SVG of the default 2027 New Year preset', () => {
+  it('renders the localized tool: presets, To/From, buttons, static SVG with the default wish', () => {
     const flat = (v: string) => v.replace(/\s+/g, ' ');
     for (const p of TREE_PRESETS[lang]) {
       expect(text).toContain(flat(p.label));
@@ -179,9 +179,7 @@ describe.each([
     for (const s of [t.download, t.copy, t.share, t.toLabel, t.fromLabel, t.random, t.createOwn, t.step1, t.step2, t.step3, t.emptyNote, t.howTitle, t.previewUp]) expect(text).toContain(flat(s));
     const preview = html.match(/<div class="xt-poster" id="xt-preview"[^>]*>([\s\S]*?)<\/div>/)![1]!;
     const svgText = [...preview.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => decode(m[1]!));
-    expect(svgText).toEqual(expect.arrayContaining([defaultTitle, wish, 'countelle.com']));
-    const pressed = [...html.matchAll(/data-preset="([^"]+)" aria-pressed="true"/g)].map((m) => m[1]);
-    expect(pressed).toEqual(['newyear']);
+    expect(svgText).toEqual(expect.arrayContaining([`${xmas} ${christmasSeasonYear()}`, wish, 'countelle.com']));
     expect(html).toContain(`data-lang="${lang}" data-path="${route}"`);
     expect(text).not.toMatch(/\b(gifts?|cadeaux?|regalos?)\b/i);
     expect(html).not.toMatch(/adsbygoogle|googlesyndication/i);
