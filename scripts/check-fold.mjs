@@ -264,6 +264,37 @@ try {
       await ctx.close();
     }
   }
+  // Couples quiz (2027-01-05): "← Previous" must really disappear (computed display, not just the hidden attribute) on
+  // Q1 and on the result screen, where a visible button would be a dead click. Plays the quiz at 390x844.
+  for (const path of ['/couples-quiz/', '/fr/quiz-couple-saint-valentin/', '/es/test-pareja-san-valentin/']) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+    await ctx.route('**/*clarity.ms/**', (r) => r.abort());
+    const page = await ctx.newPage();
+    await page.goto(base + path, { waitUntil: 'load' });
+    const backShown = () => page.evaluate(() => {
+      const b = document.getElementById('cq-back');
+      return !!b && getComputedStyle(b).display !== 'none' && b.getBoundingClientRect().height > 0;
+    });
+    const problems = [];
+    if (await backShown()) problems.push('Previous visible on question 1');
+    await page.locator('.cq-q:not([hidden]) .cq-choice').first().tap();
+    await page.waitForTimeout(80);
+    if (!(await backShown())) problems.push('Previous not visible on question 2');
+    for (let i = 1; i < 10; i++) {
+      await page.locator('.cq-q:not([hidden]) .cq-choice').first().tap();
+      await page.waitForTimeout(40);
+    }
+    const resultShown = await page.evaluate(() => getComputedStyle(document.getElementById('cq-result')).display !== 'none');
+    if (!resultShown) problems.push('result screen not shown after 10 answers');
+    if (await backShown()) problems.push('Previous visible on the result screen');
+    const hiddenLeaks = await page.evaluate(() =>
+      [...document.querySelectorAll('#cq-app [hidden]')].filter((el) => getComputedStyle(el).display !== 'none').map((el) => el.id || el.className),
+    );
+    if (hiddenLeaks.length) problems.push(`[hidden] elements still displayed: ${hiddenLeaks.join(', ')}`);
+    if (problems.length) failed++;
+    rows.push(`${problems.length ? 'FAIL' : 'PASS'} ${path} 390x844 quiz back/result visibility` + (problems.length ? `\n    ${problems.join('\n    ')}` : ''));
+    await ctx.close();
+  }
   // Home dual cards on a tablet (800px, inside the 768–1023px wrap range): side by side, nothing overflows its card,
   // and no subtitle or label is clipped with an ellipsis.
   for (const path of ['/', '/fr/', '/es/']) {

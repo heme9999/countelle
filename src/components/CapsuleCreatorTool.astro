@@ -578,7 +578,8 @@ const runtimeJson = JSON.stringify(ui.rt).replace(/</g, '\\u003c');
    * caller creates a fresh draft instead.
    */
   async function updatePending(): Promise<Record<string, unknown> | null> {
-    if (!pending || pending.duration !== duration() || duration() === 3) return null;
+    // 3-day drafts with paid add-ons also go through checkout: reuse the unpaid row instead of creating a duplicate.
+    if (!pending || pending.duration !== duration()) return null;
     const who = names();
     if (!who) return null;
     const invalid = validateExtras();
@@ -832,7 +833,7 @@ const runtimeJson = JSON.stringify(ui.rt).replace(/</g, '\\u003c');
     const d = Number(draft.duration);
     const radio = document.querySelector<HTMLInputElement>(`input[name="lc-duration"][value="${d}"]:not(:disabled)`);
     if (radio) radio.checked = true;
-    const themeRadio = document.querySelector<HTMLInputElement>(`input[name="lc-theme"][value="${String(draft.theme)}"]`);
+    const themeRadio = Array.from(document.querySelectorAll<HTMLInputElement>('input[name="lc-theme"]')).find((r) => r.value === draft.theme);
     if (themeRadio) themeRadio.checked = true;
     if (typeof draft.senderName === 'string') ($('lc-sender') as HTMLInputElement).value = draft.senderName;
     if (typeof draft.recipientName === 'string') ($('lc-recipient') as HTMLInputElement).value = draft.recipientName;
@@ -883,6 +884,10 @@ const runtimeJson = JSON.stringify(ui.rt).replace(/</g, '\\u003c');
 </script>
 
 <style>
+  /* Keep the hidden attribute authoritative over .lc-btn / banner display rules. */
+  .lc-tool [hidden] {
+    display: none !important;
+  }
   .lc-tool {
     margin: 1.5rem 0 2.5rem;
     padding: 1.25rem;

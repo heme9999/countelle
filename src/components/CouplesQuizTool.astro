@@ -346,6 +346,10 @@ const first = ui.styles.sweet;
   .cq-nav {
     margin-top: 0.75rem;
   }
+  /* Author display rules (e.g. .cq-btn inline-flex) would otherwise beat the UA [hidden] rule. */
+  .cq-app [hidden] {
+    display: none !important;
+  }
   .cq-btn {
     display: inline-flex;
     align-items: center;
