@@ -141,20 +141,20 @@ describe.each([
     expect(links[1]![1]).toContain(`href="${ui.capsule.href}"`);
     expect(text(links[0]![2]!)).toContain(ui.tree.label);
     expect(text(links[1]![2]!)).toContain(ui.capsule.label);
-    expect(links[0]![2]).toMatch(/<span[^>]*aria-hidden="true"[^>]*>✨<\/span>/);
+    expect(links[0]![2]).toMatch(/<span[^>]*aria-hidden="true"[^>]*>💞<\/span>/);
     expect(links[1]![2]).toMatch(/<span[^>]*aria-hidden="true"[^>]*>💌<\/span>/);
   });
 
   it('owner labels are exact', () => {
-    expect([HOME_TOOLS_UI.en.tree.label, HOME_TOOLS_UI.en.capsule.label]).toEqual(['Create a 2027 New Year Card →', 'Create Love Notes Capsule →']);
-    expect([HOME_TOOLS_UI.fr.tree.label, HOME_TOOLS_UI.fr.capsule.label]).toEqual(['Créer ma carte de vœux 2027 →', 'Créer une Capsule Saint-Valentin →']);
-    expect([HOME_TOOLS_UI.es.tree.label, HOME_TOOLS_UI.es.capsule.label]).toEqual(['Crear tarjeta de Año Nuevo 2027 →', 'Crear Cápsula de Amor →']);
-    // New Year wish card maker (owner, 2026-12-26): left card hrefs + subtitles.
-    expect([HOME_TOOLS_UI.en.tree.href, HOME_TOOLS_UI.fr.tree.href, HOME_TOOLS_UI.es.tree.href]).toEqual(['/new-year-card/', '/fr/carte-de-voeux-2027/', '/es/tarjeta-ano-nuevo-2027/']);
+    expect([HOME_TOOLS_UI.en.tree.label, HOME_TOOLS_UI.en.capsule.label]).toEqual(['Take the Couples Quiz →', 'Create Love Notes Capsule →']);
+    expect([HOME_TOOLS_UI.fr.tree.label, HOME_TOOLS_UI.fr.capsule.label]).toEqual(['Faire le quiz de couple →', 'Créer une Capsule Saint-Valentin →']);
+    expect([HOME_TOOLS_UI.es.tree.label, HOME_TOOLS_UI.es.capsule.label]).toEqual(['Hacer el test de pareja →', 'Crear Cápsula de Amor →']);
+    // Valentine's Couples Quiz (owner decision, 2027-01-05 release): left card hrefs + subtitles (was the New Year card).
+    expect([HOME_TOOLS_UI.en.tree.href, HOME_TOOLS_UI.fr.tree.href, HOME_TOOLS_UI.es.tree.href]).toEqual(['/couples-quiz/', '/fr/quiz-couple-saint-valentin/', '/es/test-pareja-san-valentin/']);
     expect([HOME_TOOLS_UI.en.tree.sub, HOME_TOOLS_UI.fr.tree.sub, HOME_TOOLS_UI.es.tree.sub]).toEqual([
-      '7 custom wishes in a glowing black & gold poster',
-      '7 vœux personnalisés sur une affiche dorée 2027',
-      '7 deseos personalizados en un póster dorado 2027',
+      '10 quick questions to find your love notes style',
+      '10 questions pour trouver votre style de mots doux',
+      '10 preguntas para descubrir tu estilo de mensajes de amor',
     ]);
   });
 });

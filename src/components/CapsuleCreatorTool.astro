@@ -36,6 +36,13 @@ const runtimeJson = JSON.stringify(ui.rt).replace(/</g, '\\u003c');
 <script type="application/json" id="lc-i18n" set:html={runtimeJson} />
 
 <div class="lc-tool" id="love-notes-tool" data-default-price={DEFAULT_PRICE} data-lang={lang}>
+  <div id="lc-resume" class="lc-resume" role="status" hidden>
+    <p>{ui.resumeText}</p>
+    <div class="lc-resume-actions">
+      <button type="button" id="lc-resume-btn" class="lc-btn">{ui.resumeBtn}</button>
+      <button type="button" id="lc-resume-dismiss" class="lc-btn lc-btn-secondary">{ui.resumeDismiss}</button>
+    </div>
+  </div>
   <section class="lc-step" aria-labelledby="lc-step1">
     <h2 id="lc-step1">{ui.step1}</h2>
     <div class="lc-options" role="radiogroup" aria-labelledby="lc-step1">
@@ -129,13 +136,13 @@ const runtimeJson = JSON.stringify(ui.rt).replace(/</g, '\\u003c');
       <p class="lc-hint">{termsBefore}<a href={termsHref}>{ui.termsLink}</a>{termsAfter}</p>
     </div>
     <figure class="lc-keepsake" aria-label={ui.keepsakeAria}>
-      <div class="lc-keepsake-card" aria-hidden="true">
-        <p class="lc-keepsake-date">{ui.keepsakeDate}</p>
-        <p class="lc-keepsake-title" id="lc-keepsake-title">{ui.keepsakeTitle}</p>
-        <p class="lc-keepsake-msg" id="lc-keepsake-msg">{ui.keepsakeMsg}</p>
-        <p class="lc-keepsake-coupon">{ui.keepsakeCoupon}</p>
-        <p class="lc-keepsake-date" id="lc-keepsake-sign">{ui.keepsakeSign}</p>
-      </div>
+      <button type="button" id="lc-keepsake-btn" class="lc-keepsake-card" aria-label={ui.keepsakeEditAria}>
+        <span class="lc-keepsake-date">{ui.keepsakeDate}</span>
+        <span class="lc-keepsake-title" id="lc-keepsake-title">{ui.keepsakeTitle}</span>
+        <span class="lc-keepsake-msg" id="lc-keepsake-msg">{ui.keepsakeMsg}</span>
+        <span class="lc-keepsake-coupon">{ui.keepsakeCoupon}</span>
+        <span class="lc-keepsake-date" id="lc-keepsake-sign">{ui.keepsakeSign}</span>
+      </button>
       <figcaption>{ui.keepsakeCaption}</figcaption>
     </figure>
   </aside>
@@ -171,6 +178,7 @@ const runtimeJson = JSON.stringify(ui.rt).replace(/</g, '\\u003c');
   import type { CreatorRuntimeUi } from '../lib/capsule/creatorI18n';
   import type { CapsuleLocale } from '../lib/capsule/types';
   import { START, countdownLine, isPastStart, pickDuration, shouldApplyPreset, type Duration } from '../pages/valentine-love-notes/_creator';
+  import { trackFunnel } from '../lib/analytics';
 
   type Note = { title: string; message: string; songUrl: string; couponText: string };
   type CapsuleLib = {
@@ -207,6 +215,11 @@ const runtimeJson = JSON.stringify(ui.rt).replace(/</g, '\\u003c');
   const notes = new Map<number, Note>();
   let price = tool.dataset.defaultPrice ?? '9.99';
   let created: { shareUrl: string; manageUrl: string; editToken: string; slug: string } | null = null;
+  /** A 7/14-day draft already saved on the server for this visitor (checkout not finished): reused instead of a duplicate. */
+  let pending: { slug: string; editToken: string; duration: Duration } | null = null;
+  const LAST_DRAFT_KEY = 'countelle_last_draft';
+  const tier = (d: Duration) => String(d) as '3' | '7' | '14';
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function dates(d: Duration): string[] {
     const [y, m, day] = START[d].split('-').map(Number) as [number, number, number];
@@ -343,6 +356,7 @@ const runtimeJson = JSON.stringify(ui.rt).replace(/</g, '\\u003c');
     renderNotes();
     updateButtons();
     setStatus(fill(rt.presetAdded, { label: cat.label, n: duration() }));
+    trackFunnel('capsule_autofill', { preset: cat.key as PresetKey, tier: tier(duration()), locale: lang });
   }
   function collect(limit?: number) {
     const out: ({ day: number } & Note)[] = [];
@@ -375,6 +389,17 @@ const runtimeJson = JSON.stringify(ui.rt).replace(/</g, '\\u003c');
     const sender = ($('lc-sender') as HTMLInputElement).value.trim();
     $('lc-keepsake-sign').textContent = fill(rt.withLove, { name: sender || rt.you });
   }
+  /** Preview envelope / keepsake tap: scroll to that day's editor, focus its note, flash it, and say so. */
+  function focusNote(day: number, message: string) {
+    const box = notesBox.querySelector<HTMLElement>(`.lc-note[data-day="${day}"]`);
+    const input = document.getElementById(`lc-message-${day}`) as HTMLTextAreaElement | null;
+    if (!box || !input) return;
+    box.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    input.focus({ preventScroll: true });
+    box.classList.add('lc-note--flash');
+    window.setTimeout(() => box.classList.remove('lc-note--flash'), 900);
+    setStatus(message);
+  }
   function renderPreview(quiet = false) {
     syncFromInputs();
     const box = $('lc-preview');
@@ -396,6 +421,10 @@ const runtimeJson = JSON.stringify(ui.rt).replace(/</g, '\\u003c');
       ...items.map((n) => {
         const env = document.createElement('article');
         env.className = 'lc-env';
+        env.dataset.day = String(n.day);
+        env.setAttribute('role', 'button');
+        env.tabIndex = 0;
+        env.setAttribute('aria-label', fill(rt.previewEditAria, { day: n.day }));
         env.style.setProperty('--env-bg', c.bg);
         env.style.setProperty('--env-ink', c.ink);
         env.style.setProperty('--env-accent', c.accent);
@@ -419,13 +448,27 @@ const runtimeJson = JSON.stringify(ui.rt).replace(/</g, '\\u003c');
           sg.textContent = sanitizeSongUrl(n.songUrl) ? rt.songOk : rt.songBad;
           env.append(sg);
         }
+        const hint = document.createElement('p');
+        hint.className = 'lc-env-hint';
+        hint.setAttribute('aria-hidden', 'true');
+        hint.textContent = `✎ ${rt.previewTapHint}`;
+        env.append(hint);
         return env;
       }),
     );
+    const wasHidden = $('lc-preview-wrap').hidden;
     $('lc-preview-wrap').hidden = false;
+    if (wasHidden && !quiet) trackFunnel('capsule_preview_opened', { tier: tier(duration()), locale: lang });
   }
-  async function postJson(url: string, body: unknown, headers: Record<string, string> = {}) {
-    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+  /** Never throws: a dropped connection comes back as status 0 / network_error so no button stays disabled. */
+  async function postJson(url: string, body: unknown, headers: Record<string, string> = {}, method = 'POST') {
+    let res: Response;
+    try {
+      res = await fetch(url, { method, headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+    } catch {
+      trackFunnel('capsule_network_error', { locale: lang });
+      return { status: 0, data: { code: 'network_error' } as Record<string, unknown> };
+    }
     let data: Record<string, unknown> = {};
     try {
       data = await res.json();
@@ -436,6 +479,7 @@ const runtimeJson = JSON.stringify(ui.rt).replace(/</g, '\\u003c');
   }
   /** API errors are English; FR / ES pages show their own wording instead. */
   function apiError(code: number, data: Record<string, unknown>): string {
+    if (code === 0) return rt.networkError;
     if (lang === 'en') return typeof data.error === 'string' ? data.error : rt.createFailed;
     if (code === 429 || data.code === 'rate_limited') return rt.rateLimited;
     return rt.createFailed;
@@ -479,21 +523,84 @@ const runtimeJson = JSON.stringify(ui.rt).replace(/</g, '\\u003c');
     const slug = String(data.slug);
     try {
       localStorage.setItem(`countelle_capsule_${slug}`, JSON.stringify({ editToken: data.editToken, savedAt: new Date().toISOString() }));
-      const days = collect().map(({ day, title, message, songUrl, couponText }) => ({
-        day,
-        title,
-        message,
-        ...(songUrl.trim() ? { songUrl: songUrl.trim() } : {}),
-        ...(couponText.trim() ? { couponText: couponText.trim() } : {}),
-      }));
-      localStorage.setItem(
-        `countelle_draft_${slug}`,
-        JSON.stringify({ duration: d, theme: t, days, ...(customSlug() ? { customSlug: customSlug() } : {}), ...(pin() ? { pin: pin() } : {}) }),
-      );
+      saveDraft(slug, d, t);
     } catch {
       /* storage disabled */
     }
     return data;
+  }
+  /** The local (device-only) draft: everything the paid capsule needs after checkout, incl. paid-only fields. */
+  function saveDraft(slug: string, d: Duration, t: string) {
+    const days = collect().map(({ day, title, message, songUrl, couponText }) => ({
+      day,
+      title,
+      message,
+      ...(songUrl.trim() ? { songUrl: songUrl.trim() } : {}),
+      ...(couponText.trim() ? { couponText: couponText.trim() } : {}),
+    }));
+    try {
+      localStorage.setItem(
+        `countelle_draft_${slug}`,
+        JSON.stringify({
+          duration: d,
+          theme: t,
+          days,
+          senderName: ($('lc-sender') as HTMLInputElement).value.trim(),
+          recipientName: ($('lc-recipient') as HTMLInputElement).value.trim(),
+          ...(customSlug() ? { customSlug: customSlug() } : {}),
+          ...(pin() ? { pin: pin() } : {}),
+        }),
+      );
+    } catch {
+      /* storage disabled */
+    }
+  }
+  /** Pointer to the draft that is waiting for checkout (slug + language only; the notes stay in countelle_draft_<slug>). */
+  function rememberPending(slug: string, editToken: string, d: Duration) {
+    pending = { slug, editToken, duration: d };
+    try {
+      localStorage.setItem(LAST_DRAFT_KEY, JSON.stringify({ slug, manageUrl: `/c/${slug}/manage`, lang, savedAt: new Date().toISOString() }));
+    } catch {
+      /* storage disabled */
+    }
+  }
+  function forgetPending() {
+    pending = null;
+    try {
+      localStorage.removeItem(LAST_DRAFT_KEY);
+    } catch {
+      /* ignore */
+    }
+  }
+  /**
+   * Re-uses the visitor's unpaid server draft for checkout: updates names / first three notes (free fields only) and
+   * the local draft. Returns null when the server draft cannot take the current choices (e.g. another length), so the
+   * caller creates a fresh draft instead.
+   */
+  async function updatePending(): Promise<Record<string, unknown> | null> {
+    if (!pending || pending.duration !== duration() || duration() === 3) return null;
+    const who = names();
+    if (!who) return null;
+    const invalid = validateExtras();
+    if (invalid) {
+      setStatus(invalid);
+      return null;
+    }
+    const firstThree = collect(3);
+    if (!firstThree.length) {
+      setStatus(rt.firstThreeMissing);
+      return null;
+    }
+    const { status: code } = await postJson(
+      `/api/capsules/${encodeURIComponent(pending.slug)}`,
+      { ...who, days: firstThree.map(({ day, title, message }) => ({ day, title, message })) },
+      { 'X-Edit-Token': pending.editToken },
+      'PATCH',
+    );
+    if (code === 0) return { networkError: true };
+    if (code !== 200) return null;
+    saveDraft(pending.slug, duration(), theme());
+    return { slug: pending.slug, editToken: pending.editToken, shareUrl: `${location.origin}/c/${pending.slug}`, manageUrl: `${location.origin}/c/${pending.slug}/manage` };
   }
   async function showResult(data: Record<string, unknown>) {
     created = { shareUrl: String(data.shareUrl), manageUrl: String(data.manageUrl), editToken: String(data.editToken), slug: String(data.slug) };
@@ -560,11 +667,15 @@ const runtimeJson = JSON.stringify(ui.rt).replace(/</g, '\\u003c');
     const btn = e.currentTarget as HTMLButtonElement;
     btn.disabled = true;
     setStatus(rt.creating);
-    const data = await createCapsule();
-    btn.disabled = false;
-    if (data) {
-      setStatus('');
-      await showResult(data);
+    try {
+      const data = await createCapsule();
+      if (data) {
+        setStatus('');
+        trackFunnel('capsule_created_free', { tier: '3', locale: lang });
+        await showResult(data);
+      }
+    } finally {
+      btn.disabled = false;
     }
   });
   $('lc-unlock-btn').addEventListener('click', async (e) => {
@@ -572,19 +683,47 @@ const runtimeJson = JSON.stringify(ui.rt).replace(/</g, '\\u003c');
     renderPreview();
     btn.disabled = true;
     setStatus(rt.savingCheckout);
-    const data = await createCapsule();
-    if (!data) {
+    trackFunnel('capsule_checkout_clicked', { tier: tier(duration()), locale: lang });
+    try {
+      let data = await updatePending();
+      if (data?.networkError) {
+        setStatus(rt.networkError);
+        return;
+      }
+      if (!data) data = await createCapsule();
+      if (!data) return;
+      rememberPending(String(data.slug), String(data.editToken), duration());
+      const { status: code, data: checkout } = await postJson('/api/checkout', { slug: data.slug }, { 'X-Edit-Token': String(data.editToken) });
+      if (code === 200 && typeof checkout.checkoutUrl === 'string') {
+        window.location.assign(checkout.checkoutUrl);
+        return;
+      }
+      if (code === 0) {
+        // The draft exists on the server; the next tap reuses it (no duplicate) once the connection is back.
+        setStatus(rt.networkError);
+        return;
+      }
+      await showResult(data);
+      setStatus(code === 503 ? rt.checkoutUnavailable : rt.checkoutFailed);
+    } finally {
       btn.disabled = false;
-      return;
     }
-    const { status: code, data: checkout } = await postJson('/api/checkout', { slug: data.slug }, { 'X-Edit-Token': String(data.editToken) });
-    btn.disabled = false;
-    if (code === 200 && typeof checkout.checkoutUrl === 'string') {
-      window.location.assign(checkout.checkoutUrl);
-      return;
-    }
-    await showResult(data);
-    setStatus(code === 503 ? rt.checkoutUnavailable : rt.checkoutFailed);
+  });
+  $('lc-keepsake-btn').addEventListener('click', () => {
+    syncFromInputs();
+    const items = collect();
+    const day = items[items.length - 1]?.day ?? 1;
+    focusNote(day, rt.keepsakeEditing);
+  });
+  $('lc-preview').addEventListener('click', (e) => {
+    const env = (e.target as HTMLElement).closest<HTMLElement>('.lc-env[data-day]');
+    if (env) focusNote(Number(env.dataset.day), fill(rt.editingDay, { day: env.dataset.day ?? '' }));
+  });
+  $('lc-preview').addEventListener('keydown', (e) => {
+    const env = (e.target as HTMLElement).closest<HTMLElement>('.lc-env[data-day]');
+    if (!env || (e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault();
+    focusNote(Number(env.dataset.day), fill(rt.editingDay, { day: env.dataset.day ?? '' }));
   });
   document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) =>
     b.addEventListener('click', () => copy($(b.dataset.copy ?? '').textContent ?? '', b)),
@@ -676,10 +815,68 @@ const runtimeJson = JSON.stringify(ui.rt).replace(/</g, '\\u003c');
       setStatus(rt.allStarted);
     }
   }
+  /** A saved, unpaid 7/14-day draft from an unfinished checkout (same language), or null. */
+  function readLastDraft(): { slug: string; editToken: string; draft: Record<string, unknown> } | null {
+    try {
+      const last = JSON.parse(localStorage.getItem(LAST_DRAFT_KEY) || 'null') as { slug?: unknown; lang?: unknown } | null;
+      if (!last || typeof last.slug !== 'string' || last.lang !== lang) return null;
+      const creds = JSON.parse(localStorage.getItem(`countelle_capsule_${last.slug}`) || 'null') as { editToken?: unknown } | null;
+      const draft = JSON.parse(localStorage.getItem(`countelle_draft_${last.slug}`) || 'null') as Record<string, unknown> | null;
+      if (!creds || typeof creds.editToken !== 'string' || !draft || !Array.isArray(draft.days)) return null;
+      return { slug: last.slug, editToken: creds.editToken, draft };
+    } catch {
+      return null;
+    }
+  }
+  function hydrate(draft: Record<string, unknown>) {
+    const d = Number(draft.duration);
+    const radio = document.querySelector<HTMLInputElement>(`input[name="lc-duration"][value="${d}"]:not(:disabled)`);
+    if (radio) radio.checked = true;
+    const themeRadio = document.querySelector<HTMLInputElement>(`input[name="lc-theme"][value="${String(draft.theme)}"]`);
+    if (themeRadio) themeRadio.checked = true;
+    if (typeof draft.senderName === 'string') ($('lc-sender') as HTMLInputElement).value = draft.senderName;
+    if (typeof draft.recipientName === 'string') ($('lc-recipient') as HTMLInputElement).value = draft.recipientName;
+    ($('lc-slug') as HTMLInputElement).value = typeof draft.customSlug === 'string' ? draft.customSlug : '';
+    ($('lc-pin') as HTMLInputElement).value = typeof draft.pin === 'string' ? draft.pin : '';
+    notes.clear();
+    for (const n of draft.days as Record<string, unknown>[]) {
+      const day = Number(n?.day);
+      if (!Number.isInteger(day) || day < 1 || day > 14) continue;
+      const str = (k: string) => (typeof n[k] === 'string' ? (n[k] as string) : '');
+      notes.set(day, { title: str('title'), message: str('message'), songUrl: str('songUrl'), couponText: str('couponText') });
+    }
+    renderNotes();
+    updateButtons();
+  }
+  function offerResume() {
+    const saved = readLastDraft();
+    if (!saved) return;
+    $('lc-resume').hidden = false;
+    $('lc-resume-btn').addEventListener('click', () => {
+      hydrate(saved.draft);
+      const savedDays = Number(saved.draft.duration);
+      pending = { slug: saved.slug, editToken: saved.editToken, duration: (savedDays === 7 || savedDays === 14 ? savedDays : 3) as Duration };
+      $('lc-resume').hidden = true;
+      setStatus(rt.resumeRestored);
+      trackFunnel('capsule_draft_resumed', { tier: tier(duration()), locale: lang });
+      $('lc-unlock-btn').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    });
+    $('lc-resume-dismiss').addEventListener('click', () => {
+      forgetPending();
+      $('lc-resume').hidden = true;
+    });
+  }
+  // Back from Creem via the back button (page restored from bfcache): the form is intact; say what happened.
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    for (const id of ['lc-free-btn', 'lc-unlock-btn']) ($(id) as HTMLButtonElement).disabled = false;
+    if (pending) setStatus(rt.checkoutReturned);
+  });
+
   applyDateLimits();
   renderNotes();
   updateButtons();
-  applyPresetLink();
+  if (!applyPresetLink()) offerResume();
   window.addEventListener('hashchange', () => {
     if (applyPresetLink()) tool.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
@@ -793,6 +990,8 @@ const runtimeJson = JSON.stringify(ui.rt).replace(/</g, '\\u003c');
   .lc-tool :global(input:not([type='radio'])),
   .lc-tool :global(textarea) {
     font: inherit;
+    font-size: 1rem; /* ≥ 16px: no iOS zoom on focus */
+    min-height: 44px;
     width: 100%;
     padding: 0.6rem 0.75rem;
     border-radius: var(--radius-sm);
@@ -821,10 +1020,46 @@ const runtimeJson = JSON.stringify(ui.rt).replace(/</g, '\\u003c');
     font-weight: 700;
     border: 0;
     border-radius: 999px;
+    min-height: 44px;
     padding: 0.6rem 1.1rem;
     cursor: pointer;
     background: var(--accent);
     color: var(--accent-contrast);
+    transition: transform 0.12s ease;
+  }
+  .lc-chip:active,
+  .lc-btn:active {
+    transform: scale(0.97);
+  }
+  .lc-chip:focus-visible,
+  .lc-btn:focus-visible,
+  .lc-keepsake-card:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .lc-resume {
+    margin: 0 0 1.25rem;
+    padding: 0.85rem 1rem;
+    border: 2px solid var(--accent);
+    border-radius: var(--radius-md);
+    background: var(--surface-muted);
+  }
+  .lc-resume p {
+    margin: 0 0 0.6rem;
+    font-weight: 600;
+  }
+  .lc-resume-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .lc-notes :global(.lc-note) {
+    scroll-margin-top: 1rem;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .lc-notes :global(.lc-note--flash) {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
   }
   .lc-chip,
   .lc-btn-secondary {
@@ -877,6 +1112,9 @@ const runtimeJson = JSON.stringify(ui.rt).replace(/</g, '\\u003c');
     margin-top: 1rem;
   }
   .lc-preview :global(.lc-env) {
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
     padding: 0.9rem;
     border-radius: var(--radius-md);
     border: 2px solid var(--env-accent, #b8324b);
@@ -892,6 +1130,24 @@ const runtimeJson = JSON.stringify(ui.rt).replace(/</g, '\\u003c');
   .lc-preview :global(.lc-env p) {
     margin: 0.3rem 0;
     white-space: pre-wrap;
+  }
+  .lc-preview :global(.lc-env:hover) {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+  .lc-preview :global(.lc-env:active) {
+    transform: scale(0.98);
+  }
+  .lc-preview :global(.lc-env:focus-visible) {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .lc-preview :global(.lc-env .lc-env-hint) {
+    margin-top: 0.55rem;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 700;
+    opacity: 0.85;
   }
   .lc-result {
     margin-top: 1.25rem;
@@ -971,6 +1227,10 @@ const runtimeJson = JSON.stringify(ui.rt).replace(/</g, '\\u003c');
     font-size: 0.82rem;
   }
   .lc-keepsake-card {
+    display: block;
+    font-size: inherit;
+    cursor: pointer;
+    transition: transform 0.12s ease;
     width: 150px;
     aspect-ratio: 210 / 297;
     margin: 0 auto 0.4rem;
@@ -984,7 +1244,14 @@ const runtimeJson = JSON.stringify(ui.rt).replace(/</g, '\\u003c');
     overflow: hidden;
     box-shadow: var(--shadow-md);
   }
-  .lc-keepsake-card p {
+  .lc-keepsake-card:hover {
+    transform: translateY(-2px);
+  }
+  .lc-keepsake-card:active {
+    transform: scale(0.97);
+  }
+  .lc-keepsake-card span {
+    display: block;
     color: #2b1d16;
     margin: 0 0 5px;
     font-size: 0.6rem;
@@ -1024,6 +1291,23 @@ const runtimeJson = JSON.stringify(ui.rt).replace(/</g, '\\u003c');
   @media (max-width: 560px) {
     .lc-unlock-card {
       grid-template-columns: 1fr;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lc-chip,
+    .lc-btn,
+    .lc-keepsake-card,
+    .lc-preview :global(.lc-env),
+    .lc-notes :global(.lc-note) {
+      transition: none;
+    }
+    .lc-chip:active,
+    .lc-btn:active,
+    .lc-keepsake-card:hover,
+    .lc-keepsake-card:active,
+    .lc-preview :global(.lc-env:hover),
+    .lc-preview :global(.lc-env:active) {
+      transform: none;
     }
   }
 </style>

@@ -82,6 +82,7 @@ export const FOOTER_GUIDE_LABELS: Record<string, L10n> = {
   loveNotesLibrary: { en: '14 Days of Love Notes', fr: '14 jours de mots doux', es: '14 días de mensajes de amor' },
   christmasTree: { en: 'Text Christmas Tree Generator', fr: 'Sapin de Noël texte', es: 'Árbol de Navidad de texto' },
   newYearCard: { en: '2027 New Year Wish Card Maker', fr: 'Créateur de carte de vœux 2027', es: 'Creador de tarjetas de Año Nuevo 2027' },
+  couplesQuiz: { en: "Valentine's Couples Quiz", fr: 'Quiz de couple Saint-Valentin', es: 'Test de pareja de San Valentín' },
   allGuides: { en: 'All Guides', fr: 'Tous les guides', es: 'Todas las guías' },
 };
 
@@ -100,6 +101,7 @@ export const FOOTER_FR_LABELS: Record<string, L10n> = {
   newYearCard: { en: 'Carte de vœux 2027', fr: 'Carte de vœux 2027', es: 'Tarjeta de felicitación 2027 en francés' },
   valentineLoveNotes: { en: 'Capsule de mots doux', fr: 'Capsule de mots doux', es: 'Cápsula de mensajes de amor' },
   loveNotesLibrary: { en: '14 jours de mots doux', fr: '14 jours de mots doux', es: '14 días de mensajes de amor' },
+  couplesQuiz: { en: 'Quiz de couple Saint-Valentin', fr: 'Quiz de couple Saint-Valentin', es: 'Test de pareja en francés' },
   privacy: { en: 'Confidentialité (FR)', fr: 'Confidentialité', es: 'Privacidad en francés' },
 };
 
@@ -114,6 +116,7 @@ export const FOOTER_ES_LABELS: Record<string, L10n> = {
   newYearCard: { en: 'Tarjeta de Año Nuevo 2027', fr: 'Carte du Nouvel An 2027 en espagnol', es: 'Tarjeta de Año Nuevo 2027' },
   valentineLoveNotes: { en: 'Cápsula de mensajes de amor', fr: 'Capsule de mots doux', es: 'Cápsula de mensajes de amor' },
   loveNotesLibrary: { en: '14 días de mensajes de amor', fr: '14 jours de mots doux', es: '14 días de mensajes de amor' },
+  couplesQuiz: { en: 'Test de pareja de San Valentín', fr: 'Quiz de couple en espagnol', es: 'Test de pareja de San Valentín' },
   privacy: { en: 'Privacidad (ES)', fr: 'Confidentialité en espagnol', es: 'Privacidad' },
 };
 

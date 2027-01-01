@@ -43,6 +43,7 @@ export const VALENTINE_LOVE_NOTES_ROUTE = routesConfig.trilingualRoutes.valentin
 export const LOVE_NOTES_LIBRARY_ROUTE = routesConfig.trilingualRoutes.loveNotesLibrary.en;
 export const CHRISTMAS_TREE_ROUTE = routesConfig.trilingualRoutes.christmasTree.en;
 export const NEW_YEAR_CARD_ROUTE = routesConfig.trilingualRoutes.newYearCard.en;
+export const COUPLES_QUIZ_ROUTE = routesConfig.trilingualRoutes.couplesQuiz.en;
 export const SINGLE_LOCALE_ROUTES: Record<SingleLocaleRouteKey, { locale: Locale; path: string }> =
   routesConfig.singleLocaleRoutes as Record<SingleLocaleRouteKey, { locale: Locale; path: string }>;
 export const FR_HOLIDAYS_2027_ROUTE = routesConfig.singleLocaleRoutes.frHolidays2027.path;

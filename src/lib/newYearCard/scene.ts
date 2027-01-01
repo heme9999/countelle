@@ -188,3 +188,30 @@ export function buildCardScene(input: CardState, measure: MeasureFn): CardScene 
 export function posterTexts(scene: Pick<CardScene, 'items'>): string[] {
   return scene.items.flatMap((it) => (it.k === 'text' ? [it.text] : []));
 }
+
+/** Editor field ids (without the `ny-` prefix) that a tap on the poster can focus. */
+export type PosterField = 'title' | 'subtitle' | 'to' | 'from' | `wish-${number}` | `badge-${number}`;
+
+/**
+ * Tap-to-edit: which editor field sits under poster point (x, y), in poster units (0..1080 × 0..1440). Uses the same
+ * layout constants as buildCardScene, including the vertically centered wish cards (empty wishes are skipped), so a tap
+ * on a wish card always opens that wish. Areas between cards resolve to the nearest card.
+ */
+export function posterFieldAt(input: CardState, x: number, y: number): PosterField {
+  const state = normalizeCard(input);
+  if (y < 480) return 'title';
+  if (y < 562) return state.to && x < CX ? 'to' : 'subtitle';
+  if (y < BADGE.y - 20) {
+    const filled = state.wishes.map((w, i) => (w ? i : -1)).filter((i) => i >= 0);
+    if (!filled.length) return 'wish-0';
+    const blockH = filled.length * WISH_CARD.h + (filled.length - 1) * WISH_CARD.gap;
+    const top = WISH_AREA.top + (WISH_AREA.bottom - WISH_AREA.top - blockH) / 2;
+    const slot = Math.floor((y - top + WISH_CARD.gap / 2) / (WISH_CARD.h + WISH_CARD.gap));
+    return `wish-${filled[Math.min(filled.length - 1, Math.max(0, slot))]!}`;
+  }
+  if (y < SIGNATURE_Y - 50) {
+    const col = x < (BADGE.cxs[0]! + BADGE.cxs[1]!) / 2 ? 0 : x < (BADGE.cxs[1]! + BADGE.cxs[2]!) / 2 ? 1 : 2;
+    return `badge-${col}`;
+  }
+  return 'from';
+}

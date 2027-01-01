@@ -1,7 +1,8 @@
 /**
  * Homepage dual-tool buttons (/, /fr/, /es/), rendered by src/components/HomeToolsCta.astro
  * between the live countdown and the context note. Owner copy for the labels (trilingual-r1). The left card (key
- * `tree`, kept for the existing styles) points at the 2027 New Year Wish Card Maker since 2026-12-26 (owner copy).
+ * `tree`, kept for the existing styles) pointed at the 2027 New Year Wish Card Maker from 2026-12-26 and points at the
+ * Valentine's Couples Quiz from the 2027-01-05 release (owner decision), in the same short style.
  */
 import { TRILINGUAL_ROUTES, type Locale } from './i18n';
 
@@ -15,10 +16,10 @@ export const HOME_TOOLS_UI: Record<Locale, HomeToolsUi> = {
   en: {
     aria: 'Free holiday tools',
     tree: {
-      href: TRILINGUAL_ROUTES.newYearCard.en,
-      emoji: '✨',
-      label: 'Create a 2027 New Year Card →',
-      sub: '7 custom wishes in a glowing black & gold poster',
+      href: TRILINGUAL_ROUTES.couplesQuiz.en,
+      emoji: '💞',
+      label: 'Take the Couples Quiz →',
+      sub: '10 quick questions to find your love notes style',
     },
     capsule: {
       href: TRILINGUAL_ROUTES.valentineLoveNotes.en,
@@ -29,10 +30,10 @@ export const HOME_TOOLS_UI: Record<Locale, HomeToolsUi> = {
   fr: {
     aria: 'Outils de fêtes gratuits',
     tree: {
-      href: TRILINGUAL_ROUTES.newYearCard.fr,
-      emoji: '✨',
-      label: 'Créer ma carte de vœux 2027 →',
-      sub: '7 vœux personnalisés sur une affiche dorée 2027',
+      href: TRILINGUAL_ROUTES.couplesQuiz.fr,
+      emoji: '💞',
+      label: 'Faire le quiz de couple →',
+      sub: '10 questions pour trouver votre style de mots doux',
     },
     capsule: {
       href: TRILINGUAL_ROUTES.valentineLoveNotes.fr,
@@ -43,10 +44,10 @@ export const HOME_TOOLS_UI: Record<Locale, HomeToolsUi> = {
   es: {
     aria: 'Herramientas gratis para las fiestas',
     tree: {
-      href: TRILINGUAL_ROUTES.newYearCard.es,
-      emoji: '✨',
-      label: 'Crear tarjeta de Año Nuevo 2027 →',
-      sub: '7 deseos personalizados en un póster dorado 2027',
+      href: TRILINGUAL_ROUTES.couplesQuiz.es,
+      emoji: '💞',
+      label: 'Hacer el test de pareja →',
+      sub: '10 preguntas para descubrir tu estilo de mensajes de amor',
     },
     capsule: {
       href: TRILINGUAL_ROUTES.valentineLoveNotes.es,

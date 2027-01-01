@@ -458,7 +458,8 @@ describe('/c/:slug and /c/:slug/manage pages', () => {
     const html = await res.text();
     expect(html).toContain('<meta name="robots" content="noindex, nofollow">');
     expect(html).toContain('<meta name="referrer" content="no-referrer">');
-    expect(html).toContain('© 2026 Countelle');
+    expect(html).toContain(`© ${new Date().getUTCFullYear()} Countelle`);
+    expect(html).not.toContain('© 2026 Countelle');
     expect(html).not.toMatch(/adsbygoogle|googlesyndication|pagead2|ad-slot|ins class="adsbygoogle"/i);
     expect(html).not.toContain('MSG_ONE');
     expect(html).toContain('href="/valentine-love-notes/"');

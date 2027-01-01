@@ -63,6 +63,16 @@ export interface CreatorRuntimeUi {
   nativeShareTitle: string;
   nativeShareText: string;
   allStarted: string;
+  /** Preview envelopes / keepsake card are tappable and jump to the matching note editor. */
+  previewTapHint: string;
+  previewEditAria: string;
+  editingDay: string;
+  keepsakeEditing: string;
+  /** Network failure on create / checkout: nothing is lost, the button is usable again. */
+  networkError: string;
+  /** Back from Creem without paying (bfcache or a fresh load with a saved draft). */
+  checkoutReturned: string;
+  resumeRestored: string;
 }
 
 export interface CreatorUi {
@@ -94,6 +104,7 @@ export interface CreatorUi {
   termsNote: string;
   termsLink: string;
   keepsakeAria: string;
+  keepsakeEditAria: string;
   keepsakeDate: string;
   keepsakeTitle: string;
   keepsakeMsg: string;
@@ -118,6 +129,9 @@ export interface CreatorUi {
   recoveryHint: string;
   copyAll: string;
   emailBackup: string;
+  resumeText: string;
+  resumeBtn: string;
+  resumeDismiss: string;
   rt: CreatorRuntimeUi;
 }
 
@@ -164,6 +178,7 @@ export const CAPSULE_CREATOR_UI: Record<CapsuleLocale, CreatorUi> = {
     termsNote: 'No subscription. Payments by Creem; 14-day refund policy in the {terms}.',
     termsLink: 'terms',
     keepsakeAria: 'Thumbnail of a printable keepsake card',
+    keepsakeEditAria: 'Keepsake card preview: edit the note it shows',
     keepsakeDate: 'Day 3 · Sun, Feb 14',
     keepsakeTitle: "Happy Valentine's Day",
     keepsakeMsg: 'No note could ever hold all of it, so here is the short version: it is you.',
@@ -188,6 +203,9 @@ export const CAPSULE_CREATOR_UI: Record<CapsuleLocale, CreatorUi> = {
     recoveryHint: '— your passcode for editing on any device',
     copyAll: '1-Click Copy All',
     emailBackup: 'Email Backup to Myself',
+    resumeText: 'You have a saved draft from your last visit (checkout was not finished). Nothing was charged.',
+    resumeBtn: 'Resume saved draft',
+    resumeDismiss: 'Start fresh',
     rt: {
       weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
       months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
@@ -251,6 +269,13 @@ export const CAPSULE_CREATOR_UI: Record<CapsuleLocale, CreatorUi> = {
       nativeShareTitle: 'A Love Notes Capsule for you',
       nativeShareText: "I made you a Valentine's Day love notes capsule.",
       allStarted: "Every 2027 capsule has already started, so new capsules can't be created.",
+      previewTapHint: 'Tap to edit',
+      previewEditAria: 'Edit Day {day} note',
+      editingDay: 'Editing Day {day} note.',
+      keepsakeEditing: 'Editing the note shown on the keepsake card.',
+      networkError: 'Connection lost. Your notes are still here — tap again to retry.',
+      checkoutReturned: 'Checkout was not completed, so nothing was charged. Your draft is still here — tap the unlock button to try again.',
+      resumeRestored: 'Your saved draft is back. Review it, then tap the unlock button to continue to checkout.',
     },
   },
   fr: {
@@ -293,6 +318,7 @@ export const CAPSULE_CREATOR_UI: Record<CapsuleLocale, CreatorUi> = {
     termsNote: 'Sans abonnement. Paiement géré par Creem ; remboursement possible sous 14 jours, voir les {terms}.',
     termsLink: 'conditions d’utilisation',
     keepsakeAria: 'Miniature d’une carte souvenir à imprimer',
+    keepsakeEditAria: `Aperçu de la carte souvenir${NBSP}: modifier le mot affiché`,
     keepsakeDate: 'Jour 3 · dim. 14 févr.',
     keepsakeTitle: 'Joyeuse Saint-Valentin',
     keepsakeMsg: 'Aucun mot ne suffira jamais à tout dire, alors voici la version courte : c’est toi.',
@@ -317,6 +343,9 @@ export const CAPSULE_CREATOR_UI: Record<CapsuleLocale, CreatorUi> = {
     recoveryHint: '— votre code secret pour modifier depuis n’importe quel appareil',
     copyAll: 'Tout copier en 1 clic',
     emailBackup: 'M’envoyer une copie par e-mail',
+    resumeText: 'Un brouillon de votre dernière visite est enregistré (le paiement n’a pas été terminé). Rien n’a été débité.',
+    resumeBtn: 'Reprendre mon brouillon',
+    resumeDismiss: 'Repartir de zéro',
     rt: {
       weekdays: ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'],
       months: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
@@ -380,6 +409,13 @@ export const CAPSULE_CREATOR_UI: Record<CapsuleLocale, CreatorUi> = {
       nativeShareTitle: 'Une capsule de mots doux pour toi',
       nativeShareText: 'Je t’ai préparé une capsule de mots doux pour la Saint-Valentin.',
       allStarted: 'Toutes les capsules 2027 ont déjà commencé : il n’est plus possible d’en créer.',
+      previewTapHint: 'Toucher pour modifier',
+      previewEditAria: 'Modifier le mot du jour {day}',
+      editingDay: 'Modification du mot du jour {day}.',
+      keepsakeEditing: 'Modification du mot affiché sur la carte souvenir.',
+      networkError: `Connexion perdue. Vos mots doux sont toujours là${NBSP}: touchez à nouveau pour réessayer.`,
+      checkoutReturned: `Le paiement n’a pas été terminé, rien n’a donc été débité. Votre brouillon est toujours là${NBSP}: touchez le bouton de déblocage pour réessayer.`,
+      resumeRestored: 'Votre brouillon est de retour. Relisez-le, puis touchez le bouton de déblocage pour passer au paiement.',
     },
   },
   es: {
@@ -422,6 +458,7 @@ export const CAPSULE_CREATOR_UI: Record<CapsuleLocale, CreatorUi> = {
     termsNote: 'Sin suscripción. Pagos gestionados por Creem; política de reembolso de 14 días en las {terms}.',
     termsLink: 'condiciones de uso',
     keepsakeAria: 'Miniatura de una tarjeta de recuerdo imprimible',
+    keepsakeEditAria: 'Vista previa de la tarjeta de recuerdo: editar el mensaje que muestra',
     keepsakeDate: 'Día 3 · dom 14 feb',
     keepsakeTitle: 'Feliz San Valentín',
     keepsakeMsg: 'Ningún mensaje podría decirlo todo, así que aquí va la versión corta: eres tú.',
@@ -446,6 +483,9 @@ export const CAPSULE_CREATOR_UI: Record<CapsuleLocale, CreatorUi> = {
     recoveryHint: '— tu código para editar desde cualquier dispositivo',
     copyAll: 'Copiar todo con 1 clic',
     emailBackup: 'Enviarme una copia por correo',
+    resumeText: 'Tienes un borrador guardado de tu última visita (el pago no se terminó). No se cobró nada.',
+    resumeBtn: 'Retomar mi borrador',
+    resumeDismiss: 'Empezar de cero',
     rt: {
       weekdays: ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'],
       months: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'],
@@ -509,6 +549,13 @@ export const CAPSULE_CREATOR_UI: Record<CapsuleLocale, CreatorUi> = {
       nativeShareTitle: 'Una cápsula de mensajes de amor para ti',
       nativeShareText: 'Te preparé una cápsula de mensajes de amor para San Valentín.',
       allStarted: 'Todas las cápsulas de 2027 ya empezaron, así que ya no se pueden crear nuevas.',
+      previewTapHint: 'Toca para editar',
+      previewEditAria: 'Editar el mensaje del día {day}',
+      editingDay: 'Editando el mensaje del día {day}.',
+      keepsakeEditing: 'Editando el mensaje que aparece en la tarjeta de recuerdo.',
+      networkError: 'Se perdió la conexión. Tus mensajes siguen aquí: toca de nuevo para reintentar.',
+      checkoutReturned: 'El pago no se completó, así que no se cobró nada. Tu borrador sigue aquí: toca el botón de desbloqueo para intentarlo de nuevo.',
+      resumeRestored: 'Tu borrador está de vuelta. Revísalo y toca el botón de desbloqueo para ir al pago.',
     },
   },
 };

@@ -1,0 +1,158 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../components/FaqAccordion.astro';
+import CouplesQuizTool from '../../components/CouplesQuizTool.astro';
+import { COUPLES_QUIZ_ROUTE, LOVE_NOTES_LIBRARY_ROUTE, SITE_ORIGIN, TRILINGUAL_ROUTES, VALENTINE_LOVE_NOTES_ROUTE } from '../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../lib/schema';
+import { lastmodFor } from '../../data/sitemapLastmod';
+
+const PATH = COUPLES_QUIZ_ROUTE;
+const title = "Valentine's Couples Quiz — Find Your Love Notes Style";
+const description =
+  "Take a free 10-question Valentine's Day couples quiz. Find your love notes style in 2 minutes, with no sign-up, scoring in your browser and instant note ideas.";
+
+const faqs: FaqItem[] = [
+  {
+    question: 'Are my quiz answers saved or shared?',
+    answer:
+      'No. The quiz is scored entirely in your browser. Your answers are not sent to Countelle, not written to a database and not kept on your device after you close the page.',
+  },
+  {
+    question: 'How long does the couples quiz take?',
+    answer: 'About two minutes. There are ten questions with four answers each, and the result appears the moment you answer the last one.',
+  },
+  {
+    question: 'Should both partners take the quiz?',
+    answer:
+      'Yes, if you can. Take it separately and compare. Partners often land on different styles, which usually says something useful about how each of you likes to give affection and how you like to receive it.',
+  },
+  {
+    question: 'Do I have to pay to use my result?',
+    answer:
+      'No. The result, the sample notes, the writing prompt and the 3-day Love Notes Capsule it opens are all free, with no account or sign-up. Longer capsules are optional.',
+  },
+  {
+    question: 'What if my score is split between two styles?',
+    answer:
+      'The result names your runner-up style whenever it is within one answer of the winner. Most couples blend two tones, and a multi-day capsule is a natural place to alternate them.',
+  },
+  {
+    question: "When is Valentine's Day 2027?",
+    answer:
+      "Sunday, February 14, 2027. A 3-day capsule runs over Valentine's weekend from Friday, February 12; a 7-day capsule starts Monday, February 8; a 14-day capsule starts Monday, February 1.",
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: "Countelle Valentine's Day Couples Quiz",
+  url: `${SITE_ORIGIN}${PATH}`,
+  inLanguage: 'en',
+  applicationCategory: 'LifestyleApplication',
+  operatingSystem: 'All',
+  publisher: PUBLISHER_ORGANIZATION,
+  dateModified: lastmodFor('/couples-quiz/'),
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: 'en',
+  mainEntity: faqs.map((item) => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })),
+};
+const breadcrumbSchema = buildBreadcrumbSchema('en', "Valentine's Couples Quiz", PATH);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  routeGroup="couplesQuiz"
+  ogImage="/og/og-valentines.png"
+  ogImageAlt="Countelle — Valentine's Day couples quiz and love notes styles"
+  jsonLd={[webAppSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>Valentine's Day Couples Quiz: What's Your Love Notes Style?</h1>
+  <p class="lead">
+    Ten quick questions about how the two of you actually show affection. Answer honestly, and you will get one of four
+    love notes styles, two ready-to-send notes in that style, and a free 3-day capsule that is already filled in.
+  </p>
+  <CouplesQuizTool lang="en" />
+
+  <h2>How the Valentine's Couples Quiz Works</h2>
+  <p>
+    Every question describes an ordinary situation, a rough day, an old photo, the evening of February 14, and offers
+    four answers. Each answer points to one of four everyday habits: saying sincere things out loud, joking around,
+    staying close across distance or busy schedules, and planning time together. Nothing is weighted or hidden. Each
+    answer adds one point to one style, so your breakdown always adds up to ten answers, and the style with the most
+    points becomes your result.
+  </p>
+  <p>
+    If two styles tie, the quiz looks at the last question, the one about what you most want your partner to feel on
+    Valentine's Day, because that answer says the most about intent. When your second style is within one point, the
+    result mentions it, since most relationships run on a blend rather than a single tone.
+  </p>
+  <p>
+    The scoring runs in your browser. There is no account, no email field, and no server that receives your answers,
+    so you can take it at work, on the couch, or twice in a row to see how a different mood changes the outcome.
+  </p>
+
+  <h2>The Four Love Notes Styles Explained</h2>
+  <h3>The Heartfelt Storyteller</h3>
+  <p>
+    You notice small things and remember them. Affection, for you, is specific: the way they hum while cooking, the
+    first message they ever sent, the night they stayed up to help. Notes in this style work best when they name one
+    real moment instead of a general compliment. Try this: finish the sentence “I knew I was in trouble when you…” and
+    keep going for three lines.
+  </p>
+  <h3>The Playful Tease</h3>
+  <p>
+    Laughter is how you say “I'm glad it's you.” You would rather send a ridiculous meme than a long speech, and your
+    partner knows exactly what that means. Playful notes land when the joke is private and the ending is sincere, so
+    one honest line after the punchline does more than any poem. Try this: write a fake weather report for your
+    relationship, then close with the forecast you actually hope for.
+  </p>
+  <h3>The Across-the-Miles Anchor</h3>
+  <p>
+    Distance is not always about kilometers. It can be night shifts, travel weeks, or two calendars that never line
+    up. You keep the connection alive with small, reliable check-ins and by making the next reunion feel close. Notes in
+    this style count down, make plans, and mention the ordinary details of your day. Try this: describe what time it
+    is where you are, what you can see, and what you wish they could see with you.
+  </p>
+  <h3>The Date-Night Planner</h3>
+  <p>
+    You say “I love you” with a plan. A reserved table, a picnic blanket in the car, a home cooking challenge with a
+    made-up trophy. Shared time is your favorite thing to give. Notes in this style are promises with a date attached:
+    they tell your partner what is coming and make the waiting part of the fun. Try this: write an invitation for one
+    evening next week, with a time, a place, and one detail they will not expect.
+  </p>
+
+  <h2>Taking the Quiz Together for Valentine's Day 2027</h2>
+  <p>
+    Valentine's Day 2027 falls on Sunday, February 14, which gives couples a whole weekend instead of a single weeknight.
+    That makes it a good year for a countdown. Take the quiz separately, then compare: if one of you is a Storyteller and
+    the other a Tease, you already know the mix that will make both of you smile.
+  </p>
+  <p>
+    A free 3-day capsule runs from Friday, February 12 to Valentine's Day itself, one note a day, opened on your partner's
+    phone. If you want to start earlier, a 7-day capsule begins on Monday, February 8, and a 14-day capsule on Monday,
+    February 1. Longer countdowns are where mixing styles pays off: alternate a sincere note with a silly one, or save a
+    date-night promise for the weekend, and no two mornings feel the same.
+  </p>
+  <p>
+    Prefer to write everything yourself? Use your result as a brief. Read the
+    <a href={`${LOVE_NOTES_LIBRARY_ROUTE}#sweet`}>14 Days of Love Notes templates</a> for your style, borrow a line or
+    two, and then make them sound like you. Ready to build it now? The
+    <a href={VALENTINE_LOVE_NOTES_ROUTE}>Love Notes Capsule</a> opens with your style already loaded.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Frequently Asked Questions" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.valentines.en}>Valentine's Day Countdown</a>
+    <a href={VALENTINE_LOVE_NOTES_ROUTE}>Valentine Love Notes Capsule</a>
+    <a href={LOVE_NOTES_LIBRARY_ROUTE}>14 Days of Love Notes Templates</a>
+    <a href={TRILINGUAL_ROUTES.couplesQuiz.fr} hreflang="fr">Quiz de couple (en français)</a>
+    <a href={TRILINGUAL_ROUTES.couplesQuiz.es} hreflang="es">Test de pareja (en español)</a>
+  </div>
+</BaseLayout>

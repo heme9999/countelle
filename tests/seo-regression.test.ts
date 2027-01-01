@@ -4,7 +4,8 @@
  *   the 53 pre-capsule h2s were captured from origin/main 12ee6bd before the round-2 capsule fixes; the 2 capsule pages
  *   were added from origin/main 0b66132 before the /christmas-tree/ build). The 3 New Year wish card pages were added
  *   on 2026-12-26 (the 55 earlier entries are byte-identical).
- * - sitemap.xml has exactly 65 URLs (58 baseline + /christmas-tree/ + 6 FR/ES tool pages), no params, never any /c/* URL.
+ * - sitemap.xml has exactly 68 URLs (58 baseline + /christmas-tree/ + 6 FR/ES tool pages + the 3 couples quiz pages added
+ *   on 2027-01-05), no params, never any /c/* URL. The FR / ES privacy pages gained an owner-authorized h2 #7 that day.
  * - No built page loads AdSense; /valentines-day/ keeps its countdown and gains the capsule card.
  * - Legal pages carry the capsule data, payment, and refund terms.
  */
@@ -76,9 +77,9 @@ describe('sitemap.xml', () => {
   const xml = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!);
 
-  it('has exactly 65 URLs: the 58 baseline routes + /christmas-tree/ + the 6 FR/ES tool pages', () => {
-    expect(locs).toHaveLength(65);
-    expect(new Set(locs).size).toBe(65);
+  it('has exactly 68 URLs: the 58 baseline routes + /christmas-tree/ + the 6 FR/ES tool pages + the 3 quiz pages', () => {
+    expect(locs).toHaveLength(68);
+    expect(new Set(locs).size).toBe(68);
     const expected = [
       ...Object.keys(pages),
       '/christmas-tree/',
@@ -88,9 +89,12 @@ describe('sitemap.xml', () => {
       '/es/arbol-de-navidad-texto/',
       '/es/capsula-mensajes-san-valentin/',
       '/es/14-dias-de-mensajes-de-amor/',
+      '/couples-quiz/',
+      '/fr/quiz-couple-saint-valentin/',
+      '/es/test-pareja-san-valentin/',
     ].map((p) => `https://countelle.com${p}`);
     expect([...locs].sort()).toEqual(expected.sort());
-    expect(routes.sitemapPaths).toHaveLength(65);
+    expect(routes.sitemapPaths).toHaveLength(68);
   });
 
   it('never lists parameter URLs (e.g. ?tree=)', () => {

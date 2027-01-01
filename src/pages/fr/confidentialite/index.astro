@@ -35,7 +35,7 @@ const webPageSchema = buildWebPageSchema({
   <div class="fact-box">
     <ul class="fact-list">
       <li><strong>Date d’entrée en vigueur :</strong> 6 décembre 2026</li>
-      <li><strong>Dernière mise à jour :</strong> 25 décembre 2026</li>
+      <li><strong>Dernière mise à jour :</strong> 5 janvier 2027</li>
       <li>
         <strong>Contact confidentialité :</strong>{' '}
         <a href="mailto:contact@countelle.com">contact@countelle.com</a>
@@ -169,6 +169,58 @@ const webPageSchema = buildWebPageSchema({
     écrivez à <a href="mailto:contact@countelle.com">contact@countelle.com</a>. Si nos pratiques changent, par exemple lors de l’activation d’un
     nouveau partenaire publicitaire, nous mettrons à jour cette page et sa date de mise à jour.
   </p>
+
+  <h2>7. Capsules de mots doux (fonction facultative)</h2>
+  <p>
+    La <a href={TRILINGUAL_ROUTES.valentineLoveNotes.fr}>capsule de mots doux de la Saint-Valentin</a>, facultative,
+    est la seule partie de Countelle qui enregistre ce que vous écrivez. Elle ne demande aucun compte. Lorsque vous
+    créez une capsule :
+  </p>
+  <div class="fact-box">
+    <ul class="fact-list">
+      <li>
+        <strong>Données enregistrées :</strong> les prénoms et les mots doux que vous saisissez, la durée et le thème
+        de la capsule, ainsi que l’éventuel lien vers une chanson, le texte d’un bon pour un rendez-vous, le lien
+        personnalisé ou le code à 4 chiffres que vous ajoutez. Ces données sont stockées dans une base de données
+        Cloudflare D1 exploitée pour Countelle. Votre code secret de modification et votre code à 4 chiffres ne sont
+        conservés que sous forme d’empreintes à sens unique (hachage) ; votre adresse IP n’est conservée que sous
+        forme d’empreinte à sens unique, pour limiter les abus.
+      </li>
+      <li>
+        <strong>Suppression automatique :</strong> chaque capsule, avec tous ses mots doux, est supprimée
+        automatiquement après le 15 mai 2027 (2027-05-15).
+      </li>
+      <li>
+        <strong>Qui peut la lire :</strong> seule une personne qui possède le lien de la capsule peut ouvrir les mots
+        dont le jour est arrivé ; les mots suivants restent retenus par le serveur jusqu’à leur date. Si vous avez
+        choisi un code à 4 chiffres, il est demandé d’abord. Les pages de capsule sont exclues des moteurs de
+        recherche (noindex), ne transmettent aucun référent aux sites vers lesquels elles renvoient, n’affichent
+        aucune publicité et ne chargent pas Microsoft Clarity.
+      </li>
+      <li>
+        <strong>Votre navigateur :</strong> le stockage local de votre navigateur (localStorage) conserve uniquement
+        votre code secret de modification (votre code de récupération en 3 mots) et, avant le paiement, un brouillon
+        non envoyé de vos mots doux et des options de la version complète que vous avez choisies, sur votre propre
+        appareil. Ce n’est pas un cookie de suivi et rien n’est partagé.
+      </li>
+      <li>
+        <strong>Paiement unique et remboursement :</strong> la version complète facultative, réglée en une seule
+        fois (9,99 $ US, sans abonnement ni renouvellement), ainsi que la facturation, les taxes applicables et les
+        reçus par e-mail, sont gérés par Creem (<a href="https://www.creem.io/" rel="noopener noreferrer" target="_blank">creem.io</a>),
+        qui agit comme vendeur officiel et prestataire de paiement. Countelle ne voit ni ne conserve vos
+        coordonnées bancaires ; nous recevons seulement une référence de commande et l’adresse e-mail que vous
+        indiquez à Creem. Un remboursement intégral peut être demandé dans les 14 jours suivant le paiement, en cas
+        de défaillance technique ou si vous n’avez pas encore partagé le lien, en écrivant à
+        <a href="mailto:contact@countelle.com">contact@countelle.com</a>. Les règles complètes figurent dans nos
+        <a href="/terms/" hreflang="en">conditions d’utilisation (en anglais)</a>.
+      </li>
+      <li>
+        <strong>Suppression anticipée :</strong> écrivez à
+        <a href="mailto:contact@countelle.com">contact@countelle.com</a> en indiquant le lien de votre capsule et
+        nous la supprimerons.
+      </li>
+    </ul>
+  </div>
 
   <div class="inline-links">
     <a href={TRILINGUAL_ROUTES.home.fr}>Accueil Countelle</a>

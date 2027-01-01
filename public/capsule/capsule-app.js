@@ -34,6 +34,8 @@ function apiError(data, fallback) {
   return fallback;
 }
 const origin = window.location.origin;
+const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false;
+const LAST_DRAFT_KEY = 'countelle_last_draft';
 const tzOffset = -new Date().getTimezoneOffset();
 const $ = (id) => document.getElementById(id);
 
@@ -64,13 +66,19 @@ function writeCreds(s, editToken) {
   }
 }
 
+/** Never throws: offline / dropped requests resolve to status 0 with code "network_error". */
 async function api(path, { method = 'GET', headers = {}, body } = {}) {
   const init = { method, headers: { ...headers }, credentials: 'same-origin' };
   if (body !== undefined) {
     init.headers['Content-Type'] = 'application/json';
     init.body = JSON.stringify(body);
   }
-  const res = await fetch(path, init);
+  let res;
+  try {
+    res = await fetch(path, init);
+  } catch {
+    return { status: 0, ok: false, data: { code: 'network_error' } };
+  }
   let data = {};
   try {
     data = await res.json();
@@ -118,7 +126,14 @@ function lockedLabel(node) {
 
 function renderNote(day, isNext) {
   if (day.locked) {
-    const card = el('article', { class: 'cap-note is-locked', 'aria-label': fmt(t.sealedAria, { day: day.day, date: formatDisplayDate(day.unlockDate, locale) }) });
+    const card = el('article', {
+      class: 'cap-note is-locked',
+      role: 'button',
+      tabindex: '0',
+      'data-day': day.day,
+      'data-unlock-date': day.unlockDate,
+      'aria-label': fmt(t.sealedAria, { day: day.day, date: formatDisplayDate(day.unlockDate, locale) }),
+    });
     const countdown = el('p', { class: 'cap-countdown', 'data-unlock': day.unlockDate, 'data-next': isNext ? '1' : '0' });
     countdown.textContent = lockedLabel(countdown);
     card.append(
@@ -150,6 +165,44 @@ function tickCountdowns() {
     reloading = true;
     loadRecipient().finally(() => (reloading = false));
   }
+}
+
+/** Tapping a sealed envelope: a short wobble on the seal (none with reduced motion) and the opening date, politely. */
+function sealedFeedback(card) {
+  const seal = card.querySelector('.cap-seal');
+  if (seal && !reduceMotion) {
+    seal.classList.remove('is-wobbling');
+    void seal.offsetWidth;
+    seal.classList.add('is-wobbling');
+    setTimeout(() => seal.classList.remove('is-wobbling'), 400);
+  }
+  setStatus(fmt(t.sealedTap, { day: card.dataset.day, date: formatDisplayDate(card.dataset.unlockDate || '', locale) }));
+}
+
+/** Fallback card for unpaid drafts (403), deleted / expired capsules (404) and network or server errors (0 / 5xx). */
+function showFallback(kind) {
+  setStatus('');
+  $('cap-view').hidden = true;
+  $('cap-pin').hidden = true;
+  const title = kind === 'preparing' ? t.fbPreparingTitle : kind === 'missing' ? ui.missing.h1 : t.fbErrorTitle;
+  const body = kind === 'preparing' ? t.fbPreparingBody : kind === 'missing' ? ui.missing.text : t.fbErrorBody;
+  $('cap-fallback-title').textContent = title;
+  $('cap-fallback-body').textContent = body;
+  const actions = [];
+  if (kind === 'error') {
+    const retry = el('button', { class: 'cap-btn', type: 'button' }, t.fbRetry);
+    retry.addEventListener('click', () => {
+      $('cap-fallback').hidden = true;
+      loadRecipient();
+    });
+    actions.push(retry);
+  }
+  if (kind === 'preparing' && readCreds(slug)) {
+    actions.push(el('a', { class: 'cap-btn', href: `/c/${encodeURIComponent(slug)}/manage` }, t.fbFinish));
+  }
+  actions.push(el('a', { class: `cap-btn${actions.length ? ' secondary' : ''}`, href: ui.shell.creatorHref }, kind === 'missing' ? ui.missing.cta : t.fbCreate));
+  $('cap-fallback-actions').replaceChildren(...actions);
+  $('cap-fallback').hidden = false;
 }
 
 /** Light live countdown to Sun, Feb 14, 2027 (local midnight) at the top of /c/:slug. */
@@ -270,14 +323,14 @@ async function loadRecipient() {
     return;
   }
   if (status === 403) {
-    setStatus(t.preparing, true);
+    showFallback('preparing');
     return;
   }
   if (status === 404) {
-    setStatus(t.notFound, true);
+    showFallback('missing');
     return;
   }
-  setStatus(t.loadError, true);
+  showFallback('error');
 }
 
 function initRecipient() {
@@ -294,6 +347,17 @@ function initRecipient() {
   });
   $('cap-pin-input').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') $('cap-pin-submit').click();
+  });
+  const grid = $('cap-grid');
+  grid.addEventListener('click', (e) => {
+    const card = e.target.closest('.cap-note.is-locked');
+    if (card) sealedFeedback(card);
+  });
+  grid.addEventListener('keydown', (e) => {
+    const card = e.target.closest('.cap-note.is-locked');
+    if (!card || (e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault();
+    sealedFeedback(card);
   });
   loadRecipient();
 }
@@ -417,7 +481,15 @@ function renderManage() {
     document.querySelectorAll('input[name="m-theme"]').forEach((r) => (r.checked = r.value === draft.theme));
   }
   $('m-paid-tools').hidden = !capsule.isPaid;
-  $('m-unlock').hidden = capsule.isPaid;
+  // While a ?paid=1 confirmation is in flight the unlock card stays hidden (no accidental second checkout).
+  $('m-unlock').hidden = capsule.isPaid || confirmingPayment;
+  if (capsule.isPaid) {
+    try {
+      localStorage.removeItem(LAST_DRAFT_KEY);
+    } catch {
+      /* ignore */
+    }
+  }
   $('m-print').hidden = !capsule.isPaid;
   $('m-slug').value = draft && typeof draft.customSlug === 'string' && draft.customSlug ? draft.customSlug : capsule.slug;
   $('m-pin').value = draft && typeof draft.pin === 'string' && !capsule.hasPin ? draft.pin : '';
@@ -433,17 +505,34 @@ async function fetchManage(token) {
   return api(`/api/capsules/${encodeURIComponent(currentSlug)}?tzOffset=${tzOffset}`, { headers: { 'X-Edit-Token': token } });
 }
 
+/** Gentle backoff (35 s in total); a single failed poll (offline, 5xx) does not stop the loop. */
+const CONFIRM_DELAYS = [2000, 2000, 2000, 3000, 3000, 4000, 4000, 5000, 5000, 5000];
+let confirmingPayment = false;
+
 async function confirmPaidWithPolling() {
-  for (let i = 0; i < 5 && capsule && !capsule.isPaid; i++) {
-    setStatus(t.confirming);
-    await new Promise((r) => setTimeout(r, 2000));
+  if (confirmingPayment) return;
+  confirmingPayment = true;
+  $('m-unlock').hidden = true;
+  $('m-confirming').hidden = false;
+  $('m-confirming-text').textContent = ui.manage.confirmBody;
+  for (const id of ['m-recheck', 'm-help-mail', 'm-back-checkout']) $(id).hidden = true;
+  setStatus(t.confirming);
+  for (let i = 0; i < CONFIRM_DELAYS.length && capsule && !capsule.isPaid; i++) {
+    await new Promise((r) => setTimeout(r, CONFIRM_DELAYS[i]));
     const { status, data } = await fetchManage(editToken);
     if (status === 200) capsule = data;
   }
-  if (capsule && !capsule.isPaid) {
-    setStatus(t.paymentPending, true);
-  } else setStatus('');
-  renderManage();
+  confirmingPayment = false;
+  if (capsule && capsule.isPaid) {
+    $('m-confirming').hidden = true;
+    setStatus('');
+    renderManage();
+    return;
+  }
+  // Still unpaid: keep the card, explain, and offer a re-check, help by email, or an explicit way back to checkout.
+  $('m-confirming-text').textContent = t.stillConfirming;
+  for (const id of ['m-recheck', 'm-help-mail', 'm-back-checkout']) $(id).hidden = false;
+  setStatus(t.paymentPending, true);
 }
 
 async function unlockWith(token) {
@@ -454,8 +543,13 @@ async function unlockWith(token) {
     capsule = data;
     writeCreds(currentSlug, editToken);
     setStatus('');
+    const waitingForWebhook = new URLSearchParams(window.location.search).get('paid') === '1' && !capsule.isPaid;
+    if (waitingForWebhook) confirmingPayment = true;
     renderManage();
-    if (new URLSearchParams(window.location.search).get('paid') === '1' && !capsule.isPaid) confirmPaidWithPolling();
+    if (waitingForWebhook) {
+      confirmingPayment = false;
+      confirmPaidWithPolling();
+    }
     return true;
   }
   setStatus(
@@ -465,7 +559,9 @@ async function unlockWith(token) {
         ? t.passMismatch
         : status === 429
           ? apiError(data, t.passLocked)
-          : t.loadFailed,
+          : status === 0
+            ? t.networkError
+            : t.loadFailed,
     true,
   );
   $('m-auth').hidden = status === 404;
@@ -486,7 +582,15 @@ async function saveChanges(extra = {}) {
     return;
   }
   setStatus(t.saving);
-  const { status, data } = await api(`/api/capsules/${encodeURIComponent(currentSlug)}`, { method: 'PATCH', headers: manageHeaders(), body });
+  const saveBtn = $('m-save');
+  saveBtn.disabled = true;
+  let status;
+  let data;
+  try {
+    ({ status, data } = await api(`/api/capsules/${encodeURIComponent(currentSlug)}`, { method: 'PATCH', headers: manageHeaders(), body }));
+  } finally {
+    saveBtn.disabled = false;
+  }
   if (status === 200) {
     if (data.slug !== currentSlug) {
       writeCreds(data.slug, editToken);
@@ -508,7 +612,8 @@ async function saveChanges(extra = {}) {
     setStatus(t.saved);
     return;
   }
-  setStatus(apiError(data, t.saveFailed), true);
+  // The local draft is only removed after a successful save, so nothing typed is lost on a failed attempt.
+  setStatus(status === 0 ? t.networkError : apiError(data, t.saveFailed), true);
 }
 
 async function startCheckout() {
@@ -521,7 +626,7 @@ async function startCheckout() {
     window.location.assign(data.checkoutUrl);
     return;
   }
-  setStatus(status === 503 ? t.checkoutUnavailable : apiError(data, t.checkoutFailed), true);
+  setStatus(status === 0 ? t.networkError : status === 503 ? t.checkoutUnavailable : apiError(data, t.checkoutFailed), true);
 }
 
 function buildPrintSheet() {
@@ -557,6 +662,13 @@ async function initManage() {
   });
   $('m-save').addEventListener('click', () => saveChanges());
   $('m-unlock-btn').addEventListener('click', startCheckout);
+  $('m-recheck').addEventListener('click', () => confirmPaidWithPolling());
+  $('m-back-checkout').addEventListener('click', () => {
+    $('m-confirming').hidden = true;
+    $('m-unlock').hidden = false;
+    setStatus('');
+    $('m-unlock').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+  });
   $('m-duration').addEventListener('change', () => {
     capsule = { ...capsule, days: collectDays().map((d) => ({ ...d })) };
     renderNotes(Number($('m-duration').value));

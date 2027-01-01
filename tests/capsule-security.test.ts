@@ -244,7 +244,7 @@ describe('capsule fixes round 2: /c/* countdowns, share + backup helpers', () =>
     expect(r).toContain('id="cap-vday"');
     expect(r).toContain('data-target="2027-02-14"');
     expect(r).toContain("Valentine's Day 2027");
-    expect(r).toContain('© 2026 Countelle');
+    expect(r).toContain(`© ${new Date().getUTCFullYear()} Countelle`);
     expect(r).toContain('<meta name="referrer" content="no-referrer">');
     const m = renderManagePage('x8k2p9');
     for (const id of ['m-share-link', 'm-manage-link', 'm-recovery', 'm-copy-all', 'm-email-backup', 'm-copy-share', 'm-native-share', 'm-whatsapp', 'm-sms', 'm-ics']) {

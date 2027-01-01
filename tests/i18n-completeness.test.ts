@@ -23,6 +23,7 @@ import { CAPSULE_RUNTIME_UI } from '../public/capsule/capsule-i18n.js';
 import { englishLeaks, userFacingText } from './helpers/englishLeak';
 import { FOOTER_COUNTDOWN_LABELS, FOOTER_GUIDE_LABELS } from '../src/lib/footerI18n';
 import { LOCALE_COPY } from '../src/lib/i18n';
+import { QUIZ_QUESTIONS, QUIZ_UI } from '../src/lib/couplesQuiz/model';
 
 type Dict = Record<'en' | 'fr' | 'es', unknown>;
 
@@ -50,6 +51,8 @@ const DICTIONARIES: Record<string, Dict> = {
   CARD_PRESETS: CARD_PRESETS as unknown as Dict,
   CARD_DEFAULT_TEXT,
   CARD_DEFAULT_SIGNATURE,
+  QUIZ_UI: QUIZ_UI as unknown as Dict,
+  QUIZ_QUESTIONS: QUIZ_QUESTIONS as unknown as Dict,
 };
 
 /** Audited values that are legitimately the same in every language (proper nouns, formats, symbols). */

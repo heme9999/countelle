@@ -77,6 +77,11 @@
       "en": "/new-year-card/",
       "fr": "/fr/carte-de-voeux-2027/",
       "es": "/es/tarjeta-ano-nuevo-2027/"
+    },
+    "couplesQuiz": {
+      "en": "/couples-quiz/",
+      "fr": "/fr/quiz-couple-saint-valentin/",
+      "es": "/es/test-pareja-san-valentin/"
     }
   },
   "sitemapPaths": [
@@ -97,6 +102,7 @@
     "/valentines-day/",
     "/valentine-love-notes/",
     "/14-days-of-love-notes/",
+    "/couples-quiz/",
     "/christmas/",
     "/christmas-tree/",
     "/new-years-day/",
@@ -132,6 +138,7 @@
     "/fr/sapin-de-noel-texte/",
     "/fr/capsule-mots-doux-saint-valentin/",
     "/fr/14-jours-de-mots-doux/",
+    "/fr/quiz-couple-saint-valentin/",
     "/fr/carte-de-voeux-2027/",
     "/es/",
     "/es/dia-de-san-valentin/",
@@ -142,6 +149,7 @@
     "/es/arbol-de-navidad-texto/",
     "/es/capsula-mensajes-san-valentin/",
     "/es/14-dias-de-mensajes-de-amor/",
+    "/es/test-pareja-san-valentin/",
     "/es/tarjeta-ano-nuevo-2027/",
     "/fr/confidentialite/",
     "/es/privacidad/"

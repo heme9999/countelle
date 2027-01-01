@@ -42,7 +42,7 @@ ${opts.body}
 <!--/email_off-->
     </main>
     <footer class="cap-footer">
-      <p>© 2026 Countelle · <a href="${e(ui.shell.privacyHref)}">${e(ui.shell.privacy)}</a> · <a href="/terms/">${e(ui.shell.terms)}</a></p>
+      <p>© ${new Date().getUTCFullYear()} Countelle · <a href="${e(ui.shell.privacyHref)}">${e(ui.shell.privacy)}</a> · <a href="/terms/">${e(ui.shell.terms)}</a></p>
     </footer>
   </body>
 </html>
@@ -80,6 +80,11 @@ export function renderRecipientPage(slug: string, locale: CapsuleLocale = 'en'):
         <p id="cap-pin-error" class="cap-error" role="alert"></p>
         <button id="cap-pin-submit" class="cap-btn" type="button">${e(r.pinSubmit)}</button>
       </section>
+      <section id="cap-fallback" class="cap-card cap-fallback" hidden>
+        <h1 id="cap-fallback-title">${e(ui.rt.fbErrorTitle)}</h1>
+        <p id="cap-fallback-body">${e(ui.rt.fbErrorBody)}</p>
+        <div class="cap-actions" id="cap-fallback-actions"></div>
+      </section>
       <section id="cap-view" hidden>
         <p class="cap-eyebrow">${e(r.eyebrow)}</p>
         <h1 id="cap-title">${e(r.defaultTitle)}</h1>
@@ -113,6 +118,15 @@ export function renderManagePage(slug: string, locale: CapsuleLocale = 'en'): st
       <section id="m-paid-banner" class="cap-card cap-banner" hidden>
         <h2>${e(m.paidTitle)}</h2>
         <p><strong>${e(m.paidStrong)}</strong> ${e(m.paidRest)}</p>
+      </section>
+      <section id="m-confirming" class="cap-card cap-banner" hidden>
+        <h2>${e(m.confirmTitle)}</h2>
+        <p id="m-confirming-text">${e(m.confirmBody)}</p>
+        <div class="cap-actions cap-actions-tight">
+          <button id="m-recheck" class="cap-btn" type="button" hidden>${e(m.recheck)}</button>
+          <a id="m-help-mail" class="cap-btn secondary" href="mailto:contact@countelle.com" hidden>${e(m.helpMail)}</a>
+          <button id="m-back-checkout" class="cap-btn secondary" type="button" hidden>${e(m.backToCheckout)}</button>
+        </div>
       </section>
       <section id="m-auth" class="cap-card" hidden>
         <h2>${e(m.authTitle)}</h2>

@@ -19,10 +19,15 @@ export interface CardRuntimeUi {
   /** Prefilled share / WhatsApp text; the link follows after one space. */
   shareText: string;
   filename: string;
+  /** Tap on the poster: "Editing: {field}." */
+  editingField: string;
 }
 
 export interface CardUi {
   notice: string;
+  /** The poster preview is a button: tapping a line focuses the matching field. */
+  previewAria: string;
+  previewHint: string;
   presetsAria: string;
   inspire: string;
   inspireTitle: string;
@@ -63,6 +68,8 @@ export interface CardUi {
 export const CARD_UI: Record<CardLang, CardUi> = {
   en: {
     notice: 'That card link looks incomplete or damaged, so a fresh card has been opened instead.',
+    previewAria: 'Card preview: tap any line to edit it',
+    previewHint: '✎ Tap any line on the card to edit it',
     presetsAria: 'Card presets',
     inspire: '✨ Random inspiration',
     inspireTitle: 'Fill the seven wishes with a random mix',
@@ -111,10 +118,13 @@ export const CARD_UI: Record<CardLang, CardUi> = {
       shareTitle: 'My 2027 New Year wish card',
       shareText: 'Happy New Year 2027! ✨ I made you a wish card:',
       filename: 'new-year-wish-card-2027.png',
+      editingField: 'Editing: {field}.',
     },
   },
   fr: {
     notice: 'Ce lien de carte semble incomplet ou abîmé : une nouvelle carte a été ouverte à la place.',
+    previewAria: 'Aperçu de la carte : touchez une ligne pour la modifier',
+    previewHint: '✎ Touchez une ligne de la carte pour la modifier',
     presetsAria: 'Modèles de carte',
     inspire: '✨ Inspiration au hasard',
     inspireTitle: 'Remplir les sept vœux avec un mélange au hasard',
@@ -163,10 +173,13 @@ export const CARD_UI: Record<CardLang, CardUi> = {
       shareTitle: 'Ma carte de vœux 2027',
       shareText: 'Bonne année 2027 ! ✨ Je t’ai préparé une carte de vœux :',
       filename: 'carte-de-voeux-2027.png',
+      editingField: 'Modification : {field}.',
     },
   },
   es: {
     notice: 'Ese enlace de tarjeta parece incompleto o dañado, así que te abrimos una tarjeta nueva.',
+    previewAria: 'Vista previa de la tarjeta: toca cualquier línea para editarla',
+    previewHint: '✎ Toca cualquier línea de la tarjeta para editarla',
     presetsAria: 'Plantillas de tarjeta',
     inspire: '✨ Inspiración al azar',
     inspireTitle: 'Rellenar los siete deseos con una mezcla al azar',
@@ -215,6 +228,7 @@ export const CARD_UI: Record<CardLang, CardUi> = {
       shareTitle: 'Mi tarjeta de Año Nuevo 2027',
       shareText: '¡Feliz Año Nuevo 2027! ✨ Te hice una tarjeta de deseos:',
       filename: 'tarjeta-ano-nuevo-2027.png',
+      editingField: 'Editando: {field}.',
     },
   },
 };

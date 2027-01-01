@@ -1,0 +1,164 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
+import CouplesQuizTool from '../../../components/CouplesQuizTool.astro';
+import { SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
+import { lastmodFor } from '../../../data/sitemapLastmod';
+
+const PATH = TRILINGUAL_ROUTES.couplesQuiz.fr;
+const CREATOR = TRILINGUAL_ROUTES.valentineLoveNotes.fr;
+const LIBRARY = TRILINGUAL_ROUTES.loveNotesLibrary.fr;
+const title = 'Quiz de couple Saint-Valentin — Votre style de mots doux';
+const description =
+  'Quiz de couple gratuit en 10 questions pour la Saint-Valentin 2027 : découvrez votre style de mots doux en 2 minutes, sans inscription, avec des idées prêtes.';
+
+const faqs: FaqItem[] = [
+  {
+    question: 'Mes réponses sont-elles enregistrées ou partagées ?',
+    answer:
+      'Non. Le quiz est calculé entièrement dans votre navigateur. Vos réponses ne sont pas envoyées à Countelle, ne sont écrites dans aucune base de données et ne restent pas sur votre appareil une fois la page fermée.',
+  },
+  {
+    question: 'Combien de temps dure le quiz ?',
+    answer: 'Environ deux minutes : dix questions, quatre réponses possibles à chaque fois, et le résultat s’affiche dès la dernière réponse.',
+  },
+  {
+    question: 'Faut-il faire le quiz à deux ?',
+    answer:
+      'C’est encore mieux. Faites-le chacun de votre côté, puis comparez. Il est fréquent d’obtenir deux styles différents, ce qui en dit long sur la façon dont chacun aime donner de l’affection… et en recevoir.',
+  },
+  {
+    question: 'Faut-il payer pour utiliser mon résultat ?',
+    answer:
+      'Non. Le résultat, les exemples de mots doux, l’idée d’écriture et la capsule de 3 jours qu’il ouvre sont gratuits, sans compte ni inscription. Les capsules plus longues restent facultatives.',
+  },
+  {
+    question: 'Et si mon score est partagé entre deux styles ?',
+    answer:
+      'Le résultat cite votre deuxième style dès qu’il est à une réponse du premier. La plupart des couples mélangent deux tons, et une capsule sur plusieurs jours permet justement de les alterner.',
+  },
+  {
+    question: 'Quel jour tombe la Saint-Valentin 2027 ?',
+    answer:
+      'Le dimanche 14 février 2027. Une capsule de 3 jours couvre le week-end à partir du vendredi 12 février, une capsule de 7 jours commence le lundi 8 février et une capsule de 14 jours le lundi 1er février.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Quiz de couple Saint-Valentin Countelle',
+  url: `${SITE_ORIGIN}${PATH}`,
+  inLanguage: 'fr',
+  applicationCategory: 'LifestyleApplication',
+  operatingSystem: 'All',
+  publisher: PUBLISHER_ORGANIZATION,
+  dateModified: lastmodFor('/fr/quiz-couple-saint-valentin/'),
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: 'fr',
+  mainEntity: faqs.map((item) => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })),
+};
+const breadcrumbSchema = buildBreadcrumbSchema('fr', 'Quiz de couple Saint-Valentin', PATH);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="fr"
+  routeGroup="couplesQuiz"
+  ogImage="/og/og-valentines.png"
+  ogImageAlt="Countelle — quiz de couple de la Saint-Valentin et styles de mots doux"
+  jsonLd={[webAppSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>Quiz de couple pour la Saint-Valentin : quel est votre style de mots doux ?</h1>
+  <p class="lead">
+    Dix questions rapides sur la façon dont vous vous montrez votre affection, au quotidien. Répondez franchement :
+    vous obtiendrez l’un des quatre styles de mots doux, deux messages prêts à envoyer dans ce style et une capsule
+    gratuite de 3 jours déjà remplie.
+  </p>
+  <CouplesQuizTool lang="fr" />
+
+  <h2>Comment fonctionne le quiz de couple</h2>
+  <p>
+    Chaque question part d’une situation ordinaire, une journée difficile, une vieille photo, la soirée du 14 février,
+    et propose quatre réponses. Chacune renvoie à une habitude bien précise : dire les choses avec sincérité, tout
+    tourner en dérision, rester proches malgré la distance ou les emplois du temps, et organiser des moments à deux.
+    Rien n’est pondéré ni caché : chaque réponse ajoute un point à un style, votre répartition totalise donc toujours
+    dix réponses, et le style qui en réunit le plus devient votre résultat.
+  </p>
+  <p>
+    En cas d’égalité, le quiz regarde la dernière question, celle qui porte sur ce que vous voulez avant tout faire
+    ressentir à votre moitié le jour de la Saint-Valentin : c’est elle qui révèle le mieux votre intention. Si votre
+    deuxième style n’est qu’à un point, le résultat le mentionne, car la plupart des couples vivent sur un mélange
+    plutôt que sur un seul registre.
+  </p>
+  <p>
+    Le calcul se fait dans votre navigateur. Pas de compte, pas d’adresse e-mail à saisir, aucun serveur qui reçoit vos
+    réponses : vous pouvez le faire au bureau, dans le canapé, ou deux fois de suite pour voir si votre humeur change le
+    verdict.
+  </p>
+
+  <h2>Les quatre styles de mots doux</h2>
+  <h3>Plume tendre</h3>
+  <p>
+    Vous remarquez les petites choses et vous les gardez en mémoire. Pour vous, l’affection est précise : sa manière de
+    fredonner en cuisinant, son tout premier message, la nuit où il a fallu veiller tard pour aider. Vos mots doux
+    fonctionnent le mieux quand ils racontent un vrai moment plutôt qu’un compliment général. À essayer : complétez la
+    phrase « J’ai compris que c’était foutu pour moi quand tu… » et continuez sur trois lignes.
+  </p>
+  <h3>Esprit taquin</h3>
+  <p>
+    Le rire, c’est votre façon de dire « heureusement que c’est toi ». Vous préférez un mème absurde à un long discours,
+    et votre moitié sait parfaitement ce que cela veut dire. Un mot taquin fait mouche quand la blague reste entre vous et
+    que la fin est sincère : une phrase vraie après la chute vaut tous les poèmes. À essayer : rédigez la météo de votre
+    couple, puis terminez par la prévision que vous espérez vraiment.
+  </p>
+  <h3>Phare à distance</h3>
+  <p>
+    La distance ne se mesure pas toujours en kilomètres. Ce peut être des horaires de nuit, des semaines de
+    déplacement ou deux agendas qui ne coïncident jamais. Vous entretenez le lien par de petits messages réguliers et en
+    rendant les prochaines retrouvailles toutes proches. Dans ce style, les mots doux comptent les jours, font des
+    projets et racontent les détails ordinaires de la journée. À essayer : décrivez l’heure qu’il est chez vous, ce que
+    vous voyez, et ce que vous aimeriez lui montrer.
+  </p>
+  <h3>Architecte des rendez-vous</h3>
+  <p>
+    Vous dites « je t’aime » avec un programme. Une table réservée, une couverture de pique-nique dans le coffre, un
+    concours de cuisine à la maison avec un trophée inventé. Le temps partagé, c’est ce que vous préférez offrir. Vos mots
+    doux sont des promesses datées : ils annoncent ce qui se prépare et font de l’attente une partie du plaisir. À
+    essayer : écrivez l’invitation d’une soirée la semaine prochaine, avec une heure, un lieu et un détail inattendu.
+  </p>
+
+  <h2>Faire le quiz à deux pour la Saint-Valentin 2027</h2>
+  <p>
+    En 2027, la Saint-Valentin tombe le dimanche 14 février : un week-end entier plutôt qu’un soir de semaine, l’année
+    idéale pour un compte à rebours. Faites le quiz chacun de votre côté, puis comparez. Si l’un de vous est une Plume
+    tendre et l’autre un Esprit taquin, vous connaissez déjà le mélange qui vous fera sourire tous les deux.
+  </p>
+  <p>
+    La capsule gratuite de 3 jours court du vendredi 12 février jusqu’au jour J, avec un mot doux qui s’ouvre chaque jour
+    sur le téléphone de votre moitié. Envie de commencer plus tôt ? Une capsule de 7 jours démarre le lundi 8 février, une
+    capsule de 14 jours le lundi 1er février. C’est sur ces comptes à rebours plus longs que le mélange des styles prend
+    tout son sens : alternez un mot sincère et un mot farfelu, gardez une promesse de sortie pour le week-end, et aucun
+    matin ne ressemble au précédent.
+  </p>
+  <p>
+    Vous préférez tout écrire vous-même ? Servez-vous de votre résultat comme d’une feuille de route. Parcourez les
+    <a href={`${LIBRARY}#sweet`}>modèles des 14 jours de mots doux</a> de votre style, empruntez une phrase ou deux, puis
+    reformulez-les à votre façon. Envie de vous lancer ? La <a href={CREATOR}>capsule de mots doux</a> s’ouvre avec votre
+    style déjà chargé.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Questions fréquentes" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.valentines.fr}>Compte à rebours de la Saint-Valentin</a>
+    <a href={CREATOR}>Capsule de mots doux</a>
+    <a href={LIBRARY}>14 jours de mots doux : les modèles</a>
+    <a href={TRILINGUAL_ROUTES.couplesQuiz.es} hreflang="es">Version espagnole du quiz</a>
+  </div>
+</BaseLayout>

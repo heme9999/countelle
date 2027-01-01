@@ -1,0 +1,162 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import FaqAccordion, { type FaqItem } from '../../../components/FaqAccordion.astro';
+import CouplesQuizTool from '../../../components/CouplesQuizTool.astro';
+import { SITE_ORIGIN, TRILINGUAL_ROUTES } from '../../../lib/i18n';
+import { PUBLISHER_ORGANIZATION, buildBreadcrumbSchema } from '../../../lib/schema';
+import { lastmodFor } from '../../../data/sitemapLastmod';
+
+const PATH = TRILINGUAL_ROUTES.couplesQuiz.es;
+const CREATOR = TRILINGUAL_ROUTES.valentineLoveNotes.es;
+const LIBRARY = TRILINGUAL_ROUTES.loveNotesLibrary.es;
+const title = 'Test de pareja de San Valentín — Descubre tu estilo de mensajes';
+const description =
+  'Test de pareja gratis de 10 preguntas para San Valentín 2027: descubre en 2 minutos tu estilo de mensajes de amor, sin registro y con ideas listas para enviar.';
+
+const faqs: FaqItem[] = [
+  {
+    question: '¿Se guardan o se comparten mis respuestas?',
+    answer:
+      'No. El test se calcula por completo en tu navegador. Tus respuestas no se envían a Countelle, no se guardan en ninguna base de datos y no se quedan en tu dispositivo cuando cierras la página.',
+  },
+  {
+    question: '¿Cuánto tarda el test?',
+    answer: 'Unos dos minutos: diez preguntas con cuatro respuestas cada una, y el resultado aparece en cuanto contestas la última.',
+  },
+  {
+    question: '¿Conviene que lo hagan los dos?',
+    answer:
+      'Sí, si pueden. Háganlo por separado y luego comparen. Es muy común que salgan estilos distintos, y eso dice mucho de cómo le gusta a cada uno dar cariño y cómo le gusta recibirlo.',
+  },
+  {
+    question: '¿Tengo que pagar para usar mi resultado?',
+    answer:
+      'No. El resultado, los mensajes de ejemplo, la idea para escribir y la cápsula de 3 días que abre son gratis, sin cuenta ni registro. Las cápsulas más largas son opcionales.',
+  },
+  {
+    question: '¿Y si mi puntuación queda repartida entre dos estilos?',
+    answer:
+      'El resultado nombra tu segundo estilo siempre que esté a una respuesta del primero. La mayoría de las parejas combina dos tonos, y una cápsula de varios días es el lugar ideal para alternarlos.',
+  },
+  {
+    question: '¿Qué día cae San Valentín en 2027?',
+    answer:
+      'El domingo 14 de febrero de 2027. Una cápsula de 3 días cubre el fin de semana desde el viernes 12 de febrero; una de 7 días empieza el lunes 8 de febrero, y una de 14 días, el lunes 1 de febrero.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Test de pareja de San Valentín de Countelle',
+  url: `${SITE_ORIGIN}${PATH}`,
+  inLanguage: 'es',
+  applicationCategory: 'LifestyleApplication',
+  operatingSystem: 'All',
+  publisher: PUBLISHER_ORGANIZATION,
+  dateModified: lastmodFor('/es/test-pareja-san-valentin/'),
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: 'es',
+  mainEntity: faqs.map((item) => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })),
+};
+const breadcrumbSchema = buildBreadcrumbSchema('es', 'Test de pareja de San Valentín', PATH);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  locale="es"
+  routeGroup="couplesQuiz"
+  ogImage="/og/og-valentines.png"
+  ogImageAlt="Countelle — test de pareja de San Valentín y estilos de mensajes de amor"
+  jsonLd={[webAppSchema, faqSchema, breadcrumbSchema]}
+>
+  <h1>Test de pareja de San Valentín: ¿cuál es tu estilo de mensajes de amor?</h1>
+  <p class="lead">
+    Diez preguntas rápidas sobre cómo se demuestran el cariño en el día a día. Contesta con sinceridad y obtendrás uno de
+    los cuatro estilos de mensajes de amor, dos mensajes listos para enviar en ese estilo y una cápsula gratis de 3 días
+    ya escrita.
+  </p>
+  <CouplesQuizTool lang="es" />
+
+  <h2>Cómo funciona el test de pareja</h2>
+  <p>
+    Cada pregunta parte de una situación cotidiana, un día complicado, una foto antigua, la noche del 14 de febrero, y
+    ofrece cuatro respuestas. Cada una apunta a un hábito concreto: decir las cosas con sinceridad, tomarse todo con
+    humor, seguir cerca a pesar de la distancia o de los horarios, y planear tiempo juntos. No hay trampas ni pesos
+    ocultos: cada respuesta suma un punto a un estilo, así que tu reparto siempre suma diez respuestas, y el estilo con
+    más puntos es tu resultado.
+  </p>
+  <p>
+    Si hay empate, el test se fija en la última pregunta, la de qué quieres que sienta tu pareja el día de San Valentín,
+    porque es la que mejor refleja tu intención. Si tu segundo estilo queda a un punto, el resultado también lo menciona,
+    ya que la mayoría de las relaciones funciona con una mezcla y no con un solo registro.
+  </p>
+  <p>
+    Todo se calcula en tu navegador. No hay cuenta, no hay que escribir ningún correo y ningún servidor recibe tus
+    respuestas, así que puedes hacerlo en el trabajo, en el sofá o dos veces seguidas para ver si tu estado de ánimo cambia
+    el resultado.
+  </p>
+
+  <h2>Los cuatro estilos de mensajes de amor</h2>
+  <h3>Alma romántica</h3>
+  <p>
+    Te fijas en los detalles pequeños y los recuerdas. Para ti, el cariño es concreto: cómo tararea mientras cocina, el
+    primer mensaje que te mandó, aquella noche en que no durmió para ayudarte. Tus mensajes funcionan mejor
+    cuando cuentan un momento real en lugar de un halago general. Prueba esto: termina la frase «Supe que no tenía
+    escapatoria cuando tú…» y sigue tres líneas más.
+  </p>
+  <h3>Risa cómplice</h3>
+  <p>
+    La risa es tu manera de decir «menos mal que eres tú». Prefieres un meme absurdo antes que un discurso largo, y tu
+    pareja sabe perfectamente lo que significa. Un mensaje divertido funciona cuando la broma es solo de ustedes y el final
+    es sincero: una frase honesta después del chiste vale más que cualquier poema. Prueba esto: escribe el parte
+    meteorológico de su relación y termina con el pronóstico que de verdad deseas.
+  </p>
+  <h3>Faro a distancia</h3>
+  <p>
+    La distancia no siempre se mide en kilómetros. Pueden ser turnos de noche, semanas de viaje o dos agendas que nunca
+    coinciden. Mantienes el vínculo con mensajes pequeños y constantes, y haciendo que el próximo reencuentro se sienta
+    cerca. En este estilo, los mensajes cuentan los días, hacen planes y comparten los detalles normales del día. Prueba
+    esto: describe qué hora es donde estás, qué ves y qué te gustaría que viera contigo.
+  </p>
+  <h3>Planes de a dos</h3>
+  <p>
+    Dices «te quiero» con un plan. Una mesa reservada, una manta de pícnic en el maletero, un reto de cocina en casa con
+    un trofeo inventado. El tiempo compartido es lo que más te gusta dar. Tus mensajes son promesas con fecha: anuncian lo
+    que viene y convierten la espera en parte de la diversión. Prueba esto: escribe la invitación para una noche de la
+    próxima semana, con hora, lugar y un detalle que no se espere.
+  </p>
+
+  <h2>Hacer el test en pareja para San Valentín 2027</h2>
+  <p>
+    En 2027, San Valentín cae en domingo 14 de febrero: un fin de semana entero en lugar de una noche entre semana, el año
+    perfecto para una cuenta regresiva. Hagan el test por separado y luego comparen. Si a uno le toca Alma romántica y al
+    otro Risa cómplice, ya saben qué mezcla los hará sonreír a los dos.
+  </p>
+  <p>
+    La cápsula gratis de 3 días va del viernes 12 de febrero hasta el gran día, con un mensaje que se abre cada día en el
+    móvil de tu pareja. ¿Quieres empezar antes? Una cápsula de 7 días arranca el lunes 8 de febrero, y una de 14 días, el
+    lunes 1 de febrero. En esas cuentas regresivas más largas es donde mezclar estilos tiene más sentido: alterna un
+    mensaje sincero con uno disparatado, guarda la promesa de una cita para el fin de semana y ninguna mañana se parecerá a
+    la anterior.
+  </p>
+  <p>
+    ¿Prefieres escribirlo todo tú? Usa tu resultado como guía. Lee las
+    <a href={`${LIBRARY}#sweet`}>plantillas de 14 días de mensajes de amor</a> de tu estilo, toma prestada una frase o
+    dos y luego cámbialas para que suenen a ti. ¿Te animas ya? La <a href={CREATOR}>cápsula de mensajes de amor</a> se
+    abre con tu estilo ya cargado.
+  </p>
+
+  <FaqAccordion headingId="faq-heading" headingText="Preguntas frecuentes" items={faqs} />
+
+  <div class="inline-links">
+    <a href={TRILINGUAL_ROUTES.valentines.es}>Cuenta atrás para San Valentín</a>
+    <a href={CREATOR}>Cápsula de mensajes de amor</a>
+    <a href={LIBRARY}>14 días de mensajes de amor: plantillas</a>
+    <a href={TRILINGUAL_ROUTES.couplesQuiz.fr} hreflang="fr">Versión francesa del test</a>
+  </div>
+</BaseLayout>

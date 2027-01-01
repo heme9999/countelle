@@ -93,7 +93,15 @@ const CHRISTMAS_TREE_ROUTES = routesConfig.trilingualRoutes.christmasTree;
 const CHRISTMAS_TREE_ROUTE = CHRISTMAS_TREE_ROUTES.en;
 // 2027 New Year Wish Card Maker (2026-12-26): front-end tool in EN / FR / ES; state lives only in the ?card= link.
 const NEW_YEAR_CARD_ROUTES = routesConfig.trilingualRoutes.newYearCard;
-const APP_PAGES = [...COUNTDOWN_PAGES, HOLIDAYS_2027_ROUTE, ...Object.values(CHRISTMAS_TREE_ROUTES), ...Object.values(NEW_YEAR_CARD_ROUTES)];
+// Valentine's Couples Quiz (2027-01-05): front-end quiz in EN / FR / ES; answers stay in memory only.
+const COUPLES_QUIZ_ROUTES = routesConfig.trilingualRoutes.couplesQuiz;
+const APP_PAGES = [
+  ...COUNTDOWN_PAGES,
+  HOLIDAYS_2027_ROUTE,
+  ...Object.values(CHRISTMAS_TREE_ROUTES),
+  ...Object.values(NEW_YEAR_CARD_ROUTES),
+  ...Object.values(COUPLES_QUIZ_ROUTES),
+];
 // Love Notes Capsule pages (2026-12-15): the only routes allowed to use commercial words
 // (free vs. paid table, "Date Night Coupons" templates). /c/* capsule pages are dynamic
 // Pages Functions, never in the sitemap, and always noindex.
@@ -700,8 +708,8 @@ for (const srcPath of [
     continue;
   }
   const src = readFileSync(fullPath, 'utf8');
-  if (/adsbygoogle|googlesyndication|googletagmanager|gtag\(/i.test(src)) {
-    failures.push(`${srcPath}: /c/* capsule sources must never reference ad or tag scripts`);
+  if (/adsbygoogle|googlesyndication|googletagmanager|gtag\(|clarity\.ms|window\.clarity/i.test(src)) {
+    failures.push(`${srcPath}: /c/* capsule sources must never reference ad, tag or Clarity scripts`);
   }
 }
 {
@@ -891,7 +899,8 @@ for (const srcPath of [
     if (at === -1 || at > html.search(/<h2[\s>]/) || at > html.indexOf('class="countdown-context-note')) {
       failures.push(`${route}: dual tool buttons must sit right after the countdown`);
     }
-    for (const href of [NEW_YEAR_CARD_ROUTES[locale], LOVE_NOTES_ROUTES[locale]]) {
+    // Left card: the Valentine's Couples Quiz since the 2027-01-05 release (was the New Year card).
+    for (const href of [COUPLES_QUIZ_ROUTES[locale], LOVE_NOTES_ROUTES[locale]]) {
       if (!group.includes(`href="${href}"`)) failures.push(`${route}: dual tool buttons must link to ${href}`);
     }
   }
@@ -946,6 +955,51 @@ for (const srcPath of [
     const body = src.replace(/^\s*import[^;]*;/gm, '').replace(/\.\.\/christmasTree\//g, '');
     const seasonal = body.match(SEASONAL_RE);
     if (seasonal && !srcPath.startsWith('functions/')) failures.push(`${srcPath}: seasonal winter-holiday word "${seasonal[0]}"`);
+  }
+}
+
+// 3h. Valentine's Couples Quiz (EN / FR / ES): indexable, ≥ 800 words of <main> text, all ten questions and the FAQ in
+// static HTML, reciprocal hreflang, result links into the same-language free 3-day capsule, and no data sent or stored.
+{
+  const { QUIZ_QUESTIONS, QUIZ_UI } = await loadTs('src/lib/couplesQuiz/model.ts');
+  const FAQ = { en: 'Frequently Asked Questions', fr: 'Questions fréquentes', es: 'Preguntas frecuentes' };
+  for (const locale of ['en', 'fr', 'es']) {
+    const route = COUPLES_QUIZ_ROUTES[locale];
+    const html = readFileSync(routeToFile(route), 'utf8');
+    const main = html.match(/<main[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? '';
+    const text = decodeHtmlEntities(
+      main.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '),
+    ).replace(/\s+/g, ' ');
+    const words = text.split(/\s+/).filter(Boolean).length;
+    if (words < 800) failures.push(`${route}: <main> word count ${words} is below 800`);
+    if (/name="robots"\s+content="noindex/i.test(html)) failures.push(`${route}: must be indexable`);
+    for (const q of QUIZ_QUESTIONS[locale]) {
+      if (!text.includes(q.q)) failures.push(`${route}: static HTML missing question "${q.q}"`);
+      if (q.choices.length !== 4 || new Set(q.choices.map((c) => c.key)).size !== 4) failures.push(`${route}: question "${q.q}" must offer one answer per style`);
+    }
+    if (!text.includes(FAQ[locale])) failures.push(`${route}: missing FAQ heading`);
+    const choiceCount = [...main.matchAll(/class="cq-choice"/g)].length;
+    if (choiceCount !== 40) failures.push(`${route}: expected 40 answer buttons, found ${choiceCount}`);
+    const creator = LOVE_NOTES_ROUTES[locale];
+    if (!main.includes(`href="${creator}#preset=sweet&amp;days=3"`)) failures.push(`${route}: result must link to ${creator}#preset=<style>&days=3`);
+    if (!QUIZ_UI[locale].primaryCta) failures.push(`${route}: missing primary CTA copy`);
+    for (const l of ['en', 'fr', 'es']) {
+      if (!html.includes(`<link rel="alternate" hreflang="${l}" href="${SITE_ORIGIN}${COUPLES_QUIZ_ROUTES[l]}">`)) failures.push(`${route}: missing hreflang ${l}`);
+    }
+    if (!html.includes(`<link rel="alternate" hreflang="x-default" href="${SITE_ORIGIN}${COUPLES_QUIZ_ROUTES.en}">`)) failures.push(`${route}: missing hreflang x-default`);
+    if (!html.includes(`<meta property="og:image" content="${SITE_ORIGIN}/og/og-valentines.png">`)) failures.push(`${route}: og:image must be /og/og-valentines.png`);
+  }
+  for (const srcPath of [
+    'src/pages/couples-quiz/index.astro',
+    'src/pages/fr/quiz-couple-saint-valentin/index.astro',
+    'src/pages/es/test-pareja-san-valentin/index.astro',
+    'src/components/CouplesQuizTool.astro',
+    'src/lib/couplesQuiz/model.ts',
+    'src/lib/analytics.ts',
+  ]) {
+    const src = readFileSync(resolve(srcPath), 'utf8');
+    if (/\.innerHTML\s*=|insertAdjacentHTML|outerHTML\s*=|document\.write\(/.test(src)) failures.push(`${srcPath}: text must never be written as HTML`);
+    if (/fetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB|document\.cookie/.test(src)) failures.push(`${srcPath}: the quiz must not send or store data`);
   }
 }
 

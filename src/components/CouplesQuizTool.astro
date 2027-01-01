@@ -1,0 +1,494 @@
+---
+/**
+ * Valentine's Couples Quiz (EN / FR / ES), shared by /couples-quiz/, /fr/quiz-couple-saint-valentin/ and
+ * /es/test-pareja-san-valentin/. Pure client-side: answers live in memory only (no fetch, no storage, no HTML
+ * injection). The result links into the same-language Love Notes Capsule creator with the free 3-day preset
+ * (`#preset=<style>&days=3`), so there is no paywall between the quiz and a finished capsule.
+ */
+import { QUIZ_QUESTIONS, QUIZ_QUESTION_COUNT, QUIZ_STYLES, QUIZ_UI, fillQuiz, quizCapsuleHref, type QuizLang } from '../lib/couplesQuiz/model';
+import { presetNotesForDuration } from '../lib/capsule/presets';
+import { TRILINGUAL_ROUTES } from '../lib/i18n';
+
+interface Props {
+  lang: QuizLang;
+}
+const { lang } = Astro.props;
+const ui = QUIZ_UI[lang];
+const questions = QUIZ_QUESTIONS[lang];
+const creatorPath = TRILINGUAL_ROUTES.valentineLoveNotes[lang];
+const libraryPath = TRILINGUAL_ROUTES.loveNotesLibrary[lang];
+const samples = Object.fromEntries(QUIZ_STYLES.map((k) => [k, presetNotesForDuration(k, 3, lang).slice(0, 2)]));
+const runtimeJson = JSON.stringify({
+  lang,
+  creatorPath,
+  libraryPath,
+  progress: ui.progress,
+  runnerUp: ui.runnerUp,
+  primaryCta: ui.primaryCta,
+  browseCta: ui.browseCta,
+  previewCta: ui.previewCta,
+  copied: ui.copied,
+  copyPrompt: ui.copyPrompt,
+  answered: ui.answered,
+  resultReady: ui.resultReady,
+  samples,
+}).replace(/</g, '\\u003c');
+const first = ui.styles.sweet;
+---
+<div class="cq-app" id="cq-app" data-lang={lang} role="region" aria-label={ui.aria}>
+  <script type="application/json" id="cq-i18n" set:html={runtimeJson} />
+  <div class="cq-head" id="cq-head">
+    <p class="cq-progress" id="cq-progress">{fillQuiz(ui.progress, { n: 1, total: QUIZ_QUESTION_COUNT })}</p>
+    <div class="cq-bar" aria-hidden="true"><span class="cq-bar-fill" id="cq-bar-fill" style="width: 10%"></span></div>
+  </div>
+
+  <div class="cq-questions" id="cq-questions">
+    {questions.map((q, i) => (
+      <fieldset class="cq-q" data-q={i} hidden={i > 0}>
+        <legend class="cq-legend" tabindex="-1">{q.q}</legend>
+        <div class="cq-choices">
+          {q.choices.map((c) => (
+            <button type="button" class="cq-choice" data-key={c.key} aria-pressed="false">{c.text}</button>
+          ))}
+        </div>
+      </fieldset>
+    ))}
+  </div>
+  <div class="cq-nav">
+    <button type="button" class="cq-btn cq-btn-ghost" id="cq-back" hidden>{ui.back}</button>
+  </div>
+  <noscript>
+    <p class="cq-noscript">{ui.noscript} <a href={libraryPath}>{ui.noscriptLinks}</a> · <a href={quizCapsuleHref(creatorPath, 'sweet')}>{first.cta}</a></p>
+  </noscript>
+
+  <section class="cq-result" id="cq-result" hidden aria-labelledby="cq-result-title">
+    <p class="cq-kicker">{ui.resultKicker}</p>
+    <p class="cq-result-title" id="cq-result-title" tabindex="-1">{first.name}</p>
+    <p class="cq-result-summary" id="cq-result-summary">{first.summary}</p>
+    <p class="cq-runner" id="cq-runner" hidden></p>
+
+    <p class="cq-label">{ui.breakdownTitle}</p>
+    <ul class="cq-bars" id="cq-bars">
+      {QUIZ_STYLES.map((k) => (
+        <li data-key={k}>
+          <span class="cq-bars-label">{ui.styles[k].short}</span>
+          <span class="cq-bars-track" aria-hidden="true"><span class="cq-bars-fill"></span></span>
+          <span class="cq-bars-value">0%</span>
+        </li>
+      ))}
+    </ul>
+
+    <p class="cq-label">{ui.samplesTitle}</p>
+    <div class="cq-samples">
+      <blockquote class="cq-sample" id="cq-sample-0"><p class="cq-sample-title"></p><p class="cq-sample-msg"></p></blockquote>
+      <blockquote class="cq-sample" id="cq-sample-1"><p class="cq-sample-title"></p><p class="cq-sample-msg"></p></blockquote>
+    </div>
+
+    <p class="cq-label">{ui.tipTitle}</p>
+    <p class="cq-tip" id="cq-tip">{first.tip}</p>
+
+    <div class="cq-actions">
+      <a class="cq-btn cq-btn-primary" id="cq-cta" href={quizCapsuleHref(creatorPath, 'sweet')}>{fillQuiz(ui.primaryCta, { style: first.cta })}</a>
+      <a class="cq-btn" id="cq-browse" href={`${libraryPath}#sweet`}>{fillQuiz(ui.browseCta, { style: first.cta })}</a>
+      <a class="cq-btn" id="cq-preview-14" href={quizCapsuleHref(creatorPath, 'sweet', 14)}>{fillQuiz(ui.previewCta, { style: first.cta })}</a>
+      <button type="button" class="cq-btn" id="cq-copy">{ui.copySummary}</button>
+      <button type="button" class="cq-btn cq-btn-ghost" id="cq-retake">{ui.retake}</button>
+    </div>
+    <p class="cq-free-note">{ui.freeNote}</p>
+  </section>
+  <p class="cq-status" id="cq-status" role="status" aria-live="polite"></p>
+</div>
+
+<script>
+  import { QUIZ_QUESTION_COUNT, QUIZ_UI, fillQuiz, isPresetKey, quizCapsuleHref, quizSummaryText, scoreQuiz, type QuizLang } from '../lib/couplesQuiz/model';
+  import type { PresetKey } from '../lib/capsule/presets';
+  import { trackFunnel } from '../lib/analytics';
+
+  type Rt = {
+    lang: QuizLang;
+    creatorPath: string;
+    libraryPath: string;
+    progress: string;
+    runnerUp: string;
+    primaryCta: string;
+    browseCta: string;
+    previewCta: string;
+    copied: string;
+    copyPrompt: string;
+    answered: string;
+    resultReady: string;
+    samples: Record<PresetKey, { title: string; message: string }[]>;
+  };
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const app = $('cq-app');
+  const rt = JSON.parse($('cq-i18n').textContent || '{}') as Rt;
+  const lang: QuizLang = rt.lang === 'fr' || rt.lang === 'es' ? rt.lang : 'en';
+  const styles = QUIZ_UI[lang].styles;
+  const fieldsets = [...app.querySelectorAll<HTMLFieldSetElement>('.cq-q')];
+  const status = $('cq-status');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const answers: (PresetKey | null)[] = Array.from({ length: QUIZ_QUESTION_COUNT }, () => null);
+  let current = 0;
+  let started = false;
+  let advanceTimer = 0;
+  let lastResult: ReturnType<typeof scoreQuiz> | null = null;
+
+  function show(index: number, focus = true) {
+    current = Math.max(0, Math.min(QUIZ_QUESTION_COUNT - 1, index));
+    fieldsets.forEach((fs, i) => (fs.hidden = i !== current));
+    $('cq-progress').textContent = fillQuiz(rt.progress, { n: current + 1, total: QUIZ_QUESTION_COUNT });
+    $('cq-bar-fill').style.width = `${((current + 1) / QUIZ_QUESTION_COUNT) * 100}%`;
+    $('cq-back').hidden = current === 0;
+    const fs = fieldsets[current]!;
+    for (const b of fs.querySelectorAll<HTMLButtonElement>('.cq-choice')) {
+      const picked = b.dataset.key === answers[current];
+      b.setAttribute('aria-pressed', String(picked));
+      b.classList.toggle('is-picked', picked);
+    }
+    if (focus) {
+      fs.querySelector<HTMLElement>('.cq-legend')?.focus({ preventScroll: true });
+      const top = app.getBoundingClientRect().top;
+      if (top < 0) app.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    }
+  }
+
+  function setBars(percents: Record<PresetKey, number>) {
+    for (const li of $('cq-bars').querySelectorAll<HTMLElement>('li[data-key]')) {
+      const key = li.dataset.key as PresetKey;
+      const v = percents[key] ?? 0;
+      li.querySelector<HTMLElement>('.cq-bars-fill')!.style.width = `${v}%`;
+      li.querySelector<HTMLElement>('.cq-bars-value')!.textContent = lang === 'en' ? `${v}%` : `${v} %`;
+      li.classList.toggle('is-top', key === lastResult?.primary);
+    }
+  }
+
+  function finish() {
+    const result = scoreQuiz(answers);
+    lastResult = result;
+    const s = styles[result.primary];
+    $('cq-result-title').textContent = s.name;
+    $('cq-result-summary').textContent = s.summary;
+    const runner = $('cq-runner');
+    runner.hidden = !result.secondary;
+    runner.textContent = result.secondary ? fillQuiz(rt.runnerUp, { name: styles[result.secondary].name }) : '';
+    setBars(result.percents);
+    (rt.samples[result.primary] ?? []).forEach((n, i) => {
+      const box = $(`cq-sample-${i}`);
+      if (!box) return;
+      box.querySelector('.cq-sample-title')!.textContent = n.title;
+      box.querySelector('.cq-sample-msg')!.textContent = n.message;
+    });
+    $('cq-tip').textContent = s.tip;
+    const cta = $<HTMLAnchorElement>('cq-cta');
+    cta.href = quizCapsuleHref(rt.creatorPath, result.primary, 3);
+    cta.textContent = fillQuiz(rt.primaryCta, { style: s.cta });
+    const browse = $<HTMLAnchorElement>('cq-browse');
+    browse.href = `${rt.libraryPath}#${result.primary}`;
+    browse.textContent = fillQuiz(rt.browseCta, { style: s.cta });
+    const preview = $<HTMLAnchorElement>('cq-preview-14');
+    preview.href = quizCapsuleHref(rt.creatorPath, result.primary, 14);
+    preview.textContent = fillQuiz(rt.previewCta, { style: s.cta });
+
+    $('cq-head').hidden = true;
+    $('cq-questions').hidden = true;
+    $('cq-back').hidden = true;
+    $('cq-result').hidden = false;
+    status.textContent = fillQuiz(rt.resultReady, { name: s.name });
+    $('cq-result-title').focus({ preventScroll: true });
+    $('cq-result').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    trackFunnel('quiz_completed', { quiz_result: result.primary, locale: lang });
+  }
+
+  function pick(button: HTMLButtonElement) {
+    const fs = button.closest<HTMLFieldSetElement>('.cq-q');
+    const index = Number(fs?.dataset.q);
+    const key = button.dataset.key;
+    if (!fs || !Number.isInteger(index) || !isPresetKey(key)) return;
+    answers[index] = key;
+    for (const b of fs.querySelectorAll<HTMLButtonElement>('.cq-choice')) {
+      const picked = b === button;
+      b.setAttribute('aria-pressed', String(picked));
+      b.classList.toggle('is-picked', picked);
+    }
+    status.textContent = fillQuiz(rt.answered, { n: index + 1 });
+    if (!started) {
+      started = true;
+      trackFunnel('quiz_started', { locale: lang });
+    }
+    window.clearTimeout(advanceTimer);
+    const next = () => (index === QUIZ_QUESTION_COUNT - 1 ? finish() : show(index + 1));
+    if (reduceMotion) next();
+    else advanceTimer = window.setTimeout(next, 220);
+  }
+
+  app.addEventListener('click', (e) => {
+    const choice = (e.target as HTMLElement).closest<HTMLButtonElement>('.cq-choice');
+    if (choice) pick(choice);
+  });
+  $('cq-back').addEventListener('click', () => {
+    window.clearTimeout(advanceTimer);
+    show(current - 1);
+  });
+  $('cq-retake').addEventListener('click', () => {
+    answers.fill(null);
+    lastResult = null;
+    status.textContent = '';
+    $('cq-result').hidden = true;
+    $('cq-head').hidden = false;
+    $('cq-questions').hidden = false;
+    show(0);
+  });
+  $('cq-cta').addEventListener('click', () => {
+    if (lastResult) trackFunnel('quiz_to_capsule_click', { quiz_result: lastResult.primary, locale: lang, tier: '3' });
+  });
+  $('cq-copy').addEventListener('click', async (e) => {
+    if (!lastResult) return;
+    const button = e.currentTarget as HTMLButtonElement;
+    const text = quizSummaryText(lang, lastResult, `${window.location.origin}${window.location.pathname}`);
+    try {
+      await navigator.clipboard.writeText(text);
+      const old = button.textContent;
+      button.textContent = rt.copied;
+      status.textContent = rt.copied;
+      window.setTimeout(() => (button.textContent = old), 1600);
+    } catch {
+      window.prompt(rt.copyPrompt, text);
+    }
+  });
+  show(0, false);
+</script>
+
+<style>
+  .cq-app {
+    margin: 1.25rem 0 2.5rem;
+    padding: 1.1rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+  .cq-head {
+    margin-bottom: 0.75rem;
+  }
+  .cq-progress {
+    margin: 0 0 0.4rem;
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .cq-bar {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--surface-muted);
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .cq-bar-fill {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.25s ease;
+  }
+  .cq-q {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .cq-legend {
+    padding: 0;
+    margin: 0 0 0.8rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--text);
+  }
+  .cq-legend:focus {
+    outline: none;
+  }
+  .cq-choices {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .cq-choice {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-muted);
+    color: var(--text);
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1.4;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
+  }
+  .cq-choice:hover {
+    border-color: var(--accent);
+  }
+  .cq-choice:active {
+    transform: scale(0.98);
+    border-color: var(--accent);
+  }
+  .cq-choice.is-picked {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+    background: var(--bg);
+  }
+  .cq-choice:focus-visible,
+  .cq-btn:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .cq-nav {
+    margin-top: 0.75rem;
+  }
+  .cq-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.6rem 1.1rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  .cq-btn:active {
+    transform: scale(0.97);
+  }
+  .cq-btn-primary {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+  .cq-btn-ghost {
+    border-style: dashed;
+  }
+  .cq-noscript {
+    color: var(--text-muted);
+  }
+  .cq-result:focus,
+  .cq-result-title:focus {
+    outline: none;
+  }
+  .cq-kicker {
+    margin: 0;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .cq-result-title {
+    margin: 0.2rem 0 0.5rem;
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--text);
+  }
+  .cq-runner {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .cq-label {
+    margin: 1.1rem 0 0.45rem;
+    font-weight: 700;
+  }
+  .cq-bars {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.4rem;
+  }
+  .cq-bars li {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, auto) 1fr 3.2rem;
+    gap: 0.6rem;
+    align-items: center;
+    font-size: 0.95rem;
+  }
+  .cq-bars li.is-top {
+    font-weight: 700;
+  }
+  .cq-bars-track {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--surface-muted);
+    overflow: hidden;
+  }
+  .cq-bars-fill {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+  }
+  .cq-bars-value {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .cq-samples {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0.6rem;
+  }
+  .cq-sample {
+    margin: 0;
+    padding: 0.8rem 0.95rem;
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius-sm);
+    background: var(--surface-muted);
+  }
+  .cq-sample p {
+    margin: 0.15rem 0;
+  }
+  .cq-sample-title {
+    font-weight: 700;
+  }
+  .cq-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.2rem;
+  }
+  .cq-free-note,
+  .cq-status {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+  }
+  .cq-status:empty {
+    display: none;
+  }
+  @media (max-width: 560px) {
+    .cq-app {
+      padding: 0.9rem;
+    }
+    .cq-actions .cq-btn {
+      width: 100%;
+    }
+    .cq-bars li {
+      grid-template-columns: 6.2rem 1fr 3rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cq-choice,
+    .cq-btn,
+    .cq-bar-fill {
+      transition: none;
+    }
+    .cq-choice:active,
+    .cq-btn:active {
+      transform: none;
+    }
+  }
+</style>

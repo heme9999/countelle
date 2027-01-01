@@ -49,8 +49,11 @@ const runtimeJson = JSON.stringify({
   <p class="ny-status" id="ny-status" role="status" aria-live="polite"></p>
 
   <div class="ny-workspace">
-    <div class="ny-poster" id="ny-preview" aria-live="off">
-      <Fragment set:html={initialSvg} />
+    <div class="ny-preview-col">
+      <div class="ny-poster" id="ny-preview" aria-live="off" role="button" tabindex="0" aria-label={t.previewAria} aria-describedby="ny-preview-hint">
+        <Fragment set:html={initialSvg} />
+      </div>
+      <p class="ny-preview-hint" id="ny-preview-hint">{t.previewHint}</p>
     </div>
 
     <div class="ny-editor" id="ny-form">
@@ -149,7 +152,11 @@ const runtimeJson = JSON.stringify({
     gap: 0.55rem;
   }
   .ny-btn {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    box-sizing: border-box;
     padding: 0.65rem 1.15rem;
     border: 1px solid rgba(243, 212, 138, 0.55);
     border-radius: 999px;
@@ -166,8 +173,18 @@ const runtimeJson = JSON.stringify({
     color: #1d1405;
   }
   .ny-btn-small {
-    padding: 0.45rem 0.9rem;
+    min-height: 44px;
+    padding: 0.55rem 1rem;
     font-size: 0.9rem;
+  }
+  .ny-btn:active,
+  .ny-preset:active {
+    transform: scale(0.97);
+  }
+  .ny-btn,
+  .ny-preset,
+  .ny-poster {
+    transition: transform 0.12s ease, box-shadow 0.3s ease;
   }
   .ny-btn:disabled {
     opacity: 0.45;
@@ -204,7 +221,20 @@ const runtimeJson = JSON.stringify({
       grid-template-columns: 1fr;
     }
   }
+  .ny-preview-col {
+    width: 100%;
+    max-width: 460px;
+    justify-self: center;
+  }
+  .ny-preview-hint {
+    margin: 0.45rem 0 0;
+    color: #e2e8f0;
+    font-size: 0.85rem;
+    text-align: center;
+  }
   .ny-poster {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
     aspect-ratio: 3 / 4;
     width: 100%;
     max-width: 460px;
@@ -214,7 +244,22 @@ const runtimeJson = JSON.stringify({
     background: #070b19;
     box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.85);
   }
+  .ny-poster:active {
+    transform: scale(0.99);
+  }
+  .ny-poster:focus-visible {
+    outline: 3px solid #f3d48a;
+    outline-offset: 3px;
+  }
+  .ny-poster--tapped {
+    box-shadow: 0 0 0 3px #f3d48a, 0 18px 40px -18px rgba(0, 0, 0, 0.85);
+  }
+  .ny-input--flash {
+    border-color: #f3d48a;
+    box-shadow: 0 0 0 3px rgba(243, 212, 138, 0.45);
+  }
   .ny-poster .xt-svg {
+    pointer-events: none;
     display: block;
     width: 100%;
     height: 100%;
@@ -243,6 +288,10 @@ const runtimeJson = JSON.stringify({
   }
   .ny-preset {
     flex: 1 1 8.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
     padding: 0.55rem 0.8rem;
     border: 1px solid rgba(243, 212, 138, 0.4);
     border-radius: 999px;
@@ -285,7 +334,9 @@ const runtimeJson = JSON.stringify({
     background: rgba(6, 9, 19, 0.7);
     color: #fff8e7;
     font: inherit;
-    font-size: 0.95rem;
+    font-size: 1rem; /* 16px or more: no iOS zoom on focus */
+    min-height: 44px;
+    transition: box-shadow 0.3s ease, border-color 0.3s ease;
   }
   .ny-input::placeholder {
     color: #94a3b8;
@@ -417,6 +468,17 @@ const runtimeJson = JSON.stringify({
     }
   }
   @media (prefers-reduced-motion: reduce) {
+    .ny-btn,
+    .ny-preset,
+    .ny-poster,
+    .ny-input {
+      transition: none;
+    }
+    .ny-btn:active,
+    .ny-preset:active,
+    .ny-poster:active {
+      transform: none;
+    }
     .ny-shared .xt-svg .ny-spark,
     .ny-shared .xt-svg .ny-trail,
     .ny-poster .xt-svg .ny-spark {
@@ -427,7 +489,7 @@ const runtimeJson = JSON.stringify({
 
 <script>
   import { buildCardPreset, isCardPresetKey, isEmptyCard, normalizeCardLang, randomInspiration, wishesEdited, type CardPresetKey, type CardState } from '../lib/newYearCard/model';
-  import { buildCardScene, fontString, type MeasureFn } from '../lib/newYearCard/scene';
+  import { buildCardScene, fontString, posterFieldAt, type MeasureFn, type PosterField } from '../lib/newYearCard/scene';
   import { renderCanvas, renderSvgElement, type Ctx2D } from '../lib/christmasTree/render';
   import { buildCardShareUrl, readCardLocation } from '../lib/newYearCard/codec';
   import { cardShareMessage, fillCard, type CardRuntimeUi } from '../lib/newYearCard/i18n';
@@ -503,6 +565,33 @@ const runtimeJson = JSON.stringify({
     frame = requestAnimationFrame(() => renderInto(preview, state, 'p-'));
   }
   const say = (msg: string) => (status.textContent = msg);
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /** Tap (or Enter / Space) on the poster preview: focus the field drawn under that point and say which one. */
+  function editFromPoster(target: PosterField) {
+    const input = field(target);
+    if (!input) return;
+    preview.classList.add('ny-poster--tapped');
+    window.setTimeout(() => preview.classList.remove('ny-poster--tapped'), 300);
+    input.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    input.focus({ preventScroll: true });
+    input.classList.add('ny-input--flash');
+    window.setTimeout(() => input.classList.remove('ny-input--flash'), 900);
+    const label = document.querySelector(`label[for="${input.id}"]`)?.textContent?.replace(/\s+/g, ' ').trim() || '';
+    say(fillCard(ui.editingField, { field: label }));
+  }
+  preview.addEventListener('click', (e) => {
+    const r = preview.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const x = ((e.clientX - r.left) / r.width) * 1080;
+    const y = ((e.clientY - r.top) / r.height) * 1440;
+    editFromPoster(posterFieldAt(readForm(), x, y));
+  });
+  preview.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    editFromPoster('to');
+  });
 
   async function downloadPng(s: CardState, button: HTMLButtonElement) {
     if (isEmptyCard(s)) return;

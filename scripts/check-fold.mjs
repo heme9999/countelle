@@ -24,9 +24,9 @@ const args = process.argv.slice(2);
 const shotDir = args.includes('--screenshots') ? args[args.indexOf('--screenshots') + 1] : null;
 
 const PAGES = [
-  { slug: 'home', path: '/', hrefs: ['/new-year-card/', '/valentine-love-notes/'], dual: true },
-  { slug: 'fr', path: '/fr/', hrefs: ['/fr/carte-de-voeux-2027/', '/fr/capsule-mots-doux-saint-valentin/'], dual: true },
-  { slug: 'es', path: '/es/', hrefs: ['/es/tarjeta-ano-nuevo-2027/', '/es/capsula-mensajes-san-valentin/'], dual: true },
+  { slug: 'home', path: '/', hrefs: ['/couples-quiz/', '/valentine-love-notes/'], dual: true },
+  { slug: 'fr', path: '/fr/', hrefs: ['/fr/quiz-couple-saint-valentin/', '/fr/capsule-mots-doux-saint-valentin/'], dual: true },
+  { slug: 'es', path: '/es/', hrefs: ['/es/test-pareja-san-valentin/', '/es/capsula-mensajes-san-valentin/'], dual: true },
   { slug: 'christmas', path: '/christmas/', hrefs: ['/christmas-tree/'] },
   { slug: 'valentines', path: '/valentines-day/', hrefs: ['/valentine-love-notes/'] },
   { slug: 'fr-noel', path: '/fr/noel/', hrefs: ['/fr/sapin-de-noel-texte/'] },

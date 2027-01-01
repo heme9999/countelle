@@ -36,7 +36,7 @@ const webPageSchema = buildWebPageSchema({
   <div class="fact-box">
     <ul class="fact-list">
       <li><strong>Fecha de entrada en vigor:</strong> 6 de diciembre de 2026</li>
-      <li><strong>Última actualización:</strong> 25 de diciembre de 2026</li>
+      <li><strong>Última actualización:</strong> 5 de enero de 2027</li>
       <li>
         <strong>Contacto sobre privacidad:</strong>{' '}
         <a href="mailto:contact@countelle.com">contact@countelle.com</a>
@@ -176,6 +176,54 @@ const webPageSchema = buildWebPageSchema({
     nuestras prácticas, por ejemplo al activar un nuevo socio publicitario, actualizaremos esta página
     y su fecha de actualización.
   </p>
+
+  <h2>7. Cápsulas de mensajes de amor (función opcional)</h2>
+  <p>
+    La <a href={TRILINGUAL_ROUTES.valentineLoveNotes.es}>cápsula de mensajes de amor de San Valentín</a>, que es
+    opcional, es la única parte de Countelle que guarda lo que escribes. No necesita cuenta. Cuando creas una
+    cápsula:
+  </p>
+  <div class="fact-box">
+    <ul class="fact-list">
+      <li>
+        <strong>Qué se guarda:</strong> los nombres y los mensajes que escribes, la duración y el tema de la cápsula,
+        y el enlace a una canción, el texto de un vale para una cita, el enlace personalizado o el PIN que añadas. Todo
+        se guarda en una base de datos Cloudflare D1 gestionada para Countelle. Tu código de edición y tu PIN solo se
+        guardan como huellas irreversibles (hash), y tu dirección IP solo se guarda como huella irreversible para
+        limitar abusos.
+      </li>
+      <li>
+        <strong>Borrado automático:</strong> cada cápsula, con todos sus mensajes, se borra automáticamente después
+        del 15 de mayo de 2027 (2027-05-15).
+      </li>
+      <li>
+        <strong>Quién puede verla:</strong> solo quien tenga el enlace de la cápsula puede abrir los mensajes cuyo día
+        ya llegó; el servidor retiene los siguientes hasta su fecha. Si elegiste un PIN, se pide primero. Las páginas
+        de cápsula están excluidas de los buscadores (noindex), no envían ningún referente a los sitios que enlazan, no
+        muestran publicidad y no cargan Microsoft Clarity.
+      </li>
+      <li>
+        <strong>Tu navegador:</strong> el almacenamiento local de tu navegador (localStorage) solo guarda tu código de
+        edición sin registro (tu código de recuperación de 3 palabras) y, antes del pago, un borrador sin enviar de tus
+        mensajes y de las opciones de la versión completa que elegiste, en tu propio dispositivo. No es una cookie de
+        seguimiento y no se comparte con nadie.
+      </li>
+      <li>
+        <strong>Pago único y reembolsos:</strong> la versión completa opcional, con un único pago de 9,99 US$ (sin
+        suscripción ni renovación), junto con la facturación, los impuestos aplicables y los recibos por correo, la
+        gestiona Creem (<a href="https://www.creem.io/" rel="noopener noreferrer" target="_blank">creem.io</a>), que
+        actúa como vendedor oficial y proveedor de pagos. Countelle nunca ve ni guarda los datos de tu tarjeta; solo
+        recibimos una referencia del pedido y el correo que le das a Creem. Puedes pedir el reembolso completo dentro
+        de los 14 días posteriores al pago si la cápsula no funciona por un fallo técnico o si aún no compartiste el
+        enlace, escribiendo a <a href="mailto:contact@countelle.com">contact@countelle.com</a>. Las reglas completas
+        están en nuestras <a href="/terms/" hreflang="en">condiciones de uso (en inglés)</a>.
+      </li>
+      <li>
+        <strong>Borrarla antes:</strong> escribe a <a href="mailto:contact@countelle.com">contact@countelle.com</a>
+        con el enlace de tu cápsula y la borraremos.
+      </li>
+    </ul>
+  </div>
 
   <div class="inline-links">
     <a href={TRILINGUAL_ROUTES.home.es}>Inicio Countelle</a>
